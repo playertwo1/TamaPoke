@@ -1,6 +1,6 @@
 # Roadmap — Batalhas 3v3
 
-Idle game com **batalhas 3v3 automáticas contra a máquina**, dentro deste fork do TamaPoke (ESP32-S3, tela redonda 466×466, Arduino C++).
+Idle game com **batalhas 3v3 automáticas contra a máquina**, dentro deste fork do TamaPoke (ESP32-S3, tela quadrada 480×480 da AMOLED-2.16, Arduino C++).
 
 Documentos relacionados:
 - [SPEC.md](SPEC.md): regras da batalha, fórmula de dano, IA e turno
@@ -40,7 +40,7 @@ O cuidado com o pet vira força na luta, e montar o time (atacante + tanque + su
 | 1. Dados | `battle_data.h` gerado | Amostras batem com a PokeAPI | 1–2 sem |
 | 2. Motor | `battle.h` + testes | Lutas determinísticas e testadas | 2–3 sem |
 | 3. Integração | Modo Batalha nos ginásios | Kanto jogável em batalha | 1–2 sem |
-| 4. Tela | Replay na tela redonda | 30 fps sem estourar a RAM | 2 sem |
+| 4. Tela | Replay na tela quadrada (usando `layout.h`) | 30 fps sem estourar a RAM | 2 sem |
 | 5. Idle | Lutas automáticas em rotas | 24 h parado dá progresso coerente | 1–2 sem |
 | 6. Profundidade | Mais efeitos, mapa de rotas, status | Contínuo | — |
 

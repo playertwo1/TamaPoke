@@ -10,7 +10,7 @@ Play chess, earn points, and spend them on candy, eggs and potions for a compani
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#why-this-fork)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
 [![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#whats-different-from-upstream)
-[![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
+[![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%202.16-E7352C?logo=espressif&logoColor=white)](#hardware)
 [![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
 
 **[chess.com points](#why-this-fork)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
@@ -25,8 +25,10 @@ Play chess, earn points, and spend them on candy, eggs and potions for a compani
 
 **[Install it from your browser](https://mu-muu.github.io/TamaPoke/web/)** (Chrome or Edge on a computer, no Arduino needed).
 
-A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-1.75** (round
-466×466 AMOLED with touch). This is a fork of
+A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-2.16** (square
+480×480 AMOLED with touch). This build uses the whole square screen and runs
+only on the 2.16; the screenshots and the web installer below are still from
+the round **AMOLED-1.75** build it comes from. This is a fork of
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
 into a slower, gentler life sim: all **1025** species, a UI in **nine
 languages**, no battles, and a pet that grows up over days.
@@ -84,18 +86,18 @@ potions → the next morning the pet cheers about yesterday's games.**
 
 ## Hardware
 
-- [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
-  (Standard or -G; upstream notes that the "-B" version comes in a case that
-  doesn't fit, and the "1.75C" is a different board).
+- [ESP32-S3-Touch-AMOLED-2.16](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-2.16)
+  (480×480 square panel with CO5300 driver, CST9220 touch, AXP2101 power; same
+  pins as the round 1.75, which this build no longer supports).
 - A microSD card (FAT32) for the sprites, farm, album and backups.
 - Optional: a 3.7 V LiPo with an MX1.25 plug (check polarity), and a small
   speaker on the MX1.25 speaker connector.
-- Optional: the 3D-printed Poké Ball case from upstream
-  ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
-  with 3 M2×4 mm screws and 4 disc magnets (6×2 mm). See
-  [3D-printed case](#3d-printed-case).
+- The 3D-printed Poké Ball case from upstream is made for the round 1.75 and
+  doesn't fit the 2.16; its notes are kept below for reference.
 
 ### 3D-printed case
+
+> Made for the round AMOLED-1.75: it doesn't fit the square 2.16.
 
 The case is upstream's Poké Ball on
 [MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi),
@@ -140,10 +142,12 @@ Putting it together:
 
 ## Build and flash
 
-The easiest way is the [web installer](#web-installer): a browser is all you
-need. To build the firmware yourself, see [Build with Arduino](#build-with-arduino).
+For the square 2.16, build the firmware yourself: see
+[Build with Arduino](#build-with-arduino). The SD card steps are the same.
 
 ### Web installer
+
+> This installs the round AMOLED-1.75 build, not this one.
 
 1. On a computer, open the [web installer](https://mu-muu.github.io/TamaPoke/web/)
    in **Chrome** or **Edge** (other browsers can't talk to USB devices).
@@ -175,7 +179,7 @@ Arduino core **esp32 3.3.x** (tested with 3.3.10) and these libraries
 | Library | Version | Used for |
 |---|---|---|
 | GFX Library for Arduino | 1.6.9 | CO5300 display over QSPI, framebuffer in PSRAM |
-| SensorLib | 0.5.1 | CST9217 touch, PCF85063 RTC, QMI8658 IMU |
+| SensorLib | 0.5.1 | CST9220 touch (CST92xx driver), PCF85063 RTC, QMI8658 IMU |
 | XPowersLib | 0.3.3 | AXP2101 power management and PWR button |
 | U8g2 | 2.36.19 | font support |
 | ArduinoJson | 7.4.3 | chess.com, Open-Meteo, MCP |
@@ -271,7 +275,7 @@ From the main screen:
 | tap the **points** at the top | shop (items, eggs, accessories) |
 | **long press** the pet | send it to the farm, or release it |
 
-Buttons along the bottom: **Feed** (berry, candy, medicine), **Play**,
+Buttons in a row along the bottom: **Feed** (berry, candy, medicine), **Play**,
 **Light** (sleep / wake) and **Bath** (cleans up poops).
 
 Touching the pet: tap to pet it, stroke back and forth, double tap to make it

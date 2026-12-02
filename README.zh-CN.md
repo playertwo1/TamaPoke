@@ -10,7 +10,7 @@
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#初衷)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
 [![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#和原项目的区别)
-[![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#硬件)
+[![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%202.16-E7352C?logo=espressif&logoColor=white)](#硬件)
 [![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.md)
 
 **[chess.com 联动](#初衷)** · **[和原项目的区别](#和原项目的区别)** · **[硬件](#硬件)** · **[外壳](#3d-打印外壳)** · **[编译和刷机](#编译和刷机)** · **[怎么玩](#怎么玩)**
@@ -25,8 +25,9 @@
 
 **[在浏览器里一键安装](https://mu-muu.github.io/TamaPoke/web/)**（电脑上用 Chrome 或 Edge，不用装 Arduino）。
 
-一个宝可梦电子宠物，运行在 **Waveshare ESP32-S3-Touch-AMOLED-1.75**（466×466 圆形
-AMOLED 触摸屏）上。本项目分叉自
+一个宝可梦电子宠物，运行在 **Waveshare ESP32-S3-Touch-AMOLED-2.16**（480×480 方形
+AMOLED 触摸屏）上。这个版本占满整个方形屏幕，只支持 2.16；下面的截图和网页安装器
+还是它所来自的圆形 **AMOLED-1.75** 版本。本项目分叉自
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18，改成了节奏更慢、
 更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持**九种语言**，没有对战，
 宠物按天慢慢长大。
@@ -74,15 +75,16 @@ AMOLED 触摸屏）上。本项目分叉自
 
 ## 硬件
 
-- [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
-  （标准版或 -G 版。原项目提醒："-B" 版自带外壳，装不进去；"1.75C" 是另一块板子）。
+- [ESP32-S3-Touch-AMOLED-2.16](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-2.16)
+  （480×480 方形屏，CO5300 驱动，CST9220 触摸，AXP2101 电源；引脚和圆形 1.75 相同，
+  本版本不再支持 1.75）。
 - 一张 microSD 卡（FAT32），存放精灵图、农场、相册和备份。
 - 可选：3.7 V 锂电池，MX1.25 插头（先确认正负极）；一个小喇叭，接在 MX1.25 喇叭接口上。
-- 可选：原项目的 3D 打印精灵球外壳
-  （[MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)），
-  另需 3 颗 M2×4 mm 螺丝和 4 颗 6×2 mm 圆片磁铁。组装见 [3D 打印外壳](#3d-打印外壳)。
+- 原项目的 3D 打印精灵球外壳是为圆形 1.75 做的，装不下 2.16；下面的说明留作参考。
 
 ### 3D 打印外壳
+
+> 为圆形 AMOLED-1.75 设计：装不下方形 2.16。
 
 外壳是原项目放在
 [MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)
@@ -113,9 +115,11 @@ MakerWorld 页面。那个页面里的刷机步骤是原项目的，本分叉请
 
 ## 编译和刷机
 
-最简单的是[网页安装](#网页安装)：只要一个浏览器。想自己编译固件，见[用 Arduino 编译](#用-arduino-编译)。
+方形 2.16 需要自己编译固件，见[用 Arduino 编译](#用-arduino-编译)。SD 卡的步骤一样。
 
 ### 网页安装
+
+> 这里装的是圆形 AMOLED-1.75 的版本，不是这个版本。
 
 1. 在电脑上用 **Chrome** 或 **Edge** 打开[网页安装器](https://mu-muu.github.io/TamaPoke/web/)
    （其他浏览器不能连接 USB 设备）。
@@ -138,7 +142,7 @@ Arduino 开发板包 **esp32 3.3.x**（在 3.3.10 上测试过），以及下面
 | 库 | 版本 | 用途 |
 |---|---|---|
 | GFX Library for Arduino | 1.6.9 | QSPI 驱动 CO5300 屏幕，帧缓冲放在 PSRAM |
-| SensorLib | 0.5.1 | CST9217 触摸、PCF85063 时钟、QMI8658 运动传感器 |
+| SensorLib | 0.5.1 | CST9220 触摸（CST92xx 驱动）、PCF85063 时钟、QMI8658 运动传感器 |
 | XPowersLib | 0.3.3 | AXP2101 电源管理和 PWR 键 |
 | U8g2 | 2.36.19 | 字体支持 |
 | ArduinoJson | 7.4.3 | chess.com、Open-Meteo、MCP |
