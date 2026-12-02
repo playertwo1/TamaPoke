@@ -1,0 +1,108 @@
+#include "framework.h"
+#include "../battle_replay.h"
+
+TEST(battle_replay, groups_events_and_updates_view) {
+  const BattleLog log = {{
+    {0, 0xff, BE_START, 0},
+    {1, 0x30, BE_ATTACK + 4, 80},
+    {1, 0x00, BE_STAGE, 3},
+    {1, 0x33, BE_SUPPORT, EFF_HEAL_PULSE},
+    {1, 0x33, BE_HEAL, 140},
+    {2, 0x33, BE_HEAL, 150},
+    {2, 0x33, BE_STAGE, 8 + 1},
+    {2, 0x30, BE_FAINT + 8, 0},
+    {2, 0x00, BE_SUPPORT, EFF_BARRIER},
+    {2, 0x11, BE_SUPPORT, EFF_TAILWIND},
+    {2, 0x22, BE_SUPPORT, EFF_REDIRECT},
+    {3, 0xf0, BE_TIMER_END, EFF_BARRIER},
+    {3, 0xf0, BE_TIMER_END, EFF_TAILWIND},
+    {3, 0xf2, BE_TIMER_END, EFF_REDIRECT},
+    {3, 0x00, BE_SUPPORT, EFF_TRICK_ROOM},
+    {3, 0x11, BE_SUPPORT, EFF_TRICK_ROOM},
+    {4, 0x00, BE_SUPPORT, EFF_TRICK_ROOM},
+    {5, 0xff, BE_TIMER_END, EFF_TRICK_ROOM},
+    {5, 0xff, BE_END, 0},
+  }, 19, false};
+  const bool present[] = {true, true, true, true, true, false};
+  Replay r;
+  replayInit(r, log, present);
+  CHECK_EQ(r.actions, 16);
+  CHECK_EQ(r.view.hp[3], 255);
+  CHECK_EQ(r.view.hp[5], 0);
+  CHECK_EQ(r.view.followSlot[0], BATTLE_NO_SLOT);
+  const uint16_t heads[] = {0, 1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
+  const uint8_t hp[] = {255, 80, 140, 150, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  uint16_t head = 0;
+  for (int i = 0; i < 16; ++i) {
+    CHECK(replayNext(r, head));
+    CHECK_EQ(head, heads[i]);
+    CHECK_EQ(r.view.hp[3], hp[i]);
+    CHECK_EQ(r.view.stage[0][0], i >= 1 ? 1 : 0);
+    CHECK_EQ(r.view.stage[3][1], i >= 3 ? -1 : 0);
+    CHECK_EQ(r.view.reflectT[0], i >= 5 && i < 8 ? 3 : 0);
+    CHECK_EQ(r.view.tailwindT[0], i >= 6 && i < 9 ? 4 : 0);
+    CHECK_EQ(r.view.followSlot[0], i >= 7 && i < 10 ? 2 : BATTLE_NO_SLOT);
+    CHECK_EQ(r.view.trickRoom, i == 11 || i == 13);
+    CHECK_EQ(r.done, i + 1);
+  }
+  CHECK(!replayNext(r, head));
+}
+
+TEST(battle_replay, intimidate_clamps_attack_of_living_opponents) {
+  const BattleLog log = {{
+    {0, 0xff, BE_START, 0},
+    {0, 0xf0, BE_INTIMIDATE, EFF_INTIMIDATE},
+    {0, 0xf1, BE_INTIMIDATE, EFF_INTIMIDATE},
+    {0, 0xf2, BE_INTIMIDATE, EFF_INTIMIDATE},
+    {0, 0xf3, BE_INTIMIDATE, EFF_INTIMIDATE},
+  }, 5, false};
+  const bool present[] = {true, false, true, true, true, true};
+  Replay r;
+  replayInit(r, log, present);
+  uint16_t head;
+  CHECK(replayNext(r, head));
+  for (int i = 1; i <= 3; ++i) {
+    CHECK(replayNext(r, head));
+    for (int slot = 3; slot < 6; ++slot)
+      CHECK_EQ(r.view.stage[slot][0], i == 1 ? -1 : -2);
+  }
+  CHECK(replayNext(r, head));
+  CHECK_EQ(r.view.stage[0][0], -1);
+  CHECK_EQ(r.view.stage[1][0], 0);
+  CHECK_EQ(r.view.stage[2][0], -1);
+}
+
+TEST(battle_replay, final_hp_matches_engine_for_200_battles) {
+  for (uint32_t seed = 1; seed <= 200; ++seed) {
+    uint32_t rng = seed;
+    Athlete team[2][3];
+    uint8_t levels[2][3];
+    bool present[6];
+    for (int slot = 0; slot < 6; ++slot) {
+      const int dex = slot == 5 && seed % 5 == 0 ? 0 : 1 + battleRandom(rng) % BATTLE_COUNT;
+      team[slot / 3][slot % 3] = athleteOf(dex);
+      levels[slot / 3][slot % 3] = 5 + battleRandom(rng) % 96;
+      present[slot] = dex != 0;
+    }
+    BattleState state;
+    BattleLog log = {};
+    battleInit(state, team, levels, seed);
+    battleRun(state, log);
+    CHECK(!log.overflow);
+    Replay r;
+    replayInit(r, log, present);
+    uint16_t head;
+    while (replayNext(r, head)) {}
+    for (int slot = 0; slot < 6; ++slot)
+      CHECK_EQ(r.view.hp[slot], battleHpValue(battleSlot(state, slot)));
+    CHECK_EQ(r.done, replayCountActions(log));
+    CHECK_EQ(r.pos, log.n);
+  }
+}
+
+TEST(battle_replay, action_duration_is_bounded) {
+  CHECK_EQ(replayActionMs(0), 600);
+  CHECK_EQ(replayActionMs(10), 600);
+  CHECK_EQ(replayActionMs(40), 300);
+  CHECK_EQ(replayActionMs(1000), 60);
+}

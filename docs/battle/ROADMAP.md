@@ -40,7 +40,7 @@ O cuidado com o pet vira força na luta, e montar o time (atacante + tanque + su
 | 1. Dados | `battle_data.h` gerado | Amostras batem com a PokeAPI | 1–2 sem |
 | 2. Motor | `battle.h` + testes | Lutas determinísticas e testadas | 2–3 sem |
 | 3. Integração | Modo Batalha nos ginásios | Kanto jogável em batalha | 1–2 sem |
-| 4. Tela | Replay na tela quadrada (usando `layout.h`) | 30 fps sem estourar a RAM | 2 sem |
+| 4. Tela | Replay na tela quadrada (usando `layout.h`) | ~10 fps (limite do flush) sem estourar a RAM | 2 sem |
 | 5. Idle | Lutas automáticas em rotas | 24 h parado dá progresso coerente | 1–2 sem |
 | 6. Profundidade | Mais efeitos, mapa de rotas, status | Contínuo | — |
 
@@ -78,11 +78,13 @@ As estimativas consideram ritmo de hobby (algumas horas por semana).
 - [ ] Testar na placa: Kanto jogável em batalha.
 
 ### Fase 4: Tela
-- [ ] Rival em cima, você embaixo, 3 sprites de cada lado, HP em arco na borda.
-- [ ] Replay de 10–15 s a partir do log, com uma linha de texto por ação.
-- [ ] Ícones de buff ou debuff.
-- [ ] Toque acelera, segurar pula.
-- [ ] Medir RAM e fps na placa.
+- [x] Rival em cima, você embaixo, 3 miniaturas de cada lado (3x), barra de HP sob cada uma (o arco na borda era da tela redonda).
+- [x] Replay de ~12 s a partir do log (`battle_replay.h`), com uma linha de texto por ação.
+- [x] Ícones de buff ou debuff (triângulos por stat) e rótulos de Reflect, Tailwind, Follow Me e Trick Room.
+- [x] Textos em inglês e português; os outros idiomas mostram o inglês.
+- [x] `GYMBATTLE r k` no console: luta de treino com replay, sem prêmios.
+- [ ] Toque acelera (1x/3x), segurar 0,7 s pula: feito, falta testar na tela.
+- [ ] Medir fps na placa (a tela redesenha a ~10 fps; a linha `replay acoes=... fps=` do Serial dá o valor). RAM medida: 220 KB livres de heap interno e 6,3 MB de PSRAM durante o replay.
 
 ### Fase 5: Idle
 - [ ] Rotas por região com treinadores gerados por bioma e dificuldade.

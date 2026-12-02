@@ -5,7 +5,7 @@
 // Un intento al dia por gimnasio (y por liga). Las pruebas las juega sports.ino.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
-enum : uint8_t { GY_LIST = 0, GY_DETAIL, GY_TEAM, GY_ORDER, GY_END, GY_WAIT, GY_BATTLE };  // WAIT: a que conteste el amigo
+enum : uint8_t { GY_LIST = 0, GY_DETAIL, GY_TEAM, GY_ORDER, GY_END, GY_WAIT, GY_REPLAY, GY_BATTLE };  // WAIT: a que conteste el amigo
 static uint8_t gyStage = GY_LIST, gyRegion = 0, gySel = 0;  // gySel 0..7 gimnasio, 8 liga
 static bool gyLeague = false;
 static bool gyBattle = false;
@@ -36,6 +36,9 @@ static void beginGymBattle();
 static uint8_t *gymBattleFarmBond(int slot);
 static void renderGymBattleResult();
 static void gymBattleResultTap();
+static void renderGymReplay();
+static void gymReplayTap();
+static void finishGymReplay();
 static void renderGymBattleRewards();
 
 static const GymPerson &foe() { return gyLeague ? LEAGUE[gyRegion][lgMember] : GYMS[gyRegion][gySel].leader; }
@@ -683,6 +686,7 @@ void renderGyms() {
     case GY_DETAIL: renderGymDetail(); break;
     case GY_TEAM: renderGymTeam(); break;
     case GY_ORDER: renderGymOrder(); break;
+    case GY_REPLAY: renderGymReplay(); break;
     case GY_BATTLE: renderGymBattleResult(); break;
     case GY_WAIT:  // esperando al amigo (con un plazo)
       if (millis() - gyWaitAt > 35000) {
@@ -703,6 +707,7 @@ void gymsTap(int16_t x, int16_t y) {
     case GY_DETAIL: gymDetailTap(x, y); break;
     case GY_TEAM: gymTeamTap(x, y); break;
     case GY_ORDER: gymOrderTap(x, y); break;
+    case GY_REPLAY: gymReplayTap(); break;
     case GY_BATTLE: gymBattleResultTap(); break;
     case GY_WAIT: break;
     default:
@@ -715,6 +720,10 @@ void gymsTap(int16_t x, int16_t y) {
 // en la lista: izquierda/derecha cambia de region (de la primera, a la derecha, se sale);
 // en las demas pantallas, a la derecha se vuelve atras
 void gymsSwipe(int dir) {
+  if (gyStage == GY_REPLAY) {
+    if (dir > 0) finishGymReplay();
+    return;
+  }
   if (gyStage == GY_WAIT) {  // ya no se espera al amigo
     if (dir > 0) {
       friendCancel(gyFriend);

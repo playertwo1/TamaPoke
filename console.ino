@@ -399,6 +399,16 @@ void handleSerial() {
   } else if (line.startsWith("FUN ")) {  // FUN a: actividad a del ocio, de prueba (sin puntos ni premios, 600x); -1 sale
     funPractice(line.substring(4).toInt());
     Serial.println("DONE");
+  } else if (line.startsWith("GYMBATTLE ")) {  // GYMBATTLE r k: batalla de prueba con replay (sin premios)
+    int region, gym;
+    char extra;
+    if (sscanf(line.c_str() + 10, "%d %d %c", &region, &gym, &extra) != 2 ||
+        region < 0 || region >= REGION_COUNT || gym < 0 || gym > 8) {
+      Serial.println("Uso: GYMBATTLE r k");
+    } else {
+      gymsPracticeBattle(region, gym);
+      Serial.println("DONE");
+    }
   } else if (line.startsWith("GYM ")) {  // GYM r k: ficha del gimnasio k (8 = liga) de la region r, de prueba
     int r = line.substring(4).toInt(), sp = line.indexOf(' ', 4);
     if (sp > 0) gymsPractice((uint8_t)r, (uint8_t)line.substring(sp + 1).toInt());

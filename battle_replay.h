@@ -1,0 +1,74 @@
+#pragma once
+#include "battle.h"
+
+struct ReplayView {
+  uint8_t hp[6];
+  int8_t stage[6][5];
+  uint8_t reflectT[2], tailwindT[2], followSlot[2];
+  bool trickRoom;
+};
+
+struct Replay {
+  const BattleLog* log;
+  uint16_t pos, actions, done;
+  ReplayView view;
+};
+
+static inline uint16_t replayActionEnd(const BattleLog& log, uint16_t head) {
+  uint16_t pos = head + 1;
+  while (pos < log.n && log.ev[pos].turn == log.ev[head].turn &&
+         (log.ev[pos].type == BE_HEAL || log.ev[pos].type == BE_STAGE)) ++pos;
+  return pos;
+}
+
+static inline uint16_t replayCountActions(const BattleLog& log) {
+  uint16_t actions = 0;
+  for (uint16_t pos = 0; pos < log.n; pos = replayActionEnd(log, pos)) ++actions;
+  return actions;
+}
+
+static inline void replayInit(Replay& r, const BattleLog& log, const bool present[6]) {
+  r = {};
+  r.log = &log;
+  r.actions = replayCountActions(log);
+  for (int slot = 0; slot < 6; ++slot) r.view.hp[slot] = present[slot] ? 255 : 0;
+  r.view.followSlot[0] = r.view.followSlot[1] = BATTLE_NO_SLOT;
+}
+
+static inline void replayApply(ReplayView& view, const BattleEvent& event) {
+  const int actor = event.actor & 15, target = event.actor >> 4;
+  const int side = actor / 3;
+  if (event.type >= BE_ATTACK && event.type <= BE_HEAL) {
+    if (target < 6) view.hp[target] = event.value;
+  } else if (event.type == BE_STAGE) {
+    const int stat = event.value / 8;
+    if (target < 6 && stat < 5) view.stage[target][stat] = event.value % 8 - 2;
+  } else if (event.type == BE_INTIMIDATE && actor < 6) {
+    const int first = (1 - side) * 3;
+    for (int slot = first; slot < first + 3; ++slot)
+      if (view.hp[slot] && view.stage[slot][0] > -2) --view.stage[slot][0];
+  } else if (event.type == BE_SUPPORT || event.type == BE_TIMER_END) {
+    const bool start = event.type == BE_SUPPORT;
+    if (event.value == EFF_TRICK_ROOM) view.trickRoom = start && !view.trickRoom;
+    if (actor >= 6) return;
+    switch (event.value) {
+      case EFF_BARRIER: view.reflectT[side] = start ? 3 : 0; break;
+      case EFF_TAILWIND: view.tailwindT[side] = start ? 4 : 0; break;
+      case EFF_REDIRECT: view.followSlot[side] = start ? actor : BATTLE_NO_SLOT; break;
+    }
+  }
+}
+
+static inline bool replayNext(Replay& r, uint16_t& head) {
+  if (r.pos >= r.log->n) return false;
+  head = r.pos;
+  const uint16_t end = replayActionEnd(*r.log, head);
+  while (r.pos < end) replayApply(r.view, r.log->ev[r.pos++]);
+  ++r.done;
+  return true;
+}
+
+static inline uint16_t replayActionMs(uint16_t actions) {
+  const unsigned ms = actions ? 12000u / actions : 600u;
+  return ms < 60 ? 60 : ms > 600 ? 600 : ms;
+}

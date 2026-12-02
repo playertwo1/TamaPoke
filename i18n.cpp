@@ -182,6 +182,29 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Won (%u turns)",  // S_BATTLE_WON_FMT
     "Lost (%u turns)",  // S_BATTLE_LOST_FMT
     "+%u pts",  // S_BATTLE_POINTS_FMT
+    "{1} \032 {2}",  // S_REPLAY_ATTACK
+    "{1} knocked out {2}!",  // S_REPLAY_KO
+    "{1} used {2}",  // S_REPLAY_USE
+    "{1} wore off",  // S_REPLAY_EXPIRED
+    "{1}: HP",  // S_REPLAY_HP
+    "{1}: stats",  // S_REPLAY_STATS
+    "Battle!",  // S_REPLAY_START
+    " Super effective",  // S_REPLAY_SUPER
+    " Not very effective",  // S_REPLAY_WEAK
+    " No effect",  // S_REPLAY_IMMUNE
+    "Tap: faster / Hold: skip",  // S_REPLAY_HINT
+    "Helping Hand",  // S_REPLAY_HELPING_HAND
+    "Coaching",  // S_REPLAY_COACHING
+    "Heal Pulse",  // S_REPLAY_HEAL_PULSE
+    "Life Dew",  // S_REPLAY_LIFE_DEW
+    "Follow Me",  // S_REPLAY_REDIRECT
+    "Reflect",  // S_REPLAY_BARRIER
+    "Tailwind",  // S_REPLAY_TAILWIND
+    "Trick Room",  // S_REPLAY_TRICK_ROOM
+    "Fake Out",  // S_REPLAY_FAKE_OUT
+    "Intimidate",  // S_REPLAY_INTIMIDATE
+    "Sturdy",  // S_REPLAY_STURDY
+    "Moxie",  // S_REPLAY_MOXIE
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -3193,6 +3216,29 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Vit\242ria (%u turnos)",  // S_BATTLE_WON_FMT
     "Derrota (%u turnos)",  // S_BATTLE_LOST_FMT
     "+%u pontos",  // S_BATTLE_POINTS_FMT
+    "{1} \032 {2}",  // S_REPLAY_ATTACK
+    "{1} derrubou {2}!",  // S_REPLAY_KO
+    "{1} usou {2}",  // S_REPLAY_USE
+    "{1} acabou",  // S_REPLAY_EXPIRED
+    "{1}: HP",  // S_REPLAY_HP
+    "{1}: stats",  // S_REPLAY_STATS
+    "Batalha!",  // S_REPLAY_START
+    " Super eficaz",  // S_REPLAY_SUPER
+    " Pouco eficaz",  // S_REPLAY_WEAK
+    " Sem efeito",  // S_REPLAY_IMMUNE
+    "Toque: r\240pido \372 segure: pular",  // S_REPLAY_HINT
+    "Refor\207o",  // S_REPLAY_HELPING_HAND
+    "Treinar",  // S_REPLAY_COACHING
+    "Pulso de Cura",  // S_REPLAY_HEAL_PULSE
+    "Orvalho",  // S_REPLAY_LIFE_DEW
+    "Isca",  // S_REPLAY_REDIRECT
+    "Refletor",  // S_REPLAY_BARRIER
+    "Vento a Favor",  // S_REPLAY_TAILWIND
+    "Sala Inversa",  // S_REPLAY_TRICK_ROOM
+    "Susto",  // S_REPLAY_FAKE_OUT
+    "Intimidar",  // S_REPLAY_INTIMIDATE
+    "Resistente",  // S_REPLAY_STURDY
+    "Embalo",  // S_REPLAY_MOXIE
   },
   // ---------------- JA ----------------
   {
