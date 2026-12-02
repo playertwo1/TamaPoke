@@ -255,7 +255,11 @@ void farmSwipe(int dir) {
     albumSwipe(dir);
     return;
   }
-  if (farmDetail >= 0) {  // en detalle: volver a la rejilla
+  if (farmDetail >= 0) {  // en detalle: de cuidarlo al estado, y de ahi a la rejilla
+    if (farmCare) {
+      farmCare = false;
+      return;
+    }
     farmDetail = -1;
     galleryPmd.unload();
     farmDirty = true;
@@ -327,6 +331,13 @@ void farmTap(int16_t x, int16_t y) {
     farmDirty = true;
     return;
   }
+  if (farmDetail >= 0 && !farmCare) {  // pantalla de estado (status_ui.ino)
+    if (statusFarmTap(x, y)) return;
+    farmDetail = -1;  // fuera de las filas y del boton: volver a la rejilla
+    galleryPmd.unload();
+    farmDirty = true;
+    return;
+  }
   if (farmDetail >= 0) {
     if (x >= FARM_BTN_X && x <= FARM_BTN_X + FARM_BTN_W && y >= FARM_BTN_Y && y <= FARM_BTN_Y + FARM_BTN_H) {
       farmSwapIn(farmDetail);
@@ -346,9 +357,7 @@ void farmTap(int16_t x, int16_t y) {
       sfxPlay(SFX_TAP);
       return;
     }
-    farmDetail = -1;  // fuera del boton: volver a la rejilla
-    galleryPmd.unload();
-    farmDirty = true;
+    farmCare = false;  // fuera del boton: volver a su pantalla de estado
     return;
   }
   if (y < FARM_Y0) { closeFarm(); return; }  // tocar la cabecera = salir
@@ -358,6 +367,7 @@ void farmTap(int16_t x, int16_t y) {
   int idx = farmPage * FARM_PER_PAGE + r * FARM_COLS + c;
   if (idx >= farmCount()) return;
   farmDetail = idx;
+  farmCare = false;
   const FarmEntry &e = farmAt(idx);
   farmRecOk = farmPeek(e.speciesId, farmRec);  // antes que el sprite: dice si sigue Mega
   bool mega = farmRecMega();
@@ -379,7 +389,11 @@ void renderFarm() {
     renderAlbum();
     return;
   }
-  if (farmDetail >= 0 && farmDetail < farmCount()) {  // detalle: animado, se repinta siempre
+  if (farmDetail >= 0 && farmDetail < farmCount() && !farmCare) {  // estado y habilidades
+    renderFarmStatus();
+    return;
+  }
+  if (farmDetail >= 0 && farmDetail < farmCount()) {  // cuidarlo: animado, se repinta siempre
     const FarmEntry &e = farmAt(farmDetail);
     const DexEntry &d = DEX_TBL[e.speciesId];
     uiBg(UI_BG_DAY);

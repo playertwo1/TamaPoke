@@ -1,0 +1,243 @@
+// Pantalla de estado y habilidades (docs/battle/STATUS.md): nivel, tipos, los 6 atributos de lucha,
+// genes, entrenamiento, vinculo, y el apoyo y la pasiva en uso, que se cambian tocando su fila.
+// Es la pagina 1 de la ficha del compañero y lo primero que sale al tocar uno de la granja.
+// La logica (opciones, validacion, cuentas) esta en skills.h y se prueba en el PC.
+// (pestaña de TamaPoke.ino: Arduino la une al final del principal)
+
+#define ST_ROW_W UI_TEXT_W
+#define ST_ROW_H 54
+#define ST_SUP_Y 214
+#define ST_PAS_Y 272
+#define ST_DISC_Y 336
+#define ST_DISC_W 230
+#define ST_DISC_H 30
+
+static bool statusDiscReady(const StatusView &v) { return v.editable && !v.disc && pet.bag[ITEM_ABILITY_DISC] > 0; }
+
+static void statusRow(int y, const char *label, uint8_t eff, uint8_t nOpt, bool editable) {
+  gfx->fillRoundRect(UI_M, y, ST_ROW_W, ST_ROW_H, 10, UI_WHITE);
+  gfx->drawRoundRect(UI_M, y, ST_ROW_W, ST_ROW_H, 10, UI_TRACK);
+  setSize(2);
+  gfx->setTextColor(UI_HINT);
+  setCur(UI_M + 12, y + 8);
+  printT(label);
+  const char *name = eff == EFF_NONE ? T(S_SK_NONE) : T((StrId)(S_REPLAY_HELPING_HAND + eff));
+  gfx->setTextColor(eff == EFF_NONE ? UI_HINT : UI_INK);
+  setCur(UI_M + 12 + textW(label, 2) + 14, y + 8);
+  printT(name);
+  if (eff != EFF_NONE) {
+    gfx->setTextColor(UI_INK);
+    setCur(UI_M + 12, y + 30);
+    printT(T((StrId)(S_SK_FX0 + eff)));
+  }
+  if (editable && nOpt > 1) {  // hay mas opciones: una flecha a la derecha
+    const int ax = UI_M + ST_ROW_W - 22, ay = y + 14;
+    gfx->fillTriangle(ax, ay, ax, ay + 18, ax + 11, ay + 9, UI_BAR_OK);
+  }
+}
+
+// a la derecha de x0: etiqueta (hint) y valor
+static void statusCell(int x0, int y, StrId label, unsigned value) {
+  char n[8];
+  snprintf(n, sizeof(n), "%u", value);
+  gfx->setTextColor(UI_HINT);
+  setCur(x0, y);
+  printT(T(label));
+  gfx->setTextColor(UI_INK);
+  setCur(x0 + 84, y);
+  printT(n);
+}
+
+static void renderStatusView(const StatusView &v) {
+  const uint16_t dex = v.a.dex;
+  char head[64];
+  snprintf(head, sizeof(head), T(S_NAME_FMT), v.shiny ? "*" : "", v.name, (unsigned)v.level);
+  gfx->setTextColor(DEX_TBL[dex].accent);
+  setSize(3);
+  const int hts = textW(head, 3) <= UI_TEXT_W ? 3 : 2;
+  setSize(hts);
+  setCur(centerX(head, hts), hts == 3 ? 16 : 22);
+  printT(head);
+
+  // tipos
+  setSize(2);
+  const uint8_t t1 = battleType1(dex), t2 = battleType2(dex);
+  const char *n1 = T((StrId)(S_TY_NORMAL + t1));
+  const char *n2 = t2 == BATTLE_TYPE_NONE ? "" : T((StrId)(S_TY_NORMAL + t2));
+  const int w2 = t2 == BATTLE_TYPE_NONE ? 0 : textW(n2, 2) + 16;
+  int x = CX - (textW(n1, 2) + w2) / 2;
+  gfx->setTextColor(TYPE_COL[t1]);
+  setCur(x, 54);
+  printT(n1);
+  if (t2 != BATTLE_TYPE_NONE) {
+    gfx->setTextColor(TYPE_COL[t2]);
+    setCur(x + textW(n1, 2) + 16, 54);
+    printT(n2);
+  }
+
+  // los 6 atributos de lucha (la misma cuenta que la luchas)
+  const SkillStats s = skillStats(v.a, v.level);
+  statusCell(40, 88, S_SK_HP, s.hp);
+  statusCell(250, 88, S_SK_ATK, s.atk);
+  statusCell(40, 114, S_SK_DEF, s.def);
+  statusCell(250, 114, S_SK_SPA, s.spa);
+  statusCell(40, 140, S_SK_SPD, s.spd);
+  statusCell(250, 140, S_SK_SPE, s.spe);
+
+  // genes, vinculo y entrenamiento
+  char l[64];
+  snprintf(l, sizeof(l), T(S_SK_GENES_FMT), v.a.geneAtk, v.a.geneDef, v.a.geneSpe);
+  char b[24];
+  snprintf(b, sizeof(b), "  %s %u", T(S_VIN), v.bond);
+  strncat(l, b, sizeof(l) - strlen(l) - 1);
+  gfx->setTextColor(UI_INK);
+  setCur(centerX(l, 2), 170);
+  printT(l);
+  snprintf(l, sizeof(l), T(S_TRAIN_FMT), v.a.trAtk, v.a.trDef, v.a.trSpe);
+  setCur(centerX(l, 2), 194);
+  printT(l);
+
+  // apoyo y pasiva en uso
+  uint8_t opt[SKILL_SUPPORT_N];
+  const uint8_t nSup = skillSupportOptions(dex, v.disc, opt);
+  statusRow(ST_SUP_Y, T(S_SK_SUPPORT), skillResolveSupport(dex, v.supportSel, v.disc), nSup, v.editable);
+  const uint8_t nPas = skillPassiveOptions(dex, v.disc, opt);
+  statusRow(ST_PAS_Y, T(S_SK_PASSIVE), skillResolvePassive(dex, v.passiveSel, v.disc), nPas, v.editable);
+
+  // disco: boton si hay uno en la mochila; si ya se uso, el aviso; si no, la ayuda
+  setSize(2);
+  if (statusDiscReady(v)) {
+    const int bx = CX - ST_DISC_W / 2;
+    gfx->fillRoundRect(bx, ST_DISC_Y, ST_DISC_W, ST_DISC_H, 10, UI_BAR_WARN);
+    gfx->drawRoundRect(bx, ST_DISC_Y, ST_DISC_W, ST_DISC_H, 10, UI_INK);
+    gfx->setTextColor(UI_INK);
+    setCur(centerX(T(S_SK_DISC_BTN), 2), ST_DISC_Y + 7);
+    printT(T(S_SK_DISC_BTN));
+  } else {
+    const char *m = v.disc ? T(S_SK_DISC_ON) : (v.editable ? T(S_SK_TAP) : "");
+    gfx->setTextColor(v.disc ? UI_BAR_OK : UI_HINT);
+    setCur(centerX(m, 2), ST_DISC_Y + 7);
+    printT(m);
+  }
+}
+
+// 1 = fila del apoyo, 2 = de la pasiva, 3 = boton del disco, 0 = otro sitio
+static int statusHit(const StatusView &v, int x, int y) {
+  if (!v.editable) return 0;
+  if (x >= UI_M && x < UI_M + ST_ROW_W) {
+    if (y >= ST_SUP_Y && y < ST_SUP_Y + ST_ROW_H) return 1;
+    if (y >= ST_PAS_Y && y < ST_PAS_Y + ST_ROW_H) return 2;
+  }
+  if (statusDiscReady(v) && abs(x - CX) <= ST_DISC_W / 2 && y >= ST_DISC_Y && y < ST_DISC_Y + ST_DISC_H) return 3;
+  return 0;
+}
+
+// ---------- el compañero: pagina 1 de la ficha ----------
+
+static StatusView statusOfPet() {
+  StatusView v = {};
+  static char nb[40];
+  v.a = athleteOf(pet.speciesId);
+  v.a.geneAtk = pet.geneAtk; v.a.geneDef = pet.geneDef; v.a.geneSpe = pet.geneSpe;
+  v.a.trAtk = pet.trAtk; v.a.trDef = pet.trDef; v.a.trSpe = pet.trSpe;
+  v.a.mega = pet.isMega();
+  v.level = pet.level();
+  v.bond = pet.bond;
+  v.supportSel = pet.supportSel;
+  v.passiveSel = pet.passiveSel;
+  v.disc = pet.skillDisc;
+  v.shiny = pet.shiny;
+  v.editable = true;
+  v.name = petName(nb, sizeof(nb));
+  return v;
+}
+
+void renderCardStats() { renderStatusView(statusOfPet()); }
+
+// toque en la pagina 1 de la ficha: true si era una fila o el boton (si no, la ficha se cierra)
+bool statusCardTap(int x, int y) {
+  const StatusView v = statusOfPet();
+  const int hit = statusHit(v, x, y);
+  if (!hit) return false;
+  if (hit == 3) {
+    pet.skillDisc = true;
+    pet.bag[ITEM_ABILITY_DISC]--;
+    toast(T(S_SK_DISC_USED));
+    sfxPlay(SFX_MEDAL);
+  } else {
+    if (hit == 1) pet.supportSel = skillNextSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
+    else pet.passiveSel = skillNextSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);
+    sfxPlay(SFX_TAP);
+  }
+  pet.markDirty();
+  return true;
+}
+
+// ---------- uno de la granja: lo primero que sale al tocarlo en la rejilla ----------
+
+#define ST_CARE_Y 392
+#define ST_CARE_W 200
+#define ST_CARE_H 48
+
+static StatusView statusOfFarm() {
+  const FarmEntry &e = farmAt(farmDetail);
+  StatusView v = {};
+  v.a = athleteOf(e.speciesId);
+  v.level = farmLevel(e, pet.lastSeenEpoch);
+  v.shiny = e.shiny;
+  v.name = e.nick[0] ? e.nick : dexName(e.speciesId);
+  v.editable = farmRecOk;
+  v.a.geneAtk = v.a.geneDef = v.a.geneSpe = 100;
+  if (farmRecOk) {
+    v.a.geneAtk = farmRec.geneAtk; v.a.geneDef = farmRec.geneDef; v.a.geneSpe = farmRec.geneSpe;
+    v.a.trAtk = farmRec.trAtk; v.a.trDef = farmRec.trDef; v.a.trSpe = farmRec.trSpe;
+    v.a.mega = farmRecMega();
+    v.bond = farmRec.bond;
+    v.supportSel = farmRec.supportSel;
+    v.passiveSel = farmRec.passiveSel;
+    v.disc = farmRec.skillDisc;
+  }
+  return v;
+}
+
+void renderFarmStatus() {
+  uiBg(UI_BG_DAY);
+  renderStatusView(statusOfFarm());
+  gfx->fillRoundRect(CX - ST_CARE_W / 2, ST_CARE_Y, ST_CARE_W, ST_CARE_H, 12, UI_BAR_OK);
+  gfx->setTextColor(UI_WHITE);
+  setSize(2);
+  setCur(centerX(T(S_SK_CARE), 2), ST_CARE_Y + 16);
+  printT(T(S_SK_CARE));
+  drawToast();
+  gfx->flush();
+}
+
+// toque en la pantalla de estado de la granja: true si lo uso (fila, disco o boton de cuidar)
+bool statusFarmTap(int x, int y) {
+  if (farmDetail < 0 || farmDetail >= farmCount()) return false;
+  if (abs(x - CX) <= ST_CARE_W / 2 && y >= ST_CARE_Y && y < ST_CARE_Y + ST_CARE_H) {
+    farmCare = true;  // el detalle de siempre: frutas, favorito y sacarlo
+    return true;
+  }
+  const StatusView v = statusOfFarm();
+  const int hit = statusHit(v, x, y);
+  if (!hit) return false;
+  PetRec r;
+  const int16_t dex = farmAt(farmDetail).speciesId;
+  if (!farmPeek(dex, r)) return true;
+  if (hit == 3) {
+    r.skillDisc = 1;  // primero la ficha y luego la mochila: si falla, no se gasta el disco
+    if (!farmPut(pet, r)) { toast(T(S_NEED_SD)); return true; }
+    pet.bag[ITEM_ABILITY_DISC]--;
+    toast(T(S_SK_DISC_USED));
+    sfxPlay(SFX_MEDAL);
+  } else {
+    if (hit == 1) r.supportSel = skillNextSel(dex, r.supportSel, r.skillDisc, false);
+    else r.passiveSel = skillNextSel(dex, r.passiveSel, r.skillDisc, true);
+    if (!farmPut(pet, r)) { toast(T(S_NEED_SD)); return true; }
+    sfxPlay(SFX_TAP);
+  }
+  farmRec = r;
+  pet.markDirty();
+  return true;
+}

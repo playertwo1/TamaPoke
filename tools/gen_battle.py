@@ -3,6 +3,7 @@
 import csv
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +95,31 @@ def priority_effects(links, id_column, names, priority):
     return {dex: priority[rank][0] for dex, rank in best.items()}
 
 
+def effect_sets(links, id_column, names, priority):
+    """{dex: {efecto, ...}}: todos los efectos de priority que aprende la especie (cualquier version o metodo)."""
+    effects = {name: effect for effect, group in priority for name in group}
+    ids = {row['id']: effects[row['identifier']] for row in names if row['identifier'] in effects}
+    sets = {}
+    for row in links:
+        effect = ids.get(row[id_column])
+        if effect is not None:
+            dex = int(row['pokemon_id'])
+            if 1 <= dex <= COUNT:
+                sets.setdefault(dex, set()).add(effect)
+    return sets
+
+
+def skill_mask(dex, support, passive, primary):
+    """Bits 0..9: suporte (efecto = bit). Bits 10..12: pasiva (efecto 9..11 = bit 10..12).
+    Incluye el suporte por defecto del tipo primario si la especie no aprende ninguno."""
+    learned = support.get(dex, set())
+    mask = sum(1 << effect for effect in learned)
+    mask |= sum(1 << (effect + 1) for effect in passive.get(dex, ()))
+    if not learned:
+        mask |= 1 << DEFAULT_SUPPORT[primary]
+    return mask
+
+
 def pack_species(dex, stats, types, support=EFF_NONE, passive=EFF_NONE):
     if not all(slot in stats for slot in range(1, 7)):
         raise ValueError(f'pokemon_stats.csv: faltan stats de la especie {dex}')
@@ -164,10 +190,37 @@ static inline uint8_t battleTypeEffectiveness(uint8_t attacker, uint8_t defender
   return TYPE_CHART[attacker][defender];
 }
 static inline uint8_t battleDefaultSupport(uint8_t type) { return TYPE_DEFAULT_SUPPORT[type]; }
+static inline uint16_t battleSupportMask(uint16_t dex) { return dex <= BATTLE_COUNT ? BATTLE_SKILL_MASK[dex] & 0x3FF : 0; }
+static inline uint8_t battlePassiveMask(uint16_t dex) { return dex <= BATTLE_COUNT ? (BATTLE_SKILL_MASK[dex] >> 10) & 7 : 0; }
+"""
+
+SKILL_HEADER = """#ifndef PROGMEM
+#define PROGMEM
+#endif
+// bits 0..9  : suporte (efecto de id 0..9) que la especie puede usar
+// bits 10..12: pasiva (efecto de id 9 + (bit-10))
+static const uint16_t BATTLE_SKILL_MASK[BATTLE_COUNT + 1] PROGMEM = {
 """
 
 
-def emit_text(entries, chart):
+def resumen(masks):
+    """Estadisticas de BATTLE_SKILL_MASK sobre las especies 1..COUNT (la 0 es un hueco)."""
+    soportes = [bin(mask & 0x3FF).count('1') for mask in masks[1:]]
+    pasivas = [bin(mask >> 10).count('1') for mask in masks[1:]]
+    hist = Counter(soportes)
+    pocas = sum(1 for s, p in zip(soportes, pasivas) if s == 1 and p <= 1)
+    return '\n'.join((
+        f'BATTLE_SKILL_MASK: {2 * len(masks)} bytes (2*{len(masks)})',
+        f'especies con exactamente 1 opcion de soporte: {soportes.count(1)}',
+        f'especies con 1 opcion de soporte y 0 o 1 pasiva (pocas opciones): {pocas}',
+        f'especies con 0 pasivas: {pasivas.count(0)}, 1 pasiva: {pasivas.count(1)}, '
+        f'2+ pasivas: {sum(1 for p in pasivas if p >= 2)}',
+        'opciones de soporte (n -> especies): ' + ', '.join(
+            f'{n} -> {hist.get(n, 0)}' for n in range(min(hist), max(hist) + 1)),
+    ))
+
+
+def emit_text(entries, chart, masks):
     def numbers(values):
         return ', '.join(map(str, values))
 
@@ -178,7 +231,9 @@ def emit_text(entries, chart):
                   'static const uint8_t TYPE_CHART[18][18] = {'))
     lines.extend(f'  {{ {numbers(row)} }},' for row in chart)
     lines.extend(('};', '', 'static const uint8_t TYPE_DEFAULT_SUPPORT[18] = {',
-                  f'  {numbers(DEFAULT_SUPPORT)}', '};', ACCESSORS))
+                  f'  {numbers(DEFAULT_SUPPORT)}', '};', '', SKILL_HEADER.rstrip()))
+    lines.extend(f'  {mask},  // {dex}' for dex, mask in enumerate(masks))
+    lines.extend(('};', ACCESSORS))
     return '\n'.join(lines)
 
 
@@ -191,12 +246,19 @@ def main():
                                tabla('moves', 'id', 'identifier'), SUPPORT)
     passive = priority_effects(tabla('pokemon_abilities', 'pokemon_id', 'ability_id'), 'ability_id',
                                tabla('abilities', 'id', 'identifier'), PASSIVE)
+    learned_support = effect_sets(tabla('pokemon_moves', 'pokemon_id', 'move_id'), 'move_id',
+                                  tabla('moves', 'id', 'identifier'), SUPPORT)
+    learned_passive = effect_sets(tabla('pokemon_abilities', 'pokemon_id', 'ability_id'), 'ability_id',
+                                  tabla('abilities', 'id', 'identifier'), PASSIVE)
     chart = build_chart(tabla('type_efficacy', 'damage_type_id', 'target_type_id', 'damage_factor'), ids)
     entries = [pack_species(0, dict.fromkeys(range(1, 7), 0), {1: TYPE_NONE})]
     entries.extend(pack_species(dex, stats.get(dex, {}), types.get(dex, {}),
                                 support.get(dex, EFF_NONE), passive.get(dex, EFF_NONE))
                    for dex in range(1, COUNT + 1))
-    (ROOT / 'battle_data.h').write_bytes(emit_text(entries, chart).encode('ascii'))
+    masks = [0] + [skill_mask(dex, learned_support, learned_passive, types[dex][1])
+                   for dex in range(1, COUNT + 1)]
+    (ROOT / 'battle_data.h').write_bytes(emit_text(entries, chart, masks).encode('ascii'))
+    print(resumen(masks), file=sys.stderr)
 
 
 if __name__ == '__main__':

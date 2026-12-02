@@ -950,6 +950,8 @@ void Pet::exportRec(PetRec &r) const {
   r.evoCount = evoCount;
   r.evoBoost = evoBoost;
   r.megaUntil = isMega() ? megaUntil : 0;
+  r.supportSel = supportSel; r.passiveSel = passiveSel;
+  r.skillDisc = skillDisc;
 }
 
 // vuelve como lo dejaste, pero crecido (despacio) y sano: ver farmAge
@@ -972,6 +974,9 @@ void Pet::importRec(const PetRec &r) {
   nature = (r.ver >= 2 && r.nature < NAT_COUNT) ? r.nature : NAT_EASY;
   evoCount = r.ver >= 4 ? r.evoCount : 0;
   evoBoost = r.ver >= 4 && r.evoBoost;
+  supportSel = r.ver >= 6 ? r.supportSel : 0;
+  passiveSel = r.ver >= 6 ? r.passiveSel : 0;
+  skillDisc = r.ver >= 6 && r.skillDisc;
   // lo que crecio en la granja (a 1/FARM_GROWTH_DIV) y, si estuvo al menos una
   // hora, vuelve sano: alli le cuidan
   uint32_t desde = r.ver >= 3 ? r.farmEpoch : 0;
@@ -1034,6 +1039,8 @@ void Pet::hatch() {
   nature = (uint8_t)random(NAT_COUNT);
   evoCount = 0;
   evoBoost = false;
+  supportSel = passiveSel = 0;  // individuo nuevo: sin habilidad elegida ni disco
+  skillDisc = false;
   shiny = eggShiny;
   // genes del individuo: 90-110% por stat (cada crianza es unica)
   geneAtk = 90 + random(21);
@@ -1635,6 +1642,9 @@ void Pet::save() {
   prefs.putUInt("hday", harvestDay);
   prefs.putUChar("evoc", evoCount);
   prefs.putBool("evob", evoBoost);
+  prefs.putUChar("sksup", supportSel);
+  prefs.putUChar("skpas", passiveSel);
+  prefs.putBool("skdsc", skillDisc);
   prefs.putUShort("raised", raisedCount);
   prefs.putUInt("stpt", stepsTotal);
   prefs.putUInt("chst", chessPtsTotal);
@@ -1729,6 +1739,9 @@ void Pet::load() {
   harvestDay = prefs.getUInt("hday", 0);
   evoCount = prefs.getUChar("evoc", 0);
   evoBoost = prefs.getBool("evob", false);
+  supportSel = prefs.getUChar("sksup", 0);
+  passiveSel = prefs.getUChar("skpas", 0);
+  skillDisc = prefs.getBool("skdsc", false);
   raisedCount = prefs.getUShort("raised", 0);
   stepsTotal = prefs.getUInt("stpt", stepsToday);
   chessPtsTotal = prefs.getUInt("chst", 0);

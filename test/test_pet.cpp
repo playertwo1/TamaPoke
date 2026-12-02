@@ -2655,7 +2655,7 @@ TEST(mega, la_megaevolucion_vuelve_con_el_mismo_individuo) {
   CHECK(p.takeMegaChange(on));
   PetRec gengar;
   p.exportRec(gengar);
-  CHECK_EQ(gengar.ver, (uint8_t)5);
+  CHECK_EQ(gengar.ver, (uint8_t)PET_REC_VER);
   CHECK_EQ(gengar.megaUntil, hasta);
 
   Pet otro;

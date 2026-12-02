@@ -507,46 +507,20 @@ void renderCardProfile() {
   snprintf(lin, sizeof(lin), "%s   %s", T((StrId)(S_NAT_EASY + (pet.nature < NAT_COUNT ? pet.nature : 0))), info);
   gfx->setTextColor(UI_INK);
   setSize(2);
-  setCur(centerX(lin, 2), 296);
+  setCur(centerX(lin, 2), 292);
   printT(lin);
+  char pasos[48];  // peso y pasos de hoy (antes en la pagina de combate)
+  snprintf(pasos, sizeof(pasos), "%s %u  ", T(S_STAT_WGT), pet.weight);
+  snprintf(pasos + strlen(pasos), sizeof(pasos) - strlen(pasos), T(S_STEPS_FMT), (unsigned long)pet.stepsToday);
+  setCur(centerX(pasos, 2), 314);
+  printT(pasos);
 
   gfx->setTextColor(UI_HINT);
   setCur(centerX(T(S_RENAME_HINT), 2), 332);
   printT(T(S_RENAME_HINT));
 }
 
-// pagina 1: combate (4 barras; se entrenan con las pociones de la tienda)
-// una capacidad: barra 0-100 y, debajo, lo que hace ahora mismo
-static void drawAbility(int y, const char *label, uint8_t val, uint16_t color, StrId fx, uint8_t pct) {
-  drawCardStat(y, label, val, 100, color);
-  char l[48];
-  snprintf(l, sizeof(l), T(fx), pct);
-  gfx->setTextColor(pct ? UI_INK : UI_HINT);
-  setSize(2);
-  setCur(statBarX(), y + 20);
-  printT(l);
-}
-
-void renderCardStats() {
-  gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(T(S_BATTLE), 3), 48);
-  printT(T(S_BATTLE));
-
-  // aguante (pocion de fuerza), vitalidad (pocion de velocidad), resistencia
-  // (cuidandolo bien): cada una con su efecto
-  drawAbility(100, T(S_STAT_ATK), pet.trAtk, UI_BAR_BAD, S_FX_STA_FMT, pet.staminaPct());
-  drawAbility(148, T(S_STAT_SPE), pet.trSpe, UI_BAR_WARN, S_FX_VIT_FMT, pet.vitalityPct());
-  drawAbility(196, T(S_STAT_DEF), pet.trDef, 0x4C98, S_FX_RES_FMT, pet.resistPct());
-  drawCardStat(248, T(S_STAT_WGT), pet.weight, 100, 0xB3C8);
-
-  char pasos[40];
-  snprintf(pasos, sizeof(pasos), T(S_STEPS_FMT), (unsigned long)pet.stepsToday);
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(pasos, 2), 300);
-  printT(pasos);
-}
+// pagina 1: estado y habilidades (status_ui.ino)
 
 // paginas 2 y 3: medallas con etiqueta descriptiva, MED_PER_PAGE en cada una
 #define MED_PER_PAGE 8

@@ -22,6 +22,7 @@
 #include "pin_config.h"
 #include "layout.h"  // tamaño de la pantalla cuadrada y dialogos compartidos
 #include "idle_battle.h"  // IdleState en los prototipos que genera Arduino (idle.ino)
+#include "skills.h"  // habilidades elegibles (STATUS.md): las usan petAthlete/farmAthlete y la pantalla de estado
 #include "species.h"
 #include "dex.h"
 #include "pet.h"
@@ -293,6 +294,7 @@ static const StrId EV_NAME[EV_COUNT] = { S_EV_SPRINT, S_EV_HURDLES, S_EV_SWIM, S
 bool farmDirty = false;
 int farmPage = 0;
 int farmDetail = -1;  // indice en la granja en vista detalle, -1 = rejilla
+bool farmCare = false;  // en detalle: false = pantalla de estado y habilidades (status_ui.ino), true = cuidarlo (frutas, favorito, sacarlo)
 bool albumOpen = false;  // album de recuerdos (dentro de la granja)
 int albumPage = 0;
 

@@ -375,6 +375,10 @@ static Athlete farmAthlete(int idx, uint8_t *bond) {
     a.trDef = r.trDef;
     a.trSpe = r.trSpe;
     a.mega = recIsMega(r, pet.lastSeenEpoch);
+    if (r.ver >= 6) {  // habilidades elegidas (STATUS.md C6)
+      a.supportSel = skillAthleteSel(r.speciesId, r.supportSel, r.skillDisc, false);
+      a.passiveSel = skillAthleteSel(r.speciesId, r.passiveSel, r.skillDisc, true);
+    }
   }
   return a;
 }

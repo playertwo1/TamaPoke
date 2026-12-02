@@ -17,15 +17,14 @@ static void setBit(Pet &p, int16_t dex, bool on) {
   b = on ? (b | m) : (b & ~m);
 }
 
-// De v1 a v5, el largo identifica la version. Lo que falta queda en 0.
+// De v1 a v6, el largo identifica la version. Lo que falta queda en 0.
 static bool readRec(const char *path, PetRec &r) {
   File f = SD_MMC.open(path, FILE_READ);
   if (!f) return false;
   memset(&r, 0, sizeof(r));
   size_t n = f.size();
-  uint8_t ver = n == sizeof(PetRec) ? PET_REC_VER : n == PET_REC_V4_SIZE ? 4 : n == PET_REC_V3_SIZE ? 3
-              : n == PET_REC_V2_SIZE ? 2 : n == PET_REC_V1_SIZE ? 1 : 0;
-  bool ok = ver && f.read((uint8_t *)&r, n) == n && r.ver == ver && r.speciesId >= 1 && r.speciesId <= PET_DEX_MAX;
+  static uint8_t buf[sizeof(PetRec)];  // los ficheros mayores que una ficha no son de ninguna version
+  bool ok = n <= sizeof(buf) && f.read(buf, n) == (int)n && petRecFromBytes(buf, n, r);
   f.close();
   return ok;
 }
@@ -56,7 +55,10 @@ static bool writeRec(const char *path, const PetRec &r) {
   farmRecoverTmp();  // antes de reutilizar /farm.tmp: podria ser la unica copia de alguien
   File f = SD_MMC.open(FARM_TMP, FILE_WRITE);
   if (!f) return false;
-  bool ok = f.write((const uint8_t *)&r, sizeof(r)) == sizeof(r);
+  // siempre con la version actual: una ficha leida como v5 (64 B) y reescrita (fruta, habilidad)
+  // saldria con 68 B y ver 5, y readRec la rechazaria
+  const PetRec cur = petRecForWrite(r);
+  bool ok = f.write((const uint8_t *)&cur, sizeof(cur)) == sizeof(cur);
   f.close();
   if (!ok) {
     SD_MMC.remove(FARM_TMP);
@@ -126,9 +128,8 @@ bool farmLoad(Pet &p) {
     f.close();
     PetRec r;
     if (!readRec(path, r)) continue;
-    if (r.ver < PET_REC_VER) {  // ficha vieja: se pasa a la version actual
+    if (r.ver < 5) {  // ficha vieja: se pasa a la actual. Las v5 se dejan: suben a v6 al guardarlas (writeRec)
       if (r.ver < 3) r.farmEpoch = p.savedEpoch();  // de antes de crecer en la granja: crece desde ahora
-      r.ver = PET_REC_VER;
       writeRec(path, r);
     }
     indexPut(entryOf(r));

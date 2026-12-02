@@ -141,6 +141,7 @@ static const ExpectedFmt EXPECTED[] = {
   { S_ROUTE_ROW_FMT, "%s,%u" },
   { S_CUP_TITLE_FMT, "%s" },
   { S_CUP_FIGHT_FMT, "%u" },
+  { S_SK_GENES_FMT, "%u,%u,%u" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 

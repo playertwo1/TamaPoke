@@ -63,6 +63,27 @@ static inline void battleSetBoost(BattleState& s, int slot, bool on) {
   battleSlot(s, slot).supportPct = on ? 110 : 100;
 }
 
+// Efecto de apoyo de la especie: el suyo o, si no tiene, el del tipo principal.
+static inline uint8_t battleSupportOf(uint16_t dex) {
+  if (dex < 1 || dex > BATTLE_COUNT) return EFF_NONE;
+  const uint8_t s = battleSupport(dex);
+  return s == EFF_NONE ? battleDefaultSupport(battleType1(dex)) : s;
+}
+
+// Vida maxima (valor devuelto) y Atq, Def, AtqEsp, DefEsp, Vel de un atleta al nivel lv (1..100):
+// la cuenta de SPEC.md, la misma de la luchas y de la pantalla de estado. dex valido.
+static inline uint16_t battleStatsOf(const Athlete& a, int lv, uint16_t st[5]) {
+  lv = battleClamp(lv, 1, 100);
+  const int genes[] = {a.geneAtk, a.geneDef, a.geneAtk, a.geneDef, a.geneSpe};
+  const int training[] = {a.trAtk, a.trDef, a.trAtk, a.trDef, a.trSpe};
+  for (int stat = 0; stat < 5; ++stat) {
+    int base = 2 * battleBase(a.dex, BATTLE_ATK + stat) * battleClamp(genes[stat], 90, 110) / 100;
+    int trained = (base * lv / 100 + 5) * (200 + battleClamp(training[stat], 0, 100)) / 200;
+    st[stat] = a.mega ? trained * 115 / 100 : trained;
+  }
+  return (2 * battleBase(a.dex, BATTLE_HP) * battleClamp(a.geneDef, 90, 110) / 100) * lv / 100 + lv + 10;
+}
+
 // startHp (opcional, 3 valores): HP inicial del lado 0, para la Copa (el dano pasa de una lucha a la
 // siguiente). hp 0 = ya cayo: no actua ni aplica Intimidate. nullptr = todos con la vida llena.
 static inline void battleInit(BattleState& s, const Athlete team[2][3],
@@ -79,20 +100,14 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.lv = battleClamp(lv[side][i], 1, 100);
       m.support = m.passive = EFF_NONE;
       if (a.dex < 1 || a.dex > BATTLE_COUNT) continue;
-      const int genes[] = {a.geneAtk, a.geneDef, a.geneAtk, a.geneDef, a.geneSpe};
-      const int training[] = {a.trAtk, a.trDef, a.trAtk, a.trDef, a.trSpe};
-      m.hp = m.maxHp = (2 * battleBase(a.dex, BATTLE_HP) * battleClamp(a.geneDef, 90, 110) / 100)
-                       * m.lv / 100 + m.lv + 10;
-      for (int stat = 0; stat < 5; ++stat) {
-        int base = 2 * battleBase(a.dex, BATTLE_ATK + stat) * battleClamp(genes[stat], 90, 110) / 100;
-        int trained = (base * m.lv / 100 + 5) * (200 + battleClamp(training[stat], 0, 100)) / 200;
-        m.st[stat] = a.mega ? trained * 115 / 100 : trained;
-      }
+      m.hp = m.maxHp = battleStatsOf(a, m.lv, m.st);
       m.type1 = battleType1(a.dex);
       m.type2 = battleType2(a.dex);
-      m.support = battleSupport(a.dex);
-      if (m.support == EFF_NONE) m.support = battleDefaultSupport(m.type1);
+      m.support = battleSupportOf(a.dex);
       m.passive = battlePassive(a.dex);
+      // escolha del jugador (ya validada por quien monto el Athlete): suporte 0..9, pasiva 9..11
+      if (a.supportSel >= 1 && a.supportSel <= EFF_INTIMIDATE + 1) m.support = a.supportSel - 1;
+      if (a.passiveSel >= EFF_INTIMIDATE + 1 && a.passiveSel <= EFF_MOXIE + 1) m.passive = a.passiveSel - 1;
       if (side == 0 && startHp && startHp[i] < m.maxHp) m.hp = startHp[i];
     }
   }
