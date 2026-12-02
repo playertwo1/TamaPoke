@@ -1,11 +1,12 @@
 #pragma once
 
-// Pines oficiales de la Waveshare ESP32-S3-Touch-AMOLED-1.75
-// Fuente: github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75 (libraries/Mylibrary/pin_config.h)
+// Pines oficiales de la Waveshare ESP32-S3-Touch-AMOLED-2.16 (pantalla cuadrada)
+// Fuente: github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.16 (examples/arduino/libraries/Mylibrary/pin_config.h)
+// Los mismos pines que la AMOLED-1.75 redonda; cambian la resolucion y el tactil (CST9220).
 
 #define XPOWERS_CHIP_AXP2101
 
-// Pantalla AMOLED 466x466, driver CO5300 por QSPI
+// Pantalla AMOLED 480x480 cuadrada, driver CO5300 por QSPI
 #define LCD_SDIO0 4
 #define LCD_SDIO1 5
 #define LCD_SDIO2 6
@@ -13,10 +14,10 @@
 #define LCD_SCLK 38
 #define LCD_CS 12
 #define LCD_RESET 39
-#define LCD_WIDTH 466
-#define LCD_HEIGHT 466
+#define LCD_WIDTH 480
+#define LCD_HEIGHT 480
 
-// Táctil capacitivo CST9217 por I2C
+// Táctil capacitivo CST9220 por I2C (misma familia CST92xx)
 #define IIC_SDA 15
 #define IIC_SCL 14
 #define TP_INT 11
