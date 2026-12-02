@@ -662,5 +662,41 @@ class TestBuffersDeTexto(unittest.TestCase):
                             f'{fichero}:{n}: {var}[{tam}] con {sid} en {lang} necesita {peor} bytes')
         self.assertGreater(revisadas, 10, 'el patron de snprintf ya no encuentra las llamadas')
 
+
+class TestBootMode(unittest.TestCase):
+    """tools/boot_mode.py: escolhe o modo de boot (ota_0/1/2) escrevendo a otadata."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('boot_mode', os.path.join(ROOT, 'tools', 'boot_mode.py'))
+        cls.bm = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.bm)
+
+    def entrada(self, seq):  # entrada real: seq, 20 bytes 0xff, estado 0xffffffff, crc
+        import struct
+        e = struct.pack('<I', seq) + b'\xff' * 20 + b'\xff' * 4 + struct.pack('<I', self.bm.crc_entrada(seq))
+        return e + b'\xff' * (0x1000 - len(e))
+
+    def test_crc_bate_com_a_otadata_real_da_placa(self):  # valores lidos da placa em 2026-12-02
+        self.assertEqual(self.bm.crc_entrada(11), 0x28fe78fe)
+        self.assertEqual(self.bm.crc_entrada(12), 0xb5294047)
+
+    def test_slot_ativo_e_nova_otadata(self):
+        ota = self.entrada(11) + self.entrada(12)
+        self.assertEqual(self.bm.slot_ativo(ota, 2), 1)  # tabela antiga, 2 slots
+        self.assertEqual(self.bm.slot_ativo(ota, 3), 2)  # mesma otadata com 3 slots
+        for k in range(3):
+            novo, setor = self.bm.nova_otadata(ota, k)
+            self.assertEqual(self.bm.slot_ativo(novo), k)
+            self.assertEqual(setor, 0)  # grava no setor da seq menor
+            self.assertEqual(novo[0x1000:], ota[0x1000:])  # o outro setor nao muda
+
+    def test_otadata_vazia_ou_corrompida_nao_escolhe_slot(self):
+        self.assertIsNone(self.bm.slot_ativo(b'\xff' * 0x2000))
+        ruim = bytearray(self.entrada(5) + self.entrada(6))
+        ruim[28] ^= 1  # crc da 1a entrada errado: ela e ignorada e vale so a seq 6
+        self.assertFalse(self.bm.ler_entradas(bytes(ruim))[0][1])
+        self.assertEqual(self.bm.slot_ativo(bytes(ruim)), (6 - 1) % 3)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

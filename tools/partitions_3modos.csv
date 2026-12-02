@@ -1,0 +1,11 @@
+# Tabela de particoes da placa com 3 modos de boot (16 MB de flash).
+# ota_0 e ota_1 ficam nos mesmos enderecos da tabela padrao app3M_fat9M_16MB (modo trabalho e modo programacao);
+# ota_2 e o modo Pokemon (TamaPoke). A FFAT encolhe de 9,9 MB para 6,9 MB. Ver docs/placa/MODOS-DE-BOOT.md.
+# Name,     Type, SubType,  Offset,   Size,     Flags
+nvs,        data, nvs,      0x9000,   0x5000,
+otadata,    data, ota,      0xe000,   0x2000,
+app0,       app,  ota_0,    0x10000,  0x300000,
+app1,       app,  ota_1,    0x310000, 0x300000,
+app2,       app,  ota_2,    0x610000, 0x300000,
+ffat,       data, fat,      0x910000, 0x6e0000,
+coredump,   data, coredump, 0xff0000, 0x10000,
