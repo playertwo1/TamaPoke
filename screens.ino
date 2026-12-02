@@ -52,13 +52,55 @@ void openClock() { clockOpen = true; }
 #define SET_BTN_Y1 (SET_BTN_Y0 + SET_BTN_H + 10)
 #define STATS_BTN_Y (SET_BTN_Y1 + SET_BTN_H + 10)
 #define STATS_BTN_H 48
-// la fila de abajo son dos botones de texto (72 y 276) con el brillo en medio,
-// mas estrecho porque solo lleva su icono
+// la fila de abajo son dos botones de texto (Stats e Bento) con el brillo a la derecha
 #define STATS_BTN_W ((UI_TEXT_W - BRI_BTN_W - 24) / 2)
 #define STATS_BTN_X0 UI_M
+#define BOOT_BTN_X (STATS_BTN_X0 + STATS_BTN_W + 12)
+#define BOOT_BTN_W STATS_BTN_W
 #define STATS_BTN_X1 (SCR_W - UI_M - STATS_BTN_W)
 #define BRI_BTN_X (SCR_W - UI_M - BRI_BTN_W)
 #define BRI_BTN_W 70
+
+static bool bootSlotValido(uint8_t slot) {
+#ifdef ARDUINO_ARCH_ESP32
+  esp_partition_subtype_t sub = (esp_partition_subtype_t)(ESP_PARTITION_SUBTYPE_APP_OTA_0 + slot);
+  const esp_partition_t *p = esp_partition_find_first(ESP_PARTITION_TYPE_APP, sub, nullptr);
+  if (!p) return false;
+  esp_partition_pos_t pos = { p->address, p->size };
+  esp_image_metadata_t meta = {};
+  return esp_image_verify(ESP_IMAGE_VERIFY, &pos, &meta) == ESP_OK;
+#else
+  (void)slot;
+  return true;
+#endif
+}
+
+static void trocarParaBento(uint8_t slot) {
+#ifdef ARDUINO_ARCH_ESP32
+  esp_partition_subtype_t sub = (esp_partition_subtype_t)(ESP_PARTITION_SUBTYPE_APP_OTA_0 + slot);
+  const esp_partition_t *p = esp_partition_find_first(ESP_PARTITION_TYPE_APP, sub, nullptr);
+  if (!p || !bootSlotValido(slot)) {
+    toast("Slot invalido");
+    return;
+  }
+  uiBg(UI_BG_DAY);
+  gfx->setTextColor(UI_INK);
+  setSize(2);
+  setCur(centerX("Reiniciando...", 2), CY - 8);
+  printT("Reiniciando...");
+  gfx->flush();
+  pet.flushSave();
+  netRadioTake();
+  if (esp_ota_set_boot_partition(p) == ESP_OK) {
+    delay(200);
+    ESP.restart();
+  }
+  netRadioGive();
+  toast("Erro OTA");
+#else
+  (void)slot;
+#endif
+}
 // unidad de la temperatura: una pildora pequeña entre el reloj y los botones
 #define TEMP_PILL_X (CX - TEMP_PILL_W - 6)  // dos pildoras bajo la hora: grados (C/F) y reloj (24 h / 12 h)
 #define H12_PILL_X (CX + 6)
@@ -181,13 +223,14 @@ void renderClock() {
   setButton(SET_BTN_X0, SET_BTN_Y1, lp, false, false, ts);
   setButton(SET_BTN_X1, SET_BTN_Y1, T(S_BACKUP), false, !sdReady, ts, hayCopia ? fecha : nullptr);
 
-  // debajo: estadisticas y brillo
-  const int16_t bx[1] = { STATS_BTN_X0 };
-  for (int i = 0; i < 1; i++) {
+  // debajo: estadisticas, troca para Bento e brillo
+  const int16_t bx[2] = { STATS_BTN_X0, BOOT_BTN_X };
+  const char *bt[2] = { T(S_STATS), "Bento" };
+  for (int i = 0; i < 2; i++) {
     gfx->fillRoundRect(bx[i], STATS_BTN_Y, STATS_BTN_W, STATS_BTN_H, 14, UI_WHITE);
     gfx->drawRoundRect(bx[i], STATS_BTN_Y, STATS_BTN_W, STATS_BTN_H, 14, UI_INK);
     gfx->setTextColor(UI_INK);
-    const char *l = T(bl[i]);
+    const char *l = bt[i];
     setSize(ts);
     setCur(bx[i] + (STATS_BTN_W - textW(l, ts)) / 2, STATS_BTN_Y + (STATS_BTN_H - 7 * ts) / 2);
     printT(l);
@@ -239,6 +282,24 @@ void renderClock() {
       gfx->fillRoundRect(BK_NO_X, BK_BTN_Y, BK_YN_W, BK_BTN_H, 12, UI_BAR_BAD);
       setCur(BK_NO_X + (BK_YN_W - textW(T(S_NO), 2)) / 2, ty - 1);
       printT(T(S_NO));
+    }
+  }
+  if (bootAsk) {
+    gfx->fillRoundRect(CHOICE_BOX_X, 148, CHOICE_BOX_W, 194, 16, UI_WHITE);
+    gfx->drawRoundRect(CHOICE_BOX_X, 148, CHOICE_BOX_W, 194, 16, UI_INK);
+    gfx->setTextColor(UI_INK);
+    setSize(2);
+    setCur(centerX("Trocar sistema", 2), 168);
+    printT("Trocar sistema");
+    const char *lbl[2] = { "Trabalho", "Programacao" };
+    const int16_t by[2] = { CHOICE_Y1, CHOICE_Y2 };
+    for (int i = 0; i < 2; i++) {
+      bool ok = bootSlotValido((uint8_t)i);
+      gfx->fillRoundRect(CHOICE_X, by[i], CHOICE_W, CHOICE_H, 12, ok ? UI_WHITE : UI_TRACK);
+      gfx->drawRoundRect(CHOICE_X, by[i], CHOICE_W, CHOICE_H, 12, UI_INK);
+      gfx->setTextColor(ok ? UI_INK : UI_HINT);
+      setCur(CHOICE_X + (CHOICE_W - textW(lbl[i], 2)) / 2, by[i] + (CHOICE_H - 14) / 2);
+      printT(lbl[i]);
     }
   }
   gfx->flush();
@@ -301,6 +362,12 @@ void renderStats() {
 }
 
 void clockTap(int16_t x, int16_t y) {
+  if (bootAsk) {  // toque fora dos botoes fecha o dialogo
+    bootAsk = BOOT_NONE;
+    if (CHOICE_IN(x, y, CHOICE_Y1)) trocarParaBento(0);
+    else if (CHOICE_IN(x, y, CHOICE_Y2)) trocarParaBento(1);
+    return;
+  }
   if (backupAsk) {  // cualquier toque fuera de los botones lo cierra
     uint8_t ask = backupAsk;
     backupAsk = BK_NONE;
@@ -363,6 +430,9 @@ void clockTap(int16_t x, int16_t y) {
   if (y >= STATS_BTN_Y && y < STATS_BTN_Y + STATS_BTN_H) {  // esta fila tiene sus propias columnas
     if (x >= STATS_BTN_X0 && x < STATS_BTN_X0 + STATS_BTN_W) {
       statsOpen = true;
+    } else if (x >= BOOT_BTN_X && x < BOOT_BTN_X + BOOT_BTN_W) {
+      bootAsk = BOOT_MENU;
+      sfxPlay(SFX_TAP);
     } else if (x >= BRI_BTN_X && x < BRI_BTN_X + BRI_BTN_W) {  // cicla el brillo: alto, medio, bajo
       userDim = (userDim + 1) % BRIGHT_LEVELS;
       Preferences p;

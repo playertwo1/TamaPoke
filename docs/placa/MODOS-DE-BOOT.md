@@ -34,11 +34,8 @@ Nunca use `upload` nem o `.merged.bin` com esta placa: eles regravam 0x0 a 0xFFF
 
 ## Verificado em 2026-12-02
 
-- Os 3 modos ligam depois da nova tabela (log serial passa do bootloader nos três; no Pokémon aparece `TamaPoke fw v2026.11.30`).
+- Os 3 modos ligam e alternam na placa com dados preservados (`ota_0` `Trabalho`: `2.352.704` B, `tasks_tot=24`, `mem_cnt=12`; `ota_1` `Programação`: `2.346.656` B; `ota_2` `TamaPoke`: `2.192.016` B, `nvs=319/630`, SD `58983 MB`, `/mons/p007.bin` carregado).
+- Troca na interface da placa:
+  - No Bento (`Trabalho` / `Programação` -> `Configurações`): botões individuais para os outros 2 modos (`troca_consultar_alvo` / `troca_executar_alvo`, validando imagem com `esp_image_verify` e travas de segurança).
+  - No `TamaPoke` (`Ajustes` -> botão `Bento`): modal `"Trocar sistema"` com **Trabalho** (`ota_0`) e **Programacao** (`ota_1`), validando `esp_image_verify`, salvando NVS (`pet.flushSave()`), parando rádio (`netRadioTake()`) e reiniciando (`esp_ota_set_boot_partition` + `ESP.restart()`).
 - Backup de antes da mudança (tabela, NVS, `otadata`, `ota_0`, `ota_1`, FFAT) em `C:\Users\notefael\backup-placa-2026-12-02\`.
-
-## Não verificado
-
-- O botão de troca de modo dos apps de trabalho e programação foi escrito fora deste repositório: não se sabe se chega ao `ota_2`.
-- A FFAT foi apagada e reformatada pelo app; os 4 JSONs antigos (`tasks`, `alarms`, `cache`) estão só no backup.
-- O TamaPoke ainda não tem botão para voltar aos outros modos: a volta é por `boot_mode.py`.

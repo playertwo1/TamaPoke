@@ -18,6 +18,11 @@
 #include "zhfont.h"   // fuente china recortada (tools/make_zh_font.py)
 #include <esp_sleep.h>
 #include <nvs.h>  // nvs_get_stats (HEALTH)
+#ifdef ARDUINO_ARCH_ESP32
+#include <esp_ota_ops.h>
+#include <esp_partition.h>
+#include <esp_image_format.h>
+#endif
 #include <driver/gpio.h>
 #include "pin_config.h"
 #include "layout.h"  // tamaño de la pantalla cuadrada y dialogos compartidos
@@ -249,6 +254,9 @@ uint32_t nextVisit = 0;
 // ajustes, el boton de la copia: elegir (guardar ya / restaurar) y despues confirmar
 enum : uint8_t { BK_NONE = 0, BK_MENU, BK_ASK_RESTORE, BK_ASK_SAVE };
 uint8_t backupAsk = BK_NONE;
+// ajustes, trocar modo de boot para Bento (ota_0 Trabalho / ota_1 Programacao)
+enum : uint8_t { BOOT_NONE = 0, BOOT_MENU };
+uint8_t bootAsk = BOOT_NONE;
 // sus dos botones: anchos al elegir, SI / NO al confirmar
 #define BK_BTN_Y 252
 #define BK_BTN_H 52
