@@ -2031,25 +2031,6 @@ TEST(medals, racha_de_30_dias) {
   CHECK(p.hasMedal(MED_STREAK7));
 }
 
-TEST(medals, el_ajedrez_da_medallas_al_compañero_presente) {
-  Pet p;
-  makePet(p, 4);
-  p.chessMedals(0, false);  // solo derrotas o tablas: nada
-  CHECK(!p.hasMedal(MED_CHESS));
-  CHECK(!p.hasMedal(MED_RECORD));
-  p.chessMedals(2, false);
-  CHECK(p.hasMedal(MED_CHESS));
-  CHECK(!p.hasMedal(MED_RECORD));
-  p.chessMedals(0, true);
-  CHECK(p.hasMedal(MED_RECORD));
-
-  mockNvsReset();
-  Pet e;
-  e.begin();  // huevo: no hay compañero que la reciba
-  e.chessMedals(3, true);
-  CHECK_EQ(e.medals, (uint16_t)0);
-}
-
 TEST(medals, la_ficha_enseña_15_medallas_sin_el_bit_retirado) {
   uint16_t all = 0;
   for (int i = 0; i < MED_COUNT; i++) {
@@ -2985,21 +2966,63 @@ TEST(fun, los_fragmentos_se_juntan_en_piedras) {
   CHECK(!p.buy(ITEM_FRUIT_GOLD));  // lo del ocio no se vende
 }
 
-TEST(fun, la_suerte_del_ajedrez_es_de_hoy) {
+TEST(fun, la_suerte_es_del_dia_y_no_cambia_al_reiniciar) {
+  Pet p;
+  makePet(p, 4);
+  p.luckSeed = 12345;
+  p.lastSeenEpoch = SAB * 86400 + 43200;
+  uint8_t hoy = p.luck();
+  p.lastSeenEpoch = SAB * 86400 + 1;      // mismo dia, otra hora: igual
+  CHECK_EQ((int)p.luck(), (int)hoy);
+  p.lastSeenEpoch = SAB * 86400 + 86399;
+  CHECK_EQ((int)p.luck(), (int)hoy);
+  p.rename("X");  // guarda
+  Pet b;
+  b.begin();      // "reinicio": la misma semilla, el mismo dia, la misma suerte
+  b.lastSeenEpoch = SAB * 86400 + 50000;
+  CHECK_EQ((int)b.luckSeed, 12345);
+  CHECK_EQ((int)b.luck(), (int)hoy);
+}
+
+TEST(fun, un_save_de_antes_sortea_la_semilla_una_vez_e_ignora_las_claves_del_ajedrez) {
+  Pet p;
+  makePet(p, 4);
+  p.rename("X");
+  Preferences pr;  // como un save de antes de la etapa 3: sin lseed y con las claves del ajedrez
+  pr.begin("tamapoke", false);
+  pr.remove("lseed");
+  pr.putUShort("chday", (uint16_t)SAB);
+  pr.putUShort("chwin", (uint16_t)SAB);
+  pr.putUInt("chseen", 7);
+  pr.putUInt("chst", 999);
+  pr.end();
+  Pet b;
+  b.begin();
+  CHECK(b.luckSeed != 0);
+  uint32_t semilla = b.luckSeed;
+  b.rename("Y");
+  Pet c;
+  c.begin();
+  CHECK_EQ(c.luckSeed, semilla);  // ya queda
+  CHECK_EQ((int)c.mealKind, 0);
+  CHECK_EQ((int)c.lzDay[0], 0);
+}
+
+TEST(fun, las_claves_del_lazer_nuevo_se_guardan) {
   Pet p;
   makePet(p, 4);
   p.lastSeenEpoch = SAB * 86400 + 43200;
-  CHECK_EQ((int)p.chessLuck(), (int)LUCK_NONE);
-  p.chessMedals(0, false);  // sincroniza sin partidas nuevas: nada
-  CHECK_EQ((int)p.chessLuck(), (int)LUCK_NONE);
-  p.chessPtsTotal += 1;     // una partida
-  p.chessMedals(0, false);
-  CHECK_EQ((int)p.chessLuck(), (int)LUCK_PLAYED);
-  p.chessPtsTotal += 11;
-  p.chessMedals(1, false);  // y una ganada
-  CHECK_EQ((int)p.chessLuck(), (int)LUCK_WON);
-  p.lastSeenEpoch += 86400;  // mañana ya no
-  CHECK_EQ((int)p.chessLuck(), (int)LUCK_NONE);
+  p.lzDay[2] = 7;
+  p.lzSaf[1] = 1234567;
+  p.mealKind = 3;
+  p.mealPct = 10;
+  p.rename("X");
+  Pet b;
+  b.begin();
+  CHECK_EQ((int)b.lzDay[2], 7);
+  CHECK_EQ(b.lzSaf[1], 1234567u);
+  CHECK_EQ((int)b.mealKind, 3);
+  CHECK_EQ((int)b.mealPct, 10);
 }
 
 TEST(fun, huevos_de_agua_y_fosil) {
@@ -3045,8 +3068,6 @@ TEST(fun, se_guarda_el_ocio) {
   p.plotWet = 2;
   p.questEnd = p.lastSeenEpoch + 3600;
   p.questDex = p.speciesId;
-  p.chessPtsTotal += 3;
-  p.chessMedals(1, false);
   p.give(ITEM_PEARL, 2);
   p.rename("X");  // guarda
   Pet b;
@@ -3055,7 +3076,6 @@ TEST(fun, se_guarda_el_ocio) {
   CHECK_EQ(b.plotAt[1], p.plotAt[1]);
   CHECK_EQ((int)b.plotWet, 2);
   CHECK(b.questAway());
-  CHECK_EQ((int)b.chessLuck(), (int)LUCK_WON);
   CHECK_EQ(b.bag[ITEM_PEARL], (uint16_t)2);
   b.lastSeenEpoch = p.questEnd;  // ya volvio
   CHECK(!b.questAway());
@@ -3081,9 +3101,6 @@ TEST(points, el_libro_apunta_de_donde_vienen_y_en_que_se_gastan) {
   CHECK_EQ((int)p.ptNow.dayIn[5], 19);
   CHECK_EQ((int)p.ptNow.dayOut[5], 7);
   CHECK_EQ((int)p.ptNow.dayIn[4], 0);
-  p.chessPtsTotal += 11;
-  p.chessMedals(2, false);
-  CHECK_EQ((int)p.ptNow.wins, 2);
 }
 
 TEST(points, hockey_un_punto_cada_5_minutos_y_tope_diario) {
@@ -3229,13 +3246,12 @@ TEST(points, sin_reloj_no_vacia_el_libro) {
   CHECK_MSG(p.ptLast.week != 65535, "ni se apunta una semana anterior imposible");
 }
 
-TEST(points, sin_reloj_no_hay_suerte_de_ajedrez) {
+TEST(points, sin_reloj_no_hay_suerte) {
   Pet p;
-  makePet(p, 4);  // nunca jugo: chessDay y chessWinDay son 0, como "hoy" sin reloj
+  makePet(p, 4);
+  p.luckSeed = 99;
   p.lastSeenEpoch = 0;
-  CHECK_EQ((int)p.chessLuck(), (int)LUCK_NONE);
-  p.lastSeenEpoch = SAB * 86400;
-  CHECK_EQ((int)p.chessLuck(), (int)LUCK_NONE);
+  CHECK_EQ((int)p.luck(), (int)LUCK_NONE);
 }
 
 TEST(save, guardar_deja_la_partida_marcada_como_iniciada) {

@@ -1,6 +1,5 @@
 #include "stackchan.h"
 #include "audio.h"
-#include "chess.h"
 #include "config.h"  // OWNER_NAME
 #include "regions.h"  // rangos de cada region (los paisajes no se usan: el compilador los quita)
 #include <stdio.h>
@@ -10,7 +9,7 @@
 // nombres de antes (una herramienta por accion): se siguen aceptando en tools/call
 static const char *const NAME[MCP_TOOL_COUNT] = {
   "tamapoke_status", "tamapoke_feed", "tamapoke_play", "tamapoke_bath", "tamapoke_pet",
-  "tamapoke_sleep", "tamapoke_wake", "tamapoke_candy", "tamapoke_medicine", "tamapoke_chess",
+  "tamapoke_sleep", "tamapoke_wake", "tamapoke_candy", "tamapoke_medicine",
   "tamapoke_pokedex", "tamapoke_buy", "tamapoke_farm",
 };
 
@@ -26,9 +25,8 @@ static const char *const TOOL_DESC[T_COUNT] = {
   "精力 -10）、bath 洗澡（清掉便便）、pet 摸摸（心情 +5；还是蛋时摸三下会孵出来）、sleep 关灯睡觉、"
   "wake 开灯叫醒、candy 喂背包里的糖果（心情 +12、饱食 +10，会变胖）、medicine 生病时喂背包里的药。"
   "Take care of the pet.",
-  "查宠物游戏的其他信息。kind：chess " OWNER_NAME " 在 chess.com 下棋赚积分的最近一次同步结果（每晚 12 点）、"
-  "现在的积分和最好等级分；pokedex 宝可梦图鉴进度（共 1025 只，各地区、异色）；farm 农场里收藏的宝可梦。"
-  "Chess points, Pokedex progress or the farm.",
+  "查宠物游戏的其他信息。kind：pokedex 宝可梦图鉴进度（共 1025 只，各地区、异色）；farm 农场里收藏的宝可梦。"
+  "Pokedex progress or the farm.",
   "用积分在商店买东西放进背包。只能买：candy 糖果(2分)、medicine 药(3分)、strength_potion 力量药剂(5分，"
   "喝了精力掉得慢)、speed_potion 速度药剂(5分，喝了心情掉得慢)；蛋、异色护符和进化药水要在板子上买。"
   "Buy cheap items with points.",
@@ -36,8 +34,8 @@ static const char *const TOOL_DESC[T_COUNT] = {
 static const char *const CARE_ID[8] = { "feed", "play", "bath", "pet", "sleep", "wake", "candy", "medicine" };
 static const uint8_t CARE_ACT[8] = { MCP_FEED, MCP_PLAY,  MCP_BATH,  MCP_PET,
                                      MCP_SLEEP, MCP_WAKE, MCP_CANDY, MCP_MEDICINE };
-static const char *const INFO_ID[3] = { "chess", "pokedex", "farm" };
-static const uint8_t INFO_ACT[3] = { MCP_CHESS, MCP_POKEDEX, MCP_FARM };
+static const char *const INFO_ID[2] = { "pokedex", "farm" };
+static const uint8_t INFO_ACT[2] = { MCP_POKEDEX, MCP_FARM };
 static const char *const BUY_ID[4] = { "candy", "medicine", "strength_potion", "speed_potion" };
 static const uint8_t BUY_ITEM[4] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD };
 // un nombre por objeto, en el orden de ITEM_*: un hueco era un puntero nulo en el "%s" de la mochila
@@ -72,7 +70,7 @@ void stackchanToolList(JsonArray tools) {
     sch["type"] = "object";
     JsonObject props = sch["properties"].to<JsonObject>();
     if (i == T_CARE) opciones(sch, props, "action", CARE_ID, 8, "要做什么");
-    if (i == T_INFO) opciones(sch, props, "kind", INFO_ID, 3, "要查什么");
+    if (i == T_INFO) opciones(sch, props, "kind", INFO_ID, 2, "要查什么");
     if (i == T_BUY) {
       JsonObject item = props["item"].to<JsonObject>();
       item["type"] = "string";
@@ -98,7 +96,7 @@ static int elegir(const char *v, const char *const *ids, const uint8_t *acts, in
 int stackchanFind(const char *name, JsonVariantConst args) {
   if (!name) return -1;
   if (!strcmp(name, TOOL_NAME[T_CARE])) return elegir(args["action"] | "", CARE_ID, CARE_ACT, 8);
-  if (!strcmp(name, TOOL_NAME[T_INFO])) return elegir(args["kind"] | "", INFO_ID, INFO_ACT, 3);
+  if (!strcmp(name, TOOL_NAME[T_INFO])) return elegir(args["kind"] | "", INFO_ID, INFO_ACT, 2);
   for (int i = 0; i < MCP_TOOL_COUNT; i++)  // status, buy y los nombres de antes
     if (!strcmp(name, NAME[i])) return i;
   return -1;
@@ -141,34 +139,6 @@ static void resumen(const Pet &pet, const char *name, char *out, size_t cap) {
            (long)pet.points, bolsa, (unsigned long)pet.stepsToday);
 }
 
-// dia local -> "11月6日"
-static void fecha(uint32_t day, char *out, size_t cap) {
-  time_t t = (time_t)day * 86400;
-  struct tm tm;
-  gmtime_r(&t, &tm);
-  snprintf(out, cap, "%d月%d日", tm.tm_mon + 1, tm.tm_mday);
-}
-
-static void ajedrez(const Pet &pet, char *out, size_t cap) {
-  ChessReport rep;
-  uint32_t day;
-  ChessState st;
-  chessLoad(st);
-  if (!chessLoadReport(rep, day)) {
-    snprintf(out, cap, "还没有同步过 chess.com（每晚 12 点自动同步）。现在积分 %ld。", (long)pet.points);
-    return;
-  }
-  char f[24];
-  fecha(day, f, sizeof(f));
-  int n = snprintf(out, cap, "最近一次同步是 %s：下了 %u 盘（10 分钟以上才算），赢了 %u 盘，对局得 %ld 分",
-                   f, rep.games, rep.wins, (long)rep.gamePts);
-  if (rep.bonusPts > 0 && n > 0 && (size_t)n < cap)
-    n += snprintf(out + n, cap - n, "，破纪录奖励 %ld 分", (long)rep.bonusPts);
-  if (n > 0 && (size_t)n < cap)
-    snprintf(out + n, cap - n, "。现在积分 %ld。记录过的最好成绩：快棋 %u，每日棋 %u，谜题 %u，Puzzle Rush %u。",
-             (long)pet.points, st.bestRapid, st.bestDaily, st.tacticsHigh, st.rushBest);
-}
-
 static void pokedex(const Pet &pet, char *out, size_t cap) {
   unsigned shiny = 0;
   for (int d = 1; d <= PET_DEX_MAX; d++)
@@ -206,7 +176,6 @@ static void comprar(Pet &pet, uint8_t item, uint8_t count, char *out, size_t cap
 static void herramienta(Pet &pet, uint8_t tool, uint8_t a, uint8_t b, const StackchanCtx &ctx, char *out,
                         size_t cap) {
   // las que no dependen del compañero
-  if (tool == MCP_CHESS) { ajedrez(pet, out, cap); return; }
   if (tool == MCP_POKEDEX) { pokedex(pet, out, cap); return; }
   if (tool == MCP_BUY) { comprar(pet, a, b, out, cap); return; }
   if (tool == MCP_FARM) {

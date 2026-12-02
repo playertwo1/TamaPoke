@@ -49,10 +49,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Used on next egg",
     "Only with no partner", "No partner", "Pick an egg", "SHOP",
 
-    "%u games %u wins", "+%ld points", "New record!",
-
-    "WI-FI", "Phone: join TamaPoke", "open 192.168.4.1", "Wi-Fi saved", "Syncing chess...",
-    "Sync failed",
+    "WI-FI", "Phone: join TamaPoke", "open 192.168.4.1", "Wi-Fi saved",
     "Happy New Year!", "Happy Lunar New Year!", "Lantern Festival!", "Happy Valentine's!",
     "Happy Easter!", "Happy Mother's Day!", "Dragon Boat Festival!", "Happy Father's Day!",
     "Happy Canada Day!", "Mid-Autumn Festival!", "Happy Thanksgiving!", "Happy Halloween!",
@@ -64,7 +61,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Retired to the farm", "Ran away", "Released", "To the farm",
     "Easygoing", "Glutton", "Playful", "Tidy", "Lazy",
     "Good morning!", "Getting sleepy...", "I want a berry...", "Bath time?", "Play with me!",
-    "So tired...", "You won %u games!", "Good games yesterday!", "I love you, %s!", "Hi!",
+    "So tired...", "I love you, %s!", "Hi!",
     "My tummy rumbles", "Let's play!", "I like being clean", "Five more minutes", "What a nice day",
     "Bow", "Flower", "Cap", "Witch hat", "Top hat", "Crown",
     "ACCESSORIES", "OWNED", "WEARING", "Put on!", "Taken off",
@@ -78,10 +75,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "energy drains %u%% slower", "joy drains %u%% slower", "gets sick %u%% less",
     "%u/%u", "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT",
     "STATS", "Raised", "Pokedex", "Shiny", "Regions open", "Regions done", "Best streak", "Medals",
-    "Steps", "Chess points", "Farm",
+    "Steps", "Farm",
     "tap: open",
-    "SYNC NOW", "No new games",
-    "also your chess.com name", "Set chess.com name in WI-FI",
     "10,000 steps! +10 pts",
     "ACTIVITIES", "TOURNAMENT", "Win a Mega Stone", "Asleep...", "swipe right: back",
     "MEGA STONE", "MEGA %s%s", "No Mega form", "Already Mega", "MEGA EVOLVED!", "Back to normal",
@@ -114,7 +109,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "FUN", "Fish, grow, dig...", "FUN  %ld", "ORCHARD",
     "FISHING", "MINING", "TREASURE", "Grass Bug Ground Poison Fairy",
     "Needs Water Ice Dragon", "Needs Rock Steel Fighting Fire", "Normal Fly Elec Psy Ghost Dark", "%u can go",
-    "%u pts", "Won at chess: double luck!", "Played chess: +1 loot", "Play chess for good luck",
+    "%u pts", "Great luck: double rare finds!", "Good luck: +1 loot", "Plain luck today",
     "WHO GOES?", "Out treasure hunting", "%u min left", "%u h left",
     "%u ready", "Back! Collect", "PLANT", "WATER",
     "HARVEST", "Watered", "Ripe!", "Clock not set yet",
@@ -131,8 +126,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "or train with fruits", "Badges", "League titles", "Fun finds",
     "%u h", "%u min",
     "Buy for %u pts?", "Spend %u pts?",
-    "POINTS  %ld", "This week", "Chess +%u (won %u)", "Steps +%u  Other +%u", "Shop -%u  Fun -%u",
-    "Last week: +%u  -%u", "Most points came from chess!", "Play chess to earn more", "LAST WEEK", "Chess +%u, spent %u",
+    "POINTS  %ld", "This week", "Steps +%u  Other +%u", "Shop -%u  Fun -%u",
+    "Last week: +%u  -%u", "LAST WEEK", "Earned +%u, spent %u",
     "HOCKEY", "%u min today, +%u pts", "%u min today (max reached)",
     "FRIENDS", "Put boards together", "Looking for friends...", "Nobody here yet", "Tap: be friends",
     "Friend, connected", "Friend", "Pair again", "Too far", "Needs update",
@@ -154,7 +149,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Too much mail, wait a bit", "Enough visits today", "From %s:", "%s sent you:", "%s's %s came to see you!",
     "A gift came back to your bag", "Tap to open",
     "Hello!", "Miss you!", "Let's play!", "See you tomorrow!", "Good morning!", "Sweet dreams!",
-    "Thank you!", "You can do it!", "Happy birthday!", "Had a great day!", "Won at chess today!", "My Pokemon evolved!",
+    "Thank you!", "You can do it!", "Happy birthday!", "Had a great day!", "My Pokemon evolved!",
     "BACKUP", "SAVE NOW", "Save a new backup?", "Backup saved", "Backup failed",
     "REWARD", "+%u pts (%u today)", "Hockey +%u  Reward +%u",
     "Can't evolve while asleep", "Its next form is in the farm",
@@ -258,6 +253,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Care",  // S_SK_CARE
     "Tap a row to change",  // S_SK_TAP
     "Disc used!",  // S_SK_DISC_USED
+    "Dojo",  // S_FUN_DOJO
+    "Quiz",  // S_FUN_QUIZ
+    "Kitchen",  // S_FUN_COOK
+    "Safari",  // S_FUN_SAFARI
+    "Done today",  // S_LZ_DONE
+    "Needs the SD card",  // S_LZ_NEED_SD
+    "Ready",  // S_LZ_READY
+    "Who trains?",  // S_DOJO_PICK
+    "Train which stat?",  // S_DOJO_STAT
+    "Training limit for today",  // S_DOJO_CAP
+    "Already at the max",  // S_DOJO_MAXED
+    "%s +1!",  // S_DOJO_UP_FMT
+    "Who's that Pokemon?",  // S_QUIZ_TITLE
+    "Question %u of 5",  // S_QUIZ_Q_FMT
+    "Right!",  // S_QUIZ_RIGHT
+    "It was %s",  // S_QUIZ_WAS_FMT
+    "%u of 5 right",  // S_QUIZ_SCORE_FMT
+    "+%u points",  // S_QUIZ_GAIN_FMT
+    "5 silhouettes: guess the names",  // S_QUIZ_RULES
+    "Meal ready for the next fight",  // S_COOK_ACTIVE
+    "Not enough ingredients",  // S_COOK_LACKS
+    "Fruit + fish: a boost for one fight",  // S_COOK_RULES
+    "%s is ready!",  // S_COOK_DONE_FMT
+    "Power stew",  // S_MEAL_ATK
+    "Guard soup",  // S_MEAL_DEF
+    "Speed skewer",  // S_MEAL_SPE
+    "Feast",  // S_MEAL_ALL
+    "A wild one appeared!",  // S_SAFARI_WILD
+    "Try to catch it",  // S_SAFARI_TRY
+    "Catch chance %u%%",  // S_SAFARI_CHANCE_FMT
+    "Nothing here today",  // S_SAFARI_NONE
+    "Weekly safari limit reached",  // S_SAFARI_CAP
+    "You caught %s!",  // S_SAFARI_WON_FMT
+    "It got away...",  // S_SAFARI_LOST
+    "Could not save it",  // S_SAFARI_ERR
+    "Train?",  // S_ASK_DOJO
+    "Play?",  // S_ASK_QUIZ
+    "Cook it?",  // S_ASK_COOK
+    "Go in?",  // S_ASK_SAFARI
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -324,10 +358,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "下一颗蛋自动生效",
     "没有伙伴时才能孵", "没有伙伴", "选一颗蛋来孵", "去商店",
 
-    "%u盘 赢%u盘", "+%ld分", "创纪录了！",
-
-    "Wi-Fi", "手机连 TamaPoke", "打开 192.168.4.1", "Wi-Fi 已保存", "正在同步棋局...",
-    "同步失败",
+    "Wi-Fi", "手机连 TamaPoke", "打开 192.168.4.1", "Wi-Fi 已保存",
 
     "新年快乐！", "春节快乐！", "元宵节快乐！", "情人节快乐！",
     "复活节快乐！", "母亲节快乐！", "端午安康！", "父亲节快乐！",
@@ -347,7 +378,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "性格：乖巧", "性格：贪吃", "性格：爱玩", "性格：爱干净", "性格：懒洋洋",
 
     "早上好！", "有点困了…", "想吃树果…", "想洗澡…", "陪我玩嘛！",
-    "好累呀…", "昨天赢了%u盘，好厉害！", "昨天下棋辛苦啦！", "最喜欢 %s 了！", "嗨！",
+    "好累呀…", "最喜欢 %s 了！", "嗨！",
     "肚子咕咕叫…", "我们来玩吧！", "我爱干干净净的", "再躺一会儿…", "今天也很开心",
 
     "蝴蝶结", "小花", "棒球帽", "巫师帽", "礼帽", "皇冠",
@@ -372,10 +403,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u月%u日", "周日", "周一", "周二", "周三", "周四", "周五", "周六",
 
     "统计", "养过的宝可梦", "图鉴登记", "异色", "已解锁地区", "集齐地区", "最长连续照顾", "获得奖章",
-    "总步数", "下棋赚的积分", "农场",
+    "总步数", "农场",
     "点一下：查看",
-    "立即同步", "没有新对局",
-    "还能设置 chess.com 名字", "先在 Wi-Fi 里设置 chess.com 名字",
     "走满一万步！+10 分",
     "活动", "锦标赛", "赢了得Mega石", "在睡觉...", "右滑：返回",
     "Mega石", "超级%s%s", "它没有超级进化", "已经是超级形态", "超级进化！", "变回来了",
@@ -408,7 +437,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "趣玩", "钓鱼、种果子、挖宝……", "趣玩  %ld分", "果园",
     "钓鱼", "挖矿", "寻宝", "要草、虫、地面、毒、妖精属性",
     "要水、冰、龙属性", "要岩石、钢、格斗、火属性", "要一般、飞行、电、超能力、幽灵、恶属性", "%u 只能去",
-    "%u 分", "下棋赢了：好运翻倍！", "下了棋：收获多 1 个", "下盘棋会带来好运",
+    "%u 分", nullptr, nullptr, nullptr,
     "派谁去？", "出门寻宝去了", "还要 %u 分钟", "还要 %u 小时",
     "%u 块熟了", "回来了，快领取", "种下", "浇水",
     "收获", "浇过水了", "熟了！", "时间还没同步",
@@ -425,8 +454,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "或者吃果子练训练值", "徽章总数", "联盟冠军", "趣玩收获",
     "%u 小时", "%u 分钟",
     "花 %u 分购买？", "花 %u 分？",
-    "积分本  %ld分", "本周", "下棋 +%u（赢 %u 盘）", "走路 +%u  其他 +%u", "商店 -%u  趣玩 -%u",
-    "上周：赚 %u  花 %u", "积分大多来自下棋，加油！", "多下几盘棋，积分会更多", "上周积分", "下棋赚 %u 分，花了 %u 分",
+    "积分本  %ld分", "本周", "走路 +%u  其他 +%u", "商店 -%u  趣玩 -%u",
+    "上周：赚 %u  花 %u", "上周积分", nullptr,
     "冰球练习", "今天 %u 分钟，+%u 分", "今天 %u 分钟，今天的分已拿满",
     "好友", "两块板子放在一起", "正在等好友…", "还没有看到别人", "点一下成好友",
     "好友，已连上", "好友", "要重新配对", "离得远", "要更新",
@@ -448,7 +477,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "信太多了，等一会儿", "今天串门够多了", "%s寄来：", "%s送来：", "%s的%s来看你了！",
     "有个礼物回到背包了", "点一下打开",
     "你好呀！", "想你了！", "一起玩吧！", "明天见！", "早上好！", "好梦！",
-    "谢谢你！", "加油！", "生日快乐！", "今天很开心！", "今天下棋赢了！", "我的宝可梦进化了！",
+    "谢谢你！", "加油！", "生日快乐！", "今天很开心！", "我的宝可梦进化了！",
     "备份", "立即备份", "保存一份新的备份？", "备份好了", "备份失败",
     "家长加分", "+%u 分（今天已加 %u 分）", "冰球 +%u  家长 +%u",
     "睡着时不能进化", "进化形态在农场里",
@@ -552,6 +581,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_FUN_DOJO
+    nullptr,  // S_FUN_QUIZ
+    nullptr,  // S_FUN_COOK
+    nullptr,  // S_FUN_SAFARI
+    nullptr,  // S_LZ_DONE
+    nullptr,  // S_LZ_NEED_SD
+    nullptr,  // S_LZ_READY
+    nullptr,  // S_DOJO_PICK
+    nullptr,  // S_DOJO_STAT
+    nullptr,  // S_DOJO_CAP
+    nullptr,  // S_DOJO_MAXED
+    nullptr,  // S_DOJO_UP_FMT
+    nullptr,  // S_QUIZ_TITLE
+    nullptr,  // S_QUIZ_Q_FMT
+    nullptr,  // S_QUIZ_RIGHT
+    nullptr,  // S_QUIZ_WAS_FMT
+    nullptr,  // S_QUIZ_SCORE_FMT
+    nullptr,  // S_QUIZ_GAIN_FMT
+    nullptr,  // S_QUIZ_RULES
+    nullptr,  // S_COOK_ACTIVE
+    nullptr,  // S_COOK_LACKS
+    nullptr,  // S_COOK_RULES
+    nullptr,  // S_COOK_DONE_FMT
+    nullptr,  // S_MEAL_ATK
+    nullptr,  // S_MEAL_DEF
+    nullptr,  // S_MEAL_SPE
+    nullptr,  // S_MEAL_ALL
+    nullptr,  // S_SAFARI_WILD
+    nullptr,  // S_SAFARI_TRY
+    nullptr,  // S_SAFARI_CHANCE_FMT
+    nullptr,  // S_SAFARI_NONE
+    nullptr,  // S_SAFARI_CAP
+    nullptr,  // S_SAFARI_WON_FMT
+    nullptr,  // S_SAFARI_LOST
+    nullptr,  // S_SAFARI_ERR
+    nullptr,  // S_ASK_DOJO
+    nullptr,  // S_ASK_QUIZ
+    nullptr,  // S_ASK_COOK
+    nullptr,  // S_ASK_SAFARI
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -666,15 +734,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sin compa\244ero",  // S_NO_PARTNER
     "Elige un huevo",  // S_PICK_EGG
     "TIENDA",  // S_GO_SHOP
-    "%u juegos %u ganados",  // S_REPORT_FMT
-    "+%ld puntos",  // S_REPORT_PTS_FMT
-    "Nuevo r\202cord!",  // S_REPORT_BEST
     "WI-FI",  // S_WIFI_SETUP
     "M\242vil: conecta a TamaPoke",  // S_WIFI_HINT1
     "abre 192.168.4.1",  // S_WIFI_HINT2
     "Wi-Fi guardado",  // S_WIFI_SAVED
-    "Cargando ajedrez...",  // S_SYNCING
-    "Sincro fallida",  // S_SYNC_FAIL
     "Feliz A\244o Nuevo!",  // S_HOL_NEWYEAR
     "Feliz A\244o Nuevo Lunar!",  // S_HOL_CNY
     "Fiesta de Faroles!",  // S_HOL_LANTERN
@@ -716,8 +779,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Un ba\244ito?",  // S_SAY_DIRTY
     "Juega conmigo!",  // S_SAY_BORED
     "Qu\202 cansado...",  // S_SAY_TIRED
-    "Ganaste %u partidas!",  // S_SAY_CHESS_WIN_FMT
-    "Buenas partidas ayer!",  // S_SAY_CHESS_PLAYED
     "Te quiero, %s!",  // S_SAY_LOVE
     "Hola!",  // S_SAY_HI
     "Me ruge la tripa",  // S_SAY_GLUTTON
@@ -777,13 +838,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Mejor racha",  // S_ST_STREAK
     "Medallas",  // S_ST_MEDALS
     "Pasos",  // S_ST_STEPS
-    "Puntos ajedrez",  // S_ST_CHESS
     "Granja",  // S_ST_FARM
     "toca: abrir",  // S_TAP_OPEN
-    "SINCRONIZAR",  // S_SYNC_NOW
-    "No hay partidas",  // S_SYNC_NONE
-    "y tu nombre de chess.com",  // S_WIFI_HINT3
-    "Pon tu nombre chess.com en WI-FI",  // S_NEED_CHESS
     "10.000 pasos! +10 pts",  // S_SAY_STEP_BONUS
     "ACTIVIDADES",  // S_HUB_TITLE
     "TORNEO",  // S_HUB_SPORTS
@@ -908,9 +964,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Vol El\202c Ps\241q Fantasma Sinies.",  // S_NEED_QUEST
     "%u pueden ir",  // S_FUN_WHO_FMT
     "%u pts",  // S_PTS_COST_FMT
-    "Ajedrez ganado: doble suerte!",  // S_LUCK_WON
-    "Ajedrez jugado: +1 premio",  // S_LUCK_PLAYED
-    "Juega al ajedrez: da suerte",  // S_LUCK_NONE
+    nullptr,  // S_LUCK_WON
+    nullptr,  // S_LUCK_PLAYED
+    nullptr,  // S_LUCK_NONE
     "QUI\220N VA?",  // S_WHO_GOES
     "Buscando tesoros",  // S_AWAY
     "Faltan %u min",  // S_MIN_LEFT_FMT
@@ -970,14 +1026,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Gastar %u pts?",  // S_SPEND_Q_FMT
     "PUNTOS  %ld",  // S_BOOK_FMT
     "Esta semana",  // S_THIS_WEEK
-    "Ajedrez +%u (gan\242 %u)",  // S_BOOK_CHESS_FMT
     "Pasos +%u  Otros +%u",  // S_BOOK_IN_FMT
     "Tienda -%u Juegos -%u",  // S_BOOK_OUT_FMT
     "Semana pasada: +%u  -%u",  // S_BOOK_LAST_FMT
-    "Casi todo vino del ajedrez!",  // S_BOOK_CHESS_TOP
-    "Juega al ajedrez y gana m\240s",  // S_BOOK_MORE_CHESS
     "TU SEMANA",  // S_WEEK_BANNER
-    "Ajedrez +%u, gastado %u",  // S_WEEK_SUM_FMT
+    nullptr,  // S_WEEK_SUM_FMT
     "HOCKEY",  // S_HOCKEY_BANNER
     "%u min hoy, +%u pts",  // S_HOCKEY_FMT
     "%u min hoy (ya al m\240ximo)",  // S_HOCKEY_MAX_FMT
@@ -1074,7 +1127,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "T\243 puedes!",  // S_PH_CHEER
     "Feliz cumplea\244os!",  // S_PH_BIRTHDAY
     "Hoy fue genial!",  // S_PH_HAPPY
-    "Hoy gan\202 al ajedrez!",  // S_PH_CHESS
     "Mi Pok\202mon evolucion\242!",  // S_PH_EVOLVED
     "COPIA",  // S_BACKUP
     "GUARDAR",  // S_BK_SAVE
@@ -1189,6 +1241,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_FUN_DOJO
+    nullptr,  // S_FUN_QUIZ
+    nullptr,  // S_FUN_COOK
+    nullptr,  // S_FUN_SAFARI
+    nullptr,  // S_LZ_DONE
+    nullptr,  // S_LZ_NEED_SD
+    nullptr,  // S_LZ_READY
+    nullptr,  // S_DOJO_PICK
+    nullptr,  // S_DOJO_STAT
+    nullptr,  // S_DOJO_CAP
+    nullptr,  // S_DOJO_MAXED
+    nullptr,  // S_DOJO_UP_FMT
+    nullptr,  // S_QUIZ_TITLE
+    nullptr,  // S_QUIZ_Q_FMT
+    nullptr,  // S_QUIZ_RIGHT
+    nullptr,  // S_QUIZ_WAS_FMT
+    nullptr,  // S_QUIZ_SCORE_FMT
+    nullptr,  // S_QUIZ_GAIN_FMT
+    nullptr,  // S_QUIZ_RULES
+    nullptr,  // S_COOK_ACTIVE
+    nullptr,  // S_COOK_LACKS
+    nullptr,  // S_COOK_RULES
+    nullptr,  // S_COOK_DONE_FMT
+    nullptr,  // S_MEAL_ATK
+    nullptr,  // S_MEAL_DEF
+    nullptr,  // S_MEAL_SPE
+    nullptr,  // S_MEAL_ALL
+    nullptr,  // S_SAFARI_WILD
+    nullptr,  // S_SAFARI_TRY
+    nullptr,  // S_SAFARI_CHANCE_FMT
+    nullptr,  // S_SAFARI_NONE
+    nullptr,  // S_SAFARI_CAP
+    nullptr,  // S_SAFARI_WON_FMT
+    nullptr,  // S_SAFARI_LOST
+    nullptr,  // S_SAFARI_ERR
+    nullptr,  // S_ASK_DOJO
+    nullptr,  // S_ASK_QUIZ
+    nullptr,  // S_ASK_COOK
+    nullptr,  // S_ASK_SAFARI
   },
   // ---------------- FR ----------------
   {
@@ -1300,15 +1391,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Aucun Pok\202mon",  // S_NO_PARTNER
     "Prends un oeuf",  // S_PICK_EGG
     "MAGASIN",  // S_GO_SHOP
-    "%u jou\202es %u gagn\202es",  // S_REPORT_FMT
-    "+%ld points",  // S_REPORT_PTS_FMT
-    "Record battu!",  // S_REPORT_BEST
     "WI-FI",  // S_WIFI_SETUP
     "Mobile: rejoins TamaPoke",  // S_WIFI_HINT1
     "ouvre 192.168.4.1",  // S_WIFI_HINT2
     "Wi-Fi sauv\202",  // S_WIFI_SAVED
-    "Synchro \202checs...",  // S_SYNCING
-    "Synchro rat\202e",  // S_SYNC_FAIL
     "Bonne ann\202e!",  // S_HOL_NEWYEAR
     "Bon Nouvel An chinois!",  // S_HOL_CNY
     "F\210te des lanternes!",  // S_HOL_LANTERN
@@ -1350,8 +1436,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Un bain?",  // S_SAY_DIRTY
     "Joue avec moi!",  // S_SAY_BORED
     "Si fatigu\202...",  // S_SAY_TIRED
-    "Tu as gagn\202 %u fois!",  // S_SAY_CHESS_WIN_FMT
-    "Belles parties hier!",  // S_SAY_CHESS_PLAYED
     "Je t'aime, %s!",  // S_SAY_LOVE
     "Salut!",  // S_SAY_HI
     "Mon ventre grogne",  // S_SAY_GLUTTON
@@ -1411,13 +1495,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "S\202rie record",  // S_ST_STREAK
     "M\202dailles",  // S_ST_MEDALS
     "Pas",  // S_ST_STEPS
-    "Points \202checs",  // S_ST_CHESS
     "Ferme",  // S_ST_FARM
     "tape: ouvrir",  // S_TAP_OPEN
-    "SYNCHRO",  // S_SYNC_NOW
-    "Rien de nouveau",  // S_SYNC_NONE
-    "et ton pseudo chess.com",  // S_WIFI_HINT3
-    "Pseudo chess.com: va dans WI-FI",  // S_NEED_CHESS
     "10 000 pas! +10 pts",  // S_SAY_STEP_BONUS
     "ACTIVIT\220S",  // S_HUB_TITLE
     "TOURNOI",  // S_HUB_SPORTS
@@ -1542,9 +1621,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Vol \220lec Psy Spectre T\202n\212bres",  // S_NEED_QUEST
     "%u dispo",  // S_FUN_WHO_FMT
     "%u pts",  // S_PTS_COST_FMT
-    "Gagn\202 aux \202checs: double chance!",  // S_LUCK_WON
-    "Jou\202 aux \202checs: +1 butin",  // S_LUCK_PLAYED
-    "Joue aux \202checs pour la chance",  // S_LUCK_NONE
+    nullptr,  // S_LUCK_WON
+    nullptr,  // S_LUCK_PLAYED
+    nullptr,  // S_LUCK_NONE
     "QUI Y VA?",  // S_WHO_GOES
     "Parti chercher un tr\202sor",  // S_AWAY
     "Encore %u min",  // S_MIN_LEFT_FMT
@@ -1604,14 +1683,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "D\202penser %u pts?",  // S_SPEND_Q_FMT
     "POINTS  %ld",  // S_BOOK_FMT
     "La semaine",  // S_THIS_WEEK
-    "\220checs +%u, %u gagn\202es",  // S_BOOK_CHESS_FMT
     "Pas +%u  Autre +%u",  // S_BOOK_IN_FMT
     "Magasin -%u  Jeux -%u",  // S_BOOK_OUT_FMT
     "Sem. pass\202e: +%u  -%u",  // S_BOOK_LAST_FMT
-    "Points surtout gagn\202s aux \202checs!",  // S_BOOK_CHESS_TOP
-    "Joue aux \202checs, gagne plus",  // S_BOOK_MORE_CHESS
     "SEM. PASS\220E",  // S_WEEK_BANNER
-    "\220checs +%u, d\202pens\202 %u",  // S_WEEK_SUM_FMT
+    nullptr,  // S_WEEK_SUM_FMT
     "HOCKEY",  // S_HOCKEY_BANNER
     "%u min auj., +%u pts",  // S_HOCKEY_FMT
     "%u min aujourd'hui (max atteint)",  // S_HOCKEY_MAX_FMT
@@ -1708,7 +1784,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Tu vas y arriver!",  // S_PH_CHEER
     "Bon anniversaire!",  // S_PH_BIRTHDAY
     "Super journ\202e!",  // S_PH_HAPPY
-    "J'ai gagn\202 aux \202checs!",  // S_PH_CHESS
     "Mon Pok\202mon a \202volu\202!",  // S_PH_EVOLVED
     "COPIE",  // S_BACKUP
     "SAUVER",  // S_BK_SAVE
@@ -1823,6 +1898,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_FUN_DOJO
+    nullptr,  // S_FUN_QUIZ
+    nullptr,  // S_FUN_COOK
+    nullptr,  // S_FUN_SAFARI
+    nullptr,  // S_LZ_DONE
+    nullptr,  // S_LZ_NEED_SD
+    nullptr,  // S_LZ_READY
+    nullptr,  // S_DOJO_PICK
+    nullptr,  // S_DOJO_STAT
+    nullptr,  // S_DOJO_CAP
+    nullptr,  // S_DOJO_MAXED
+    nullptr,  // S_DOJO_UP_FMT
+    nullptr,  // S_QUIZ_TITLE
+    nullptr,  // S_QUIZ_Q_FMT
+    nullptr,  // S_QUIZ_RIGHT
+    nullptr,  // S_QUIZ_WAS_FMT
+    nullptr,  // S_QUIZ_SCORE_FMT
+    nullptr,  // S_QUIZ_GAIN_FMT
+    nullptr,  // S_QUIZ_RULES
+    nullptr,  // S_COOK_ACTIVE
+    nullptr,  // S_COOK_LACKS
+    nullptr,  // S_COOK_RULES
+    nullptr,  // S_COOK_DONE_FMT
+    nullptr,  // S_MEAL_ATK
+    nullptr,  // S_MEAL_DEF
+    nullptr,  // S_MEAL_SPE
+    nullptr,  // S_MEAL_ALL
+    nullptr,  // S_SAFARI_WILD
+    nullptr,  // S_SAFARI_TRY
+    nullptr,  // S_SAFARI_CHANCE_FMT
+    nullptr,  // S_SAFARI_NONE
+    nullptr,  // S_SAFARI_CAP
+    nullptr,  // S_SAFARI_WON_FMT
+    nullptr,  // S_SAFARI_LOST
+    nullptr,  // S_SAFARI_ERR
+    nullptr,  // S_ASK_DOJO
+    nullptr,  // S_ASK_QUIZ
+    nullptr,  // S_ASK_COOK
+    nullptr,  // S_ASK_SAFARI
   },
   // ---------------- DE ----------------
   {
@@ -1934,15 +2048,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Kein Partner",  // S_NO_PARTNER
     "W\204hle ein Ei",  // S_PICK_EGG
     "SHOP",  // S_GO_SHOP
-    "%u Spiele %u Siege",  // S_REPORT_FMT
-    "+%ld Punkte",  // S_REPORT_PTS_FMT
-    "Neuer Rekord!",  // S_REPORT_BEST
     "WI-FI",  // S_WIFI_SETUP
     "Handy: TamaPoke verbinden",  // S_WIFI_HINT1
     "\224ffne 192.168.4.1",  // S_WIFI_HINT2
     "Wi-Fi gemerkt",  // S_WIFI_SAVED
-    "Lade Schachspiele...",  // S_SYNCING
-    "Sync-Fehler",  // S_SYNC_FAIL
     "Frohes neues Jahr!",  // S_HOL_NEWYEAR
     "Frohes Mondneujahr!",  // S_HOL_CNY
     "Laternenfest!",  // S_HOL_LANTERN
@@ -1984,8 +2093,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Badezeit?",  // S_SAY_DIRTY
     "Spiel mit mir!",  // S_SAY_BORED
     "So m\201de...",  // S_SAY_TIRED
-    "%u Spiele gewonnen!",  // S_SAY_CHESS_WIN_FMT
-    "Gestern toll gespielt!",  // S_SAY_CHESS_PLAYED
     "Hab dich lieb, %s!",  // S_SAY_LOVE
     "Hallo!",  // S_SAY_HI
     "Mein Bauch knurrt",  // S_SAY_GLUTTON
@@ -2045,13 +2152,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Beste Serie",  // S_ST_STREAK
     "Medaillen",  // S_ST_MEDALS
     "Schritte",  // S_ST_STEPS
-    "Schachpunkte",  // S_ST_CHESS
     "Farm",  // S_ST_FARM
     "tipp: \224ffnen",  // S_TAP_OPEN
-    "JETZT SYNC",  // S_SYNC_NOW
-    "Nichts Neues",  // S_SYNC_NONE
-    "auch deinen chess.com-Namen",  // S_WIFI_HINT3
-    "chess.com-Name in WI-FI eintragen",  // S_NEED_CHESS
     "10.000 Schritte! +10 Pkt.",  // S_SAY_STEP_BONUS
     "ABENTEUER",  // S_HUB_TITLE
     "TURNIER",  // S_HUB_SPORTS
@@ -2176,9 +2278,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Flug Elektro Psy Geist Unlicht",  // S_NEED_QUEST
     "%u passen",  // S_FUN_WHO_FMT
     "%u Pkt.",  // S_PTS_COST_FMT
-    "Schachsieg: doppeltes Gl\201ck!",  // S_LUCK_WON
-    "Schach gespielt: +1 Beute",  // S_LUCK_PLAYED
-    "Schach spielen bringt Gl\201ck",  // S_LUCK_NONE
+    nullptr,  // S_LUCK_WON
+    nullptr,  // S_LUCK_PLAYED
+    nullptr,  // S_LUCK_NONE
     "WER GEHT?",  // S_WHO_GOES
     "Auf Schatzsuche",  // S_AWAY
     "noch %u Min.",  // S_MIN_LEFT_FMT
@@ -2238,14 +2340,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u Pkt. zahlen?",  // S_SPEND_Q_FMT
     "PUNKTE  %ld",  // S_BOOK_FMT
     "Diese Woche",  // S_THIS_WEEK
-    "Schach +%u (%u Siege)",  // S_BOOK_CHESS_FMT
     "Schritte +%u  Sonst +%u",  // S_BOOK_IN_FMT
     "Shop -%u  Spa\341 -%u",  // S_BOOK_OUT_FMT
     "Letzte Woche: +%u  -%u",  // S_BOOK_LAST_FMT
-    "Die meisten Punkte vom Schach!",  // S_BOOK_CHESS_TOP
-    "Spiel Schach f\201r mehr Punkte",  // S_BOOK_MORE_CHESS
     "LETZTE WOCHE",  // S_WEEK_BANNER
-    "Schach +%u, Ausgaben %u",  // S_WEEK_SUM_FMT
+    nullptr,  // S_WEEK_SUM_FMT
     "EISHOCKEY",  // S_HOCKEY_BANNER
     "Heute %u Min., +%u Pkt.",  // S_HOCKEY_FMT
     "Heute %u Min. (Max. erreicht)",  // S_HOCKEY_MAX_FMT
@@ -2342,7 +2441,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Du schaffst das!",  // S_PH_CHEER
     "Frohen Geburtstag!",  // S_PH_BIRTHDAY
     "Toller Tag heute!",  // S_PH_HAPPY
-    "Heute Schach gewonnen!",  // S_PH_CHESS
     "Entwicklung geschafft!",  // S_PH_EVOLVED
     "BACKUP",  // S_BACKUP
     "SPEICHERN",  // S_BK_SAVE
@@ -2457,6 +2555,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_FUN_DOJO
+    nullptr,  // S_FUN_QUIZ
+    nullptr,  // S_FUN_COOK
+    nullptr,  // S_FUN_SAFARI
+    nullptr,  // S_LZ_DONE
+    nullptr,  // S_LZ_NEED_SD
+    nullptr,  // S_LZ_READY
+    nullptr,  // S_DOJO_PICK
+    nullptr,  // S_DOJO_STAT
+    nullptr,  // S_DOJO_CAP
+    nullptr,  // S_DOJO_MAXED
+    nullptr,  // S_DOJO_UP_FMT
+    nullptr,  // S_QUIZ_TITLE
+    nullptr,  // S_QUIZ_Q_FMT
+    nullptr,  // S_QUIZ_RIGHT
+    nullptr,  // S_QUIZ_WAS_FMT
+    nullptr,  // S_QUIZ_SCORE_FMT
+    nullptr,  // S_QUIZ_GAIN_FMT
+    nullptr,  // S_QUIZ_RULES
+    nullptr,  // S_COOK_ACTIVE
+    nullptr,  // S_COOK_LACKS
+    nullptr,  // S_COOK_RULES
+    nullptr,  // S_COOK_DONE_FMT
+    nullptr,  // S_MEAL_ATK
+    nullptr,  // S_MEAL_DEF
+    nullptr,  // S_MEAL_SPE
+    nullptr,  // S_MEAL_ALL
+    nullptr,  // S_SAFARI_WILD
+    nullptr,  // S_SAFARI_TRY
+    nullptr,  // S_SAFARI_CHANCE_FMT
+    nullptr,  // S_SAFARI_NONE
+    nullptr,  // S_SAFARI_CAP
+    nullptr,  // S_SAFARI_WON_FMT
+    nullptr,  // S_SAFARI_LOST
+    nullptr,  // S_SAFARI_ERR
+    nullptr,  // S_ASK_DOJO
+    nullptr,  // S_ASK_QUIZ
+    nullptr,  // S_ASK_COOK
+    nullptr,  // S_ASK_SAFARI
   },
   // ---------------- IT ----------------
   {
@@ -2568,15 +2705,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Senza Pok\202mon",  // S_NO_PARTNER
     "Scegli un uovo",  // S_PICK_EGG
     "NEGOZIO",  // S_GO_SHOP
-    "%u partite %u vinte",  // S_REPORT_FMT
-    "+%ld punti",  // S_REPORT_PTS_FMT
-    "Nuovo record!",  // S_REPORT_BEST
     "WI-FI",  // S_WIFI_SETUP
     "Telefono: Wi-Fi TamaPoke",  // S_WIFI_HINT1
     "apri 192.168.4.1",  // S_WIFI_HINT2
     "Wi-Fi salvato",  // S_WIFI_SAVED
-    "Carico partite...",  // S_SYNCING
-    "Sinc. fallita",  // S_SYNC_FAIL
     "Buon anno!",  // S_HOL_NEWYEAR
     "Buon Capodanno lunare!",  // S_HOL_CNY
     "Festa delle Lanterne!",  // S_HOL_LANTERN
@@ -2618,8 +2750,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Un bagnetto?",  // S_SAY_DIRTY
     "Gioca con me!",  // S_SAY_BORED
     "Sono stanco...",  // S_SAY_TIRED
-    "Hai vinto %u partite!",  // S_SAY_CHESS_WIN_FMT
-    "Belle partite ieri!",  // S_SAY_CHESS_PLAYED
     "Ti adoro, %s!",  // S_SAY_LOVE
     "Ciao!",  // S_SAY_HI
     "Il pancino brontola",  // S_SAY_GLUTTON
@@ -2679,13 +2809,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Miglior serie",  // S_ST_STREAK
     "Medaglie",  // S_ST_MEDALS
     "Passi",  // S_ST_STEPS
-    "Punti scacchi",  // S_ST_CHESS
     "Ranch",  // S_ST_FARM
     "tocca: apri",  // S_TAP_OPEN
-    "AGGIORNA",  // S_SYNC_NOW
-    "Niente di nuovo",  // S_SYNC_NONE
-    "e il nome chess.com",  // S_WIFI_HINT3
-    "Metti nome chess.com in WI-FI",  // S_NEED_CHESS
     "10.000 passi! +10 punti",  // S_SAY_STEP_BONUS
     "ATTIVITA",  // S_HUB_TITLE
     "TORNEO",  // S_HUB_SPORTS
@@ -2810,9 +2935,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Norm. Vol. Elettro Psico Spettro Buio",  // S_NEED_QUEST
     "%u adatti",  // S_FUN_WHO_FMT
     "%u punti",  // S_PTS_COST_FMT
-    "Vinto a scacchi: doppia fortuna!",  // S_LUCK_WON
-    "Scacchi giocati: +1 premio",  // S_LUCK_PLAYED
-    "Gli scacchi portano fortuna",  // S_LUCK_NONE
+    nullptr,  // S_LUCK_WON
+    nullptr,  // S_LUCK_PLAYED
+    nullptr,  // S_LUCK_NONE
     "CHI VA?",  // S_WHO_GOES
     "A caccia di tesori",  // S_AWAY
     "Mancano %u min",  // S_MIN_LEFT_FMT
@@ -2872,14 +2997,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Spendi %u punti?",  // S_SPEND_Q_FMT
     "PUNTI  %ld",  // S_BOOK_FMT
     "Questa sett.",  // S_THIS_WEEK
-    "Scacchi +%u (vinte %u)",  // S_BOOK_CHESS_FMT
     "Passi +%u  Altro +%u",  // S_BOOK_IN_FMT
     "Spesa -%u  Giochi -%u",  // S_BOOK_OUT_FMT
     "Sett. scorsa: +%u  -%u",  // S_BOOK_LAST_FMT
-    "Punti soprattutto dagli scacchi!",  // S_BOOK_CHESS_TOP
-    "Gioca a scacchi: pi\227 punti",  // S_BOOK_MORE_CHESS
     "SETT. SCORSA",  // S_WEEK_BANNER
-    "Scacchi +%u, spesi %u",  // S_WEEK_SUM_FMT
+    nullptr,  // S_WEEK_SUM_FMT
     "HOCKEY",  // S_HOCKEY_BANNER
     "%u min oggi, +%u punti",  // S_HOCKEY_FMT
     "%u min oggi (massimo raggiunto)",  // S_HOCKEY_MAX_FMT
@@ -2976,7 +3098,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ce la puoi fare!",  // S_PH_CHEER
     "Buon compleanno!",  // S_PH_BIRTHDAY
     "Che bella giornata!",  // S_PH_HAPPY
-    "Vinto a scacchi oggi!",  // S_PH_CHESS
     "Ho un Pok\202mon evoluto!",  // S_PH_EVOLVED
     "BACKUP",  // S_BACKUP
     "SALVA ORA",  // S_BK_SAVE
@@ -3091,6 +3212,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_FUN_DOJO
+    nullptr,  // S_FUN_QUIZ
+    nullptr,  // S_FUN_COOK
+    nullptr,  // S_FUN_SAFARI
+    nullptr,  // S_LZ_DONE
+    nullptr,  // S_LZ_NEED_SD
+    nullptr,  // S_LZ_READY
+    nullptr,  // S_DOJO_PICK
+    nullptr,  // S_DOJO_STAT
+    nullptr,  // S_DOJO_CAP
+    nullptr,  // S_DOJO_MAXED
+    nullptr,  // S_DOJO_UP_FMT
+    nullptr,  // S_QUIZ_TITLE
+    nullptr,  // S_QUIZ_Q_FMT
+    nullptr,  // S_QUIZ_RIGHT
+    nullptr,  // S_QUIZ_WAS_FMT
+    nullptr,  // S_QUIZ_SCORE_FMT
+    nullptr,  // S_QUIZ_GAIN_FMT
+    nullptr,  // S_QUIZ_RULES
+    nullptr,  // S_COOK_ACTIVE
+    nullptr,  // S_COOK_LACKS
+    nullptr,  // S_COOK_RULES
+    nullptr,  // S_COOK_DONE_FMT
+    nullptr,  // S_MEAL_ATK
+    nullptr,  // S_MEAL_DEF
+    nullptr,  // S_MEAL_SPE
+    nullptr,  // S_MEAL_ALL
+    nullptr,  // S_SAFARI_WILD
+    nullptr,  // S_SAFARI_TRY
+    nullptr,  // S_SAFARI_CHANCE_FMT
+    nullptr,  // S_SAFARI_NONE
+    nullptr,  // S_SAFARI_CAP
+    nullptr,  // S_SAFARI_WON_FMT
+    nullptr,  // S_SAFARI_LOST
+    nullptr,  // S_SAFARI_ERR
+    nullptr,  // S_ASK_DOJO
+    nullptr,  // S_ASK_QUIZ
+    nullptr,  // S_ASK_COOK
+    nullptr,  // S_ASK_SAFARI
   },
   // ---------------- PT ----------------
   {
@@ -3202,15 +3362,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sem parceiro",  // S_NO_PARTNER
     "Escolha um ovo",  // S_PICK_EGG
     "LOJA",  // S_GO_SHOP
-    "%u jogos %u vit\242rias",  // S_REPORT_FMT
-    "+%ld pontos",  // S_REPORT_PTS_FMT
-    "Novo recorde!",  // S_REPORT_BEST
     "WI-FI",  // S_WIFI_SETUP
     "Celular: rede TamaPoke",  // S_WIFI_HINT1
     "abra 192.168.4.1",  // S_WIFI_HINT2
     "Wi-Fi salvo",  // S_WIFI_SAVED
-    "Buscando partidas...",  // S_SYNCING
-    "Erro ao buscar",  // S_SYNC_FAIL
     "Feliz Ano Novo!",  // S_HOL_NEWYEAR
     "Feliz Ano Novo Lunar!",  // S_HOL_CNY
     "Festa das Lanternas!",  // S_HOL_LANTERN
@@ -3252,8 +3407,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Banho agora?",  // S_SAY_DIRTY
     "Brinca comigo!",  // S_SAY_BORED
     "Que cansa\207o...",  // S_SAY_TIRED
-    "Voc\210 ganhou %u jogos!",  // S_SAY_CHESS_WIN_FMT
-    "Bons jogos ontem!",  // S_SAY_CHESS_PLAYED
     "Te amo, %s!",  // S_SAY_LOVE
     "Oi!",  // S_SAY_HI
     "Minha barriga ronca",  // S_SAY_GLUTTON
@@ -3313,13 +3466,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Melhor seq.",  // S_ST_STREAK
     "Medalhas",  // S_ST_MEDALS
     "Passos",  // S_ST_STEPS
-    "Pontos xadrez",  // S_ST_CHESS
     "Fazenda",  // S_ST_FARM
     "toque: abrir",  // S_TAP_OPEN
-    "ATUALIZAR",  // S_SYNC_NOW
-    "Sem jogos novos",  // S_SYNC_NONE
-    "e seu nome no chess.com",  // S_WIFI_HINT3
-    "Ponha o nome chess.com no WI-FI",  // S_NEED_CHESS
     "10.000 passos! +10 pts",  // S_SAY_STEP_BONUS
     "ATIVIDADES",  // S_HUB_TITLE
     "TORNEIO",  // S_HUB_SPORTS
@@ -3444,9 +3592,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Voador El\202t Ps\241q Fant Sombrio",  // S_NEED_QUEST
     "Podem ir: %u",  // S_FUN_WHO_FMT
     "%u pts",  // S_PTS_COST_FMT
-    "Ganhou no xadrez: sorte dupla!",  // S_LUCK_WON
-    "Jogou xadrez: +1 pr\210mio",  // S_LUCK_PLAYED
-    "Jogue xadrez e tenha sorte",  // S_LUCK_NONE
+    "Sorte \242tima: raros em dobro!",  // S_LUCK_WON
+    "Boa sorte: +1 pr\210mio",  // S_LUCK_PLAYED
+    "Sorte normal hoje",  // S_LUCK_NONE
     "QUEM VAI?",  // S_WHO_GOES
     "Ca\207ando tesouros",  // S_AWAY
     "Faltam %u min",  // S_MIN_LEFT_FMT
@@ -3506,14 +3654,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Gastar %u pts?",  // S_SPEND_Q_FMT
     "PONTOS  %ld",  // S_BOOK_FMT
     "Esta semana",  // S_THIS_WEEK
-    "Xadrez +%u (ganhou %u)",  // S_BOOK_CHESS_FMT
     "Passos +%u  Outros +%u",  // S_BOOK_IN_FMT
     "Loja -%u  Lazer -%u",  // S_BOOK_OUT_FMT
     "Sem. passada: +%u  -%u",  // S_BOOK_LAST_FMT
-    "Quase tudo veio do xadrez!",  // S_BOOK_CHESS_TOP
-    "Jogue xadrez p/ ganhar mais",  // S_BOOK_MORE_CHESS
     "SEM. PASSADA",  // S_WEEK_BANNER
-    "Xadrez +%u, gastou %u",  // S_WEEK_SUM_FMT
+    "Ganhou +%u, gastou %u",  // S_WEEK_SUM_FMT
     "HOQUEI",  // S_HOCKEY_BANNER
     "%u min hoje, +%u pts",  // S_HOCKEY_FMT
     "%u min hoje (j\240 no m\240ximo)",  // S_HOCKEY_MAX_FMT
@@ -3610,7 +3755,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Voc\210 consegue!",  // S_PH_CHEER
     "Feliz anivers\240rio!",  // S_PH_BIRTHDAY
     "Tive um dia \242timo!",  // S_PH_HAPPY
-    "Ganhei no xadrez hoje!",  // S_PH_CHESS
     "Meu Pok\202mon evoluiu!",  // S_PH_EVOLVED
     "BACKUP",  // S_BACKUP
     "SALVAR JA",  // S_BK_SAVE
@@ -3725,6 +3869,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Cuidar",  // S_SK_CARE
     "Toque numa linha para trocar",  // S_SK_TAP
     "Disco usado!",  // S_SK_DISC_USED
+    "Dojo",  // S_FUN_DOJO
+    "Quiz",  // S_FUN_QUIZ
+    "Cozinha",  // S_FUN_COOK
+    "Safari",  // S_FUN_SAFARI
+    "J\240 feito hoje",  // S_LZ_DONE
+    "Precisa do SD",  // S_LZ_NEED_SD
+    "Dispon\241vel",  // S_LZ_READY
+    "Quem treina?",  // S_DOJO_PICK
+    "Treinar qual atributo?",  // S_DOJO_STAT
+    "Limite de treino de hoje",  // S_DOJO_CAP
+    "J\240 est\240 no m\240ximo",  // S_DOJO_MAXED
+    "%s +1!",  // S_DOJO_UP_FMT
+    "Quem \202 esse Pok\202mon?",  // S_QUIZ_TITLE
+    "Pergunta %u de 5",  // S_QUIZ_Q_FMT
+    "Certo!",  // S_QUIZ_RIGHT
+    "Era %s",  // S_QUIZ_WAS_FMT
+    "%u de 5 certas",  // S_QUIZ_SCORE_FMT
+    "+%u pontos",  // S_QUIZ_GAIN_FMT
+    "5 silhuetas: adivinhe os nomes",  // S_QUIZ_RULES
+    "Comida pronta para a pr\242xima luta",  // S_COOK_ACTIVE
+    "Faltam ingredientes",  // S_COOK_LACKS
+    "Fruta + peixe: b\242nus em uma luta",  // S_COOK_RULES
+    "%s pronto!",  // S_COOK_DONE_FMT
+    "Ensopado de for\207a",  // S_MEAL_ATK
+    "Sopa de guarda",  // S_MEAL_DEF
+    "Espeto veloz",  // S_MEAL_SPE
+    "Banquete",  // S_MEAL_ALL
+    "Apareceu um selvagem!",  // S_SAFARI_WILD
+    "Tentar capturar",  // S_SAFARI_TRY
+    "Chance de captura %u%%",  // S_SAFARI_CHANCE_FMT
+    "Nada por aqui hoje",  // S_SAFARI_NONE
+    "Limite semanal do safari",  // S_SAFARI_CAP
+    "Voc\210 capturou %s!",  // S_SAFARI_WON_FMT
+    "Fugiu...",  // S_SAFARI_LOST
+    "Erro ao salvar",  // S_SAFARI_ERR
+    "Treinar?",  // S_ASK_DOJO
+    "Jogar?",  // S_ASK_QUIZ
+    "Cozinhar?",  // S_ASK_COOK
+    "Entrar?",  // S_ASK_SAFARI
   },
   // ---------------- JA ----------------
   {
@@ -3836,15 +4019,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "あいぼうなし",  // S_NO_PARTNER
     "たまごをえらぶ",  // S_PICK_EGG
     "おみせ",  // S_GO_SHOP
-    "%uゲーム %uかち",  // S_REPORT_FMT
-    "+%ld ポイント",  // S_REPORT_PTS_FMT
-    "しんきろく！",  // S_REPORT_BEST
     "WI-FI",  // S_WIFI_SETUP
     "スマホ: TamaPokeにつなぐ",  // S_WIFI_HINT1
     "192.168.4.1をひらく",  // S_WIFI_HINT2
     "Wi-Fi ほぞん！",  // S_WIFI_SAVED
-    "チェスよみこみ...",  // S_SYNCING
-    "つうしんエラー",  // S_SYNC_FAIL
     "しんねんおめでとう",  // S_HOL_NEWYEAR
     "しゅんせつ おめでとう！",  // S_HOL_CNY
     "ランタンまつり！",  // S_HOL_LANTERN
@@ -3886,8 +4064,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "おふろかな？",  // S_SAY_DIRTY
     "あそんでよ！",  // S_SAY_BORED
     "くたくた...",  // S_SAY_TIRED
-    "%uかいも かったね！",  // S_SAY_CHESS_WIN_FMT
-    "きのうのチェス おつかれ！",  // S_SAY_CHESS_PLAYED
     "%s だいすき！",  // S_SAY_LOVE
     "やあ！",  // S_SAY_HI
     "おなかが ぐーぐー",  // S_SAY_GLUTTON
@@ -3947,13 +4123,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "れんぞくきろく",  // S_ST_STREAK
     "メダル",  // S_ST_MEDALS
     "ほすう",  // S_ST_STEPS
-    "チェスポイント",  // S_ST_CHESS
     "まきば",  // S_ST_FARM
     "タッチ: みる",  // S_TAP_OPEN
-    "よみこむ",  // S_SYNC_NOW
-    "まだ ふえてない",  // S_SYNC_NONE
-    "chess.comのなまえも せってい",  // S_WIFI_HINT3
-    "WI-FIで chess.comを せってい",  // S_NEED_CHESS
     "10,000ぽ！ +10ポイント",  // S_SAY_STEP_BONUS
     "なにする？",  // S_HUB_TITLE
     "たいかい",  // S_HUB_SPORTS
@@ -4078,9 +4249,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ノーマル ひこう でんき エスパーなど",  // S_NEED_QUEST
     "%uひきいける",  // S_FUN_WHO_FMT
     "%u pt",  // S_PTS_COST_FMT
-    "チェスで かった: ラッキー2ばい！",  // S_LUCK_WON
-    "チェスした: おまけ+1",  // S_LUCK_PLAYED
-    "チェスをすると ラッキー！",  // S_LUCK_NONE
+    nullptr,  // S_LUCK_WON
+    nullptr,  // S_LUCK_PLAYED
+    nullptr,  // S_LUCK_NONE
     "だれがいく？",  // S_WHO_GOES
     "たからさがしに おでかけ",  // S_AWAY
     "あと%uふん",  // S_MIN_LEFT_FMT
@@ -4140,14 +4311,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u pt つかう？",  // S_SPEND_Q_FMT
     "ポイント  %ld",  // S_BOOK_FMT
     "こんしゅう",  // S_THIS_WEEK
-    "チェス +%u (%uかち)",  // S_BOOK_CHESS_FMT
     "さんぽ +%u  そのた +%u",  // S_BOOK_IN_FMT
     "おみせ -%u あそび -%u",  // S_BOOK_OUT_FMT
     "せんしゅう: +%u  -%u",  // S_BOOK_LAST_FMT
-    "ポイントは ほとんど チェスから！",  // S_BOOK_CHESS_TOP
-    "チェスで もっと ためよう",  // S_BOOK_MORE_CHESS
     "せんしゅう",  // S_WEEK_BANNER
-    "チェス +%u、つかった %u",  // S_WEEK_SUM_FMT
+    nullptr,  // S_WEEK_SUM_FMT
     "ホッケー",  // S_HOCKEY_BANNER
     "きょう %uふん、+%uポイント",  // S_HOCKEY_FMT
     "きょう %uふん (もうMAX)",  // S_HOCKEY_MAX_FMT
@@ -4244,7 +4412,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "がんばって！",  // S_PH_CHEER
     "ハッピーバースデー",  // S_PH_BIRTHDAY
     "たのしい いちにち！",  // S_PH_HAPPY
-    "きょうチェスで かった！",  // S_PH_CHESS
     "ポケモンが しんかした！",  // S_PH_EVOLVED
     "セーブ",  // S_BACKUP
     "セーブする",  // S_BK_SAVE
@@ -4359,6 +4526,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_FUN_DOJO
+    nullptr,  // S_FUN_QUIZ
+    nullptr,  // S_FUN_COOK
+    nullptr,  // S_FUN_SAFARI
+    nullptr,  // S_LZ_DONE
+    nullptr,  // S_LZ_NEED_SD
+    nullptr,  // S_LZ_READY
+    nullptr,  // S_DOJO_PICK
+    nullptr,  // S_DOJO_STAT
+    nullptr,  // S_DOJO_CAP
+    nullptr,  // S_DOJO_MAXED
+    nullptr,  // S_DOJO_UP_FMT
+    nullptr,  // S_QUIZ_TITLE
+    nullptr,  // S_QUIZ_Q_FMT
+    nullptr,  // S_QUIZ_RIGHT
+    nullptr,  // S_QUIZ_WAS_FMT
+    nullptr,  // S_QUIZ_SCORE_FMT
+    nullptr,  // S_QUIZ_GAIN_FMT
+    nullptr,  // S_QUIZ_RULES
+    nullptr,  // S_COOK_ACTIVE
+    nullptr,  // S_COOK_LACKS
+    nullptr,  // S_COOK_RULES
+    nullptr,  // S_COOK_DONE_FMT
+    nullptr,  // S_MEAL_ATK
+    nullptr,  // S_MEAL_DEF
+    nullptr,  // S_MEAL_SPE
+    nullptr,  // S_MEAL_ALL
+    nullptr,  // S_SAFARI_WILD
+    nullptr,  // S_SAFARI_TRY
+    nullptr,  // S_SAFARI_CHANCE_FMT
+    nullptr,  // S_SAFARI_NONE
+    nullptr,  // S_SAFARI_CAP
+    nullptr,  // S_SAFARI_WON_FMT
+    nullptr,  // S_SAFARI_LOST
+    nullptr,  // S_SAFARI_ERR
+    nullptr,  // S_ASK_DOJO
+    nullptr,  // S_ASK_QUIZ
+    nullptr,  // S_ASK_COOK
+    nullptr,  // S_ASK_SAFARI
   },
   // ---------------- KO ----------------
   {
@@ -4470,15 +4676,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "파트너 없음",  // S_NO_PARTNER
     "알을 골라요",  // S_PICK_EGG
     "상점",  // S_GO_SHOP
-    "%u판 %u승",  // S_REPORT_FMT
-    "+%ld 포인트",  // S_REPORT_PTS_FMT
-    "신기록!",  // S_REPORT_BEST
     "WI-FI",  // S_WIFI_SETUP
     "휴대폰: TamaPoke 연결",  // S_WIFI_HINT1
     "192.168.4.1 열기",  // S_WIFI_HINT2
     "Wi-Fi 저장됨",  // S_WIFI_SAVED
-    "체스 동기화 중...",  // S_SYNCING
-    "동기화 실패",  // S_SYNC_FAIL
     "새해 복 많이 받아!",  // S_HOL_NEWYEAR
     "즐거운 설날!",  // S_HOL_CNY
     "즐거운 대보름!",  // S_HOL_LANTERN
@@ -4520,8 +4721,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "목욕할까?",  // S_SAY_DIRTY
     "나랑 놀아줘!",  // S_SAY_BORED
     "너무 피곤해...",  // S_SAY_TIRED
-    "%u판이나 이겼네!",  // S_SAY_CHESS_WIN_FMT
-    "어제 체스 잘했어!",  // S_SAY_CHESS_PLAYED
     "%s, 사랑해!",  // S_SAY_LOVE
     "안녕!",  // S_SAY_HI
     "배에서 꼬르륵~",  // S_SAY_GLUTTON
@@ -4581,13 +4780,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "최고 연속",  // S_ST_STREAK
     "메달",  // S_ST_MEDALS
     "걸음 수",  // S_ST_STEPS
-    "체스 포인트",  // S_ST_CHESS
     "농장",  // S_ST_FARM
     "탭: 열기",  // S_TAP_OPEN
-    "지금 동기화",  // S_SYNC_NOW
-    "새 게임 없음",  // S_SYNC_NONE
-    "chess.com 이름도 설정",  // S_WIFI_HINT3
-    "WI-FI에서 chess.com 이름 설정",  // S_NEED_CHESS
     "만 걸음 달성! +10점",  // S_SAY_STEP_BONUS
     "활동",  // S_HUB_TITLE
     "대회",  // S_HUB_SPORTS
@@ -4712,9 +4906,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "노말 비행 전기 에스퍼 고스트 악",  // S_NEED_QUEST
     "%u마리 가능",  // S_FUN_WHO_FMT
     "%u점",  // S_PTS_COST_FMT
-    "체스 승리: 행운 2배!",  // S_LUCK_WON
-    "체스 했어요: 보상 +1",  // S_LUCK_PLAYED
-    "체스를 두면 행운이 와요",  // S_LUCK_NONE
+    nullptr,  // S_LUCK_WON
+    nullptr,  // S_LUCK_PLAYED
+    nullptr,  // S_LUCK_NONE
     "누가 갈까?",  // S_WHO_GOES
     "보물 찾으러 나갔어요",  // S_AWAY
     "%u분 남음",  // S_MIN_LEFT_FMT
@@ -4774,14 +4968,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u점 쓸까요?",  // S_SPEND_Q_FMT
     "포인트  %ld",  // S_BOOK_FMT
     "이번 주",  // S_THIS_WEEK
-    "체스 +%u (%u승)",  // S_BOOK_CHESS_FMT
     "걸음 +%u  기타 +%u",  // S_BOOK_IN_FMT
     "상점 -%u  놀이 -%u",  // S_BOOK_OUT_FMT
     "지난주: +%u  -%u",  // S_BOOK_LAST_FMT
-    "포인트 대부분이 체스에서!",  // S_BOOK_CHESS_TOP
-    "체스를 두면 더 벌어요",  // S_BOOK_MORE_CHESS
     "지난주",  // S_WEEK_BANNER
-    "체스 +%u, 사용 %u",  // S_WEEK_SUM_FMT
+    nullptr,  // S_WEEK_SUM_FMT
     "하키",  // S_HOCKEY_BANNER
     "오늘 %u분, +%u점",  // S_HOCKEY_FMT
     "오늘 %u분 (최대 달성)",  // S_HOCKEY_MAX_FMT
@@ -4878,7 +5069,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "넌 할 수 있어!",  // S_PH_CHEER
     "생일 축하해!",  // S_PH_BIRTHDAY
     "최고의 하루였어!",  // S_PH_HAPPY
-    "오늘 체스 이겼어!",  // S_PH_CHESS
     "내 포켓몬이 진화했어!",  // S_PH_EVOLVED
     "백업",  // S_BACKUP
     "지금 저장",  // S_BK_SAVE
@@ -4993,6 +5183,45 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_FUN_DOJO
+    nullptr,  // S_FUN_QUIZ
+    nullptr,  // S_FUN_COOK
+    nullptr,  // S_FUN_SAFARI
+    nullptr,  // S_LZ_DONE
+    nullptr,  // S_LZ_NEED_SD
+    nullptr,  // S_LZ_READY
+    nullptr,  // S_DOJO_PICK
+    nullptr,  // S_DOJO_STAT
+    nullptr,  // S_DOJO_CAP
+    nullptr,  // S_DOJO_MAXED
+    nullptr,  // S_DOJO_UP_FMT
+    nullptr,  // S_QUIZ_TITLE
+    nullptr,  // S_QUIZ_Q_FMT
+    nullptr,  // S_QUIZ_RIGHT
+    nullptr,  // S_QUIZ_WAS_FMT
+    nullptr,  // S_QUIZ_SCORE_FMT
+    nullptr,  // S_QUIZ_GAIN_FMT
+    nullptr,  // S_QUIZ_RULES
+    nullptr,  // S_COOK_ACTIVE
+    nullptr,  // S_COOK_LACKS
+    nullptr,  // S_COOK_RULES
+    nullptr,  // S_COOK_DONE_FMT
+    nullptr,  // S_MEAL_ATK
+    nullptr,  // S_MEAL_DEF
+    nullptr,  // S_MEAL_SPE
+    nullptr,  // S_MEAL_ALL
+    nullptr,  // S_SAFARI_WILD
+    nullptr,  // S_SAFARI_TRY
+    nullptr,  // S_SAFARI_CHANCE_FMT
+    nullptr,  // S_SAFARI_NONE
+    nullptr,  // S_SAFARI_CAP
+    nullptr,  // S_SAFARI_WON_FMT
+    nullptr,  // S_SAFARI_LOST
+    nullptr,  // S_SAFARI_ERR
+    nullptr,  // S_ASK_DOJO
+    nullptr,  // S_ASK_QUIZ
+    nullptr,  // S_ASK_COOK
+    nullptr,  // S_ASK_SAFARI
   },
 };
 

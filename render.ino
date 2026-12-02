@@ -249,36 +249,11 @@ bool render() {
     else drawChoiceDialog();
   }
 
-  if (reportPending) drawReport();
   if (teamCelebVisible()) renderTeamCelebration();  // un recluta o el trio entra en la granja (team_ui.ino)
   else if (idleReportVisible()) renderIdleReport();  // relatorio de las luchas idle (idle_ui.ino)
   drawToast();
   gfx->flush();
   return true;
-}
-
-// ---------- resumen del ajedrez (lo ganado en la ultima sincronizacion) ----------
-
-void drawReport() {
-  gfx->fillRoundRect(78, 120, 310, 150, 16, UI_WHITE);
-  gfx->drawRoundRect(78, 120, 310, 150, 16, UI_INK);
-  char l1[40], l2[24];
-  snprintf(l1, sizeof(l1), T(S_REPORT_FMT), lastReport.games, lastReport.wins);
-  snprintf(l2, sizeof(l2), T(S_REPORT_PTS_FMT), (long)lastReport.total());
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(l1, 2), 146);
-  printT(l1);
-  gfx->setTextColor(UI_BAR_WARN);
-  setSize(3);
-  setCur(centerX(l2, 3), 186);
-  printT(l2);
-  if (lastReport.bonusPts > 0) {
-    gfx->setTextColor(UI_BAR_OK);
-    setSize(2);
-    setCur(centerX(T(S_REPORT_BEST), 2), 234);
-    printT(T(S_REPORT_BEST));
-  }
 }
 
 void drawBattery(int x, int y) {
@@ -390,8 +365,8 @@ void drawHeader(const char *name, uint16_t nameColor, const char *msg) {
   printOutlined(name, centerX(name, ts), ts == 3 ? 52 : 58, nameColor, borde, 2);
   setSize(2);
   printOutlined(msg, centerX(msg, 2), 90, inkColor(), borde, 1);
-  uint8_t luck = pet.isEgg() ? LUCK_NONE : pet.chessLuck();
-  if (luck) drawClover(centerX(msg, 2) - (msg[0] ? 18 : 0), 98, luck == LUCK_WON);  // hoy se jugo al ajedrez
+  uint8_t luck = pet.isEgg() ? LUCK_NONE : pet.luck();
+  if (luck) drawClover(centerX(msg, 2) - (msg[0] ? 18 : 0), 98, luck == LUCK_WON);  // buena suerte hoy
 }
 
 // animacion de la ceremonia (10s): despedida = reverencia con corazones y se

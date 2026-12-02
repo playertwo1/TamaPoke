@@ -119,6 +119,19 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
   }
 }
 
+// Comida de la cocina (docs/battle/LAZER.md): sube pct % unos atributos del lado 0 (los tres). kind: 1 Atq y AtqEsp,
+// 2 Def y DefEsp, 3 Vel, 4 los cinco; 0 o fuera de rango no hace nada. La vida y el log no se tocan. Llamar tras
+// battleInit y antes de battleRun.
+static inline void battleApplyMeal(BattleState& s, uint8_t kind, uint8_t pct) {
+  if (kind < 1 || kind > 4 || !pct) return;
+  static const uint8_t MASK[5] = {0, 0b00101, 0b01010, 0b10000, 0b11111};  // bit i = st[i]
+  for (BattleMon& m : s.side[0].mon) {
+    if (m.maxHp == 0) continue;
+    for (int i = 0; i < 5; ++i)
+      if (MASK[kind] >> i & 1) m.st[i] = (uint16_t)battleClamp(m.st[i] * (100 + pct) / 100, 0, 65535);
+  }
+}
+
 static inline int battleStage(const BattleMon& m, int stat) {
   int stage = m.stage[stat];
   if (stat < 2) stage += (m.coaching[0] != 0) + (m.coaching[1] != 0);

@@ -89,8 +89,7 @@ static const char PAGINA_EN[] PROGMEM = R"(<!doctype html><html><head><meta char
 input{width:100%;padding:10px;margin:6px 0 14px;font-size:16px;box-sizing:border-box}
 input[type=checkbox]{width:auto;margin:0 8px 0 0}
 button{width:100%;padding:12px;font-size:17px}small{color:#666}</style></head><body>
-<h2>TamaPoke Wi-Fi</h2><p>Your Wi-Fi: the board uses it to sync chess.com points every night and to
-get the weather.</p>
+<h2>TamaPoke Wi-Fi</h2><p>Your Wi-Fi: the board uses it to set its clock and get the weather.</p>
 <form method="post" action="/save"><datalist id="redes">{L}</datalist><p><b>Wi-Fi 1</b>{1}</p>
 <label>Name</label><input name="ssid" list="redes" autocapitalize="none" autocorrect="off"><label>Password</label><input name="pass" type="password">
 <p><b>Wi-Fi 2</b> (optional){2}</p>
@@ -106,10 +105,6 @@ accept it. Use a phone hotspot there.</small><br><br>
 <input name="city" maxlength="60" placeholder="e.g. Lyon, France">
 <small>Sets the clock's time zone and where the weather comes from. If several places share the
 name, add the state or country after a comma (Springfield, IL). Now: {P}</small><br><br>
-<label>chess.com username (optional)</label>
-<input name="chess" maxlength="25" autocapitalize="none" autocorrect="off" spellcheck="false">
-<small>Turns your chess.com games into points. The first sync (and the first one after a new
-username) only records your current results; earlier games don't pay.</small><br><br>
 <label><input type="checkbox" name="easy" value="1"{E}>Easy regions</label><br>
 <small>For a faster game: the next region opens once 10 Pokémon of a region are registered,
 instead of every common and rare one. If you turn it off later, regions already open stay
@@ -119,7 +114,7 @@ open.</small><br><br>
 <small>Only if you have a Stack-chan or another xiaozhi voice assistant: paste the MCP endpoint
 from its app. Otherwise leave this empty.</small><br><br>
 <small>Leave a field empty to keep what was saved before. To remove a Wi-Fi network (in its name),
-the city, the chess.com username or the voice control endpoint, enter a single -</small><br><br>
+the city or the voice control endpoint, enter a single -</small><br><br>
 <button>Save</button><input type="hidden" name="ptz" id="ptz"></form>
 <script>try{document.getElementById("ptz").value=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}</script>
 </body></html>)";
@@ -130,7 +125,7 @@ static const char PAGINA_ZH[] PROGMEM = R"(<!doctype html><html><head><meta char
 input{width:100%;padding:10px;margin:6px 0 14px;font-size:16px;box-sizing:border-box}
 input[type=checkbox]{width:auto;margin:0 8px 0 0}
 button{width:100%;padding:12px;font-size:17px}small{color:#666}</style></head><body>
-<h2>TamaPoke Wi-Fi</h2><p>填 Wi-Fi，用来每晚同步 chess.com 的积分和更新天气。</p>
+<h2>TamaPoke Wi-Fi</h2><p>填 Wi-Fi，用来校准时间和更新天气。</p>
 <form method="post" action="/save"><datalist id="redes">{L}</datalist><p><b>Wi-Fi 1</b>{1}</p>
 <label>名称</label><input name="ssid" list="redes" autocapitalize="none" autocorrect="off"><label>密码</label><input name="pass" type="password">
 <p><b>Wi-Fi 2</b>（可不填）{2}</p>
@@ -141,25 +136,17 @@ button{width:100%;padding:12px;font-size:17px}small{color:#666}</style></head><b
 <label>城市（可不填）</label>
 <input name="city" maxlength="60" placeholder="例如：上海，或 Lyon, France">
 <small>用来设定时钟的时区和天气的地点。有重名的城市，可以在逗号后面加上省、州或国家（Springfield, IL）。现在：{P}</small><br><br>
-<label>chess.com 用户名（可不填）</label>
-<input name="chess" maxlength="25" autocapitalize="none" autocorrect="off" spellcheck="false">
-<small>用来把 chess.com 上的对局换成积分。第一次同步（或换了用户名后）只记录当前成绩，不补发以前的分。</small><br><br>
 <label><input type="checkbox" name="easy" value="1"{E}>轻松地区</label><br>
 <small>想玩得快一点：一个地区登记 10 只宝可梦，下一个地区就开放，不用把普通和稀有的都登记齐。之后再取消，已经开放的地区也不会关上。</small><br><br>
 <label>Stack-chan 语音控制（可选）</label>
 <input name="mcp" placeholder="wss://api.xiaozhi.me/mcp/?token=...">
 <small>只有 Stack-chan 或其他小智语音设备才需要：把它 App 里 MCP 页面的接入点地址粘贴到这里。没有就留空。</small><br><br>
-<small>不改的项留空就行（会保留原来的）。要删掉某个 Wi-Fi（在它的名称里填）、城市、chess.com 用户名或语音控制地址，填一个减号 -</small><br><br>
+<small>不改的项留空就行（会保留原来的）。要删掉某个 Wi-Fi（在它的名称里填）、城市或语音控制地址，填一个减号 -</small><br><br>
 <button>保存</button><input type="hidden" name="ptz" id="ptz"></form>
 <script>try{document.getElementById("ptz").value=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}</script>
 </body></html>)";
 
 // respuestas de /save, en el orden de Lang (EN, ZH); los demas, nullptr: sale el ingles
-static const char *const MSG_CHESS[LANG_COUNT] = {
-  "<meta charset=utf-8><p>A chess.com username has only letters, numbers, _ and - (3 to 25 of them). "
-  "Please go back and fix it.</p>",
-  "<meta charset=utf-8><p>chess.com 用户名只能有字母、数字、_ 和 -（3 到 25 个），请返回重填。</p>",
-};
 static const char *const MSG_BAD[LANG_COUNT] = {
   "<meta charset=utf-8><p>Something isn't right. Please go back and try again.</p>",
   "<meta charset=utf-8><p>填的不对，请返回重填。</p>",
@@ -214,18 +201,11 @@ static void paginaGuardado() {
     ssid[i].trim();
   }
   String mcp = server->arg("mcp");
-  String chess = server->arg("chess");
   String city = server->arg("city");
   String ptz = server->arg("ptz");
   mcp.trim();
-  chess.trim();
   city.replace("，", ",");  // la coma china: el geocodificador solo entiende la normal
   city.trim();
-  char usuario[CHESS_USER_MAX + 1] = "";
-  if (chess.length() && chess != "-" && !chessNormUser(chess.c_str(), usuario, sizeof(usuario))) {
-    server->send(400, "text/html; charset=utf-8", msgLang(MSG_CHESS));
-    return;
-  }
   // como quedan las redes: "-" la borra, un nombre la pone, vacio la deja como estaba;
   // tiene que quedar al menos una
   bool quedaRed = false, mal = false;
@@ -252,8 +232,6 @@ static void paginaGuardado() {
   if (mcp == "-") p.remove("mcp");
   else if (mcp.length()) p.putString("mcp", mcp);
   p.end();
-  if (chess == "-") chessSaveUser("");  // vuelve a valer la de config_private.h (si la hay)
-  else if (usuario[0]) chessSaveUser(usuario);
   if (city.length()) {
     p.begin("place", false);
     if (city == "-") {  // vuelve el lugar de config.h
@@ -463,27 +441,15 @@ static void desconectarSiSobra() {
   WiFi.mode(WIFI_OFF);
 }
 
-// hora real por NTP. Devuelve el UTC y deja el RTC en hora local (el firmware
-// guarda la hora local "de pared" como epoch, ver rtcbat.cpp)
-static time_t ponerEnHora() {
-  configTzTime("UTC0", "pool.ntp.org", "time.google.com");  // TZ sigue en UTC (rtcbat.cpp cuenta con ello)
-  time_t utc = 0;
-  for (int i = 0; i < 100 && (utc = time(nullptr)) < 1700000000; i++) delay(100);
-  if (utc < 1700000000) return 0;
-  rtcSetEpoch(wallFromUtc((uint32_t)utc));  // con el desfase de la ciudad o la zona de config.h (walltime.cpp)
-  return utc;
-}
-
 static bool bajarJson(const String &url, JsonDocument &doc, JsonDocument *filtro) {
   WiFiClientSecure cliente;
   cliente.setInsecure();  // datos publicos y de solo lectura
   HTTPClient http;
   http.useHTTP10(true);   // sin "chunked": ArduinoJson lee directo del flujo
-  // chess.com pide que el user-agent diga como contactar con quien lo hizo (API publica, desde 2023)
+  // las APIs publicas piden que el user-agent diga como contactar con quien lo hizo
   http.setUserAgent("TamaPoke/2026.11 (+https://github.com/Mu-Muu/TamaPoke)");
   if (!http.begin(cliente, url)) return false;
-  // en el registro solo el servidor: ni la consulta (la ciudad, las coordenadas) ni la ruta (la de
-  // chess.com lleva el usuario)
+  // en el registro solo el servidor: ni la consulta (la ciudad, las coordenadas) ni la ruta
   int h0 = url.indexOf("://");
   h0 = h0 < 0 ? 0 : h0 + 3;
   int h1 = url.indexOf('/', h0), q = url.indexOf('?', h0);
@@ -532,100 +498,10 @@ static bool bajarJson(const String &url, JsonDocument &doc, JsonDocument *filtro
   return ok;
 }
 
-// ---------- ajedrez ----------
-
-uint32_t chessSyncDay() {
-  Preferences p;
-  p.begin("chess", true);
-  uint32_t d = p.getUInt("sday", 0);
-  p.end();
-  return d;
-}
-
-static bool chessSyncLocked(Pet &pet, ChessReport &rep) {
-  rep = ChessReport();
-  char usuario[CHESS_USER_MAX + 1];
-  if (!chessAccount(usuario, sizeof(usuario))) {  // ni en el portal ni en config_private.h
-    Serial.println("sync: sin usuario de chess.com");
-    return false;
-  }
-  if (!conectar()) {
-    Serial.println("sync: sin wi-fi");
-    desconectarSiSobra();
-    return false;
-  }
-  time_t utc = ponerEnHora();
-  uint32_t pared = rtcEpoch();
-  pet.setClock(pared);  // hora corregida, sin aplicar progresion
-  ChessState st;
-  chessLoad(st);
-  bool ok = utc != 0;
-  // primera vez (o cuenta nueva): solo se apuntan las marcas y se cuenta desde
-  // la medianoche local de hoy
-  if (ok && chessPrepare(st, usuario, CHESS_USER, (uint32_t)utc - (pared % 86400)))
-    Serial.println("sync: cuenta nueva, se vuelven a tomar las marcas");
-
-  String base = String("https://api.chess.com/pub/player/") + usuario;
-  JsonDocument stats;
-  ok = ok && bajarJson(base + "/stats", stats, nullptr);
-  if (ok) chessScoreStats(stats.as<JsonVariantConst>(), st, rep);
-
-  // archivos mensuales desde el de la marca de agua hasta el actual (UTC)
-  if (ok) {
-    JsonDocument filtro;
-    chessArchiveFilter(filtro);
-    time_t desde = st.watermark;
-    struct tm a, b;
-    gmtime_r(&desde, &a);
-    gmtime_r(&utc, &b);
-    int y = a.tm_year + 1900, m = a.tm_mon + 1;
-    int yFin = b.tm_year + 1900, mFin = b.tm_mon + 1;
-    for (int n = 0; n < 3 && ok && (y < yFin || (y == yFin && m <= mFin)); n++) {
-      char url[24];
-      snprintf(url, sizeof(url), "/games/%04d/%02d", y, m);
-      JsonDocument mes;
-      ok = bajarJson(base + url, mes, &filtro);
-      if (ok) chessScoreArchive(mes.as<JsonVariantConst>(), st, rep);
-      if (ok) chessArchiveDone(st, y, m, yFin, mFin);  // mes cerrado: la proxima vez, desde el siguiente
-      if (++m > 12) { m = 1; y++; }
-    }
-  }
-  desconectarSiSobra();
-  if (!ok) return false;
-
-  chessCommit(st, rep);
-  if (rep.total() > 0) {
-    pet.chessPtsTotal += rep.total();
-    pet.earn(rep.total(), PT_CHESS);  // al libro de puntos como ajedrez
-  }
-  pet.chessMedals(rep.wins, rep.newBestRapid || rep.newBestDaily || rep.hundreds ||
-                                rep.newTactics || rep.newRush);
-  // los puntos a la NVS antes que la marca de agua: si se va la luz en medio, como mucho se cuentan
-  // otra vez; al reves (marca guardada, puntos aun sin volcar) se perdian para siempre
-  pet.flushSave();
-  chessSave(st);
-  chessSaveReport(rep, pared / 86400);
-  Preferences p;
-  p.begin("chess", false);
-  p.putUInt("sday", pared / 86400);
-  p.end();
-  Serial.printf("sync: %u partidas, %u victorias, +%ld (records +%ld) -> %ld puntos\n", rep.games,
-                rep.wins, (long)rep.total(), (long)rep.bonusPts, (long)pet.points);
-  return true;
-}
-
-bool chessSync(Pet &pet, ChessReport &rep) {
-  netLock();
-  bool ok = chessSyncLocked(pet, rep);
-  netUnlock();
-  return ok;
-}
-
 // ---------- hora por NTP (al arrancar y cada hora, junto con el tiempo) ----------
 //
 // Sin tocar TZ (ver walltime.h): solo se apunta la UTC recibida y el bucle
-// principal corrige el reloj (netTimeTake). La sincronizacion del ajedrez pide la
-// hora por su cuenta (ponerEnHora); el aviso de hora sirve para las dos.
+// principal corrige el reloj (netTimeTake).
 static portMUX_TYPE ntpMux = portMUX_INITIALIZER_UNLOCKED;
 static volatile uint32_t ntpUtc = 0, ntpMs = 0, ntpCount = 0;
 static uint32_t ntpTaken = 0;
@@ -952,7 +828,7 @@ static void mcpStop() {
 
 // ---------- tarea de red ----------
 
-#define NET_STACK 16384  // bytes: TLS (chess.com, el tiempo, el correo, xiaozhi) va en esta tarea
+#define NET_STACK 16384  // bytes: TLS (el tiempo, el correo, xiaozhi) va en esta tarea
 static TaskHandle_t netTaskH = nullptr;
 
 static void netTask(void *) {
@@ -1012,7 +888,7 @@ static void netTask(void *) {
   }
 }
 
-// Cada sesion TLS (chess.com, el tiempo, el correo, xiaozhi) pide unos 47 KB, y el core
+// Cada sesion TLS (el tiempo, el correo, xiaozhi) pide unos 47 KB, y el core
 // precompilado (CONFIG_MBEDTLS_INTERNAL_MEM_ALLOC) los saca de la RAM interna: con xiaozhi
 // conectado (USB) y otra descarga a la vez, la interna llego a bajar a 15 KB. Van a la PSRAM,
 // como hace CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC; solo si alli no caben, a la interna.

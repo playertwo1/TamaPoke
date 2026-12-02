@@ -1150,27 +1150,11 @@ void Pet::giveMedicine() {
   save();
 }
 
-void Pet::chessMedals(uint16_t wins, bool record) {
-  // suerte del ocio: se llama tras cada sincronizacion, con los puntos ya sumados
-  if (chessPtsTotal != chessSeen) {
-    chessSeen = chessPtsTotal;
-    chessDay = dayNow();
-  }
-  if (wins) chessWinDay = dayNow();
-  ptRoll();
-  ptAdd(ptNow.wins, wins);
-  pendingSave = true;
-  if (ceremony != CER_NONE) return;
-  checkMedals((wins ? MED_CHESS : 0) | (record ? MED_RECORD : 0));
-}
-
 // ---------- ocio ----------
 
-uint8_t Pet::chessLuck() const {
-  uint16_t hoy = dayNow();
-  if (!hoy) return LUCK_NONE;  // sin reloj: 0 es tambien "nunca jugo", y salia "gano hoy"
-  return chessWinDay == hoy ? LUCK_WON : chessDay == hoy ? LUCK_PLAYED : LUCK_NONE;
-}
+static_assert(sizeof(Pet::lzDay) == 8 && sizeof(Pet::lzSaf) == 8, "lzd/lzsaf son blobs de la NVS (LAZER.md)");
+
+uint8_t Pet::luck() const { return luckOfDay(luckSeed, today()); }
 
 bool Pet::spend(uint16_t pts) {
   if (points < pts) return false;
@@ -1647,16 +1631,17 @@ void Pet::save() {
   prefs.putBool("skdsc", skillDisc);
   prefs.putUShort("raised", raisedCount);
   prefs.putUInt("stpt", stepsTotal);
-  prefs.putUInt("chst", chessPtsTotal);
   prefs.putBytes("plot", plotAt, sizeof(plotAt));
   prefs.putUChar("plotw", plotWet);
   prefs.putUInt("qend", questEnd);
   prefs.putShort("qdex", questDex);
   prefs.putUShort("frday", fruitDay);
   prefs.putUChar("frcnt", fruitCnt);
-  prefs.putUShort("chday", chessDay);
-  prefs.putUShort("chwin", chessWinDay);
-  prefs.putUInt("chseen", chessSeen);
+  prefs.putUInt("lseed", luckSeed);
+  prefs.putBytes("lzd", lzDay, sizeof(lzDay));
+  prefs.putBytes("lzsaf", lzSaf, sizeof(lzSaf));
+  prefs.putUChar("mealk", mealKind);
+  prefs.putUChar("mealp", mealPct);
   prefs.putUInt("funf", funFinds);
   prefs.putBytes("ptwk", &ptNow, sizeof(ptNow));  // (ptnow/ptlast: el de antes, sin hockey)
   prefs.putBytes("ptwl", &ptLast, sizeof(ptLast));
@@ -1744,16 +1729,26 @@ void Pet::load() {
   skillDisc = prefs.getBool("skdsc", false);
   raisedCount = prefs.getUShort("raised", 0);
   stepsTotal = prefs.getUInt("stpt", stepsToday);
-  chessPtsTotal = prefs.getUInt("chst", 0);
   prefs.getBytes("plot", plotAt, sizeof(plotAt));
   plotWet = prefs.getUChar("plotw", 0);
   questEnd = prefs.getUInt("qend", 0);
   questDex = prefs.getShort("qdex", 0);
   fruitDay = prefs.getUShort("frday", 0);
   fruitCnt = prefs.getUChar("frcnt", 0);
-  chessDay = prefs.getUShort("chday", 0);
-  chessWinDay = prefs.getUShort("chwin", 0);
-  chessSeen = prefs.getUInt("chseen", chessPtsTotal);  // lo de antes no cuenta como de hoy
+  // chday/chwin/chseen/chst (ajedrez, hasta la etapa 3): ya no se leen; quedan huerfanas en la NVS
+  luckSeed = prefs.getUInt("lseed", 0);
+  if (!luckSeed) {  // save de antes: se sortea una vez y ya queda
+    luckSeed = ((uint32_t)random(0x7fffffff) << 1) ^ (uint32_t)random(0x7fffffff);
+    if (!luckSeed) luckSeed = 1;
+    pendingSave = true;
+  }
+  memset(lzDay, 0, sizeof(lzDay));
+  memset(lzSaf, 0, sizeof(lzSaf));
+  if (prefs.getBytesLength("lzd") == sizeof(lzDay)) prefs.getBytes("lzd", lzDay, sizeof(lzDay));
+  if (prefs.getBytesLength("lzsaf") == sizeof(lzSaf)) prefs.getBytes("lzsaf", lzSaf, sizeof(lzSaf));
+  mealKind = prefs.getUChar("mealk", 0);
+  mealPct = prefs.getUChar("mealp", 0);
+  if (mealKind > 4 || mealPct > 50) mealKind = mealPct = 0;
   funFinds = prefs.getUInt("funf", 0);
   ptLoad(prefs, "ptwk", ptNow);
   ptLoad(prefs, "ptwl", ptLast);

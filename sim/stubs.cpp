@@ -73,8 +73,6 @@ bool wifiPortalActive() { return false; }
 bool wifiPortalLoop() { return false; }
 bool wifiPortalEasy() { return false; }
 void wifiPortalStop() {}
-bool chessSync(Pet &, ChessReport &) { return false; }
-uint32_t chessSyncDay() { return 0; }
 void netBegin() {}
 void netRadioTake() {}
 void netRadioGive() {}

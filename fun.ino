@@ -1,5 +1,6 @@
-// Ocio: cuatro cosas que hacer segun el tipo (fun.h: reglas y lo que se saca). Cuestan
-// puntos (los del ajedrez) y no dan puntos. Las hace el compañero si es de un tipo que
+// Ocio: cuatro cosas que hacer segun el tipo (fun.h: reglas y lo que se saca) y, desde la etapa 3,
+// cuatro mas para cualquier tipo (lazer_ui.ino: Dojo, Quiz, Cocina, Safari; una vez al dia cada una). Cuestan
+// puntos y no dan puntos (salvo el Quiz). Las hace el compañero si es de un tipo que
 // vale, y si no (o no puede ahora), uno de la granja que lo sea.
 //  - huerto: tres parcelas en tiempo real (plantar, regar una vez, cosechar)
 //  - pesca: se lanza y se toca la pantalla cuando pica
@@ -15,7 +16,7 @@ static bool fnPractice = false;       // consola FUN: sin puntos ni premios, el 
 static PmdMon *fnPmd = nullptr;
 static int16_t fnCand[64];            // los de la granja que valen (indices)
 static uint8_t fnCandN = 0, fnPage = 0;
-static uint8_t fnWho[FUN_COUNT];      // cuantos pueden ir a cada una (al entrar)
+static uint8_t fnWho[FUN_OLD];      // cuantos pueden ir a cada una (al entrar)
 // pesca
 enum : uint8_t { FS_IDLE = 0, FS_WAIT, FS_BITE };
 static uint8_t fsStage = FS_IDLE;
@@ -26,7 +27,7 @@ static bool mnRock = false;
 static uint32_t mnHitAt = 0;
 #define MN_HITS 5
 // confirmar antes de gastar puntos: plantar (en que parcela), lanzar, picar, salir
-enum : uint8_t { ASK_NONE = 0, ASK_PLANT, ASK_CAST, ASK_DIG, ASK_QUEST };
+enum : uint8_t { ASK_NONE = 0, ASK_PLANT, ASK_CAST, ASK_DIG, ASK_QUEST, ASK_DOJO, ASK_QUIZ, ASK_COOK, ASK_SAFARI };
 static uint8_t fnAsk = ASK_NONE, fnAskPlot = 0;
 // lo que salio
 static FunLoot fnLoot;
@@ -38,9 +39,16 @@ static uint32_t prPlot[GARDEN_PLOTS];
 static uint8_t prWet = 0;
 static uint32_t prQuest = 0;
 
-static const StrId FUN_NAME[FUN_COUNT] = { S_FUN_GARDEN, S_FUN_FISH, S_FUN_MINE, S_FUN_QUEST };
-static const StrId FUN_NEED[FUN_COUNT] = { S_NEED_GARDEN, S_NEED_FISH, S_NEED_MINE, S_NEED_QUEST };
-static const uint16_t FUN_COL[FUN_COUNT] = { 0xB6F2, 0xAEFF, C565(0xf4, 0xc8, 0x98), 0xFF2E };
+static const StrId FUN_NAME[FUN_COUNT] = { S_FUN_GARDEN, S_FUN_FISH, S_FUN_MINE, S_FUN_QUEST,
+                                           S_FUN_DOJO, S_FUN_QUIZ, S_FUN_COOK, S_FUN_SAFARI };
+static const StrId FUN_NEED[FUN_OLD] = { S_NEED_GARDEN, S_NEED_FISH, S_NEED_MINE, S_NEED_QUEST };
+static const uint16_t FUN_COL[FUN_COUNT] = { 0xB6F2, 0xAEFF, C565(0xf4, 0xc8, 0x98), 0xFF2E,
+                                             C565(0xf0, 0xa8, 0xa0), C565(0xc8, 0xb8, 0xf0),
+                                             C565(0xf8, 0xd8, 0x90), C565(0xa8, 0xe0, 0xb0) };
+
+static const StrId MEAL_NAME[MEAL_KINDS - 1] = { S_MEAL_ATK, S_MEAL_DEF, S_MEAL_SPE, S_MEAL_ALL };
+// ¿ya se hizo hoy? (las cuatro nuevas, una vez al dia cada una; lazer_ui.ino)
+static bool lzUsed(uint8_t act) { return !lazerAvail(pet.lzDay[act - FUN_DOJO], pet.dayFull()); }
 
 #define FUN_DIV (fnPractice ? 600UL : 1UL)
 static uint32_t fnNow() {
@@ -68,7 +76,7 @@ static void listCands(uint8_t act) {
   }
 }
 static void countWho() {
-  for (int a = 0; a < FUN_COUNT; a++) {
+  for (int a = 0; a < FUN_OLD; a++) {
     listCands(a);
     fnWho[a] = fnCandN + (petFits(a) ? 1 : 0);
   }
@@ -108,7 +116,7 @@ static void startAct(bool mine, int farmIdx) {
 
 // consola: directo a una actividad, de practica (sin puntos ni premios y el tiempo 600x)
 void funPractice(int act) {
-  if (act < 0 || act >= FUN_COUNT) {
+  if (act < 0 || act >= FUN_OLD) {
     if (funOpen) closeFun();
     return;
   }
@@ -154,7 +162,7 @@ static void showLoot(StrId title) {
   fnLootAt = millis();
   fnStage = FN_LOOT;
   sfxPlay(SFX_MEDAL);
-  Serial.printf("ocio %u dex=%d practica=%d suerte=%u:", fnAct, fnDex, fnPractice, pet.chessLuck());
+  Serial.printf("ocio %u dex=%d practica=%d suerte=%u:", fnAct, fnDex, fnPractice, pet.luck());
   for (int i = 0; i < fnLoot.n; i++) Serial.printf(" %u x%u", fnLoot.item[i], fnLoot.qty[i]);
   Serial.printf(" acc=%d\n", fnAcc == 0xFF ? -1 : fnAcc);
 }
@@ -163,6 +171,7 @@ static void showLoot(StrId title) {
 
 // icono de cada actividad en una caja de 48x48
 static void drawFunIcon(uint8_t a, int x, int y) {
+  if (a >= FUN_OLD) { drawLazerIcon(a, x, y); return; }
   switch (a) {
     case FUN_GARDEN:  // brote en la tierra
       gfx->fillRoundRect(x + 4, y + 32, 40, 12, 6, C565(0x9a, 0x68, 0x40));
@@ -221,7 +230,7 @@ static void funHeader(const char *title, uint16_t ink) {
   setSize(3);
   setCur(centerX(title, 3), 30);
   printT(title);
-  uint8_t l = pet.chessLuck();
+  uint8_t l = pet.luck();
   const char *s = T(l == LUCK_WON ? S_LUCK_WON : l == LUCK_PLAYED ? S_LUCK_PLAYED : S_LUCK_NONE);
   gfx->setTextColor(l == LUCK_WON ? 0xE5CC : l == LUCK_PLAYED ? UI_BAR_OK : ink);
   setSize(2);
@@ -259,10 +268,11 @@ static void timeLeftText(char *b, size_t n, uint32_t secs, bool corto = false) {
 // ---------- lista ----------
 
 #define FL_X0 UI_M
-#define FL_Y0 100
-#define FL_GAP 8
+#define FL_Y0 92
+#define FL_GAP 6
 #define FL_W ((UI_TEXT_W - FL_GAP) / 2)
-#define FL_H 124
+#define FL_H 80
+#define FL_ROWS 4
 static void renderFunList() {
   uiBg(UI_BG_DAY);
   char t[40];
@@ -271,27 +281,26 @@ static void renderFunList() {
   uint32_t now = fnNow();
   for (int a = 0; a < FUN_COUNT; a++) {
     int x = FL_X0 + (a % 2) * (FL_W + FL_GAP), y = FL_Y0 + (a / 2) * (FL_H + FL_GAP);
-    gfx->fillRoundRect(x, y, FL_W, FL_H, 16, fnWho[a] ? FUN_COL[a] : UI_TRACK);
+    const bool nuevo = a >= FUN_OLD;
+    const bool libre = nuevo ? !lzUsed(a) : fnWho[a] > 0;
+    gfx->fillRoundRect(x, y, FL_W, FL_H, 16, libre ? FUN_COL[a] : UI_TRACK);
     gfx->drawRoundRect(x, y, FL_W, FL_H, 16, UI_INK);
-    drawFunIcon(a, x + 8, y + 8);
+    drawFunIcon(a, x + 8, y + 16);
     gfx->setTextColor(UI_INK);
     setSize(2);
-    setCur(x + 62, y + 12);
+    setCur(x + 62, y + 10);
     printT(T(FUN_NAME[a]));
     snprintf(t, sizeof(t), T(S_PTS_COST_FMT), (unsigned)FUN_COST[a]);
     gfx->setTextColor(C565(0xb0, 0x60, 0x10));
-    setCur(x + 62, y + 38);
+    setCur(x + 62, y + 32);
     printT(t);
-    int k = 0;  // los tipos que valen, en sus colores
-    for (int ty = 0; ty < TY_COUNT; ty++)
-      if (funOf(ty) == a) {
-        gfx->fillCircle(x + 16 + k * 15, y + 70, 6, TYPE_COL[ty]);
-        gfx->drawCircle(x + 16 + k * 15, y + 70, 6, UI_INK);
-        k++;
-      }
-    // como va: el huerto y la expedicion siguen solos; si no, cuantos pueden ir
+    // como va: el huerto y la expedicion siguen solos; las nuevas, si estan libres hoy; si no, cuantos pueden ir
     t[0] = 0;
-    if (a == FUN_GARDEN) {
+    if (nuevo) {
+      if (a == FUN_COOK && pet.mealKind >= MEAL_ATK && pet.mealKind <= MEAL_ALL)
+        snprintf(t, sizeof(t), "%s +%u%%", T(MEAL_NAME[pet.mealKind - 1]), (unsigned)pet.mealPct);
+      else snprintf(t, sizeof(t), "%s", T(lzUsed(a) ? S_LZ_DONE : S_LZ_READY));
+    } else if (a == FUN_GARDEN) {
       int ripe = 0;
       uint32_t soon = 0;
       for (int p = 0; p < GARDEN_PLOTS; p++) {
@@ -313,20 +322,25 @@ static void renderFunList() {
     gfx->setTextColor(UI_INK);
     int ts = textW(t, 2) <= FL_W - 16 ? 2 : 1;
     setSize(ts);
-    setCur(x + 10, y + 92);
+    setCur(x + 10, y + (ts == 2 ? 56 : 60));
     printT(t);
   }
   gfx->setTextColor(UI_HINT);
   setSize(2);
-  setCur(centerX(T(S_SWIPE_R_BACK), 2), 372);
+  setCur(centerX(T(S_SWIPE_R_BACK), 2), 446);
   printT(T(S_SWIPE_R_BACK));
 }
 
 static void funListTap(int16_t x, int16_t y) {
   int dx = x - FL_X0, dy = y - FL_Y0;
-  if (dx < 0 || dy < 0 || dx >= UI_TEXT_W || dy >= 2 * FL_H + FL_GAP) return;
+  if (dx < 0 || dy < 0 || dx >= UI_TEXT_W || dy >= FL_ROWS * (FL_H + FL_GAP)) return;
   if (dx % (FL_W + FL_GAP) >= FL_W || dy % (FL_H + FL_GAP) >= FL_H) return;
   uint8_t a = 2 * (dy / (FL_H + FL_GAP)) + dx / (FL_W + FL_GAP);
+  if (a >= FUN_COUNT) return;
+  if (a >= FUN_OLD) {  // las nuevas: cualquier tipo, una vez al dia (lazer_ui.ino)
+    lazerStart(a);
+    return;
+  }
   fnAct = a;
   listCands(a);
   if (petFits(a)) {
@@ -474,7 +488,7 @@ static void gardenTap(int16_t x, int16_t y) {
   } else {
     float u[5];
     for (int i = 0; i < 5; i++) u[i] = fuRand();
-    fnLoot = gardenLoot(u, pet.chessLuck());
+    fnLoot = gardenLoot(u, pet.luck());
     fnAcc = 0xFF;
     plotRef(p) = 0;
     wetRef() &= ~bit;
@@ -539,7 +553,7 @@ static void renderFish() {
     printT(m);
   }
   if (fsStage == FS_BITE && ms - fsT0 > 1200) {  // no se recogio a tiempo: solo un pez pequeño
-    fnLoot = fishLoot(false, fuRand(), pet.chessLuck());
+    fnLoot = fishLoot(false, fuRand(), pet.luck());
     fnAcc = 0xFF;
     fsStage = FS_IDLE;
     showLoot(S_SMALL_CATCH);
@@ -553,7 +567,7 @@ static void fishTap(int16_t x, int16_t y) {
     return;
   }
   bool good = fsStage == FS_BITE;  // antes de que pique: se asusta (pez pequeño)
-  fnLoot = fishLoot(good, fuRand(), pet.chessLuck());
+  fnLoot = fishLoot(good, fuRand(), pet.luck());
   fnAcc = 0xFF;
   fsStage = FS_IDLE;
   showLoot(good ? S_GREAT_CATCH : S_SMALL_CATCH);
@@ -615,7 +629,7 @@ static void mineTap(int16_t x, int16_t y) {
   mnHitAt = millis();
   sfxPlay(SFX_PLAY);
   if (mnHits < MN_HITS) return;
-  fnLoot = mineLoot(fuRand(), pet.chessLuck());
+  fnLoot = mineLoot(fuRand(), pet.luck());
   fnAcc = 0xFF;
   mnRock = false;
   mnHits = 0;
@@ -708,7 +722,7 @@ static void questTap(int16_t x, int16_t y) {
   if (now < end) return;
   int8_t acc = missingAccessory();
   uint8_t a = acc < 0 ? 0xFF : (uint8_t)acc;
-  fnLoot = questLoot(fuRand(), fuRand(), pet.chessLuck(), a);
+  fnLoot = questLoot(fuRand(), fuRand(), pet.luck(), a);
   fnAcc = a;
   questRef() = 0;
   if (!fnPractice) pet.markDirty();
@@ -769,10 +783,11 @@ void renderFun() {
       if (fnAct == FUN_GARDEN) renderGarden();
       else if (fnAct == FUN_FISH) renderFish();
       else if (fnAct == FUN_MINE) renderMine();
+      else if (fnAct >= FUN_OLD) lazerRender();
       else renderQuest();
   }
   if (fnAsk && fnStage == FN_PLAY) {  // ¿gastar los puntos?
-    static const StrId QUE[5] = { S_PLANT, S_PLANT, S_CAST, S_DIG, S_GO_OUT };
+    static const StrId QUE[9] = { S_PLANT, S_PLANT, S_CAST, S_DIG, S_GO_OUT, S_ASK_DOJO, S_ASK_QUIZ, S_ASK_COOK, S_ASK_SAFARI };
     char l2[32];
     snprintf(l2, sizeof(l2), T(S_SPEND_Q_FMT), (unsigned)FUN_COST[fnAct]);
     drawAskBox(T(QUE[fnAsk]), l2);
@@ -789,6 +804,7 @@ void funTap(int16_t x, int16_t y) {
     if (a == ASK_PLANT) doPlant(fnAskPlot);
     else if (a == ASK_CAST) doCast();
     else if (a == ASK_DIG) doDig();
+    else if (a >= ASK_DOJO) lazerAsk(a);
     else doQuest();
     return;
   }
@@ -804,6 +820,7 @@ void funTap(int16_t x, int16_t y) {
       if (fnAct == FUN_GARDEN) gardenTap(x, y);
       else if (fnAct == FUN_FISH) fishTap(x, y);
       else if (fnAct == FUN_MINE) mineTap(x, y);
+      else if (fnAct >= FUN_OLD) lazerTap(x, y);
       else questTap(x, y);
   }
 }
@@ -814,8 +831,10 @@ void funSwipe(int dir) {
   if (fnAsk) { fnAsk = ASK_NONE; return; }  // deslizar cancela la pregunta
   if (dir <= 0) {
     if (fnStage == FN_PICK && fnCandN > 6) fnPage = (fnPage + 1) % ((fnCandN + 5) / 6);
+    if (fnStage == FN_PLAY && fnAct >= FUN_OLD) lazerNextPage();
     return;
   }
+  if (fnStage == FN_PLAY && fnAct >= FUN_OLD && !lazerSwipe()) return;
   if (fnStage == FN_PLAY && (fsStage != FS_IDLE || mnRock)) return;
   if (fnStage == FN_LIST || fnPractice) { closeFun(); return; }
   rivalPmd[0].unload();

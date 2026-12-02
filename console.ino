@@ -235,12 +235,8 @@ void handleSerial() {
     pet.addPoints(line.substring(4).toInt());
     Serial.printf("puntos=%ld\n", (long)pet.points);
     Serial.println("DONE");
-  } else if (line == "SYNC") {  // sincroniza el ajedrez ya
-    syncRequested = true;
-    Serial.println("DONE");
   } else if (line == "WIFI") {
-    Serial.printf("wifi=%d sday=%u hoy=%u puntos=%ld\n", wifiHasCreds(), chessSyncDay(),
-                  rtcEpoch() / 86400, (long)pet.points);
+    Serial.printf("wifi=%d hoy=%u puntos=%ld\n", wifiHasCreds(), (unsigned)(rtcEpoch() / 86400), (long)pet.points);
     Serial.println("DONE");
   } else if (line == "SHOP") {
     if (shopOpen) closeShop(); else openShop(0);
@@ -333,18 +329,19 @@ void handleSerial() {
     bool hay = backupInfo(e);
     Serial.printf("copia=%d hora=%lu\n", hay, (unsigned long)e);
     Serial.println("DONE");
-  } else if (line.startsWith("LUCK ")) {  // LUCK 0/1/2: hoy "sin / jugo / gano" al ajedrez; LUCK -1 deja lo de antes
-    static uint16_t d0, w0;
-    static bool guardado = false;
-    int n = line.substring(5).toInt();
-    if (n < 0) {
-      if (guardado) { pet.chessDay = d0; pet.chessWinDay = w0; guardado = false; }
-    } else {
-      if (!guardado) { d0 = pet.chessDay; w0 = pet.chessWinDay; guardado = true; }
-      pet.chessDay = n >= 1 ? pet.dayNow() : 0;
-      pet.chessWinDay = n >= 2 ? pet.dayNow() : 0;
+  } else if (line.startsWith("LAZER")) {  // LAZER: la suerte de hoy y lo hecho; LAZER RESET: borra "hecho hoy" y la comida
+    if (line == "LAZER RESET") {            //   (solo para pruebas); LAZER SEED n: otra semilla de suerte
+      memset(pet.lzDay, 0, sizeof(pet.lzDay));
+      memset(pet.lzSaf, 0, sizeof(pet.lzSaf));
+      pet.mealKind = pet.mealPct = 0;
+      pet.markDirty();
+    } else if (line.startsWith("LAZER SEED ")) {
+      pet.luckSeed = (uint32_t)line.substring(11).toInt() | 1;
+      pet.markDirty();
     }
-    Serial.printf("suerte=%u\n", pet.chessLuck());
+    Serial.printf("lazer: suerte=%u semilla=%lu hecho=%u/%u/%u/%u safari=%lu/%lu comida=%u+%u%%\n", pet.luck(),
+                  (unsigned long)pet.luckSeed, pet.lzDay[0], pet.lzDay[1], pet.lzDay[2], pet.lzDay[3],
+                  (unsigned long)pet.lzSaf[0], (unsigned long)pet.lzSaf[1], pet.mealKind, pet.mealPct);
     Serial.println("DONE");
   } else if (line.startsWith("BKFARM")) {  // BKFARM: quien hay en la copia de la SD; BKFARM 1: a la granja
     PetRec r;

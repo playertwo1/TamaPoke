@@ -59,7 +59,6 @@ static const ExpectedFmt EXPECTED[] = {
   { S_REGION_REWARD_FMT, "%d" },
   { S_STEPS_FMT,       "%lu" },
   { S_ALBUM_FMT,       "%d" },
-  { S_SAY_CHESS_WIN_FMT, "%u" },
   { S_VISIT_FMT,       "%s" },
   { S_HOL_BIRTHDAY,    "%s" },  // OWNER_NAME (config.h)
   { S_SAY_LOVE,        "%s" },  // OWNER_NAME (config.h)
@@ -68,8 +67,6 @@ static const ExpectedFmt EXPECTED[] = {
   { S_FX_VIT_FMT,      "%u" },
   { S_FX_RES_FMT,      "%u" },
   { S_DATE_FMT,        "%u,%u" },
-  { S_REPORT_FMT,      "%u,%u" },
-  { S_REPORT_PTS_FMT,  "%ld" },
   { S_MEGA_NAME_FMT,   "%s,%s" },  // nombre, " X" / " Y" / ""
   { S_SECS_FMT,        "%u,%u" },  // segundos y decimas
   { S_METERS_FMT,      "%u,%u" },   // metros y centimetros (%02u)
@@ -89,7 +86,6 @@ static const ExpectedFmt EXPECTED[] = {
   { S_HOURS_FMT,       "%u" },
   { S_BUY_FOR_FMT,     "%u" },
   { S_BOOK_FMT,        "%ld" },
-  { S_BOOK_CHESS_FMT,  "%u,%u" },
   { S_BOOK_IN_FMT,     "%u,%u" },
   { S_BOOK_EXTRA_FMT,  "%u,%u" },
   { S_REWARD_FMT,      "%u,%u" },
@@ -117,6 +113,14 @@ static const ExpectedFmt EXPECTED[] = {
   { S_BOOK_OUT_FMT,    "%u,%u" },
   { S_BOOK_LAST_FMT,   "%u,%u" },
   { S_WEEK_SUM_FMT,    "%u,%u" },
+  { S_DOJO_UP_FMT,     "%s" },
+  { S_QUIZ_Q_FMT,      "%u" },
+  { S_QUIZ_WAS_FMT,    "%s" },
+  { S_QUIZ_SCORE_FMT,  "%u" },
+  { S_QUIZ_GAIN_FMT,   "%u" },
+  { S_COOK_DONE_FMT,   "%s" },
+  { S_SAFARI_CHANCE_FMT, "%u" },
+  { S_SAFARI_WON_FMT,  "%s" },
   { S_SPEND_Q_FMT,     "%u" },
   { S_MINS_FMT,        "%u" },
   { S_FARM_SUB_FMT,    "%u" },
