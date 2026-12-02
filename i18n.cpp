@@ -78,7 +78,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Steps", "Farm",
     "tap: open",
     "10,000 steps! +10 pts",
-    "ACTIVITIES", "TOURNAMENT", "Win a Mega Stone", "Asleep...", "swipe right: back",
+    "ACTIVITIES", "Asleep...", "swipe right: back",
     "MEGA STONE", "MEGA %s%s", "No Mega form", "Already Mega", "MEGA EVOLVED!", "Back to normal",
     "100m DASH", "HURDLES", "50m SWIM", "LONG JUMP", "HIGH JUMP",
     "Speed counts", "Speed and spring", "Speed and stamina", "Power and speed", "Power counts",
@@ -129,27 +129,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "POINTS  %ld", "This week", "Steps +%u  Other +%u", "Shop -%u  Fun -%u",
     "Last week: +%u  -%u", "LAST WEEK", "Earned +%u, spent %u",
     "HOCKEY", "%u min today, +%u pts", "%u min today (max reached)",
-    "FRIENDS", "Put boards together", "Looking for friends...", "Nobody here yet", "Tap: be friends",
-    "Friend, connected", "Friend", "Pair again", "Too far", "Needs update",
-    "%s's trainer", "Be friends?", "wants to be friends", "Waiting for YES...",
-    "Same on both boards?", "Friends with %s!", "Didn't work, try again", "They said no", "Pair again?",
-    "Friend list is full",
-    "PLAY", "Hop around together", "GIFT", "From your bag", "RACE",
-    "Tournament events", "GYM", "You 2 + friend 1", "PHOTOS", "%u so far",
-    "Friend needs update", "Both tap your Pokemon!", "High five!", "Pick a gift", "Your bag is empty",
-    "Give it away?", "Waiting for them...", "%s sent you", "%s. Take it?", "Gift delivered!",
-    "Not taken: back in your bag", "Got %s!", "%s wants to race", "%s wants a gym", "%s - go?",
-    "Waiting for your friend...", "Your friend is busy", "Their Pokemon can't go now", "Your friend left", "Pick 1 from the farm",
-    "Won together!", "Lost this time", "No photos yet", "Run!", "Catch!",
-    "Dance!",
-    "MEET", "Meet and mail", "Visit, card, gift", "Meet once to mail", "No friends yet",
-    "SYNC NOW", "Syncing soon", "VISIT", "Send your partner", "POSTCARD",
-    "A messenger takes it", "GIFT", "%u on the way", "Pick a messenger", "What to say?",
-    "Pick a picture", "%s will take it", "Send it?", "Visit %s?", "Sent! Arrives at the next sync",
-    "Too much mail, wait a bit", "Enough visits today", "From %s:", "%s sent you:", "%s's %s came to see you!",
-    "A gift came back to your bag", "Tap to open",
-    "Hello!", "Miss you!", "Let's play!", "See you tomorrow!", "Good morning!", "Sweet dreams!",
-    "Thank you!", "You can do it!", "Happy birthday!", "Had a great day!", "My Pokemon evolved!",
     "BACKUP", "SAVE NOW", "Save a new backup?", "Backup saved", "Backup failed",
     "REWARD", "+%u pts (%u today)", "Hockey +%u  Reward +%u",
     "Can't evolve while asleep", "Its next form is in the farm",
@@ -157,18 +136,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "END POTION",
     "HIGH", "MEDIUM", "LOW",
     "%uh %umin to Lv.%u",
-    "Set up WI-FI first",
     "Register 10 Pokemon of",
     "MINT",
     "One is already in the farm",
-    "TRADE",
-    "Swap a farm Pokemon",
-    "%s wants to trade:",
-    "Trade!",
-    "You got %s!",
-    "No trade this time",
-    "%s has that one",
-    "Pick a different one",
     "SHINY CANDY",
     "%s is shiny now!",
     "No shiny colours for it",
@@ -406,7 +376,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "总步数", "农场",
     "点一下：查看",
     "走满一万步！+10 分",
-    "活动", "锦标赛", "赢了得Mega石", "在睡觉...", "右滑：返回",
+    "活动", "在睡觉...", "右滑：返回",
     "Mega石", "超级%s%s", "它没有超级进化", "已经是超级形态", "超级进化！", "变回来了",
     "100米短跑", "跨栏", "50米游泳", "跳远", "跳高",
     "比速度", "比速度和弹跳", "比速度和耐力", "比力量和速度", "比力量",
@@ -457,27 +427,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "积分本  %ld分", "本周", "走路 +%u  其他 +%u", "商店 -%u  趣玩 -%u",
     "上周：赚 %u  花 %u", "上周积分", nullptr,
     "冰球练习", "今天 %u 分钟，+%u 分", "今天 %u 分钟，今天的分已拿满",
-    "好友", "两块板子放在一起", "正在等好友…", "还没有看到别人", "点一下成好友",
-    "好友，已连上", "好友", "要重新配对", "离得远", "要更新",
-    "%s的主人", "要成好友吗？", "想和你成好友", "等对面点\"是\"…",
-    "两边一样才对", "和%s成好友了！", "没成功，再试一次", "对面说不要", "要重新配对吗？",
-    "好友满了",
-    "一起玩", "一起跳一跳", "送礼物", "背包里的东西", "一起比赛",
-    "锦标赛的项目", "一起去道馆", "你出两只，好友出一只", "合照", "%u 次",
-    "好友要更新", "两人一起点自己的宝可梦！", "击掌！", "挑一样礼物", "背包是空的",
-    "要送出去吗？", "等对面收下…", "%s送你", "%s，收下吗？", "礼物送到了！",
-    "对面没收，放回背包了", "收到%s！", "%s想一起比赛", "%s想一起去道馆", "%s，去吗？",
-    "等好友…", "好友现在没空", "好友的宝可梦现在不能去", "好友走了", "农场里选1只",
-    "一起赢了！", "这次输了", "还没有合照", "一起跑！", "传球！",
-    "一起跳舞！",
-    "见面", "见面、寄信", "串门、明信片、礼物", "见面一次后才能寄", "还没有好友",
-    "立即收发", "马上收发", "去串门", "派伙伴过去", "寄明信片",
-    "信使送过去", "寄礼物", "还有 %u 个在路上", "挑一个信使", "想说什么？",
-    "挑一个小图", "%s来送", "寄出吗？", "去%s家串门吗？", "寄出了！下次收发时送到",
-    "信太多了，等一会儿", "今天串门够多了", "%s寄来：", "%s送来：", "%s的%s来看你了！",
-    "有个礼物回到背包了", "点一下打开",
-    "你好呀！", "想你了！", "一起玩吧！", "明天见！", "早上好！", "好梦！",
-    "谢谢你！", "加油！", "生日快乐！", "今天很开心！", "我的宝可梦进化了！",
     "备份", "立即备份", "保存一份新的备份？", "备份好了", "备份失败",
     "家长加分", "+%u 分（今天已加 %u 分）", "冰球 +%u  家长 +%u",
     "睡着时不能进化", "进化形态在农场里",
@@ -485,18 +434,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "耐力药剂",
     "大声", "中等", "小声",
     "%u小时%u分钟后 Lv.%u",
-    "先设置 Wi-Fi",
     "登记上一地区的 10 只宝可梦",
     "薄荷",
     "农场里已经有一只了",
-    "交换",
-    "换一只农场宝可梦",
-    "%s 想和你交换：",
-    "交换！",
-    "换到了 %s！",
-    "这次没换成",
-    "%s 已经有这种了",
-    "换一只不一样的",
     "闪光糖",
     "%s 变成异色了！",
     "它没有异色的样子",
@@ -842,8 +782,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "toca: abrir",  // S_TAP_OPEN
     "10.000 pasos! +10 pts",  // S_SAY_STEP_BONUS
     "ACTIVIDADES",  // S_HUB_TITLE
-    "TORNEO",  // S_HUB_SPORTS
-    "Gana una megapiedra",  // S_HUB_SPORTS_HINT
     "Dormido...",  // S_ASLEEP
     "derecha: volver",  // S_SWIPE_R_BACK
     "MEGAPIEDRA",  // S_ITEM_MEGA_STONE
@@ -1034,100 +972,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HOCKEY",  // S_HOCKEY_BANNER
     "%u min hoy, +%u pts",  // S_HOCKEY_FMT
     "%u min hoy (ya al m\240ximo)",  // S_HOCKEY_MAX_FMT
-    "AMIGOS",  // S_HUB_LINK
-    "Junta los TamaPoke",  // S_HUB_LINK_HINT
-    "Buscando amigos...",  // S_LINK_WAITING
-    "A\243n no hay nadie",  // S_LINK_NOBODY
-    "Toca: ser amigos",  // S_LINK_TAP
-    "Amigo, conectado",  // S_LINK_FRIEND_OK
-    "Amigo",  // S_LINK_FRIEND
-    "Reconectar",  // S_LINK_REPAIR
-    "Muy lejos",  // S_LINK_FAR
-    "Debe actualizar",  // S_LINK_UPDATE
-    "Due\244o de %s",  // S_LINK_ASK_FMT
-    "Ser amigos?",  // S_LINK_ASK2
-    "quiere ser tu amigo",  // S_LINK_ASKED2
-    "Esperando un SI...",  // S_LINK_WAIT_YES
-    "Igual en los dos?",  // S_LINK_CODE_HINT
-    "Ya eres amigo de %s!",  // S_LINK_DONE_FMT
-    "No sali\242, prueba otra vez",  // S_LINK_FAIL
-    "Dijo que no",  // S_LINK_SAID_NO
-    "Reconectar?",  // S_LINK_REPAIR_Q
-    "Lista de amigos llena",  // S_LINK_FULL
-    "JUGAR",  // S_FR_PLAY
-    "Saltad juntos",  // S_FR_PLAY_SUB
-    "REGALO",  // S_FR_GIFT
-    "De tu bolsa",  // S_FR_GIFT_SUB
-    "CARRERA",  // S_FR_RACE
-    "Pruebas del torneo",  // S_FR_RACE_SUB
-    "LIDER",  // S_FR_GYM
-    "T\243 2 + amigo 1",  // S_FR_GYM_SUB
-    "FOTOS",  // S_FR_PHOTO
-    "Llevas %u",  // S_FR_PHOTO_SUB_FMT
-    "Amigo debe actualizar",  // S_FR_OLD
-    "Tocad cada uno su Pok\202mon!",  // S_FR_HIFIVE_HINT
-    "Ch\242cala!",  // S_FR_HIFIVE
-    "Elige regalo",  // S_FR_GIFT_PICK
-    "Tu bolsa est\240 vac\241a",  // S_FR_GIFT_EMPTY
-    "Regalarlo?",  // S_FR_GIFT_Q
-    "Esperando al otro...",  // S_FR_GIFT_WAIT
-    "%s te manda",  // S_FR_GIFT_IN_FMT
-    "%s. Lo aceptas?",  // S_FR_GIFT_IN2_FMT
-    "Regalo entregado!",  // S_FR_GIFT_SENT
-    "No aceptado: vuelve a tu bolsa",  // S_FR_GIFT_BACK
-    "Tienes %s!",  // S_FR_GIFT_GOT_FMT
-    "%s quiere competir",  // S_FR_RACE_IN_FMT
-    "%s va al gimnasio",  // S_FR_GYM_IN_FMT
-    "%s - vamos?",  // S_FR_GO_Q_FMT
-    "Esperando a tu amigo...",  // S_FR_WAIT_FRIEND
-    "Tu amigo est\240 ocupado",  // S_FR_BUSY
-    "Su Pok\202mon no puede ir ahora",  // S_FR_CANT
-    "Tu amigo se ha ido",  // S_FR_GONE
-    "Elige 1 de la granja",  // S_PICK_ONE
-    "Ganamos juntos!",  // S_FR_WON
-    "Esta vez no",  // S_FR_LOST
-    "A\243n no hay fotos",  // S_FR_NO_PHOTOS
-    "Corred!",  // S_FR_RUN
-    "Atrapa!",  // S_FR_CATCH
-    "Bailad!",  // S_FR_DANCE
-    "QUEDAR",  // S_LINK_TITLE
-    "Quedar y correo",  // S_HUB_FRIENDS_SUB
-    "Visita/postal/regalo",  // S_ML_READY
-    "Antes quedad una vez",  // S_ML_NEED_MEET
-    "A\243n no hay amigos",  // S_ML_NO_FRIENDS
-    "SINCRONIZAR",  // S_ML_SYNC
-    "Sincro en breve",  // S_ML_SYNCING
-    "VISITAR",  // S_ML_VISIT
-    "Env\241a a tu compa\244ero",  // S_ML_VISIT_SUB
-    "POSTAL",  // S_ML_CARD
-    "Un mensajero la lleva",  // S_ML_CARD_SUB
-    "REGALO",  // S_ML_GIFT
-    "%u en camino",  // S_ML_ONWAY_FMT
-    "Elige un mensajero",  // S_ML_PICK_MSGR
-    "Qu\202 le dices?",  // S_ML_PICK_PHRASE
-    "Elige un dibujo",  // S_ML_PICK_STICKER
-    "%s hace el env\241o",  // S_ML_CARRIES_FMT
-    "Enviar?",  // S_ML_SEND_Q
-    "Visita a %s?",  // S_ML_VISIT_Q_FMT
-    "Enviado! Llega en la pr\242xima sincro",  // S_ML_SENT
-    "Mucho correo, espera un poco",  // S_ML_FULL
-    "Hoy no m\240s visitas",  // S_ML_LIMIT
-    "De %s:",  // S_ML_FROM_CARD_FMT
-    "%s te manda:",  // S_ML_FROM_GIFT_FMT
-    "%s manda a %s a verte!",  // S_ML_VISITED_FMT
-    "Un regalo volvi\242 a tu bolsa",  // S_ML_BACK
-    "Toca: abrir",  // S_ML_TAP
-    "Hola!",  // S_PH_HELLO
-    "Te extra\244o!",  // S_PH_MISS
-    "A jugar!",  // S_PH_PLAY
-    "Hasta ma\244ana!",  // S_PH_TOMORROW
-    "Buenos d\241as!",  // S_PH_MORNING
-    "Dulces sue\244os!",  // S_PH_DREAMS
-    "Gracias!",  // S_PH_THANKS
-    "T\243 puedes!",  // S_PH_CHEER
-    "Feliz cumplea\244os!",  // S_PH_BIRTHDAY
-    "Hoy fue genial!",  // S_PH_HAPPY
-    "Mi Pok\202mon evolucion\242!",  // S_PH_EVOLVED
     "COPIA",  // S_BACKUP
     "GUARDAR",  // S_BK_SAVE
     "Guardar copia nueva?",  // S_BK_SAVE_Q
@@ -1145,18 +989,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "MEDIO",  // S_VOL_MED
     "BAJO",  // S_VOL_LOW
     "%uh %umin para Nv.%u",  // S_NEXT_LVL_H_FMT
-    "Pon antes el WI-FI",  // S_ML_NO_WIFI
     "Registra 10 Pok\202mon de",  // S_UNLOCK_EASY_HINT
     "MENTA",  // S_ITEM_MINT
     "Ya hay uno en la granja",  // S_FARM_HAS_ONE
-    "CAMBIAR",  // S_FR_TRADE
-    "Cambia un Pok\202mon",  // S_FR_TRADE_SUB
-    "%s quiere cambiar:",  // S_FR_TRADE_IN_FMT
-    "Cambiar!",  // S_FR_TRADE_GO
-    "Ya tienes a %s!",  // S_FR_TRADE_GOT_FMT
-    "Esta vez no hubo cambio",  // S_FR_TRADE_NO
-    "%s ya tiene uno",  // S_FR_TRADE_HAS_FMT
-    "Elige otro distinto",  // S_FR_TRADE_SAME
     "CARAMELO SHINY",  // S_ITEM_SHINY_CANDY
     "%s ya es shiny!",  // S_SHINY_NOW_FMT
     "No tiene colores shiny",  // S_NO_SHINY_ART
@@ -1499,8 +1334,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "tape: ouvrir",  // S_TAP_OPEN
     "10 000 pas! +10 pts",  // S_SAY_STEP_BONUS
     "ACTIVIT\220S",  // S_HUB_TITLE
-    "TOURNOI",  // S_HUB_SPORTS
-    "Gagne une M\202ga-Gemme",  // S_HUB_SPORTS_HINT
     "Il dort...",  // S_ASLEEP
     "glisse droite: retour",  // S_SWIPE_R_BACK
     "M\220GA-GEMME",  // S_ITEM_MEGA_STONE
@@ -1691,100 +1524,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HOCKEY",  // S_HOCKEY_BANNER
     "%u min auj., +%u pts",  // S_HOCKEY_FMT
     "%u min aujourd'hui (max atteint)",  // S_HOCKEY_MAX_FMT
-    "AMIS",  // S_HUB_LINK
-    "Rapproche les TamaPoke",  // S_HUB_LINK_HINT
-    "Recherche d'amis...",  // S_LINK_WAITING
-    "Encore personne",  // S_LINK_NOBODY
-    "Touche: \210tre amis",  // S_LINK_TAP
-    "Ami, connect\202",  // S_LINK_FRIEND_OK
-    "Ami",  // S_LINK_FRIEND
-    "Reconnecter",  // S_LINK_REPAIR
-    "Trop loin",  // S_LINK_FAR
-    "A mettre \205 jour",  // S_LINK_UPDATE
-    "Dresseur de %s",  // S_LINK_ASK_FMT
-    "Devenir amis?",  // S_LINK_ASK2
-    "veut \210tre ton ami",  // S_LINK_ASKED2
-    "Attente du OUI...",  // S_LINK_WAIT_YES
-    "Pareil sur les deux?",  // S_LINK_CODE_HINT
-    "Tu es ami avec %s!",  // S_LINK_DONE_FMT
-    "\200a n'a pas march\202, r\202essaie",  // S_LINK_FAIL
-    "R\202ponse: non",  // S_LINK_SAID_NO
-    "Reconnecter?",  // S_LINK_REPAIR_Q
-    "Liste d'amis pleine",  // S_LINK_FULL
-    "JOUER",  // S_FR_PLAY
-    "Sauter ensemble",  // S_FR_PLAY_SUB
-    "CADEAU",  // S_FR_GIFT
-    "De ton sac",  // S_FR_GIFT_SUB
-    "COURSE",  // S_FR_RACE
-    "\220preuves du tournoi",  // S_FR_RACE_SUB
-    "ARENE",  // S_FR_GYM
-    "Toi 2 + ami 1",  // S_FR_GYM_SUB
-    "PHOTOS",  // S_FR_PHOTO
-    "D\202j\205 %u",  // S_FR_PHOTO_SUB_FMT
-    "Ami \205 mettre \205 jour",  // S_FR_OLD
-    "Les 2: touchez vos Pok\202mon!",  // S_FR_HIFIVE_HINT
-    "Tope l\205!",  // S_FR_HIFIVE
-    "Quel cadeau?",  // S_FR_GIFT_PICK
-    "Ton sac est vide",  // S_FR_GIFT_EMPTY
-    "L'offrir?",  // S_FR_GIFT_Q
-    "Attente de r\202ponse...",  // S_FR_GIFT_WAIT
-    "%s t'envoie",  // S_FR_GIFT_IN_FMT
-    "%s. L'accepter?",  // S_FR_GIFT_IN2_FMT
-    "Cadeau livr\202!",  // S_FR_GIFT_SENT
-    "Pas pris: remis dans ton sac",  // S_FR_GIFT_BACK
-    "Re\207u: %s!",  // S_FR_GIFT_GOT_FMT
-    "%s veut une course",  // S_FR_RACE_IN_FMT
-    "%s veut une ar\212ne",  // S_FR_GYM_IN_FMT
-    "%s - jouer?",  // S_FR_GO_Q_FMT
-    "On attend ton ami...",  // S_FR_WAIT_FRIEND
-    "Ton ami est occup\202",  // S_FR_BUSY
-    "Son Pok\202mon ne peut pas venir",  // S_FR_CANT
-    "Ton ami est parti",  // S_FR_GONE
-    "Choisis 1 de la ferme",  // S_PICK_ONE
-    "Gagn\202 ensemble!",  // S_FR_WON
-    "Perdu cette fois",  // S_FR_LOST
-    "Aucune photo",  // S_FR_NO_PHOTOS
-    "Courez!",  // S_FR_RUN
-    "Attrapez!",  // S_FR_CATCH
-    "Dansez!",  // S_FR_DANCE
-    "SE VOIR",  // S_LINK_TITLE
-    "Se voir, \202crire",  // S_HUB_FRIENDS_SUB
-    "Visite, carte, cadeau",  // S_ML_READY
-    "Voyez-vous d'abord",  // S_ML_NEED_MEET
-    "Pas encore d'amis",  // S_ML_NO_FRIENDS
-    "SYNCHRO",  // S_ML_SYNC
-    "Synchro bient\223t",  // S_ML_SYNCING
-    "VISITE",  // S_ML_VISIT
-    "Envoie ton partenaire",  // S_ML_VISIT_SUB
-    "CARTE",  // S_ML_CARD
-    "Un messager l'apporte",  // S_ML_CARD_SUB
-    "CADEAU",  // S_ML_GIFT
-    "%u en route",  // S_ML_ONWAY_FMT
-    "Choisis un messager",  // S_ML_PICK_MSGR
-    "Quel message?",  // S_ML_PICK_PHRASE
-    "Choisis une image",  // S_ML_PICK_STICKER
-    "%s l'apportera",  // S_ML_CARRIES_FMT
-    "L'envoyer?",  // S_ML_SEND_Q
-    "Voir %s?",  // S_ML_VISIT_Q_FMT
-    "Envoy\202! Arrive \205 la prochaine synchro",  // S_ML_SENT
-    "Trop de lettres, attends un peu",  // S_ML_FULL
-    "Visites du jour finies",  // S_ML_LIMIT
-    "De %s:",  // S_ML_FROM_CARD_FMT
-    "%s t'envoie:",  // S_ML_FROM_GIFT_FMT
-    "%s t'envoie %s en visite!",  // S_ML_VISITED_FMT
-    "Un cadeau est revenu dans ton sac",  // S_ML_BACK
-    "Touche: ouvrir",  // S_ML_TAP
-    "Coucou!",  // S_PH_HELLO
-    "Pense \205 toi!",  // S_PH_MISS
-    "On joue!",  // S_PH_PLAY
-    "A demain!",  // S_PH_TOMORROW
-    "Bonjour!",  // S_PH_MORNING
-    "Beaux r\210ves!",  // S_PH_DREAMS
-    "Merci!",  // S_PH_THANKS
-    "Tu vas y arriver!",  // S_PH_CHEER
-    "Bon anniversaire!",  // S_PH_BIRTHDAY
-    "Super journ\202e!",  // S_PH_HAPPY
-    "Mon Pok\202mon a \202volu\202!",  // S_PH_EVOLVED
     "COPIE",  // S_BACKUP
     "SAUVER",  // S_BK_SAVE
     "Faire une copie?",  // S_BK_SAVE_Q
@@ -1802,18 +1541,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "MOYEN",  // S_VOL_MED
     "DOUX",  // S_VOL_LOW
     "%uh %umin pour Niv.%u",  // S_NEXT_LVL_H_FMT
-    "R\212gle d'abord le WI-FI",  // S_ML_NO_WIFI
     "Enregistre 10 Pok\202mon de",  // S_UNLOCK_EASY_HINT
     "MENTHE",  // S_ITEM_MINT
     "Il y en a d\202j\205 un \205 la ferme",  // S_FARM_HAS_ONE
-    "\220CHANGER",  // S_FR_TRADE
-    "Pok\202mon de la ferme",  // S_FR_TRADE_SUB
-    "%s veut \202changer :",  // S_FR_TRADE_IN_FMT
-    "\220changer!",  // S_FR_TRADE_GO
-    "Tu as re\207u %s!",  // S_FR_TRADE_GOT_FMT
-    "Pas d'\202change cette fois",  // S_FR_TRADE_NO
-    "%s en a d\202j\205 un",  // S_FR_TRADE_HAS_FMT
-    "Choisis-en un autre",  // S_FR_TRADE_SAME
     "BONBON CHROMA",  // S_ITEM_SHINY_CANDY
     "%s est chromatique!",  // S_SHINY_NOW_FMT
     "Pas de couleurs chroma",  // S_NO_SHINY_ART
@@ -2156,8 +1886,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "tipp: \224ffnen",  // S_TAP_OPEN
     "10.000 Schritte! +10 Pkt.",  // S_SAY_STEP_BONUS
     "ABENTEUER",  // S_HUB_TITLE
-    "TURNIER",  // S_HUB_SPORTS
-    "Mega-Stein gewinnen",  // S_HUB_SPORTS_HINT
     "Schl\204ft...",  // S_ASLEEP
     "wisch rechts: zur\201ck",  // S_SWIPE_R_BACK
     "MEGA-STEIN",  // S_ITEM_MEGA_STONE
@@ -2348,100 +2076,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "EISHOCKEY",  // S_HOCKEY_BANNER
     "Heute %u Min., +%u Pkt.",  // S_HOCKEY_FMT
     "Heute %u Min. (Max. erreicht)",  // S_HOCKEY_MAX_FMT
-    "FREUNDE",  // S_HUB_LINK
-    "Ger\204te nebeneinander",  // S_HUB_LINK_HINT
-    "Suche Freunde...",  // S_LINK_WAITING
-    "Noch niemand da",  // S_LINK_NOBODY
-    "Tippen: befreunden",  // S_LINK_TAP
-    "Freund, verbunden",  // S_LINK_FRIEND_OK
-    "Freund",  // S_LINK_FRIEND
-    "Neu koppeln",  // S_LINK_REPAIR
-    "Zu weit",  // S_LINK_FAR
-    "Braucht Update",  // S_LINK_UPDATE
-    "Trainer von %s",  // S_LINK_ASK_FMT
-    "Freunde sein?",  // S_LINK_ASK2
-    "m\224chte Freunde sein",  // S_LINK_ASKED2
-    "Warte auf JA...",  // S_LINK_WAIT_YES
-    "Beide Codes gleich?",  // S_LINK_CODE_HINT
-    "Befreundet mit %s!",  // S_LINK_DONE_FMT
-    "Hat nicht geklappt, nochmal",  // S_LINK_FAIL
-    "Sie sagten Nein",  // S_LINK_SAID_NO
-    "Neu koppeln?",  // S_LINK_REPAIR_Q
-    "Freundesliste ist voll",  // S_LINK_FULL
-    "SPIELEN",  // S_FR_PLAY
-    "Zusammen herumh\201pfen",  // S_FR_PLAY_SUB
-    "GEBEN",  // S_FR_GIFT
-    "Aus dem Beutel",  // S_FR_GIFT_SUB
-    "RENNEN",  // S_FR_RACE
-    "Turnier-Sportarten",  // S_FR_RACE_SUB
-    "ARENA",  // S_FR_GYM
-    "Du 2 + Freund 1",  // S_FR_GYM_SUB
-    "FOTOS",  // S_FR_PHOTO
-    "%u bisher",  // S_FR_PHOTO_SUB_FMT
-    "Freund braucht Update",  // S_FR_OLD
-    "Tippt beide euer Pok\202mon!",  // S_FR_HIFIVE_HINT
-    "Abklatschen!",  // S_FR_HIFIVE
-    "Was schenken?",  // S_FR_GIFT_PICK
-    "Dein Beutel ist leer",  // S_FR_GIFT_EMPTY
-    "Verschenken?",  // S_FR_GIFT_Q
-    "Warte auf Antwort...",  // S_FR_GIFT_WAIT
-    "%s schenkt dir",  // S_FR_GIFT_IN_FMT
-    "%s. Annehmen?",  // S_FR_GIFT_IN2_FMT
-    "Geschenk ist da!",  // S_FR_GIFT_SENT
-    "Abgelehnt: wieder im Beutel",  // S_FR_GIFT_BACK
-    "+1 %s!",  // S_FR_GIFT_GOT_FMT
-    "%s will ein Rennen",  // S_FR_RACE_IN_FMT
-    "%s will zur Arena",  // S_FR_GYM_IN_FMT
-    "%s - los?",  // S_FR_GO_Q_FMT
-    "Warte auf deinen Freund...",  // S_FR_WAIT_FRIEND
-    "Freund hat keine Zeit",  // S_FR_BUSY
-    "Das Pok\202mon kann jetzt nicht",  // S_FR_CANT
-    "Dein Freund ist weg",  // S_FR_GONE
-    "Nimm 1 von der Farm",  // S_PICK_ONE
-    "Teamsieg!",  // S_FR_WON
-    "Diesmal verloren",  // S_FR_LOST
-    "Noch keine Fotos",  // S_FR_NO_PHOTOS
-    "Rennt!",  // S_FR_RUN
-    "Fangen!",  // S_FR_CATCH
-    "Tanzt!",  // S_FR_DANCE
-    "TREFFEN",  // S_LINK_TITLE
-    "Treffen und Post",  // S_HUB_FRIENDS_SUB
-    "Besuch, Karte, Paket",  // S_ML_READY
-    "Erst einmal treffen",  // S_ML_NEED_MEET
-    "Noch kein Freund",  // S_ML_NO_FRIENDS
-    "JETZT SYNC",  // S_ML_SYNC
-    "Sync gleich",  // S_ML_SYNCING
-    "BESUCH",  // S_ML_VISIT
-    "Schick deinen Partner",  // S_ML_VISIT_SUB
-    "POSTKARTE",  // S_ML_CARD
-    "Ein Bote bringt sie hin",  // S_ML_CARD_SUB
-    "PAKET",  // S_ML_GIFT
-    "%u unterwegs",  // S_ML_ONWAY_FMT
-    "W\204hle einen Boten",  // S_ML_PICK_MSGR
-    "Was schreiben?",  // S_ML_PICK_PHRASE
-    "W\204hle ein Bild",  // S_ML_PICK_STICKER
-    "%s bringt es hin",  // S_ML_CARRIES_FMT
-    "Abschicken?",  // S_ML_SEND_Q
-    "%s besuchen?",  // S_ML_VISIT_Q_FMT
-    "Gesendet! Kommt beim n\204chsten Sync",  // S_ML_SENT
-    "Zu viel Post, warte kurz",  // S_ML_FULL
-    "Genug Besuche heute",  // S_ML_LIMIT
-    "Von %s:",  // S_ML_FROM_CARD_FMT
-    "%s schickt dir:",  // S_ML_FROM_GIFT_FMT
-    "%s schickt %s zu Besuch!",  // S_ML_VISITED_FMT
-    "Ein Geschenk ist zur\201ck im Beutel",  // S_ML_BACK
-    "Tippen: \224ffnen",  // S_ML_TAP
-    "Hallo!",  // S_PH_HELLO
-    "Fehlst mir!",  // S_PH_MISS
-    "Spielen wir!",  // S_PH_PLAY
-    "Bis morgen!",  // S_PH_TOMORROW
-    "Guten Morgen!",  // S_PH_MORNING
-    "Tr\204um sch\224n!",  // S_PH_DREAMS
-    "Danke sch\224n!",  // S_PH_THANKS
-    "Du schaffst das!",  // S_PH_CHEER
-    "Frohen Geburtstag!",  // S_PH_BIRTHDAY
-    "Toller Tag heute!",  // S_PH_HAPPY
-    "Entwicklung geschafft!",  // S_PH_EVOLVED
     "BACKUP",  // S_BACKUP
     "SPEICHERN",  // S_BK_SAVE
     "Neues Backup machen?",  // S_BK_SAVE_Q
@@ -2459,18 +2093,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "MITTEL",  // S_VOL_MED
     "LEISE",  // S_VOL_LOW
     "%uh %umin bis Lv.%u",  // S_NEXT_LVL_H_FMT
-    "Erst WI-FI einrichten",  // S_ML_NO_WIFI
     "Registriere 10 Pok\202mon aus",  // S_UNLOCK_EASY_HINT
     "MINZE",  // S_ITEM_MINT
     "Eins ist schon auf der Farm",  // S_FARM_HAS_ONE
-    "TAUSCHEN",  // S_FR_TRADE
-    "Farm-Pok\202mon tauschen",  // S_FR_TRADE_SUB
-    "%s will tauschen:",  // S_FR_TRADE_IN_FMT
-    "Tauschen!",  // S_FR_TRADE_GO
-    "Du bekommst %s!",  // S_FR_TRADE_GOT_FMT
-    "Diesmal kein Tausch",  // S_FR_TRADE_NO
-    "%s hat es schon",  // S_FR_TRADE_HAS_FMT
-    "W\204hle ein anderes",  // S_FR_TRADE_SAME
     "SCHILLER-BONBON",  // S_ITEM_SHINY_CANDY
     "%s schillert jetzt!",  // S_SHINY_NOW_FMT
     "Keine Schillerfarben",  // S_NO_SHINY_ART
@@ -2813,8 +2438,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "tocca: apri",  // S_TAP_OPEN
     "10.000 passi! +10 punti",  // S_SAY_STEP_BONUS
     "ATTIVITA",  // S_HUB_TITLE
-    "TORNEO",  // S_HUB_SPORTS
-    "Vinci una Megapietra",  // S_HUB_SPORTS_HINT
     "Dorme...",  // S_ASLEEP
     "scorri a dx: indietro",  // S_SWIPE_R_BACK
     "MEGAPIETRA",  // S_ITEM_MEGA_STONE
@@ -3005,100 +2628,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HOCKEY",  // S_HOCKEY_BANNER
     "%u min oggi, +%u punti",  // S_HOCKEY_FMT
     "%u min oggi (massimo raggiunto)",  // S_HOCKEY_MAX_FMT
-    "AMICI",  // S_HUB_LINK
-    "Avvicina i TamaPoke",  // S_HUB_LINK_HINT
-    "Cerco amici...",  // S_LINK_WAITING
-    "Ancora nessuno",  // S_LINK_NOBODY
-    "Tocca: amicizia",  // S_LINK_TAP
-    "Amico, connesso",  // S_LINK_FRIEND_OK
-    "Amico",  // S_LINK_FRIEND
-    "Ricollega",  // S_LINK_REPAIR
-    "Lontano",  // S_LINK_FAR
-    "Da aggiornare",  // S_LINK_UPDATE
-    "Chi alleva %s",  // S_LINK_ASK_FMT
-    "Fare amicizia?",  // S_LINK_ASK2
-    "vuole fare amicizia",  // S_LINK_ASKED2
-    "Aspetto il SI...",  // S_LINK_WAIT_YES
-    "Uguale su entrambi?",  // S_LINK_CODE_HINT
-    "Amicizia con %s!",  // S_LINK_DONE_FMT
-    "Non ha funzionato, riprova",  // S_LINK_FAIL
-    "Ha detto di no",  // S_LINK_SAID_NO
-    "Ricollegare?",  // S_LINK_REPAIR_Q
-    "Lista amici piena",  // S_LINK_FULL
-    "GIOCA",  // S_FR_PLAY
-    "Saltate insieme",  // S_FR_PLAY_SUB
-    "REGALO",  // S_FR_GIFT
-    "Dal tuo zaino",  // S_FR_GIFT_SUB
-    "GARA",  // S_FR_RACE
-    "Prove del torneo",  // S_FR_RACE_SUB
-    "SFIDA",  // S_FR_GYM
-    "Tu 2 + amico 1",  // S_FR_GYM_SUB
-    "FOTO",  // S_FR_PHOTO
-    "%u finora",  // S_FR_PHOTO_SUB_FMT
-    "Amico da aggiornare",  // S_FR_OLD
-    "Toccate i vostri Pok\202mon!",  // S_FR_HIFIVE_HINT
-    "Batti cinque!",  // S_FR_HIFIVE
-    "Che regalo?",  // S_FR_GIFT_PICK
-    "Lo zaino \212 vuoto",  // S_FR_GIFT_EMPTY
-    "Vuoi regalarlo?",  // S_FR_GIFT_Q
-    "Aspetto l'amico...",  // S_FR_GIFT_WAIT
-    "%s ti manda",  // S_FR_GIFT_IN_FMT
-    "%s. Lo prendi?",  // S_FR_GIFT_IN2_FMT
-    "Regalo consegnato!",  // S_FR_GIFT_SENT
-    "Non preso: torna nello zaino",  // S_FR_GIFT_BACK
-    "Ricevi %s!",  // S_FR_GIFT_GOT_FMT
-    "%s vuole gareggiare",  // S_FR_RACE_IN_FMT
-    "%s: sfida insieme",  // S_FR_GYM_IN_FMT
-    "%s - si va?",  // S_FR_GO_Q_FMT
-    "Aspetto il tuo amico...",  // S_FR_WAIT_FRIEND
-    "Il tuo amico \212 occupato",  // S_FR_BUSY
-    "Il suo Pok\202mon non pu\225 ora",  // S_FR_CANT
-    "L'amico \212 andato via",  // S_FR_GONE
-    "Scegline 1 dal ranch",  // S_PICK_ONE
-    "Vinto insieme!",  // S_FR_WON
-    "Perso stavolta",  // S_FR_LOST
-    "Nessuna foto",  // S_FR_NO_PHOTOS
-    "Corri!",  // S_FR_RUN
-    "Prendi!",  // S_FR_CATCH
-    "Balla!",  // S_FR_DANCE
-    "VICINI",  // S_LINK_TITLE
-    "Incontri e posta",  // S_HUB_FRIENDS_SUB
-    "Visite, posta, regali",  // S_ML_READY
-    "Prima incontratevi",  // S_ML_NEED_MEET
-    "Nessun amico",  // S_ML_NO_FRIENDS
-    "AGGIORNA",  // S_ML_SYNC
-    "Invio tra poco",  // S_ML_SYNCING
-    "VISITA",  // S_ML_VISIT
-    "Manda il tuo Pok\202mon",  // S_ML_VISIT_SUB
-    "CARTOLINA",  // S_ML_CARD
-    "Un postino la porta",  // S_ML_CARD_SUB
-    "REGALO",  // S_ML_GIFT
-    "%u in viaggio",  // S_ML_ONWAY_FMT
-    "Scegli il postino",  // S_ML_PICK_MSGR
-    "Cosa scrivi?",  // S_ML_PICK_PHRASE
-    "Scegli un disegno",  // S_ML_PICK_STICKER
-    "%s fa da postino",  // S_ML_CARRIES_FMT
-    "Spedire?",  // S_ML_SEND_Q
-    "Visitare %s?",  // S_ML_VISIT_Q_FMT
-    "Spedito! Arriva al prossimo invio",  // S_ML_SENT
-    "Troppa posta, aspetta un po'",  // S_ML_FULL
-    "Basta visite per oggi",  // S_ML_LIMIT
-    "Da %s:",  // S_ML_FROM_CARD_FMT
-    "%s ti manda:",  // S_ML_FROM_GIFT_FMT
-    "Da %s: %s ti fa visita!",  // S_ML_VISITED_FMT
-    "Un regalo \212 tornato nello zaino",  // S_ML_BACK
-    "Tocca: apri",  // S_ML_TAP
-    "Ciao!",  // S_PH_HELLO
-    "Mi manchi!",  // S_PH_MISS
-    "Giochiamo!",  // S_PH_PLAY
-    "A domani!",  // S_PH_TOMORROW
-    "Buongiorno!",  // S_PH_MORNING
-    "Sogni d'oro!",  // S_PH_DREAMS
-    "Grazie!",  // S_PH_THANKS
-    "Ce la puoi fare!",  // S_PH_CHEER
-    "Buon compleanno!",  // S_PH_BIRTHDAY
-    "Che bella giornata!",  // S_PH_HAPPY
-    "Ho un Pok\202mon evoluto!",  // S_PH_EVOLVED
     "BACKUP",  // S_BACKUP
     "SALVA ORA",  // S_BK_SAVE
     "Fare un nuovo backup?",  // S_BK_SAVE_Q
@@ -3116,18 +2645,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "MEDIO",  // S_VOL_MED
     "BASSO",  // S_VOL_LOW
     "%uh %umin per Lv.%u",  // S_NEXT_LVL_H_FMT
-    "Prima imposta il WI-FI",  // S_ML_NO_WIFI
     "Registra 10 Pok\202mon di",  // S_UNLOCK_EASY_HINT
     "MENTA",  // S_ITEM_MINT
     "Ce n'\212 gi\205 uno al ranch",  // S_FARM_HAS_ONE
-    "SCAMBIA",  // S_FR_TRADE
-    "Pok\202mon del ranch",  // S_FR_TRADE_SUB
-    "%s vuole scambiare:",  // S_FR_TRADE_IN_FMT
-    "Scambia!",  // S_FR_TRADE_GO
-    "Hai ricevuto %s!",  // S_FR_TRADE_GOT_FMT
-    "Niente scambio stavolta",  // S_FR_TRADE_NO
-    "%s ce l'ha gi\205",  // S_FR_TRADE_HAS_FMT
-    "Scegline un altro",  // S_FR_TRADE_SAME
     "CARAMELLA SHINY",  // S_ITEM_SHINY_CANDY
     "%s ora \212 cromatico!",  // S_SHINY_NOW_FMT
     "Niente colori cromatici",  // S_NO_SHINY_ART
@@ -3470,8 +2990,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "toque: abrir",  // S_TAP_OPEN
     "10.000 passos! +10 pts",  // S_SAY_STEP_BONUS
     "ATIVIDADES",  // S_HUB_TITLE
-    "TORNEIO",  // S_HUB_SPORTS
-    "Ganhe uma Megapedra",  // S_HUB_SPORTS_HINT
     "Dormindo...",  // S_ASLEEP
     "p/ direita: voltar",  // S_SWIPE_R_BACK
     "MEGAPEDRA",  // S_ITEM_MEGA_STONE
@@ -3662,100 +3180,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HOQUEI",  // S_HOCKEY_BANNER
     "%u min hoje, +%u pts",  // S_HOCKEY_FMT
     "%u min hoje (j\240 no m\240ximo)",  // S_HOCKEY_MAX_FMT
-    "AMIGOS",  // S_HUB_LINK
-    "Junte os aparelhos",  // S_HUB_LINK_HINT
-    "Procurando amigos...",  // S_LINK_WAITING
-    "Ningu\202m aqui ainda",  // S_LINK_NOBODY
-    "Toque: ser amigos",  // S_LINK_TAP
-    "Amigo, conectado",  // S_LINK_FRIEND_OK
-    "Amigo",  // S_LINK_FRIEND
-    "Reconectar",  // S_LINK_REPAIR
-    "Est\240 longe",  // S_LINK_FAR
-    "Desatualizado",  // S_LINK_UPDATE
-    "Treinador de %s",  // S_LINK_ASK_FMT
-    "Ser amigos?",  // S_LINK_ASK2
-    "quer ser seu amigo",  // S_LINK_ASKED2
-    "Esperando o SIM...",  // S_LINK_WAIT_YES
-    "Igual nas duas telas?",  // S_LINK_CODE_HINT
-    "Agora \202 amigo de %s!",  // S_LINK_DONE_FMT
-    "Falhou, tente de novo",  // S_LINK_FAIL
-    "Disse nao",  // S_LINK_SAID_NO
-    "Reconectar?",  // S_LINK_REPAIR_Q
-    "Lista de amigos cheia",  // S_LINK_FULL
-    "BRINCAR",  // S_FR_PLAY
-    "Pular juntos",  // S_FR_PLAY_SUB
-    "MIMO",  // S_FR_GIFT
-    "Da sua bolsa",  // S_FR_GIFT_SUB
-    "CORRIDA",  // S_FR_RACE
-    "Provas do torneio",  // S_FR_RACE_SUB
-    "LIDER",  // S_FR_GYM
-    "Voc\210 2 + amigo 1",  // S_FR_GYM_SUB
-    "FOTOS",  // S_FR_PHOTO
-    "%u at\202 agora",  // S_FR_PHOTO_SUB_FMT
-    "Amigo precisa atualizar",  // S_FR_OLD
-    "Toquem juntos no Pok\202mon!",  // S_FR_HIFIVE_HINT
-    "Toca aqui!",  // S_FR_HIFIVE
-    "Qual presente?",  // S_FR_GIFT_PICK
-    "Sua bolsa est\240 vazia",  // S_FR_GIFT_EMPTY
-    "Dar de presente?",  // S_FR_GIFT_Q
-    "Esperando o amigo...",  // S_FR_GIFT_WAIT
-    "%s te mandou",  // S_FR_GIFT_IN_FMT
-    "%s. Aceita?",  // S_FR_GIFT_IN2_FMT
-    "Presente entregue!",  // S_FR_GIFT_SENT
-    "Recusado: voltou \205 bolsa",  // S_FR_GIFT_BACK
-    "Ganhou %s!",  // S_FR_GIFT_GOT_FMT
-    "%s quer correr",  // S_FR_RACE_IN_FMT
-    "%s quer gin\240sio",  // S_FR_GYM_IN_FMT
-    "%s - vamos?",  // S_FR_GO_Q_FMT
-    "Esperando seu amigo...",  // S_FR_WAIT_FRIEND
-    "Seu amigo est\240 ocupado",  // S_FR_BUSY
-    "Pok\202mon do amigo nao pode ir",  // S_FR_CANT
-    "Seu amigo saiu",  // S_FR_GONE
-    "Escolha 1 da fazenda",  // S_PICK_ONE
-    "Venceram juntos!",  // S_FR_WON
-    "Nao deu desta vez",  // S_FR_LOST
-    "Sem fotos ainda",  // S_FR_NO_PHOTOS
-    "Corram!",  // S_FR_RUN
-    "Pega!",  // S_FR_CATCH
-    "Dancem!",  // S_FR_DANCE
-    "JUNTOS",  // S_LINK_TITLE
-    "Juntos e cartas",  // S_HUB_FRIENDS_SUB
-    "Visita, carta, mimo",  // S_ML_READY
-    "Encontrem-se 1 vez",  // S_ML_NEED_MEET
-    "Sem amigos ainda",  // S_ML_NO_FRIENDS
-    "ATUALIZAR",  // S_ML_SYNC
-    "Envio em breve",  // S_ML_SYNCING
-    "VISITAR",  // S_ML_VISIT
-    "Mande seu parceiro",  // S_ML_VISIT_SUB
-    "CARTA",  // S_ML_CARD
-    "Um mensageiro leva",  // S_ML_CARD_SUB
-    "MIMO",  // S_ML_GIFT
-    "%u a caminho",  // S_ML_ONWAY_FMT
-    "Qual mensageiro?",  // S_ML_PICK_MSGR
-    "O que dizer?",  // S_ML_PICK_PHRASE
-    "Qual figurinha?",  // S_ML_PICK_STICKER
-    "%s vai levar",  // S_ML_CARRIES_FMT
-    "Enviar?",  // S_ML_SEND_Q
-    "Visitar %s?",  // S_ML_VISIT_Q_FMT
-    "Enviado! Chega na pr\242xima conexao",  // S_ML_SENT
-    "Muitas cartas, espere um pouco",  // S_ML_FULL
-    "Chega de visitas hoje",  // S_ML_LIMIT
-    "De %s:",  // S_ML_FROM_CARD_FMT
-    "%s te mandou:",  // S_ML_FROM_GIFT_FMT
-    "De %s, %s veio te ver!",  // S_ML_VISITED_FMT
-    "Um presente voltou \205 bolsa",  // S_ML_BACK
-    "Toque p/ abrir",  // S_ML_TAP
-    "Ol\240!",  // S_PH_HELLO
-    "Saudades!",  // S_PH_MISS
-    "Vamos brincar!",  // S_PH_PLAY
-    "At\202 amanha!",  // S_PH_TOMORROW
-    "Bom dia!",  // S_PH_MORNING
-    "Bons sonhos!",  // S_PH_DREAMS
-    "Obrigado!",  // S_PH_THANKS
-    "Voc\210 consegue!",  // S_PH_CHEER
-    "Feliz anivers\240rio!",  // S_PH_BIRTHDAY
-    "Tive um dia \242timo!",  // S_PH_HAPPY
-    "Meu Pok\202mon evoluiu!",  // S_PH_EVOLVED
     "BACKUP",  // S_BACKUP
     "SALVAR JA",  // S_BK_SAVE
     "Salvar novo backup?",  // S_BK_SAVE_Q
@@ -3773,18 +3197,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "M\220DIO",  // S_VOL_MED
     "BAIXO",  // S_VOL_LOW
     "%uh %umin para Niv.%u",  // S_NEXT_LVL_H_FMT
-    "Ajuste o WI-FI antes",  // S_ML_NO_WIFI
     "Registre 10 Pok\202mon de",  // S_UNLOCK_EASY_HINT
     "MENTA",  // S_ITEM_MINT
     "J\240 tem um na fazenda",  // S_FARM_HAS_ONE
-    "TROCAR",  // S_FR_TRADE
-    "Pok\202mon da fazenda",  // S_FR_TRADE_SUB
-    "%s quer trocar:",  // S_FR_TRADE_IN_FMT
-    "Trocar!",  // S_FR_TRADE_GO
-    "Voc\210 ganhou %s!",  // S_FR_TRADE_GOT_FMT
-    "Sem troca desta vez",  // S_FR_TRADE_NO
-    "%s j\240 tem esse",  // S_FR_TRADE_HAS_FMT
-    "Escolha outro",  // S_FR_TRADE_SAME
     "DOCE BRILHANTE",  // S_ITEM_SHINY_CANDY
     "%s agora \202 brilhante!",  // S_SHINY_NOW_FMT
     "Sem cores brilhantes",  // S_NO_SHINY_ART
@@ -4127,8 +3542,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "タッチ: みる",  // S_TAP_OPEN
     "10,000ぽ！ +10ポイント",  // S_SAY_STEP_BONUS
     "なにする？",  // S_HUB_TITLE
-    "たいかい",  // S_HUB_SPORTS
-    "メガストーンをゲット",  // S_HUB_SPORTS_HINT
     "ねてるよ...",  // S_ASLEEP
     "みぎへスワイプ:もどる",  // S_SWIPE_R_BACK
     "メガストーン",  // S_ITEM_MEGA_STONE
@@ -4319,100 +3732,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ホッケー",  // S_HOCKEY_BANNER
     "きょう %uふん、+%uポイント",  // S_HOCKEY_FMT
     "きょう %uふん (もうMAX)",  // S_HOCKEY_MAX_FMT
-    "ともだち",  // S_HUB_LINK
-    "ボードを ちかづけて",  // S_HUB_LINK_HINT
-    "ともだちを さがしてる...",  // S_LINK_WAITING
-    "まだ だれもいない",  // S_LINK_NOBODY
-    "タッチ: ともだちに",  // S_LINK_TAP
-    "ともだち つながった",  // S_LINK_FRIEND_OK
-    "ともだち",  // S_LINK_FRIEND
-    "つなぎなおす",  // S_LINK_REPAIR
-    "とおすぎ",  // S_LINK_FAR
-    "こうしんが いる",  // S_LINK_UPDATE
-    "%sのトレーナー",  // S_LINK_ASK_FMT
-    "ともだちに？",  // S_LINK_ASK2
-    "ともだちに なりたいって",  // S_LINK_ASKED2
-    "「はい」を まってる...",  // S_LINK_WAIT_YES
-    "どっちも おなじ？",  // S_LINK_CODE_HINT
-    "%sと ともだちに！",  // S_LINK_DONE_FMT
-    "しっぱい... もういちど！",  // S_LINK_FAIL
-    "ことわられた",  // S_LINK_SAID_NO
-    "つなぎなおす？",  // S_LINK_REPAIR_Q
-    "ともだちが いっぱい",  // S_LINK_FULL
-    "あそぶ",  // S_FR_PLAY
-    "いっしょに ぴょんぴょん",  // S_FR_PLAY_SUB
-    "ギフト",  // S_FR_GIFT
-    "バッグから",  // S_FR_GIFT_SUB
-    "レース",  // S_FR_RACE
-    "たいかいの しゅもく",  // S_FR_RACE_SUB
-    "ジム",  // S_FR_GYM
-    "きみ2 + ともだち1",  // S_FR_GYM_SUB
-    "しゃしん",  // S_FR_PHOTO
-    "いま %uまい",  // S_FR_PHOTO_SUB_FMT
-    "ともだち こうしんがいる",  // S_FR_OLD
-    "ふたりで ポケモンにタッチ！",  // S_FR_HIFIVE_HINT
-    "ハイタッチ！",  // S_FR_HIFIVE
-    "なにをあげる？",  // S_FR_GIFT_PICK
-    "バッグが からっぽ",  // S_FR_GIFT_EMPTY
-    "これを あげる？",  // S_FR_GIFT_Q
-    "あいてを まってる...",  // S_FR_GIFT_WAIT
-    "%sから",  // S_FR_GIFT_IN_FMT
-    "%sを もらう？",  // S_FR_GIFT_IN2_FMT
-    "とどけたよ！",  // S_FR_GIFT_SENT
-    "うけとられず: バッグに もどった",  // S_FR_GIFT_BACK
-    "%sゲット！",  // S_FR_GIFT_GOT_FMT
-    "%s: レースしよう",  // S_FR_RACE_IN_FMT
-    "%s: ジムへいこう",  // S_FR_GYM_IN_FMT
-    "%s - いく？",  // S_FR_GO_Q_FMT
-    "ともだちを まってる...",  // S_FR_WAIT_FRIEND
-    "ともだちは いそがしい",  // S_FR_BUSY
-    "あいてのポケモンは いま いけない",  // S_FR_CANT
-    "ともだちが かえった",  // S_FR_GONE
-    "まきばから 1ぴき えらぶ",  // S_PICK_ONE
-    "ふたりでかった！",  // S_FR_WON
-    "こんかいは まけた",  // S_FR_LOST
-    "しゃしんは まだ",  // S_FR_NO_PHOTOS
-    "はしる",  // S_FR_RUN
-    "キャッチ",  // S_FR_CATCH
-    "ダンス！",  // S_FR_DANCE
-    "あう",  // S_LINK_TITLE
-    "あう・おてがみ",  // S_HUB_FRIENDS_SUB
-    "はがき・ギフトなど",  // S_ML_READY
-    "まず1かい あってね",  // S_ML_NEED_MEET
-    "ともだちは まだ",  // S_ML_NO_FRIENDS
-    "つうしん",  // S_ML_SYNC
-    "すぐ つうしん",  // S_ML_SYNCING
-    "おでかけ",  // S_ML_VISIT
-    "あいぼうを おくる",  // S_ML_VISIT_SUB
-    "はがき",  // S_ML_CARD
-    "ポケモンが とどけるよ",  // S_ML_CARD_SUB
-    "ギフト",  // S_ML_GIFT
-    "%uこ とどけてる",  // S_ML_ONWAY_FMT
-    "だれが とどける？",  // S_ML_PICK_MSGR
-    "なんて かく？",  // S_ML_PICK_PHRASE
-    "えを えらぼう",  // S_ML_PICK_STICKER
-    "%sが とどけるよ",  // S_ML_CARRIES_FMT
-    "おくる？",  // S_ML_SEND_Q
-    "%sへ いく？",  // S_ML_VISIT_Q_FMT
-    "おくった！ つぎの つうしんで とどくよ",  // S_ML_SENT
-    "てがみが いっぱい。まってね",  // S_ML_FULL
-    "おでかけは またあした",  // S_ML_LIMIT
-    "%sから:",  // S_ML_FROM_CARD_FMT
-    "%sから ギフト:",  // S_ML_FROM_GIFT_FMT
-    "%sの %sが あそびにきた！",  // S_ML_VISITED_FMT
-    "ギフトが バッグに もどってきた",  // S_ML_BACK
-    "タッチでひらく",  // S_ML_TAP
-    "ハロー！",  // S_PH_HELLO
-    "あいたいな",  // S_PH_MISS
-    "あそぼう！",  // S_PH_PLAY
-    "またあした！",  // S_PH_TOMORROW
-    "おはよう！",  // S_PH_MORNING
-    "いいゆめみてね",  // S_PH_DREAMS
-    "ありがとう！",  // S_PH_THANKS
-    "がんばって！",  // S_PH_CHEER
-    "ハッピーバースデー",  // S_PH_BIRTHDAY
-    "たのしい いちにち！",  // S_PH_HAPPY
-    "ポケモンが しんかした！",  // S_PH_EVOLVED
     "セーブ",  // S_BACKUP
     "セーブする",  // S_BK_SAVE
     "バックアップする？",  // S_BK_SAVE_Q
@@ -4430,18 +3749,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "中",  // S_VOL_MED
     "小",  // S_VOL_LOW
     "%uじかん%uふんで Lv.%u",  // S_NEXT_LVL_H_FMT
-    "まず WI-FIを せってい",  // S_ML_NO_WIFI
     "ポケモンを 10ぴき とうろく",  // S_UNLOCK_EASY_HINT
     "ミント",  // S_ITEM_MINT
     "おなじポケモンが まきばにいる",  // S_FARM_HAS_ONE
-    "こうかん",  // S_FR_TRADE
-    "まきばの ポケモンを こうかん",  // S_FR_TRADE_SUB
-    "%sが こうかんしたいって",  // S_FR_TRADE_IN_FMT
-    "こうかん！",  // S_FR_TRADE_GO
-    "%sが きた！",  // S_FR_TRADE_GOT_FMT
-    "こんかいは こうかんなし",  // S_FR_TRADE_NO
-    "%sは もう もってる",  // S_FR_TRADE_HAS_FMT
-    "ちがう ポケモンを えらんでね",  // S_FR_TRADE_SAME
     "いろちがいアメ",  // S_ITEM_SHINY_CANDY
     "%sが いろちがいに なった！",  // S_SHINY_NOW_FMT
     "いろちがいの すがたが ない",  // S_NO_SHINY_ART
@@ -4784,8 +4094,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "탭: 열기",  // S_TAP_OPEN
     "만 걸음 달성! +10점",  // S_SAY_STEP_BONUS
     "활동",  // S_HUB_TITLE
-    "대회",  // S_HUB_SPORTS
-    "이기면 메가스톤!",  // S_HUB_SPORTS_HINT
     "자는 중...",  // S_ASLEEP
     "오른쪽 밀기: 뒤로",  // S_SWIPE_R_BACK
     "메가스톤",  // S_ITEM_MEGA_STONE
@@ -4976,100 +4284,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "하키",  // S_HOCKEY_BANNER
     "오늘 %u분, +%u점",  // S_HOCKEY_FMT
     "오늘 %u분 (최대 달성)",  // S_HOCKEY_MAX_FMT
-    "친구",  // S_HUB_LINK
-    "기기끼리 가까이 대요",  // S_HUB_LINK_HINT
-    "친구를 찾는 중...",  // S_LINK_WAITING
-    "아직 아무도 없어요",  // S_LINK_NOBODY
-    "탭: 친구 되기",  // S_LINK_TAP
-    "친구, 연결됨",  // S_LINK_FRIEND_OK
-    "친구",  // S_LINK_FRIEND
-    "다시 연결",  // S_LINK_REPAIR
-    "너무 멀어",  // S_LINK_FAR
-    "업데이트 필요",  // S_LINK_UPDATE
-    "%s의 트레이너",  // S_LINK_ASK_FMT
-    "친구 할까요?",  // S_LINK_ASK2
-    "친구 하고 싶대요",  // S_LINK_ASKED2
-    "대답을 기다려요...",  // S_LINK_WAIT_YES
-    "양쪽 코드가 같나요?",  // S_LINK_CODE_HINT
-    "%s, 이제 친구야!",  // S_LINK_DONE_FMT
-    "안 됐어요, 다시 해봐요",  // S_LINK_FAIL
-    "거절했어요",  // S_LINK_SAID_NO
-    "재연결할까요?",  // S_LINK_REPAIR_Q
-    "친구 목록이 꽉 찼어요",  // S_LINK_FULL
-    "놀기",  // S_FR_PLAY
-    "같이 깡충깡충",  // S_FR_PLAY_SUB
-    "선물",  // S_FR_GIFT
-    "가방에서",  // S_FR_GIFT_SUB
-    "시합",  // S_FR_RACE
-    "대회 종목",  // S_FR_RACE_SUB
-    "체육관",  // S_FR_GYM
-    "나 2 + 친구 1",  // S_FR_GYM_SUB
-    "사진",  // S_FR_PHOTO
-    "%u장 찍음",  // S_FR_PHOTO_SUB_FMT
-    "친구 업데이트 필요",  // S_FR_OLD
-    "함께 포켓몬을 탭해요!",  // S_FR_HIFIVE_HINT
-    "하이파이브!",  // S_FR_HIFIVE
-    "선물 고르기",  // S_FR_GIFT_PICK
-    "가방이 비었어요",  // S_FR_GIFT_EMPTY
-    "선물할까요?",  // S_FR_GIFT_Q
-    "친구를 기다려요...",  // S_FR_GIFT_WAIT
-    "%s의 선물",  // S_FR_GIFT_IN_FMT
-    "%s. 받을까요?",  // S_FR_GIFT_IN2_FMT
-    "선물을 보냈어요!",  // S_FR_GIFT_SENT
-    "안 받았어요: 다시 가방에",  // S_FR_GIFT_BACK
-    "%s 받았다!",  // S_FR_GIFT_GOT_FMT
-    "%s 시합하고 싶대요",  // S_FR_RACE_IN_FMT
-    "%s 체육관 가재요",  // S_FR_GYM_IN_FMT
-    "%s - 갈까?",  // S_FR_GO_Q_FMT
-    "친구를 기다리는 중...",  // S_FR_WAIT_FRIEND
-    "친구가 바빠요",  // S_FR_BUSY
-    "친구 포켓몬이 지금 못 가요",  // S_FR_CANT
-    "친구가 떠났어요",  // S_FR_GONE
-    "농장에서 1마리 골라요",  // S_PICK_ONE
-    "함께 이겼어요!",  // S_FR_WON
-    "이번엔 졌어요",  // S_FR_LOST
-    "사진이 없어요",  // S_FR_NO_PHOTOS
-    "달려!",  // S_FR_RUN
-    "받아!",  // S_FR_CATCH
-    "춤추자!",  // S_FR_DANCE
-    "만나기",  // S_LINK_TITLE
-    "만나기와 편지",  // S_HUB_FRIENDS_SUB
-    "방문, 엽서, 선물",  // S_ML_READY
-    "먼저 한 번 만나요",  // S_ML_NEED_MEET
-    "친구가 없어요",  // S_ML_NO_FRIENDS
-    "지금 동기화",  // S_ML_SYNC
-    "곧 동기화해요",  // S_ML_SYNCING
-    "놀러가기",  // S_ML_VISIT
-    "파트너를 보내요",  // S_ML_VISIT_SUB
-    "엽서",  // S_ML_CARD
-    "배달부가 전해줘요",  // S_ML_CARD_SUB
-    "선물",  // S_ML_GIFT
-    "%u개 가는 중",  // S_ML_ONWAY_FMT
-    "배달부 고르기",  // S_ML_PICK_MSGR
-    "뭐라고 쓸까?",  // S_ML_PICK_PHRASE
-    "그림 고르기",  // S_ML_PICK_STICKER
-    "배달부: %s",  // S_ML_CARRIES_FMT
-    "보낼까요?",  // S_ML_SEND_Q
-    "%s에게 갈까?",  // S_ML_VISIT_Q_FMT
-    "보냈어요! 다음 동기화 때 도착",  // S_ML_SENT
-    "편지가 많아요, 잠깐 기다려요",  // S_ML_FULL
-    "오늘 방문은 충분해요",  // S_ML_LIMIT
-    "%s의 엽서:",  // S_ML_FROM_CARD_FMT
-    "%s의 선물:",  // S_ML_FROM_GIFT_FMT
-    "%s의 %s 놀러 왔어요!",  // S_ML_VISITED_FMT
-    "선물이 가방으로 돌아왔어요",  // S_ML_BACK
-    "탭해서 열기",  // S_ML_TAP
-    "안녕!",  // S_PH_HELLO
-    "보고 싶어!",  // S_PH_MISS
-    "같이 놀자!",  // S_PH_PLAY
-    "내일 만나!",  // S_PH_TOMORROW
-    "좋은 아침!",  // S_PH_MORNING
-    "좋은 꿈 꿔!",  // S_PH_DREAMS
-    "고마워!",  // S_PH_THANKS
-    "넌 할 수 있어!",  // S_PH_CHEER
-    "생일 축하해!",  // S_PH_BIRTHDAY
-    "최고의 하루였어!",  // S_PH_HAPPY
-    "내 포켓몬이 진화했어!",  // S_PH_EVOLVED
     "백업",  // S_BACKUP
     "지금 저장",  // S_BK_SAVE
     "새 백업을 저장할까요?",  // S_BK_SAVE_Q
@@ -5087,18 +4301,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "보통",  // S_VOL_MED
     "작게",  // S_VOL_LOW
     "%u시간 %u분 후 Lv.%u",  // S_NEXT_LVL_H_FMT
-    "먼저 WI-FI를 설정해요",  // S_ML_NO_WIFI
     "포켓몬 10마리 등록하기:",  // S_UNLOCK_EASY_HINT
     "민트",  // S_ITEM_MINT
     "농장에 이미 한 마리 있어요",  // S_FARM_HAS_ONE
-    "교환",  // S_FR_TRADE
-    "농장 포켓몬 교환",  // S_FR_TRADE_SUB
-    "%s 님이 교환하고 싶대요",  // S_FR_TRADE_IN_FMT
-    "교환!",  // S_FR_TRADE_GO
-    "%s 받았어요!",  // S_FR_TRADE_GOT_FMT
-    "이번엔 교환 안 했어요",  // S_FR_TRADE_NO
-    "%s 님은 이미 있어요",  // S_FR_TRADE_HAS_FMT
-    "다른 포켓몬을 골라요",  // S_FR_TRADE_SAME
     "이로치 사탕",  // S_ITEM_SHINY_CANDY
     "%s 이로치가 됐어요!",  // S_SHINY_NOW_FMT
     "이로치 모습이 없어요",  // S_NO_SHINY_ART

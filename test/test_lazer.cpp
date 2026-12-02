@@ -263,3 +263,39 @@ TEST(lazer, el_safari_elige_una_comun_basica_de_region_abierta_que_no_esta_en_la
     if (d) CHECK(!teamFarmHas(parcial, d));
   }
 }
+
+// ---- nits de la revision del Lazer ----
+
+TEST(lazer, la_comida_vieja_de_una_copa_no_vale_en_otro_intento) {
+  MealCarry carry = {{MEAL_ATK, 10}, 1};  // sobra del intento 1
+  uint8_t pk = MEAL_DEF, pp = 10;
+  Meal m = mealTake(carry, 2, pk, pp, false);  // lucha nueva: toma la del pet y gasta
+  CHECK_EQ((int)m.kind, (int)MEAL_DEF);
+  CHECK_EQ((int)pk, 0);
+  MealCarry vieja = {{MEAL_ATK, 10}, 1};  // Copa retomada en el intento 2, miembro > 0, sin cocinar nada
+  pk = pp = 0;
+  m = mealTake(vieja, 2, pk, pp, true);
+  CHECK_MSG(m.kind == MEAL_NONE, "una comida de antes no vale en una Copa retomada");
+  MealCarry c = {{MEAL_NONE, 0}, 0};  // la de la misma Copa dura las 5 luchas
+  pk = MEAL_ALL; pp = 6;
+  CHECK_EQ((int)mealTake(c, 3, pk, pp, false).kind, (int)MEAL_ALL);
+  pk = pp = 0;
+  for (int i = 0; i < 4; i++) CHECK_EQ((int)mealTake(c, 3, pk, pp, true).kind, (int)MEAL_ALL);
+  pk = MEAL_ATK; pp = 10;  // cocinar entre dos luchas: vale para la proxima
+  CHECK_EQ((int)mealTake(c, 3, pk, pp, true).kind, (int)MEAL_ATK);
+  CHECK_EQ((int)pk, 0);
+}
+
+static int16_t g_farm[8];
+static int g_farmN;
+static int16_t farmDexAt(int i) { return g_farm[i]; }
+
+TEST(lazer, el_dojo_resuelve_por_especie_y_no_por_indice_viejo) {
+  g_farmN = 3; g_farm[0] = 10; g_farm[1] = 25; g_farm[2] = 40;
+  const int16_t elegido = 25;  // la pantalla se abrio con 25 en el indice 1
+  CHECK(dojoFarmHas(g_farmN, farmDexAt, elegido));
+  g_farmN = 2; g_farm[0] = 10; g_farm[1] = 40;  // la granja cambio con la pantalla abierta
+  CHECK_MSG(!dojoFarmHas(g_farmN, farmDexAt, elegido), "ya no esta: no se entrena otro");
+  CHECK(dojoFarmHas(g_farmN, farmDexAt, 40));
+  CHECK(!dojoFarmHas(g_farmN, farmDexAt, 0));
+}

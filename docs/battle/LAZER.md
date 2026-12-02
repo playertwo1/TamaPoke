@@ -199,8 +199,8 @@ Achados A a L do revisor, tratados assim:
 - **D (i18n):** `S_WIFI_HINT3` sai (a 3a linha do painel do portal some); `S_WIFI_HINT1/2` ficam. Os textos novos vao no FIM do enum; a remocao e feita primeiro, por um agente barato, e conferida por `tools/test_i18n_formats.py` (conta entradas por idioma) e `test_i18n.cpp`.
 - **E (Quiz sem miniatura):** `quizBuild` recebe `bool (*has)(int16_t)` (nullptr = todas); o `.ino` passa "tem miniatura na SD". Sem SD/miniaturas o Quiz nao abre (toast "sem SD") e nao gasta o dia.
 - **F:** `lazer.h` inclui `idle_battle.h` (`IDLE_TRAIN_MAX_DAY`). `farmPut` ja grava com `petRecForWrite`. Dojo: grava `idleSave()` (tpidle) -> SD -> pet (`flushSave`).
-- **G (refeicao):** aplicada em `startGymBattle` (gyms_battle.ino) depois de `battleGymInit`, nao em `gymStartAttempt`: ginasio, ou Copa com `lgMember == 0`, pega a refeicao do pet para `gyMeal` (RAM); membros seguintes da Copa usam `gyMeal`; `gyPractice` nunca consome. Reiniciar no meio de uma Copa perde o resto do bonus (aceito).
-- **H (semente):** um so mecanismo: `Pet::load()` sorteia `luckSeed` (via `random()`) se a chave nao existe; restaurar um backup antigo sem `lseed` troca a sorte uma vez (aceito).
+- **G (refeicao):** aplicada em `startGymBattle` (gyms_battle.ino) depois de `battleGymInit`, nao em `gymStartAttempt`: ginasio, ou Copa com `lgMember == 0`, pega a refeicao do pet para `gyMeal` (RAM); membros seguintes da Copa usam `gyMeal`; `gyPractice` nunca consome. Reiniciar no meio de uma Copa perde o resto do bonus (aceito). **Corrigido depois:** a sobra de outro intento nao vale (ver "Nits fechados").
+- **H (semente):** um so mecanismo: `Pet::load()` sorteia `luckSeed` (via `random()`) se a chave nao existe; restaurar um backup antigo sem `lseed` trocava a sorte uma vez (corrigido depois: ver "Nits fechados").
 - **J:** `static_assert` nos blobs `lzDay` (8 B) e `lzSaf` (8 B).
 - **K:** `safariRecent/safariStamp` ficam proprios (o `TeamState` e blob versionado e nao se mexe).
 - Dojo (falta 2): na tela, 1o escolhe o Pokemon (pet + toda a fazenda, em paginas de 6), depois o atributo (Atq/Def/Vel), depois o SIM/NAO de custo padrao (`drawAskBox`). Cartoes novos: icones desenhados com primitivas (como os 4 antigos).
@@ -215,3 +215,16 @@ Achados A a L do revisor, tratados assim:
   `tools/test_i18n_formats.py` (654 ids, 9 idiomas, mesmas contagens). Nenhum outro modelo foi usado.
 - Conferido pelo coordenador: `make -C test` (518 testes), `tools/test_i18n_formats.py`, compilacao do firmware com
   `--warnings=all` (contra a base `square`) e do simulador, e as capturas em `docs/battle/img/`.
+
+## Nits fechados (revisao do Lazer)
+
+Cada um com teste no PC (`test/test_lazer.cpp`, `test/test_pet.cpp`); falhavam antes da correcao.
+- **Refeicao velha em Copa retomada:** `mealTake(MealCarry&, run, petKind, petPct, continuing)` (`lazer.h`). `gyRun` sobe a cada
+  `beginGymBattle` bem-sucedido; o que a Copa carrega tem a marca do intento que o tomou, e uma marca diferente nao vale.
+  A refeicao cozinhada entre duas lutas da mesma Copa vale na proxima luta; uma nova (gimnasio, 1a da Copa) sempre comeca sem sobra.
+  Teste: `la_comida_vieja_de_una_copa_no_vale_en_otro_intento`.
+- **Sorte estavel ao restaurar backup antigo:** sem `lseed`, `Pet::load()` deriva a semente da data de nascimento (`born`),
+  que o backup traz; so sem data (save muito antigo) cai no sorteio. Teste: `restaurar_un_backup_viejo_sin_lseed_da_siempre_la_misma_suerte`.
+- **Indices do Dojo velhos:** `dojoCand[]` guarda a especie (dex) em vez do indice da granja; ao confirmar, `dojoFarmHas`
+  revalida contra a granja atual e, se ja nao esta, volta a lista com aviso sem gastar. Teste: `el_dojo_resuelve_por_especie_y_no_por_indice_viejo`
+  (a parte de tela nao tem teste no PC; so a funcao pura).

@@ -1,5 +1,9 @@
 # TamaPoke mailbox (Cloudflare Worker)
 
+> **Unused since the menu rework (stage 3).** Friends and the mail between boards were removed from the firmware, so nothing
+> reads `MAILBOX_URL`/`MAILBOX_KEY` any more (they are gone from `config.h`). This Worker is kept only as a standalone
+> service; the text below is historical.
+
 Optional. By default the boards use [ntfy.sh](https://ntfy.sh) as the mailbox for
 postcards, gifts and visits between friends who are far apart. If you prefer your
 own mailbox, deploy this Worker on a free Cloudflare account. It speaks the same

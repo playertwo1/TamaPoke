@@ -3903,3 +3903,26 @@ TEST(shinycandy, sin_caramelo_con_huevo_sin_compañero_o_en_la_despedida_no_se_g
   CHECK_EQ(c.bag[ITEM_SHINY_CANDY], (uint16_t)1);
   CHECK(!c.shiny);
 }
+
+TEST(fun, restaurar_un_backup_viejo_sin_lseed_da_siempre_la_misma_suerte) {
+  Pet p;
+  makePet(p, 4);
+  p.rename("X");
+  Preferences pr;
+  pr.begin("tamapoke", false);
+  pr.remove("lseed");
+  pr.putUInt("born", 1700000000u);  // el backup viejo si trae la fecha de nacimiento
+  pr.end();
+  mockForceRandom(111);
+  Pet a;
+  a.begin();
+  const uint32_t s1 = a.luckSeed;
+  CHECK(s1 != 0);
+  pr.begin("tamapoke", false);
+  pr.remove("lseed");  // otra restauracion del mismo backup, con otro azar
+  pr.end();
+  mockForceRandom(98765);
+  Pet b;
+  b.begin();
+  CHECK_EQ(b.luckSeed, s1);
+}
