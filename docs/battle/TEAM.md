@@ -6,7 +6,7 @@ Plano da etapa entre as Fases 5 e 6 do [ROADMAP.md](ROADMAP.md). Origem das deci
 
 Quem só tem o pet passa a poder lutar nos ginásios e na rota desde o primeiro dia: a fazenda ganha 2 Pokémon sorteados (uma vez por save), a rota passa a escolher o nível do rival pelo nível do time, e as vitórias na rota podem recrutar o derrotado para a fazenda (até 3 por janela de 7 dias), cada um celebrado com uma animação nova.
 
-**Pronto quando:** testes do PC passam; simulação de 4 semanas dá média de 1,5 a 3 recrutas por semana e nunca mais de 3 em 7 dias; a rota com time nível 2 tem vitórias; a celebração aparece na tela antes do painel do relatório (captura `SHOT`).
+**Pronto quando:** testes do PC passam; simulação de 4 semanas dá média de 1,5 a 3 recrutas por semana e nunca mais de 3 em 7 dias; a rota vence 70–85% das lutas em qualquer nível e região; a celebração aparece na tela antes do painel do relatório (captura `SHOT`).
 
 ## Arquivos
 
@@ -50,13 +50,13 @@ static_assert(sizeof(TeamState) == 44);
 ```
 constexpr uint8_t IDLE_ROUTE_START = 3;
 idleTeamLevel(p)   = média arredondada ((soma + n/2) / n) de p.levels[i] com p.team[i].dex >= 1; 1 se n == 0
-idleFoeLevel(p, s) = clamp(idleTeamLevel(p) + s.routeLv - IDLE_ROUTE_START, 1, 100)
+idleFoeLevel(p, s) = clamp(media + min((routeLv - 3) * degrau, 2 * degrau), 1, 100), degrau = 1 + media / IDLE_STEP_DIV (10)
 ```
 
-- `diff = min(88, region*8 + routeLv)` e os pontos `3 + diff/8` **ficam** como estão (`idleDifficulty`); a região escolhe bioma, espécies, genes e treino do rival (`leaderAthlete(dex, diff)`); só o **nível** passa a ser `idleFoeLevel`.
+- `diff = min(88, region*8 + routeLv)` e os pontos `3 + diff/8` **ficam** como estão (`idleDifficulty`); a região escolhe bioma e espécies. **Revisado (rota fácil):** os rivais deixam de ser atletas de líder (`leaderAthlete`): são `athleteOf(dex)` com genes 100 e treino = média do treino do time (`idleFoeTraining`), passados a `battleGymInit` por um parâmetro opcional `foeTeam`.
 - `battleGymInit(..., uint32_t seed, uint8_t foeLevel = 0)`: `0` = `battleFoeLevel(difficulty)` como hoje (ginásios intactos); `>0` = esse nível nos 3 rivais.
-- `routeLv` continua subindo com 3 vitórias seguidas e descendo com 2 derrotas, 0..`IDLE_ROUTE_MAX` (23). Ligar a rota não mexe em `routeLv` (a migração e `idleDefaults` o põem em 3).
-- Os números (offset −3, 3 vitórias/2 derrotas) são ajustáveis pela simulação de 7 dias (ver "Calibração").
+- `routeLv` sobe com 3 vitórias seguidas (`IDLE_WINS_UP`) e **desce com 1 derrota** (`IDLE_LOSSES_DOWN`, antes 2), 0..`IDLE_ROUTE_MAX` (23): a escada equilibra perto de 75–80% de vitória (antes ~57%). Ligar a rota não mexe em `routeLv` (a migração e `idleDefaults` o põem em 3).
+- Os números (degrau, teto +2 degraus, 3 vitórias/1 derrota) saíram da simulação de 7 dias (tabela abaixo). Com degrau fixo de 1 nível a rota ficava em 17–44% para times nível 30/60.
 
 ### Trio inicial (Q-D1/D2/D3/D4/D12)
 
@@ -109,8 +109,8 @@ Ordem em `idleBoot`/`idleLoop` quando `nRec > 0`:
 ## Calibração e simulações (no PC, `test/test_team.cpp`)
 
 - **Recrutas:** 4 semanas × 12 lutas/dia, time nível 5 e nível 30, fazenda começando vazia e depois enchendo (só entra quem não está lá); média semanal entre 1,5 e 3 e máximo 3 em qualquer janela de 7 dias. `TEAM_CHANCE_PERMILLE` sai daqui (começa em 60).
-- **Rota de 7 dias** (84 lutas, `routeLv` 3) com time nível 2 e nível 30: relatar % de vitória.
-- Se a rota com nível 2 for desequilibrada, ajusta-se o offset de `idleFoeLevel` (hoje `routeLv − 3`) e documenta-se.
+- **Rota de 7 dias** (84 lutas, média de 12 semillas, time de 3): % de vitória por nível × região (0 / 1 / 2). Antes (rivais de líder, escada 3↑/2↓, degrau 1): iniciais nv 2: 60,0 / 61,0 / 59,2; nv 30: 37,4 / 43,9 / 21,5; nv 60: 22,4 / 26,1 / 10,7. Depois, iniciais (Squirtle, Bulbasaur, Charmander): nv 2: 75,1 / 77,7 / 75,1; nv 30: 77,0 / 77,3 / 76,9; nv 60: 76,5 / 77,2 / 76,5. Depois, formas finais (Blastoise, Venusaur, Charizard): nv 2: 78,7 / 78,1 / 78,7; nv 30: 80,0 / 80,5 / 79,5; nv 60: 80,1 / 80,5 / 79,3. O teste exige 70–85% em todas as combinações.
+- Recrutas recalibrados depois da rota fácil (vitória ~78%): chance 80‰, média de 2,54 por semana (mín. 2,00 e máx. 3,00 por save, 20 saves × 4 semanas), maior janela de 7 dias = 3.
 
 ## Testes (resumo)
 

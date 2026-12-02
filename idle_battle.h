@@ -7,7 +7,11 @@
 
 constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 1, IDLE_MAX_PER_DAY = 12, IDLE_ENERGY = 10,
                   IDLE_TRAIN_MAX_DAY = 6, IDLE_ROUTE_MAX = 23,
-                  IDLE_ROUTE_START = 3;  // routeLv neutro: rival = media del equipo (TEAM.md)
+                  IDLE_ROUTE_START = 3,  // routeLv neutro: rival = media del equipo (TEAM.md)
+                  IDLE_WINS_UP = 3,      // victorias seguidas que suben routeLv
+                  IDLE_LOSSES_DOWN = 1,  // derrotas seguidas que lo bajan (ruta facil, TEAM.md)
+                  IDLE_FOE_OVER_MAX = 2,  // el rival nunca pasa de la media + 2
+                  IDLE_STEP_DIV = 10;     // niveles por escalon de routeLv: 1 + media / 15
 constexpr uint32_t IDLE_INTERVAL_S = 7200, IDLE_OFFLINE_MIN_S = 7200, IDLE_WINDOW_S = 7 * 86400;
 constexpr uint16_t IDLE_CATCHUP_MAX = 84;
 
@@ -88,10 +92,27 @@ static inline uint8_t idleTeamLevel(const IdlePet& p) {
   return avg < 1 ? 1 : avg > 100 ? 100 : (uint8_t)avg;
 }
 
-// Nivel de los rivales de la ruta: media del equipo + (routeLv - IDLE_ROUTE_START), 1..100.
+// Nivel de los rivales de la ruta: media del equipo + (routeLv - IDLE_ROUTE_START), con tope de
+// IDLE_FOE_OVER_MAX por encima de la media, 1..100.
 static inline uint8_t idleFoeLevel(const IdlePet& p, const IdleState& s) {
-  const int lv = idleTeamLevel(p) + (int)s.routeLv - (int)IDLE_ROUTE_START;
+  const int avg = idleTeamLevel(p);
+  const int step = 1 + avg / IDLE_STEP_DIV;  // un escalon de routeLv pesa mas con niveles altos
+  int off = ((int)s.routeLv - (int)IDLE_ROUTE_START) * step;
+  if (off > (int)IDLE_FOE_OVER_MAX * step) off = IDLE_FOE_OVER_MAX * step;
+  const int lv = avg + off;
   return lv < 1 ? 1 : lv > 100 ? 100 : (uint8_t)lv;
+}
+
+// Entrenamiento de los rivales de la ruta: la media del de los del equipo (ni crece con la
+// region ni es de lider de gimnasio).
+static inline uint8_t idleFoeTraining(const IdlePet& p) {
+  uint32_t sum = 0, n = 0;
+  for (int i = 0; i < 3; ++i)
+    if (p.team[i].dex >= 1) {
+      sum += p.team[i].trAtk + p.team[i].trDef + p.team[i].trSpe;
+      n += 3;
+    }
+  return n ? (uint8_t)(sum / n) : 0;
 }
 
 // Uma luta no horario t. Sem energia (ligada) nao luta. Atualiza routeLv, streak, rep*,
@@ -110,7 +131,14 @@ static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool off
   static BattleState state;  // ~2 KB com o log: fora da pilha do loop
   static BattleLog log;
   const uint8_t foeLv = idleFoeLevel(p, s);
-  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), foeLv);
+  Athlete rivals[3];  // treinadores comuns: genes 100 e el entrenamiento medio del equipo
+  const uint8_t foeTr = idleFoeTraining(p);
+  for (int i = 0; i < 3; ++i) {
+    rivals[i] = athleteOf(foes[i]);
+    rivals[i].geneAtk = rivals[i].geneDef = rivals[i].geneSpe = 100;
+    rivals[i].trAtk = rivals[i].trDef = rivals[i].trSpe = foeTr;
+  }
+  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), foeLv, rivals);
   log.n = 0;
   log.overflow = false;
   battleRun(state, log);
@@ -127,7 +155,7 @@ static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool off
       if (dex) p.rec[p.nRec++] = {dex, foeLv, TEAM_KIND_RECRUIT};
     }
     s.streak = s.streak > 0 ? s.streak + 1 : 1;
-    if (s.streak >= 3) {
+    if (s.streak >= (int8_t)IDLE_WINS_UP) {
       if (s.routeLv < IDLE_ROUTE_MAX) ++s.routeLv;
       s.streak = 0;
     }
@@ -146,7 +174,7 @@ static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool off
     }
   } else {
     s.streak = s.streak < 0 ? s.streak - 1 : -1;
-    if (s.streak <= -2) {
+    if (s.streak <= -(int8_t)IDLE_LOSSES_DOWN) {
       if (s.routeLv) --s.routeLv;
       s.streak = 0;
     }

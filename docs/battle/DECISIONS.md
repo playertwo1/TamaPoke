@@ -44,15 +44,19 @@ Quem tem só o pet ganha, uma vez por save, 2 comuns de Kanto sorteados (nível 
 
 ## D11 · 2026-12-02 · A rota segue o nível do time
 Rival da rota = média dos níveis do time + (`routeLv` − 3), 1–100; `routeLv` inicial 3 (saves da Fase 5 migram com `max(routeLv, 3)`). Os ginásios não mudam (`battleGymInit` ganhou um parâmetro opcional `foeLevel`, 0 = como antes). Pontos e genes/treino do rival continuam por `diff = região*8 + routeLv`.
-**Motivo:** um time de nível 2 vence cerca de 60% das lutas da rota (simulação de 7 dias) em vez de perder quase todas.
+**Motivo:** um time de nível 2 vence 75–80% das lutas da rota (simulação de 7 dias; D14) em vez de perder quase todas.
 
 ## D12 · 2026-12-02 · Recrutas: hora exata, chance 10% e exclusões
-Teto de 3 em qualquer janela de 7×24 h guardando a hora exata (não o dia, que deixava passar 4); chance de 100‰ por vitória (calibrada: média de 2,4 por semana em 4 semanas). Não recruta a espécie do pet nem quem já está na fazenda; sem SD ou com a fazenda mal lida (`farmLoadOk`), nada. O recruta também entra na Pokédex (o mesmo que `farmLoaded` faria no boot seguinte).
+Teto de 3 em qualquer janela de 7×24 h guardando a hora exata (não o dia, que deixava passar 4); chance de 80‰ por vitória (calibrada em D14: média de 2,5 por semana em 4 semanas). Não recruta a espécie do pet nem quem já está na fazenda; sem SD ou com a fazenda mal lida (`farmLoadOk`), nada. O recruta também entra na Pokédex (o mesmo que `farmLoaded` faria no boot seguinte).
 **Motivo:** nunca duplicar nem pisar numa ficha da fazenda; o teto vale de verdade.
 
 ## D13 · 2026-12-02 · Estado em NVS próprio e ordem de gravação
 Namespace `tpteam` (44 bytes, entra no backup); o blob do `IdleState` não mudou. Ordem: ficha na SD, depois `tpidle`, depois `tpteam`, depois o pet — assim, depois de `idleSave`, uma queda nunca repete a luta que recrutou (pior caso: o recruta fica na fazenda sem celebração; antes de `idleSave`, a luta repete e pode render 1 recruta extra de outra espécie, janela de milissegundos). Restaurar um backup sem `tpteam` reabre o trio e o teto (aceito).
 **Motivo:** mesma regra I8 da Fase 5 (nunca pagar duas vezes).
+
+## D14 · 2026-12-02 · Rota fácil: rivais comuns e escada assimétrica
+Na rota os rivais são treinadores comuns (genes 100, treino = média do treino do time), não atletas de líder; `routeLv` sobe com 3 vitórias e desce com 1 derrota; o nível do rival é média + (`routeLv` − 3) × degrau (degrau = 1 + média/10), no máximo média + 2 degraus. Resultado: 75–80% de vitória em times nv 2, 30 e 60, regiões 0–2 (antes 11–61%). Chance de recruta recalibrada para 80‰ (média 2,5 por semana). Os ginásios seguem difíceis.
+**Motivo:** pedido do usuário: rotas são "batalhas mais simples, fácil"; os ginásios é que desafiam.
 
 ## Em aberto
 

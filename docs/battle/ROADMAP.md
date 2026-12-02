@@ -100,7 +100,7 @@ Plano e contratos: [TEAM.md](TEAM.md).
 - [x] Lógica pura em `team.h` (trio, recrutas, teto de 7 dias, forma básica, ficha do recruta) com testes no PC.
 - [x] Rota pelo nível do time (`idleFoeLevel`, `routeLv` inicial 3) e migração de saves da Fase 5.
 - [x] Estado `tpteam` no NVS (e no backup) e gravação ordenada; `team.ino`.
-- [x] Calibração no PC: média de 2,4 recrutas por semana, teto 3; rota com time nível 2 vence ~60%.
+- [x] Calibração no PC: média de 2,5 recrutas por semana, teto 3; rota fácil (75–80% de vitória em qualquer nível e região).
 - [x] Animação de celebração nova (`team_ui.ino`, `TEAM CELEB` no console), antes do painel do relatório.
 - [ ] Testar na placa: o 1º boot grava 2 Pokémon na fazenda do save real; ver a celebração; primeiro recruta de verdade.
 

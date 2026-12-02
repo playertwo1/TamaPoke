@@ -330,20 +330,20 @@ TEST(idle, route_level_sobe_com_3_vitorias_e_desce_com_2_derrotas) {
   CHECK_EQ(teto.routeLv, IDLE_ROUTE_MAX);
   CHECK_EQ(teto.streak, 0);
 
-  // desce: time fraco (Caterpie nivel 1, duas vagas vazias), 2 derrotas
+  // desce: time fraco (Caterpie nivel 1, duas vagas vazias), 1 derrota = 1 degrau
   IdlePet fraco = {};
   fraco.eligible = true;
   fraco.energy = 100;
   fraco.team[0] = athleteOf(10);
   fraco.levels[0] = fraco.levels[1] = fraco.levels[2] = 1;
   IdleState d = rotaLigada(T0);
-  d.routeLv = 20;  // rival 17 niveis acima da media do time (TEAM.md): perde sempre
+  d.routeLv = 20;  // rival no tope (media + 2 degraus): perde sempre
   for (int k = 0; k < 2; ++k) {
     const IdleFight f = idleFight(d, fraco, T0 + k * HORA, true);
     CHECK(f.fought);
     CHECK(!f.won);
   }
-  CHECK_EQ(d.routeLv, 19);
+  CHECK_EQ(d.routeLv, 18);  // cada derrota desce um (IDLE_LOSSES_DOWN = 1)
   CHECK_EQ(d.streak, 0);
 
   // no chao: derrotas seguidas nunca levam routeLv abaixo de 0 nem acima do teto

@@ -267,9 +267,9 @@ TEST(team, nivel_del_rival_es_la_media_del_equipo_mas_routeLv_menos_3) {
   CHECK_EQ(idleFoeLevel(equipo(10, 11, 11), s), 11);   // 32/3 = 10,67 -> 11
   CHECK_EQ(idleTeamLevel(equipo(7, 0, 0, false)), 7);  // vagas vazias nao entram na media
   s.routeLv = 6;
-  CHECK_EQ(idleFoeLevel(equipo(10, 10, 10), s), 13);
+  CHECK_EQ(idleFoeLevel(equipo(10, 10, 10), s), 14);  // degrau = 1 + 10/10 = 2 niveis; +3 degraus = +6, tope +4
   s.routeLv = 0;
-  CHECK_EQ(idleFoeLevel(equipo(10, 10, 10), s), 7);
+  CHECK_EQ(idleFoeLevel(equipo(10, 10, 10), s), 4);   // -3 degraus = -6
   CHECK_EQ(idleFoeLevel(equipo(2, 2, 2), s), 1);       // piso 1
   s.routeLv = IDLE_ROUTE_MAX;
   CHECK_EQ(idleFoeLevel(equipo(95, 95, 95), s), 100);  // teto 100
@@ -465,4 +465,50 @@ TEST(team, simulacion_inflacion_de_nivel_8_semanas) {
   printf("  8 semanas: %u recrutas, nivel max de recruta %u, equipe final %u/%u/%u, routeLv max %u\n",
          (unsigned)granja.size(), maxRec, 5u, (unsigned)p.levels[1], (unsigned)p.levels[2], maxRota);
   CHECK(maxRec <= 100);
+}
+
+// tabla de victorias de la ruta en 7 dias: nivel del equipo x region (equipo de 3, sin entrenar)
+TEST(team, tabla_victorias_ruta_7_dias) {
+  printf("  %% victorias en 7 dias (media de 12 semillas): region 0 / 1 / 2\n");
+  for (int evo = 0; evo < 2; ++evo)
+  for (uint16_t lv : {2, 30, 60}) {
+    double r[3] = {};
+    for (uint8_t region = 0; region < 3; ++region) {
+      uint32_t lutas = 0, vit = 0;
+      for (uint32_t k = 0; k < 12; ++k) {
+        IdleState s;
+        idleDefaults(s);
+        const uint32_t base = T0 + k * 9 * DIA;
+        idleEnable(s, region, base);
+        s.nextAt = base;
+        IdlePet p = equipo(lv, lv, lv);
+        if (evo) {  // formas finais: Blastoise, Venusaur, Charizard
+          p.team[0] = athleteOf(9);
+          p.team[1] = athleteOf(3);
+          p.team[2] = athleteOf(6);
+        }
+        lutas += idleAdvance(s, p, base + 7 * DIA, true, IDLE_CATCHUP_MAX, nullptr);
+        vit += s.repWins;
+      }
+      r[region] = 100.0 * vit / lutas;
+      CHECK(r[region] >= 70.0 && r[region] <= 85.0);  // rota facil: ~75-80%, nunca abaixo de 60%
+    }
+    printf("  nv %2u: %5.1f%% / %5.1f%% / %5.1f%%\n", (unsigned)lv, r[0], r[1], r[2]);
+  }
+}
+
+TEST(team, rivais_da_rota_sao_comuns_e_o_treino_segue_o_equipo) {
+  IdlePet p = equipo(20, 20, 20);
+  CHECK_EQ(idleFoeTraining(p), 0);
+  for (int i = 0; i < 3; ++i) p.team[i].trAtk = p.team[i].trDef = p.team[i].trSpe = (uint8_t)(10 * (i + 1));
+  CHECK_EQ(idleFoeTraining(p), 20);       // media de 10, 20 e 30
+  CHECK_EQ(idleFoeTraining(equipo(5, 0, 0, false)), 0);  // vagas vazias nao contam
+  // o degrau de routeLv e o tope pesam mais com niveis altos
+  IdleState s;
+  idleDefaults(s);
+  s.routeLv = IDLE_ROUTE_MAX;
+  CHECK_EQ(idleFoeLevel(equipo(2, 2, 2), s), 2 + 2 * 1);       // tope = 2 degraus de 1
+  CHECK_EQ(idleFoeLevel(equipo(60, 60, 60), s), 60 + 2 * 7);   // tope = 2 degraus de 7
+  s.routeLv = 0;
+  CHECK_EQ(idleFoeLevel(equipo(60, 60, 60), s), 60 - 3 * 7);
 }
