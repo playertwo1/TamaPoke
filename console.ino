@@ -401,6 +401,8 @@ void handleSerial() {
     Serial.println("DONE");
   } else if (line == "IDLE" || line.startsWith("IDLESIM ") || line == "IDLEREPORT") {  // ruta idle (idle.ino)
     idleConsole(line);
+  } else if (line.startsWith("TEAM")) {  // trio y reclutas (team.ino, team_ui.ino)
+    teamConsole(line);
   } else if (line.startsWith("GYMBATTLE ")) {  // GYMBATTLE r k: batalla de prueba con replay (sin premios)
     int region, gym;
     char extra;

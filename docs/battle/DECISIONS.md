@@ -38,6 +38,22 @@ Espécies sem golpe de suporte mapeado usam o suporte padrão do tipo principal 
 Todo ataque básico usa poder fixo 60, tipo principal e STAB de 3/2 ([SPEC.md](SPEC.md)).
 **Motivo:** mantém o equilíbrio previsível (validado em 10 mil lutas simuladas); golpes de poder variável ficam para a Fase 6.
 
+## D10 · 2026-12-02 · Time inicial de 3 e recrutas da rota
+Quem tem só o pet ganha, uma vez por save, 2 comuns de Kanto sorteados (nível do pet) até a fazenda ter 2; depois, vitórias na rota podem recrutar o derrotado (forma básica, nível do rival) para a fazenda, no máximo 3 por janela de 7 dias, cada um com uma animação de celebração ([TEAM.md](TEAM.md), [registro das decisões](../questionario/2026-12-02-time-inicial.md)).
+**Motivo:** o jogador só tinha um Pokémon e não conseguia lutar (ginásios exigem 2 na fazenda).
+
+## D11 · 2026-12-02 · A rota segue o nível do time
+Rival da rota = média dos níveis do time + (`routeLv` − 3), 1–100; `routeLv` inicial 3 (saves da Fase 5 migram com `max(routeLv, 3)`). Os ginásios não mudam (`battleGymInit` ganhou um parâmetro opcional `foeLevel`, 0 = como antes). Pontos e genes/treino do rival continuam por `diff = região*8 + routeLv`.
+**Motivo:** um time de nível 2 vence cerca de 60% das lutas da rota (simulação de 7 dias) em vez de perder quase todas.
+
+## D12 · 2026-12-02 · Recrutas: hora exata, chance 10% e exclusões
+Teto de 3 em qualquer janela de 7×24 h guardando a hora exata (não o dia, que deixava passar 4); chance de 100‰ por vitória (calibrada: média de 2,4 por semana em 4 semanas). Não recruta a espécie do pet nem quem já está na fazenda; sem SD ou com a fazenda mal lida (`farmLoadOk`), nada. O recruta também entra na Pokédex (o mesmo que `farmLoaded` faria no boot seguinte).
+**Motivo:** nunca duplicar nem pisar numa ficha da fazenda; o teto vale de verdade.
+
+## D13 · 2026-12-02 · Estado em NVS próprio e ordem de gravação
+Namespace `tpteam` (44 bytes, entra no backup); o blob do `IdleState` não mudou. Ordem: ficha na SD, depois `tpidle`, depois `tpteam`, depois o pet — assim, depois de `idleSave`, uma queda nunca repete a luta que recrutou (pior caso: o recruta fica na fazenda sem celebração; antes de `idleSave`, a luta repete e pode render 1 recruta extra de outra espécie, janela de milissegundos). Restaurar um backup sem `tpteam` reabre o trio e o teto (aceito).
+**Motivo:** mesma regra I8 da Fase 5 (nunca pagar duas vezes).
+
 ## Em aberto
 
 - [ ] Definir a arquitetura e os limites da Fase 6 (status, mapa de rotas e clima) antes de implementar.

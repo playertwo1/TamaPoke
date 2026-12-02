@@ -258,6 +258,9 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_IDLE_ROUTE_OFF,
   S_IDLE_ROUTE_ELSE_FMT,
   S_IDLE_NONE,
+  S_TEAM_NEW_FRIEND,  // celebracion de un recluta (team_ui.ino)
+  S_TEAM_GIFT,        // celebracion del trio inicial
+  S_TEAM_JOINED_FMT,  // "%s se une a la granja"
   STR_COUNT
 };
 

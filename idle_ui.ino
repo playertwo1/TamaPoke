@@ -9,8 +9,11 @@
 
 // el panel solo se ve en la pantalla principal: sin otra pantalla, dialogo, ceremonia ni evolucion
 bool idleReportVisible() {
-  return idleShowReport && mainScreenFree() && !pet.ceremony && !pet.evolving();
+  return idleShowReport && mainScreenFree() && !pet.ceremony && !pet.evolving() && !teamCelebVisible();
 }
+
+// cualquier capa encima de la principal (celebracion de un recluta o relatorio): solo toca el toque
+bool idleOverlayVisible() { return teamCelebVisible() || idleReportVisible(); }
 
 // una linea centrada: tamano 2, o 1 si no cabe
 static void idleLine(const char *s, int y, uint16_t col) {

@@ -214,6 +214,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Start route",  // S_IDLE_ROUTE_OFF
     "Route in %s",  // S_IDLE_ROUTE_ELSE_FMT
     "No battles yet",  // S_IDLE_NONE
+    "NEW FRIEND!",  // S_TEAM_NEW_FRIEND
+    "A GIFT FOR YOU!",  // S_TEAM_GIFT
+    "%s joined the farm!",  // S_TEAM_JOINED_FMT
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -464,6 +467,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_ROUTE_OFF
     nullptr,  // S_IDLE_ROUTE_ELSE_FMT
     nullptr,  // S_IDLE_NONE
+    nullptr,  // S_TEAM_NEW_FRIEND
+    nullptr,  // S_TEAM_GIFT
+    nullptr,  // S_TEAM_JOINED_FMT
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1057,6 +1063,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_ROUTE_OFF
     nullptr,  // S_IDLE_ROUTE_ELSE_FMT
     nullptr,  // S_IDLE_NONE
+    nullptr,  // S_TEAM_NEW_FRIEND
+    nullptr,  // S_TEAM_GIFT
+    nullptr,  // S_TEAM_JOINED_FMT
   },
   // ---------------- FR ----------------
   {
@@ -1647,6 +1656,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_ROUTE_OFF
     nullptr,  // S_IDLE_ROUTE_ELSE_FMT
     nullptr,  // S_IDLE_NONE
+    nullptr,  // S_TEAM_NEW_FRIEND
+    nullptr,  // S_TEAM_GIFT
+    nullptr,  // S_TEAM_JOINED_FMT
   },
   // ---------------- DE ----------------
   {
@@ -2237,6 +2249,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_ROUTE_OFF
     nullptr,  // S_IDLE_ROUTE_ELSE_FMT
     nullptr,  // S_IDLE_NONE
+    nullptr,  // S_TEAM_NEW_FRIEND
+    nullptr,  // S_TEAM_GIFT
+    nullptr,  // S_TEAM_JOINED_FMT
   },
   // ---------------- IT ----------------
   {
@@ -2827,6 +2842,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_ROUTE_OFF
     nullptr,  // S_IDLE_ROUTE_ELSE_FMT
     nullptr,  // S_IDLE_NONE
+    nullptr,  // S_TEAM_NEW_FRIEND
+    nullptr,  // S_TEAM_GIFT
+    nullptr,  // S_TEAM_JOINED_FMT
   },
   // ---------------- PT ----------------
   {
@@ -3417,6 +3435,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ligar rota",  // S_IDLE_ROUTE_OFF
     "Rota em %s",  // S_IDLE_ROUTE_ELSE_FMT
     "Nenhuma luta ainda",  // S_IDLE_NONE
+    "NOVO AMIGO!",  // S_TEAM_NEW_FRIEND
+    "UM PRESENTE!",  // S_TEAM_GIFT
+    "%s entrou na fazenda!",  // S_TEAM_JOINED_FMT
   },
   // ---------------- JA ----------------
   {
@@ -4007,6 +4028,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_ROUTE_OFF
     nullptr,  // S_IDLE_ROUTE_ELSE_FMT
     nullptr,  // S_IDLE_NONE
+    nullptr,  // S_TEAM_NEW_FRIEND
+    nullptr,  // S_TEAM_GIFT
+    nullptr,  // S_TEAM_JOINED_FMT
   },
   // ---------------- KO ----------------
   {
@@ -4597,6 +4621,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_ROUTE_OFF
     nullptr,  // S_IDLE_ROUTE_ELSE_FMT
     nullptr,  // S_IDLE_NONE
+    nullptr,  // S_TEAM_NEW_FRIEND
+    nullptr,  // S_TEAM_GIFT
+    nullptr,  // S_TEAM_JOINED_FMT
   },
 };
 

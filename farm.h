@@ -22,6 +22,7 @@ static inline uint16_t farmLevel(const FarmEntry &e, uint32_t now) {
 
 bool farmLoad(Pet &p);                 // lee el indice de la SD y rellena p.farmReg
 bool farmReady();                      // hay SD (y por tanto granja)
+bool farmLoadOk();                     // y farmLoad la leyo entera (si fallo, farmReg no es de fiar)
 int farmCount();
 const FarmEntry &farmAt(int i);        // ordenada por especie
 bool farmPut(Pet &p, const PetRec &r); // guarda (o reemplaza) y lo marca en p.farmReg

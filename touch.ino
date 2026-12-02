@@ -14,14 +14,14 @@ bool inPetZone(int16_t x, int16_t y) {
 bool holdOnPet() {
   return !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
-         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !idleReportVisible();
+         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !idleOverlayVisible();
 }
 
 // caricia: el dedo empezo sobre el bicho y va y viene en horizontal; cada dos
 // vueltas (cambios de sentido de mas de 15 px) es una caricia (como mucho una
 // cada 1,2 s)
 void strokeTrack(int16_t x, int16_t y) {
-  if (!inPetZone(tX0, tY0) || !mainScreenFree() || idleReportVisible() || pet.isEgg() || pet.sleeping || pet.ceremony || swallowGesture)
+  if (!inPetZone(tX0, tY0) || !mainScreenFree() || idleOverlayVisible() || pet.isEgg() || pet.sleeping || pet.ceremony || swallowGesture)
     return;
   int8_t d = x > strokeLastX ? 1 : x < strokeLastX ? -1 : 0;
   if (d && d == strokeDir && ((d > 0 && x > strokeExt) || (d < 0 && x < strokeExt))) strokeExt = x;
@@ -54,7 +54,7 @@ void dragTrack(int16_t x, int16_t y) {
     return;
   }
   if (!dragOn) {
-    if (earlyMove || strokeFired || swallowGesture || !mainScreenFree() || idleReportVisible() || pet.isEgg() || pet.sleeping ||
+    if (earlyMove || strokeFired || swallowGesture || !mainScreenFree() || idleOverlayVisible() || pet.isEgg() || pet.sleeping ||
         pet.ceremony || !pmd.loaded || abs(tX0 - (int)beh.x) > 70 || tY0 < gPmdTopY - 20 || abs(x - tX0) < 25)
       return;
     dragOn = dragFired = true;
@@ -67,7 +67,7 @@ void dragTrack(int16_t x, int16_t y) {
 
 // circulo alrededor del bicho (lejos de el, 60-200 px): una vuelta entera = gira
 void circleTrack(int16_t x, int16_t y) {
-  if (circFired || dragOn || swallowGesture || !mainScreenFree() || idleReportVisible() || pet.isEgg() || pet.sleeping || pet.ceremony)
+  if (circFired || dragOn || swallowGesture || !mainScreenFree() || idleOverlayVisible() || pet.isEgg() || pet.sleeping || pet.ceremony)
     return;
   float cx = beh.x, cy = (gPmdTopY + PET_GROUND) / 2.0f, dx = x - cx, dy = y - cy;
   float r = sqrtf(dx * dx + dy * dy);
@@ -192,7 +192,7 @@ void onSwipeV(int dir) {
   }
   if (farmOpen || hubOpen || chOpen || gymsOpen || funOpen || linkOpen || friendsOpen || shopOpen || kbOpen || pet.ceremony) return;
   if (clockOpen) { clockOpen = statsOpen = false; return; }
-  if (idleReportVisible()) return;  // con el relatorio idle visible, solo el toque
+  if (idleOverlayVisible()) return;  // con el relatorio idle visible, solo el toque
   if (cardOpen) {
     if (dir < 0) cardOpen = false;  // arriba cierra la ficha
     return;
@@ -241,7 +241,7 @@ void onSwipe(int dir) {
     hubSwipe(dir);
     return;
   }
-  if (idleReportVisible()) return;  // con el relatorio idle visible, solo el toque
+  if (idleOverlayVisible()) return;  // con el relatorio idle visible, solo el toque
   if (cardOpen) {  // dentro de la ficha: cambiar entre las CARD_PAGES paginas
     int p = (int)cardPage + (dir > 0 ? -1 : 1);  // izquierda avanza
     cardPage = p < 0 ? 0 : (p > CARD_PAGES - 1 ? CARD_PAGES - 1 : p);
@@ -359,6 +359,10 @@ void onTap(int16_t x, int16_t y) {
     return;
   }
   if (pet.ceremony) return;  // durante la despedida no hay botones
+  if (teamCelebVisible()) {  // la celebracion de un recluta va antes que el relatorio
+    teamCelebTap();
+    return;
+  }
   if (idleReportVisible()) {  // relatorio idle encima de la principal: el toque solo lo cierra
     idleReportTap();
     return;
