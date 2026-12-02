@@ -713,8 +713,7 @@ static void fpMenuRow(int row, uint16_t fill, const char *const *icon, bool on, 
 }
 
 static void renderFriendMenu() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   const char *n = friendName(fpFi);
@@ -883,8 +882,7 @@ static int fpGiftItems(uint8_t out[ITEM_COUNT]) {
 }
 
 static void renderFriendGift() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(T(S_FR_GIFT_PICK), 2), 56);
@@ -917,8 +915,7 @@ static void renderFriendGift() {
 }
 
 static void renderFriendPhotos() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(S_FR_PHOTO), 3), 44);
@@ -966,8 +963,7 @@ static void renderFriendPhotos() {
 #define FPT_BTN_H 52
 
 static void renderFriendTradePick() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(T(S_PICK_ONE), 2), 40);
@@ -1046,8 +1042,7 @@ static void fpTradeThumb(const PetRec &r, int cx) {
 }
 
 static void renderFriendTrade(uint32_t now) {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(S_FR_TRADE), 3), 44);

@@ -61,7 +61,7 @@ void dragTrack(int16_t x, int16_t y) {
     walkSpeed = 160.0f;
   }
   beh.mode = 1;
-  beh.targetX = x < 80 ? 80 : x > 386 ? 386 : x;
+  beh.targetX = x < PET_X_MIN ? PET_X_MIN : x > PET_X_MAX ? PET_X_MAX : x;
   beh.until = millis() + 4000;
 }
 
@@ -368,8 +368,8 @@ void onTap(int16_t x, int16_t y) {
     return;
   }
   if (choiceKind) {          // dialogo de decision: boton accion (arriba) / mantener (abajo)
-    bool b1 = (x >= 93 && x <= 373 && y >= 206 && y <= 258);  // accion
-    bool b2 = (x >= 93 && x <= 373 && y >= 268 && y <= 320);  // mantener / quedaros
+    bool b1 = CHOICE_IN(x, y, CHOICE_Y1);  // accion
+    bool b2 = CHOICE_IN(x, y, CHOICE_Y2);  // mantener / quedaros
     if (choiceKind == 1) {                 // evolucion
       if (b1) { int16_t old = pet.speciesId; pet.evolve(); evoPmd.load(old, pet.shiny); }
       else if (b2) pet.declineEvolve();
@@ -381,15 +381,15 @@ void onTap(int16_t x, int16_t y) {
     return;
   }
   if (actionUntil) {         // dialogo de pulsacion larga: RECOGER / SOLTAR
-    if (timeLeft(actionUntil) && y >= 252 && y <= 304) {
-      if (x >= 118 && x <= 218) collectCurrent();
-      else if (x >= 248 && x <= 348) confirmUntil = millis() + 10000;  // soltar: confirmar
+    if (timeLeft(actionUntil)) {
+      if (ASK_IN(x, y, ASK_YES_X)) collectCurrent();
+      else if (ASK_IN(x, y, ASK_NO_X)) confirmUntil = millis() + 10000;  // soltar: confirmar
     }
     actionUntil = 0;
     return;
   }
   if (confirmUntil) {        // dialogo "soltar?": SI / NO
-    if (timeLeft(confirmUntil) && x >= 118 && x <= 218 && y >= 252 && y <= 304) {
+    if (timeLeft(confirmUntil) && ASK_IN(x, y, ASK_YES_X)) {
       pet.release();
     }
     confirmUntil = 0;
@@ -397,9 +397,9 @@ void onTap(int16_t x, int16_t y) {
   }
   if (feedMenuUntil) {       // selector de comida
     uint8_t ex[5];
-    int ne = feedExtras(ex), ex0 = CX - ne * 33;
-    if (timeLeft(feedMenuUntil) && ne && y >= FEED_Y2 && y < FEED_Y2 + FEED_H && x >= ex0 && x < ex0 + ne * 66) {
-      uint8_t it = ex[(x - ex0) / 66];  // pescado o fruta (lo del ocio)
+    int ne = feedExtras(ex), ex0 = CX - ne * FEED_CELL / 2;
+    if (timeLeft(feedMenuUntil) && ne && y >= FEED_Y2 && y < FEED_Y2 + FEED_H && x >= ex0 && x < ex0 + ne * FEED_CELL) {
+      uint8_t it = ex[(x - ex0) / FEED_CELL];  // pescado o fruta (lo del ocio)
       if (it == ITEM_FISH) {
         if (pet.eatFish()) { sfxPlay(SFX_EAT); toast(T(S_FISH_YUM)); }
       } else {
@@ -407,8 +407,8 @@ void onTap(int16_t x, int16_t y) {
         if (r == FRUIT_UP || r == FRUIT_FULL) sfxPlay(SFX_EAT);
         toast(r == FRUIT_UP ? T(fruitUpMsg(it)) : r == FRUIT_FULL ? T(S_FRUIT_FULL) : T(S_MAXED));
       }
-    } else if (timeLeft(feedMenuUntil) && y >= FEED_Y && y <= FEED_Y + FEED_H && x >= FEED_X && x < FEED_X + 3 * 66) {
-      int item = (x - FEED_X) / 66;  // 0 baya, 1 chuche, 2 medicina
+    } else if (timeLeft(feedMenuUntil) && y >= FEED_Y && y <= FEED_Y + FEED_H && x >= FEED_X && x < FEED_X + 3 * FEED_CELL) {
+      int item = (x - FEED_X) / FEED_CELL;  // 0 baya, 1 chuche, 2 medicina
       if (item == 2 && pet.bag[ITEM_MEDICINE] == 0) toast(T(S_NONE_LEFT));
       else if (item == 2 && !pet.sick) toast(T(S_NOT_SICK));
       else if (item == 1 && pet.bag[ITEM_CANDY] == 0) toast(T(S_NONE_LEFT));

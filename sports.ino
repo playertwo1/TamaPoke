@@ -289,7 +289,7 @@ static float playEnd() {
 
 // ---------- los sitios ----------
 
-static void drawSky(int y1, uint16_t col) { gfx->fillRect(0, 0, 466, y1, col); }
+static void drawSky(int y1, uint16_t col) { gfx->fillRect(0, 0, SCR_W, y1, col); }
 #define SKY C565(0x9c, 0xd4, 0xf4)
 #define GRASS C565(0x5a, 0xb0, 0x50)
 
@@ -297,9 +297,9 @@ static void drawSky(int y1, uint16_t col) { gfx->fillRect(0, 0, 466, y1, col); }
 static void drawStands(int y0, int y1) {
   static const uint16_t gente[5] = { C565(0xe8, 0x50, 0x3a), C565(0xf8, 0xd0, 0x40), C565(0x4f, 0x93, 0xc4),
                                      C565(0xff, 0xff, 0xff), C565(0x58, 0xb8, 0x68) };
-  gfx->fillRect(0, y0, 466, y1 - y0, C565(0x7a, 0x80, 0x8e));
+  gfx->fillRect(0, y0, SCR_W, y1 - y0, C565(0x7a, 0x80, 0x8e));
   for (int r = 0, y = y0 + 5; y < y1 - 6; r++, y += 11)
-    for (int c = 0, x = (r % 2) * 6; x < 466; c++, x += 12)
+    for (int c = 0, x = (r % 2) * 6; x < SCR_W; c++, x += 12)
       gfx->fillRect(x, y, 6, 6, gente[(c * 3 + r * 7) % 5]);
 }
 
@@ -313,8 +313,8 @@ static int laneTop(int lane) { return LANE_Y0 + lane * LANE_H; }
 static float obstaclePos(int i) { return hurdlePos(i); }
 
 static void drawLanes(uint16_t suelo, uint16_t linea) {
-  gfx->fillRect(0, LANE_Y0, 466, 3 * LANE_H, suelo);
-  for (int i = 0; i <= 3; i++) gfx->fillRect(0, LANE_Y0 + i * LANE_H - 1, 466, 3, linea);
+  gfx->fillRect(0, LANE_Y0, SCR_W, 3 * LANE_H, suelo);
+  for (int i = 0; i <= 3; i++) gfx->fillRect(0, LANE_Y0 + i * LANE_H - 1, SCR_W, 3, linea);
   gfx->fillRect(TRACK_X0 - 2, LANE_Y0, 3, 3 * LANE_H, linea);  // salida
   for (int y = LANE_Y0; y < LANE_Y0 + 3 * LANE_H; y += 6)     // meta a cuadros
     for (int k = 0; k < 2; k++)
@@ -324,9 +324,9 @@ static void drawLanes(uint16_t suelo, uint16_t linea) {
 static void drawTrack() {
   drawSky(70, SKY);
   drawStands(70, 135);
-  gfx->fillRect(0, 135, 466, 15, GRASS);
+  gfx->fillRect(0, 135, SCR_W, 15, GRASS);
   drawLanes(C565(0xc8, 0x56, 0x40), UI_WHITE);
-  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, 466, 466 - (LANE_Y0 + 3 * LANE_H + 2), GRASS);
+  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, SCR_W, SCR_H - (LANE_Y0 + 3 * LANE_H + 2), GRASS);
   if (chEv != EV_HURDLES) return;
   for (int lane = 0; lane < 3; lane++)
     for (int i = 0; i < HU_N; i++) {
@@ -340,30 +340,30 @@ static void drawTrack() {
 static void drawPool() {
   drawSky(70, SKY);
   drawStands(70, 125);
-  gfx->fillRect(0, 125, 466, 15, C565(0xee, 0xf2, 0xf4));  // borde de baldosas
+  gfx->fillRect(0, 125, SCR_W, 15, C565(0xee, 0xf2, 0xf4));  // borde de baldosas
   uint16_t agua = C565(0x2e, 0x8c, 0xd8);
-  gfx->fillRect(0, LANE_Y0 - 10, 466, 3 * LANE_H + 10, agua);
+  gfx->fillRect(0, LANE_Y0 - 10, SCR_W, 3 * LANE_H + 10, agua);
   int fase = (int)(chTime * 30) % 24;
   for (int y = LANE_Y0; y < LANE_Y0 + 3 * LANE_H; y += 14)  // olas
-    for (int x = ((y / 14) % 2) * 12 - fase; x < 466; x += 24)
+    for (int x = ((y / 14) % 2) * 12 - fase; x < SCR_W; x += 24)
       gfx->fillRect(x, y, 10, 2, C565(0x6c, 0xb8, 0xf0));
   for (int i = 1; i < 3; i++)  // corcheras
-    for (int x = 0; x < 466; x += 10)
+    for (int x = 0; x < SCR_W; x += 10)
       gfx->fillCircle(x + 4, laneTop(i), 3, (x / 10) % 3 == 0 ? C565(0xe8, 0x50, 0x3a) : UI_WHITE);
   for (int i = 0; i < 3; i++) gfx->fillRect(18, laneTop(i) + 18, 20, 16, C565(0xaa, 0xb0, 0xbc));  // poyetes
   gfx->fillRect(TRACK_X1 + 6, LANE_Y0 - 10, 8, 3 * LANE_H + 10, UI_WHITE);  // la pared de llegada
-  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H, 466, 466 - (LANE_Y0 + 3 * LANE_H), C565(0xee, 0xf2, 0xf4));
+  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H, SCR_W, SCR_H - (LANE_Y0 + 3 * LANE_H), C565(0xee, 0xf2, 0xf4));
 }
 
 // patinaje: pista de hielo con su valla y las lineas rojas y azules
 static void drawRink() {
   drawSky(70, C565(0x30, 0x3a, 0x5a));  // pabellon cubierto
   drawStands(70, 130);
-  gfx->fillRect(0, 130, 466, 14, UI_WHITE);  // valla
-  for (int x = 0; x < 466; x += 60) gfx->fillRect(x, 133, 30, 8, C565(0x4f, 0x93, 0xc4));
+  gfx->fillRect(0, 130, SCR_W, 14, UI_WHITE);  // valla
+  for (int x = 0; x < SCR_W; x += 60) gfx->fillRect(x, 133, 30, 8, C565(0x4f, 0x93, 0xc4));
   drawLanes(C565(0xe4, 0xf2, 0xfa), C565(0x9c, 0xc4, 0xe4));
   gfx->fillRect(CX - 2, LANE_Y0, 4, 3 * LANE_H, C565(0xe8, 0x50, 0x3a));  // linea roja central
-  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, 466, 466 - (LANE_Y0 + 3 * LANE_H + 2), C565(0xe4, 0xf2, 0xfa));
+  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, SCR_W, SCR_H - (LANE_Y0 + 3 * LANE_H + 2), C565(0xe4, 0xf2, 0xfa));
 }
 
 // antorcha: calles de la ciudad
@@ -378,18 +378,18 @@ static void drawRoad() {
       for (int wx = x + 8; wx < x + 46; wx += 14) gfx->fillRect(wx, y, 6, 6, C565(0xf8, 0xe0, 0x90));
   }
   drawLanes(C565(0x5a, 0x5e, 0x68), C565(0xf8, 0xf8, 0xf8));
-  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, 466, 466 - (LANE_Y0 + 3 * LANE_H + 2), C565(0xa0, 0xa4, 0xac));
+  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, SCR_W, SCR_H - (LANE_Y0 + 3 * LANE_H + 2), C565(0xa0, 0xa4, 0xac));
 }
 
 // campo a traves: sendero de tierra en el bosque al anochecer, troncos que saltar
 static void drawTrail() {
   drawSky(150, C565(0x3a, 0x3a, 0x6a));
-  for (int x = -10; x < 466; x += 46) {  // arboles
+  for (int x = -10; x < SCR_W; x += 46) {  // arboles
     gfx->fillTriangle(x, 150, x + 46, 150, x + 23, 70 + (x * 7) % 30, C565(0x2a, 0x6a, 0x4a));
     gfx->fillRect(x + 20, 140, 6, 12, C565(0x6a, 0x48, 0x30));
   }
   drawLanes(C565(0x9a, 0x70, 0x48), C565(0x7a, 0x58, 0x38));
-  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, 466, 466 - (LANE_Y0 + 3 * LANE_H + 2), C565(0x2a, 0x6a, 0x4a));
+  gfx->fillRect(0, LANE_Y0 + 3 * LANE_H + 2, SCR_W, SCR_H - (LANE_Y0 + 3 * LANE_H + 2), C565(0x2a, 0x6a, 0x4a));
   for (int lane = 0; lane < 3; lane++)
     for (int i = 0; i < HU_N; i++) {  // troncos
       int x = trackX(obstaclePos(i)), y = laneTop(lane) + 40;
@@ -403,7 +403,7 @@ static const uint16_t FLAG_COL[3] = { 0xEA87, 0x4C98, 0x9B9A };  // jugador, riv
 static void drawLongJumpField(int hechos) {
   drawSky(80, SKY);
   drawStands(80, 160);
-  gfx->fillRect(0, 160, 466, 306, GRASS);
+  gfx->fillRect(0, 160, SCR_W, 306, GRASS);
   gfx->fillRect(20, 268, LJ_BOARD_X - 20, 14, C565(0xc0, 0x60, 0x48));  // pasillo
   gfx->fillRect(LJ_BOARD_X - 4, 266, 8, 18, UI_WHITE);                  // tabla
   gfx->fillRect(LJ_BOARD_X + 12, 262, 214, 24, C565(0xe8, 0xcc, 0x8c));  // foso
@@ -429,7 +429,7 @@ static int hjBarY(float h) { return HJ_GROUND - (int)((h - 0.5f) * 110); }
 static void drawHighJumpField(float bar) {
   drawSky(80, SKY);
   drawStands(80, 150);
-  gfx->fillRect(0, 150, 466, 316, GRASS);
+  gfx->fillRect(0, 150, SCR_W, 316, GRASS);
   gfx->fillRect(270, HJ_GROUND - 16, 150, 22, C565(0x2f, 0x6c, 0xd8));  // colchoneta
   int by = hjBarY(bar);
   gfx->fillRect(292, by - 4, 4, HJ_GROUND - by + 4, UI_INK);  // postes
@@ -443,7 +443,7 @@ static void drawLiftStage() {
   drawStands(90, 150);
   gfx->fillTriangle(120, 0, 90, 150, 150, 150, C565(0x4a, 0x44, 0x5a));  // focos
   gfx->fillTriangle(346, 0, 316, 150, 376, 150, C565(0x4a, 0x44, 0x5a));
-  gfx->fillRect(0, 150, 466, 316, C565(0x3a, 0x34, 0x4a));
+  gfx->fillRect(0, 150, SCR_W, 316, C565(0x3a, 0x34, 0x4a));
   gfx->fillRect(110, 290, 246, 22, C565(0xc0, 0x90, 0x58));  // tarima
   gfx->fillRect(110, 312, 246, 6, C565(0x8a, 0x60, 0x38));
 }
@@ -463,13 +463,13 @@ static void drawBarbell(int cx, int y) {
 static void drawDivePool() {
   drawSky(80, SKY);
   drawStands(80, 140);
-  gfx->fillRect(0, 140, 466, DIVE_WATER - 140, C565(0xee, 0xf2, 0xf4));
+  gfx->fillRect(0, 140, SCR_W, DIVE_WATER - 140, C565(0xee, 0xf2, 0xf4));
   gfx->fillRect(60, DIVE_TOP, 12, DIVE_WATER - DIVE_TOP, C565(0xaa, 0xb0, 0xbc));  // torre
   gfx->fillRect(60, DIVE_TOP, 110, 8, C565(0x4f, 0x93, 0xc4));                     // plataforma
-  gfx->fillRect(0, DIVE_WATER, 466, 466 - DIVE_WATER, C565(0x2e, 0x8c, 0xd8));
+  gfx->fillRect(0, DIVE_WATER, SCR_W, SCR_H - DIVE_WATER, C565(0x2e, 0x8c, 0xd8));
   int fase = (int)(chTime * 30) % 24;
   for (int y = DIVE_WATER + 10; y < 400; y += 14)
-    for (int x = ((y / 14) % 2) * 12 - fase; x < 466; x += 24) gfx->fillRect(x, y, 10, 2, C565(0x6c, 0xb8, 0xf0));
+    for (int x = ((y / 14) % 2) * 12 - fase; x < SCR_W; x += 24) gfx->fillRect(x, y, 10, 2, C565(0x6c, 0xb8, 0xf0));
 }
 
 // escalada: muro con presas de colores, una via por atleta
@@ -477,11 +477,11 @@ static void drawDivePool() {
 #define WALL_BOT 340
 static int climbX(int i) {
   if (nAth == 2) return i == 0 ? 290 : 176;
-  static const int X3[3] = { 233, 120, 346 };
+  static const int X3[3] = { CX, CX - 113, CX + 113 };
   return X3[i];
 }
 static void drawWall() {
-  drawSky(466, C565(0x8a, 0xb8, 0xd8));
+  drawSky(SCR_H, C565(0x8a, 0xb8, 0xd8));
   gfx->fillRect(60, 60, 346, 320, C565(0x9a, 0x84, 0x6a));  // el muro
   static const uint16_t PRESA[4] = { C565(0xe8, 0x50, 0x3a), C565(0xf8, 0xd0, 0x40), C565(0x58, 0xb8, 0x68),
                                      C565(0x4f, 0x93, 0xc4) };
@@ -490,7 +490,7 @@ static void drawWall() {
     gfx->fillCircle(x, y, 5, PRESA[k % 4]);
   }
   for (int i = 0; i < nAth; i++) gfx->drawFastVLine(climbX(i), 60, WALL_BOT - 60, UI_WHITE);  // cuerdas
-  gfx->fillRect(0, WALL_BOT + 10, 466, 466 - WALL_BOT - 10, GRASS);
+  gfx->fillRect(0, WALL_BOT + 10, SCR_W, SCR_H - WALL_BOT - 10, GRASS);
 }
 
 // ---------- los atletas ----------
@@ -686,8 +686,7 @@ void fmtMark(char *b, size_t n, uint8_t ev, float v) {
 #define MENU_Y0 82
 #define MENU_H 46
 static void renderSportsMenu() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   label(T(S_HUB_SPORTS), 36, 3, UI_INK);
   for (int i = 0; i < EV_COUNT; i++) {
     int col = i % 2, row = i / 2;
@@ -747,8 +746,7 @@ static void ranking(int orden[3]) {
 
 // torneo: podio (oro en medio, plata a la izquierda, bronce a la derecha)
 static void renderPodium() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   static const StrId MEDAL[3] = { S_GOLD, S_SILVER, S_BRONZE };
   static const uint16_t MEDAL_COL[3] = { 0xE5CC, 0xAD97, 0xB3C8 };
   static const uint16_t MEDAL_INK[3] = { 0xBC23, 0x7BF1, 0x9A86 };  // titulo: los mismos, mas oscuros (sobre el fondo claro)
@@ -780,9 +778,8 @@ static void renderPodium() {
 
 // gimnasio: quien gano esta ronda (y gyms.ino pinta el marcador de la serie encima)
 static void renderRound() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  int ts = textW(chTitle, 2) <= 276 ? 2 : 1;  // arriba el circulo es estrecho: "Professor Kukui  Round 1/3"
+  uiBg(UI_BG_DAY);
+  int ts = textW(chTitle, 2) <= UI_TEXT_W ? 2 : 1;  // si no cabe, mas pequeño: "Professor Kukui  Round 1/3"
   label(chTitle, ts == 2 ? 40 : 44, ts, UI_INK);
   label(T(chRoundWon ? S_ROUND_WON : S_ROUND_LOST), 76, 3, chRoundWon ? UI_BAR_OK : UI_BAR_BAD);
   for (int i = 0; i < 2; i++) {

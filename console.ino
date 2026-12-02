@@ -142,7 +142,7 @@ void orientation(float gy, float gz, uint32_t now) {
   walkSpeed = 60.0f;
   beh.mode = 1;
   // inclinada a la derecha, lo de arriba queda hacia la izquierda: y < 0
-  beh.targetX = (gy * TILT_SIGN < 0) ? 386 : 80;
+  beh.targetX = (gy * TILT_SIGN < 0) ? PET_X_MAX : PET_X_MIN;
   beh.until = now + 3000;
   tiltWalkUntil = now + 3000;
 }

@@ -97,8 +97,7 @@ static void drawGymLock(int cx, int cy) {
 #define GL_Y0 96
 #define GL_H 56
 static void renderGymList() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   bool abierta = gyRegion < pet.unlockedRegions();
   char t[48];
   snprintf(t, sizeof(t), T(S_GYMS_TITLE_FMT), T((StrId)(S_REGION_1 + gyRegion)));
@@ -188,8 +187,7 @@ static void drawTeamThumbs(const int16_t dex[3], int y) {
 }
 
 static void renderGymDetail() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   const GymPerson &p = foe();
   uint8_t type = p.type < TY_COUNT ? p.type : TY_NORMAL;
   char t[64];
@@ -318,8 +316,7 @@ static void drawFitMarks(int16_t dex, int x, int y, int w) {
 }
 
 static void renderGymTeam() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   bool juntos = gyFriend >= 0;
   const char *h = T(juntos ? S_PICK_ONE : S_PICK_TWO);
@@ -436,13 +433,12 @@ static const char *memberName(int i) {
 #define OR_Y0 92
 #define OR_H 74
 static void renderGymOrder() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   char t[64];
   if (gyLeague) snprintf(t, sizeof(t), "%s  %s", T(S_LINEUP), foeName());
   else snprintf(t, sizeof(t), "%s", T(S_LINEUP));
   gfx->setTextColor(UI_INK);
-  int ts = textW(t, 2) <= 276 ? 2 : 1;  // arriba el circulo es estrecho
+  int ts = textW(t, 2) <= UI_TEXT_W ? 2 : 1;  // si no cabe de lado a lado, mas pequeño
   setSize(ts);
   setCur(centerX(t, ts), ts == 2 ? 40 : 44);
   printT(t);
@@ -591,8 +587,7 @@ void gymRoundDone(bool won) {
 }
 
 static void renderGymEnd() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   char t[64];
   if (!gyWon) {  // con quien se perdio, el marcador y que probar la proxima vez
     gfx->setTextColor(UI_INK);

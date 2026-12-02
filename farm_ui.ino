@@ -17,23 +17,23 @@ void drawToast() {
 // Confirmar antes de gastar puntos (tienda, ocio): que (l1) y cuanto (l2), SI / NO. Como el
 // de restaurar la copia. askTap: 1 = SI, 0 = NO o fuera (se cancela)
 void drawAskBox(const char *l1, const char *l2) {
-  gfx->fillRoundRect(64, 160, 338, 160, 16, UI_WHITE);
-  gfx->drawRoundRect(64, 160, 338, 160, 16, UI_INK);
+  gfx->fillRoundRect(ASK_BOX_X, ASK_BOX_Y, ASK_BOX_W, ASK_BOX_H, 16, UI_WHITE);
+  gfx->drawRoundRect(ASK_BOX_X, ASK_BOX_Y, ASK_BOX_W, ASK_BOX_H, 16, UI_INK);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(l1, 2), 184);
   printT(l1);
   setCur(centerX(l2, 2), 214);
   printT(l2);
-  gfx->fillRoundRect(118, 252, 100, 52, 12, UI_BAR_OK);
-  gfx->fillRoundRect(248, 252, 100, 52, 12, UI_BAR_BAD);
+  gfx->fillRoundRect(ASK_YES_X, ASK_BTN_Y, ASK_BTN_W, ASK_BTN_H, 12, UI_BAR_OK);
+  gfx->fillRoundRect(ASK_NO_X, ASK_BTN_Y, ASK_BTN_W, ASK_BTN_H, 12, UI_BAR_BAD);
   gfx->setTextColor(UI_WHITE);
-  setCur(118 + (100 - textW(T(S_YES), 2)) / 2, 270);
+  setCur(ASK_YES_X + (ASK_BTN_W - textW(T(S_YES), 2)) / 2, ASK_BTN_Y + 18);
   printT(T(S_YES));
-  setCur(248 + (100 - textW(T(S_NO), 2)) / 2, 270);
+  setCur(ASK_NO_X + (ASK_BTN_W - textW(T(S_NO), 2)) / 2, ASK_BTN_Y + 18);
   printT(T(S_NO));
 }
-int askTap(int16_t x, int16_t y) { return (x >= 118 && x <= 218 && y >= 252 && y <= 304) ? 1 : 0; }
+int askTap(int16_t x, int16_t y) { return ASK_IN(x, y, ASK_YES_X) ? 1 : 0; }
 
 // ---------- favoritos (issue #17) ----------
 
@@ -136,8 +136,7 @@ static void hubRow(int row, uint16_t fill, const char *const *icon, bool on, con
 }
 
 void renderHub() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(S_HUB_TITLE), 3), 50);
@@ -380,8 +379,7 @@ void renderFarm() {
   if (farmDetail >= 0 && farmDetail < farmCount()) {  // detalle: animado, se repinta siempre
     const FarmEntry &e = farmAt(farmDetail);
     const DexEntry &d = DEX_TBL[e.speciesId];
-    gfx->fillScreen(RGB565_BLACK);
-    gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+    uiBg(UI_BG_DAY);
     char head[48], nb[40];
     const char *nm = e.nick[0] ? e.nick : dexName(e.speciesId);
     const MegaForm *m = farmRecMega() ? megaFor(e.speciesId) : nullptr;
@@ -445,8 +443,7 @@ void renderFarm() {
   bool avisando = toastMsg && timeLeft(toastUntil);
   if (!farmDirty && !avisando) return;
   farmDirty = avisando;  // repinta una vez mas al apagarse el aviso
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   char head[24];
   snprintf(head, sizeof(head), T(S_FARM_FMT), (unsigned)farmCount());
   gfx->setTextColor(UI_INK);
@@ -517,8 +514,7 @@ void renderAlbum() {
   bool avisando = toastMsg && timeLeft(toastUntil);
   if (!farmDirty && !avisando) return;
   farmDirty = avisando;
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   int n = memoirCount();
   char head[24];
   snprintf(head, sizeof(head), T(S_ALBUM_FMT), n);

@@ -37,8 +37,7 @@ void drawThumbIn(const uint8_t *b, int x, int y, int s, bool sil, int cell) {
 
 void renderGallery() {
   if (galleryDetail) {  // vista detalle: se redibuja siempre (animada)
-    gfx->fillScreen(RGB565_BLACK);
-    gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+    uiBg(UI_BG_DAY);
     const DexEntry &d = DEX_TBL[galleryDetail];
     bool reg = galleryShowAll || pet.isRegistered(galleryDetail);
     char head[32];
@@ -93,8 +92,7 @@ void renderGallery() {
   if (!galleryDirty) return;  // la rejilla es estatica
   galleryDirty = false;
 
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   drawRegionDots();
   if (!galleryGrid) {
     renderRegionCover();
@@ -246,7 +244,7 @@ void renderRegionCover() {
   printT(T(S_REGION_LOCKED));
   const char *pista = T(pet.easyRegions ? S_UNLOCK_EASY_HINT : S_UNLOCK_HINT);
   setSize(2);
-  int ps = textW(pista, 2) <= 330 ? 2 : 1;  // mas abajo el circulo se estrecha
+  int ps = textW(pista, 2) <= UI_TEXT_W ? 2 : 1;  // si no cabe, mas pequeña
   setSize(ps);
   setCur(centerX(pista, ps), bajo + 50);
   printT(pista);

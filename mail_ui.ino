@@ -70,10 +70,9 @@ static int muItems(uint8_t out[ITEM_COUNT]) {
 // ---------- dibujar la pagina ----------
 
 static void muTitle(const char *t) {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
-  uint8_t ts = textW(t, 3) <= 260 ? 3 : 2;  // arriba el circulo es estrecho: si no cabe, mas pequeño
+  uint8_t ts = textW(t, 3) <= UI_TEXT_W ? 3 : 2;  // si no cabe, mas pequeño
   setSize(ts);
   setCur(centerX(t, ts), ts == 3 ? 44 : 50);
   printT(t);
@@ -441,10 +440,10 @@ void mailVisitTick(uint32_t now) {
     mv.voiced = false;
     mv.phase = MV_IN;
     mv.dir = random(2) ? 1 : -1;
-    mv.x = mv.dir > 0 ? -50 : 516;
+    mv.x = mv.dir > 0 ? -50 : SCR_W + 50;
     mv.goal = beh.x - mv.dir * 110;
-    if (mv.goal < 80) mv.goal = 80;
-    if (mv.goal > 386) mv.goal = 386;
+    if (mv.goal < PET_X_MIN) mv.goal = PET_X_MIN;
+    if (mv.goal > PET_X_MAX) mv.goal = PET_X_MAX;
     mv.t0 = mv.last = now;
     Serial.printf("correo: llega el mensajero #%d (tipo %u)\n", m.species, m.type);
     return;

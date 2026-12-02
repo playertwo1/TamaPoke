@@ -20,6 +20,7 @@
 #include <nvs.h>  // nvs_get_stats (HEALTH)
 #include <driver/gpio.h>
 #include "pin_config.h"
+#include "layout.h"  // tamaño de la pantalla cuadrada y dialogos compartidos
 #include "species.h"
 #include "dex.h"
 #include "pet.h"
@@ -91,7 +92,7 @@ struct {
   uint8_t act = PMD_IDLE;
   uint32_t t0 = 0;      // inicio de la animacion en curso
   uint32_t until = 0;   // fin del estado actual
-  float x = 233, targetX = 233;
+  float x = CX, targetX = CX;
   uint8_t activity = 0; // ACT_*: que esta haciendo por su cuenta
 } beh;
 // vida propia del bicho (cuando esta contento y nadie le pide nada)
@@ -146,8 +147,6 @@ int flashIdxForDex(int16_t dex) {
   return (dex >= 1 && dex <= 9) ? IDX[dex] : -1;
 }
 
-#define CX (LCD_WIDTH / 2)  // centro de la pantalla
-#define CY (LCD_HEIGHT / 2)
 #define PET_CY 202  // centro vertical del sprite
 
 static const uint16_t INK_K = 0x18C4;  // spriteColor('k')
@@ -166,7 +165,7 @@ Btn buttons[4] = {
 };
 #define BTN_HALF 26  // boton de 52x52
 #define BTN_HIT 36   // radio tactil (un poco mas generoso)
-#define FEED_X 134    // selector de comida: 3 casillas de 66 px (baya, chuche, medicina)
+#define FEED_X (CX - 3 * FEED_CELL / 2)   // selector de comida: 3 casillas de 66 px (baya, chuche, medicina)
 #define FEED_Y 288    // y encima, si hay, otra fila con pescado y frutas (lo del ocio)
 #define FEED_H 72
 #define FEED_Y2 (FEED_Y - FEED_H - 6)
@@ -252,15 +251,15 @@ uint8_t backupAsk = BK_NONE;
 // sus dos botones: anchos al elegir, SI / NO al confirmar
 #define BK_BTN_Y 252
 #define BK_BTN_H 52
-#define BK_MENU_X0 78
-#define BK_MENU_X1 240
+#define BK_MENU_X0 (CX - 155)
+#define BK_MENU_X1 (CX + 7)
 #define BK_MENU_W 148
-#define BK_YES_X 118
-#define BK_NO_X 248
-#define BK_YN_W 100
+#define BK_YES_X ASK_YES_X
+#define BK_NO_X ASK_NO_X
+#define BK_YN_W ASK_BTN_W
 bool statsOpen = false;   // ajustes: pagina de estadisticas
 // cima del ultimo sprite PMD dibujado (gorros, complementos, mareo, bocadillo)
-int gPmdTopY = 304 - 150, gPmdTopX = 233;
+int gPmdTopY = 304 - 150, gPmdTopX = CX;
 uint32_t lastRender = 0;
 uint32_t sdEpoch = 0;  // +1 cada vez que se recarga la SD (las miniaturas cambian)
 // proteccion del AMOLED: atenuado por inactividad
@@ -527,7 +526,7 @@ void ensureMon() {
   monMegaFor = pet.isMega();
   mon.unload();
   pmd.unload();
-  beh.x = beh.targetX = 233;
+  beh.x = beh.targetX = CX;
   beh.mode = 0;
   beh.until = 0;
   if (pet.speciesId >= 1 && pet.speciesId <= DEX_COUNT) {

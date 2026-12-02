@@ -122,7 +122,7 @@ bool render() {
     }
     char reg[24];
     snprintf(reg, sizeof(reg), T(S_POKEDEX_FMT), pet.registeredCount());
-    gfx->fillRect(0, 312, 466, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
+    gfx->fillRect(0, 312, SCR_W, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
     gfx->setTextColor(inkColor());
     setSize(2);
     setCur(centerX(reg, 2), 348);
@@ -140,7 +140,7 @@ bool render() {
     drawBath();
     drawPoops();
     // panel inferior: base limpia para barras y botones sobre el paisaje
-    gfx->fillRect(0, 312, 466, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
+    gfx->fillRect(0, 312, SCR_W, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
     drawBars();
     drawButtons();
     drawCelebration();
@@ -173,33 +173,33 @@ bool render() {
     if (!timeLeft(feedMenuUntil)) {
       feedMenuUntil = 0;
     } else {
-      gfx->fillRoundRect(FEED_X, FEED_Y, 3 * 66, FEED_H, 14, UI_WHITE);
-      gfx->drawRoundRect(FEED_X, FEED_Y, 3 * 66, FEED_H, 14, inkColor());
+      gfx->fillRoundRect(FEED_X, FEED_Y, 3 * FEED_CELL, FEED_H, 14, UI_WHITE);
+      gfx->drawRoundRect(FEED_X, FEED_Y, 3 * FEED_CELL, FEED_H, 14, inkColor());
       const char *const *items[3] = { SPR_ICON_FOOD, SPR_ICON_CANDY, SPR_ICON_PILL };
-      for (int i = 0; i < 3; i++) drawMap(items[i], 16, FEED_X + 9 + i * 66, FEED_Y + 4, 3, false);
+      for (int i = 0; i < 3; i++) drawMap(items[i], 16, FEED_X + 9 + i * FEED_CELL, FEED_Y + 4, 3, false);
       gfx->setTextColor(UI_INK);
       setSize(2);
       // chuche y medicina: cuantas quedan en la mochila (la baya es gratis)
       for (int i = 1; i < 3; i++) {
         char n[8];
         snprintf(n, sizeof(n), "x%u", pet.bag[i == 1 ? ITEM_CANDY : ITEM_MEDICINE]);
-        setCur(FEED_X + 33 + i * 66 - textW(n, 2) / 2, FEED_Y + 52);
+        setCur(FEED_X + 33 + i * FEED_CELL - textW(n, 2) / 2, FEED_Y + 52);
         printT(n);
       }
       // encima: pescado y frutas del ocio, si hay
       uint8_t ex[5];
       int ne = feedExtras(ex);
       if (ne) {
-        int x0 = CX - ne * 33;
-        gfx->fillRoundRect(x0, FEED_Y2, ne * 66, FEED_H, 14, UI_WHITE);
-        gfx->drawRoundRect(x0, FEED_Y2, ne * 66, FEED_H, 14, inkColor());
+        int x0 = CX - ne * FEED_CELL / 2;
+        gfx->fillRoundRect(x0, FEED_Y2, ne * FEED_CELL, FEED_H, 14, UI_WHITE);
+        gfx->drawRoundRect(x0, FEED_Y2, ne * FEED_CELL, FEED_H, 14, inkColor());
         for (int i = 0; i < ne; i++) {
-          drawItemIcon(ex[i], x0 + 9 + i * 66, FEED_Y2 + 2);
+          drawItemIcon(ex[i], x0 + 9 + i * FEED_CELL, FEED_Y2 + 2);
           char n[8];
           snprintf(n, sizeof(n), "x%u", pet.bag[ex[i]]);
           gfx->setTextColor(UI_INK);
           setSize(2);
-          setCur(x0 + 33 + i * 66 - textW(n, 2) / 2, FEED_Y2 + 52);
+          setCur(x0 + 33 + i * FEED_CELL - textW(n, 2) / 2, FEED_Y2 + 52);
           printT(n);
         }
       }
@@ -211,20 +211,20 @@ bool render() {
     if (!timeLeft(actionUntil)) {
       actionUntil = 0;
     } else {
-      gfx->fillRoundRect(94, 168, 278, 152, 16, UI_WHITE);
-      gfx->drawRoundRect(94, 168, 278, 152, 16, UI_INK);
+      gfx->fillRoundRect(CX - 139, 168, 278, 152, 16, UI_WHITE);
+      gfx->drawRoundRect(CX - 139, 168, 278, 152, 16, UI_INK);
       const char *nm = pet.nick[0] ? pet.nick : dexName(pet.speciesId);
       gfx->setTextColor(UI_INK);
       setSize(2);
       setCur(centerX(nm, 2), 196);
       printT(nm);
-      gfx->fillRoundRect(118, 252, 100, 52, 12, farmReady() ? UI_BAR_OK : UI_TRACK);
+      gfx->fillRoundRect(ASK_YES_X, ASK_BTN_Y, ASK_BTN_W, ASK_BTN_H, 12, farmReady() ? UI_BAR_OK : UI_TRACK);
       gfx->setTextColor(farmReady() ? UI_WHITE : UI_HINT);
-      setCur(118 + (100 - textW(T(S_COLLECT), 2)) / 2, 270);
+      setCur(ASK_YES_X + (ASK_BTN_W - textW(T(S_COLLECT), 2)) / 2, ASK_BTN_Y + 18);
       printT(T(S_COLLECT));
       gfx->setTextColor(UI_WHITE);
-      gfx->fillRoundRect(248, 252, 100, 52, 12, UI_BAR_BAD);
-      setCur(248 + (100 - textW(T(S_RELEASE), 2)) / 2, 270);
+      gfx->fillRoundRect(ASK_NO_X, ASK_BTN_Y, ASK_BTN_W, ASK_BTN_H, 12, UI_BAR_BAD);
+      setCur(ASK_NO_X + (ASK_BTN_W - textW(T(S_RELEASE), 2)) / 2, ASK_BTN_Y + 18);
       printT(T(S_RELEASE));
     }
   }
@@ -234,8 +234,8 @@ bool render() {
     if (!timeLeft(confirmUntil)) {
       confirmUntil = 0;
     } else {
-      gfx->fillRoundRect(94, 168, 278, 152, 16, UI_WHITE);
-      gfx->drawRoundRect(94, 168, 278, 152, 16, UI_INK);
+      gfx->fillRoundRect(CX - 139, 168, 278, 152, 16, UI_WHITE);
+      gfx->drawRoundRect(CX - 139, 168, 278, 152, 16, UI_INK);
       // 48 y no 28: el buffer se dimensiono cuando toda cadena era de un byte
       // por caracter. Con una fila UTF-8, "%s 놓아줄까요?" mas el nombre pasa
       // de 28 y snprintf corta a mitad de una secuencia de 3 bytes, que la
@@ -246,12 +246,12 @@ bool render() {
       setSize(2);
       setCur(centerX(q, 2), 196);
       printT(q);
-      gfx->fillRoundRect(118, 252, 100, 52, 12, UI_BAR_OK);
+      gfx->fillRoundRect(ASK_YES_X, ASK_BTN_Y, ASK_BTN_W, ASK_BTN_H, 12, UI_BAR_OK);
       gfx->setTextColor(UI_WHITE);
-      setCur(118 + (100 - textW(T(S_YES), 2)) / 2, 270);
+      setCur(ASK_YES_X + (ASK_BTN_W - textW(T(S_YES), 2)) / 2, ASK_BTN_Y + 18);
       printT(T(S_YES));
-      gfx->fillRoundRect(248, 252, 100, 52, 12, UI_BAR_BAD);
-      setCur(248 + (100 - textW(T(S_NO), 2)) / 2, 270);
+      gfx->fillRoundRect(ASK_NO_X, ASK_BTN_Y, ASK_BTN_W, ASK_BTN_H, 12, UI_BAR_BAD);
+      setCur(ASK_NO_X + (ASK_BTN_W - textW(T(S_NO), 2)) / 2, ASK_BTN_Y + 18);
       printT(T(S_NO));
     }
   }
@@ -423,7 +423,7 @@ void drawCeremony() {
   if (panic) {
     // final triste: penumbra azulada + lluvia
     for (int i = 0; i < 46; i++) {
-      int rx = (i * 47 + now / 3) % 466;
+      int rx = (i * 47 + now / 3) % SCR_W;
       int ry = (i * 91 + now / 2) % 470;
       gfx->drawLine(rx, ry, rx - 3, ry + 12, C565(0x6a, 0x84, 0xb0));
     }
@@ -452,7 +452,7 @@ void drawCeremony() {
     gfx->drawCircle(CX, gcy, r, C565(0xff, 0xdf, 0x8a));
   }
   for (int i = 0; i < 16; i++) {
-    int px = (i * 71 + 28) % 466;
+    int px = (i * 71 + 28) % SCR_W;
     int py = 410 - (int)((now / 8 + i * 70) % 360);   // suben y reaparecen abajo
     if (py < 30) continue;
     if (i % 4 == 0) drawMap(SPR_HEART, 32, px - 8, py - 8, 1, false);  // corazoncito
@@ -481,17 +481,17 @@ void drawChoiceDialog() {
     q = T(S_FAR_Q); o1 = T(S_FAR_GO); o2 = T(S_FAR_STAY);
     c1 = UI_BAR_WARN; t1 = UI_INK; c2 = UI_BAR_OK; t2 = UI_WHITE;
   }
-  gfx->fillRoundRect(73, 156, 320, 188, 16, UI_WHITE);
-  gfx->drawRoundRect(73, 156, 320, 188, 16, UI_INK);
+  gfx->fillRoundRect(CHOICE_BOX_X, 156, CHOICE_BOX_W, 188, 16, UI_WHITE);
+  gfx->drawRoundRect(CHOICE_BOX_X, 156, CHOICE_BOX_W, 188, 16, UI_INK);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(q, 2), 176);
   printT(q);
-  gfx->fillRoundRect(93, 206, 280, 52, 12, c1);     // boton accion
+  gfx->fillRoundRect(CHOICE_X, CHOICE_Y1, CHOICE_W, CHOICE_H, 12, c1);  // boton accion
   gfx->setTextColor(t1);
-  setCur(centerX(o1, 2), 224);
+  setCur(centerX(o1, 2), CHOICE_Y1 + 18);
   printT(o1);
-  gfx->fillRoundRect(93, 268, 280, 52, 12, c2);     // boton mantener/quedaros
+  gfx->fillRoundRect(CHOICE_X, CHOICE_Y2, CHOICE_W, CHOICE_H, 12, c2);  // boton mantener/quedaros
   gfx->setTextColor(t2);
   setCur(centerX(o2, 2), 286);
   printT(o2);

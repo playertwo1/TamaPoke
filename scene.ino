@@ -85,16 +85,16 @@ void drawWeather(uint32_t now) {
     uint16_t c = gNight ? C565(0x6a, 0x70, 0x80) : C565(0xe4, 0xe8, 0xec);
     for (int y = 150, b = 0; y < WX_BOTTOM - 6; y += 13, b++) {
       int off = (int)((now / 80 + b * 53) % 120);
-      for (int x0 = -120 + off; x0 < 466; x0 += 120)
+      for (int x0 = -120 + off; x0 < SCR_W; x0 += 120)
         for (int x = x0 + (b & 1) * 2; x < x0 + 70; x += 4)
-          if (x >= 0 && x < 466) gfx->fillRect(x, y + ((x / 4) & 1), 2, 2, c);
+          if (x >= 0 && x < SCR_W) gfx->fillRect(x, y + ((x / 4) & 1), 2, 2, c);
     }
   }
   if (k == WX_RAIN || k == WX_STORM) {  // gotas inclinadas
     uint16_t c = gNight ? C565(0x70, 0x88, 0xb0) : C565(0x8c, 0xb4, 0xe0);
     for (int i = 0; i < 46; i++) {
       int y = (int)((i * 97 + now * 3 / 4) % WX_BOTTOM);
-      int x = (int)((i * 61 + 466 - y / 4) % 466);
+      int x = (int)((i * 61 + SCR_W - y / 4) % SCR_W);
       gfx->drawLine(x, y, x - 3, y + 11, c);
     }
   }
@@ -111,8 +111,8 @@ void drawWeather(uint32_t now) {
   if (k == WX_SNOW) {  // copos que bajan meciendose
     for (int i = 0; i < 40; i++) {
       int y = (int)((i * 89 + now * (20 + i % 3 * 8) / 1000) % WX_BOTTOM);
-      int x = (int)((i * 67 + (int)(12 * sinf(now / 700.0f + i))) % 466);
-      if (x < 0) x += 466;
+      int x = (int)((i * 67 + (int)(12 * sinf(now / 700.0f + i))) % SCR_W);
+      if (x < 0) x += SCR_W;
       gfx->fillCircle(x, y, i % 3 == 0 ? 3 : 2, UI_WHITE);
     }
   }
@@ -257,7 +257,7 @@ void renderStandby() {
   snprintf(fecha, sizeof(fecha), T(S_DATE_FMT), f1, f2);
   snprintf(linea, sizeof(linea), "%s  %s", fecha, T((StrId)(S_WD_0 + tm.tm_wday)));
   gfx->setTextColor(gris);
-  uint8_t ds = textW(linea, 5) <= 250 ? 5 : 4;  // en ingles a 5 no cabe en lo alto del circulo
+  uint8_t ds = textW(linea, 5) <= UI_TEXT_W ? 5 : 4;  // si a 5 no cabe, a 4
   setSize(ds);
   setCur(centerX(linea, ds) + dx, 46 + dy);
   printT(linea);
@@ -555,12 +555,12 @@ void drawSeason(uint32_t now) {
       int bump = 4 + (x * 7) % 5;
       gfx->fillEllipse(x, WX_BOTTOM - 6, 22, bump + 4, UI_WHITE);
     }
-    gfx->fillRect(0, WX_BOTTOM - 6, 466, 6, UI_WHITE);
+    gfx->fillRect(0, WX_BOTTOM - 6, SCR_W, 6, UI_WHITE);
     if (!precip)  // algun copo suelto
       for (int i = 0; i < 8; i++) {
         int y = (int)((i * 131 + now * (14 + i % 3 * 5) / 1000) % WX_BOTTOM);
-        int x = (int)((i * 97 + (int)(10 * sinf(now / 900.0f + i))) % 466);
-        gfx->fillCircle(x < 0 ? x + 466 : x, y, 2, UI_WHITE);
+        int x = (int)((i * 97 + (int)(10 * sinf(now / 900.0f + i))) % SCR_W);
+        gfx->fillCircle(x < 0 ? x + SCR_W : x, y, 2, UI_WHITE);
       }
     return;
   }
@@ -568,8 +568,8 @@ void drawSeason(uint32_t now) {
   if (s == SEASON_SPRING) {  // petalos de cerezo que caen meciendose
     for (int i = 0; i < 14; i++) {
       int y = (int)((i * 113 + now * (22 + i % 4 * 6) / 1000) % WX_BOTTOM);
-      int x = (int)((i * 83 + (int)(18 * sinf(now / 800.0f + i * 1.7f))) % 466);
-      petal(x < 0 ? x + 466 : x, y, now, i);
+      int x = (int)((i * 83 + (int)(18 * sinf(now / 800.0f + i * 1.7f))) % SCR_W);
+      petal(x < 0 ? x + SCR_W : x, y, now, i);
     }
   } else if (s == SEASON_SUMMER) {
     if (gNight) {  // luciernagas que se encienden y apagan
@@ -684,8 +684,8 @@ static void leaf(int x, int y, int s, uint16_t c) {  // hoja (de arce, simplific
 static void falling(uint32_t now, int n, const uint16_t *cols, int ncol, bool leaves) {
   for (int i = 0; i < n; i++) {
     int y = (int)((i * 113 + now * (30 + i % 4 * 9) / 1000) % WX_BOTTOM);
-    int x = (int)((i * 79 + (int)(16 * sinf(now / 900.0f + i))) % 466);
-    if (x < 0) x += 466;
+    int x = (int)((i * 79 + (int)(16 * sinf(now / 900.0f + i))) % SCR_W);
+    if (x < 0) x += SCR_W;
     if (leaves) leaf(x, y, 4, cols[i % ncol]);
     else gfx->fillRect(x, y, 4, 6, cols[i % ncol]);
   }
@@ -746,7 +746,7 @@ static void zongzi(int x, int ground) {
 }
 
 // guirnalda de luces colgando de lado a lado bajo la cabecera (comba en el centro)
-static int garlandY(int x) { return 122 + (int)(26.0f * (1.0f - (float)((x - 233) * (x - 233)) / (205.0f * 205.0f))); }
+static int garlandY(int x) { return 122 + (int)(26.0f * (1.0f - (float)((x - CX) * (x - CX)) / (205.0f * 205.0f))); }
 static void stringLights(uint32_t now) {
   static const uint16_t COL[4] = { C565(0xff, 0x40, 0x40), C565(0x40, 0xe0, 0x60), C565(0xff, 0xd0, 0x40),
                                    C565(0x50, 0xa0, 0xff) };
@@ -833,8 +833,8 @@ void drawHoliday(uint32_t now) {
       if (!(gWxView.valid && gWxView.kind == WX_SNOW)) {  // nieve de adorno (si no nieva ya de verdad)
         for (int i = 0; i < 24; i++) {
           int y = (int)((i * 89 + now * (18 + i % 3 * 6) / 1000) % WX_BOTTOM);
-          int x = (int)((i * 67 + (int)(12 * sinf(now / 700.0f + i))) % 466);
-          if (x < 0) x += 466;
+          int x = (int)((i * 67 + (int)(12 * sinf(now / 700.0f + i))) % SCR_W);
+          if (x < 0) x += SCR_W;
           gfx->fillCircle(x, y, 2, UI_WHITE);
         }
       }
@@ -861,7 +861,7 @@ void drawBackground() {
   int r = pet.isEgg() ? -1 : regionOf(pet.speciesId);
   if (r >= 0 && bg.load(r, gNight ? BG_NIGHT : gPhase == PH_TWILIGHT ? BG_TWILIGHT : BG_DAY)) {
     gfx->draw16bitRGBBitmap(0, 0, bg.px, bg.w, bg.h);
-    gfx->fillRect(0, bg.h, 466, 466 - bg.h, gNight ? UI_BG_NIGHT : UI_BG_DAY);
+    gfx->fillRect(0, bg.h, SCR_W, SCR_H - bg.h, gNight ? UI_BG_NIGHT : UI_BG_DAY);
     if (gNight) drawNightSky(millis());
     return;
   }
@@ -879,7 +879,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
 
   // cielo en bandas
   for (int y = 0; y < HORIZON; y += 8)
-    gfx->fillRect(0, y, 466, 8, lerp565(top, bot, y, HORIZON));
+    gfx->fillRect(0, y, SCR_W, 8, lerp565(top, bot, y, HORIZON));
 
   // sol o luna
   if (night) {
@@ -890,7 +890,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
     gfx->fillCircle(360, 84, 26, dawn ? C565(0xff, 0xd9, 0x8a) : C565(0xff, 0xe7, 0x9f));
     drawClouds(now, C565(0xff, 0xff, 0xff));
   } else {
-    gfx->fillCircle(233, HORIZON - 6, 34, C565(0xff, 0xf1, 0xc8));  // sol poniente
+    gfx->fillCircle(CX, HORIZON - 6, 34, C565(0xff, 0xf1, 0xc8));  // sol poniente
   }
 
   // mar de la playa: una franja de agua sobre la arena
@@ -898,7 +898,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
   if (night) soil = lerp565(soil, C565(0x16, 0x1c, 0x30), 9, 16);
   if (biome == 1) {
     uint16_t sea = night ? C565(0x1c, 0x34, 0x52) : C565(0x4f, 0x96, 0xc4);
-    gfx->fillRect(0, HORIZON - 26, 466, 26, sea);
+    gfx->fillRect(0, HORIZON - 26, SCR_W, 26, sea);
     for (int i = 0; i < 3; i++) {
       int wy = HORIZON - 22 + i * 7;
       uint16_t fc = night ? C565(0x3a, 0x58, 0x78) : C565(0xbf, 0xe6, 0xf5);
@@ -908,7 +908,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
   }
 
   // suelo
-  gfx->fillRect(0, HORIZON, 466, 466 - HORIZON, soil);
+  gfx->fillRect(0, HORIZON, SCR_W, SCR_H - HORIZON, soil);
   uint16_t hill = lerp565(soil, night ? C565(0x0c, 0x12, 0x24) : C565(0xff, 0xff, 0xff), 3, 16);
   gfx->fillRoundRect(-60, HORIZON - 14, 586, 60, 30, hill);
 
@@ -930,7 +930,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
     gfx->fillTriangle(330, HORIZON - 38, 250, HORIZON, 410, HORIZON, dk);
   } else if (biome == 5 && !night) {  // nieve: copos cayendo
     for (int f = 0; f < 10; f++) {
-      int fx = (f * 53 + now / 40) % 466;
+      int fx = (f * 53 + now / 40) % SCR_W;
       int fy = (f * 90 + now / 18) % HORIZON;
       gfx->fillRect(fx, fy, 3, 3, UI_WHITE);
     }
@@ -943,8 +943,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
 
 // primera partida: elige inicial entre Bulbasaur / Charmander / Squirtle
 void renderStarterSelect() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   const char *t = T(S_CHOOSE_STARTER);
   gfx->setTextColor(UI_INK);
   setSize(2);

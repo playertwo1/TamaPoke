@@ -46,8 +46,7 @@ static void beginGymBattle() {
 }
 
 static void renderGymBattleResult() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   const bool won = gyBattleState.winner == 0;
   char t[64];
   if (won) snprintf(t, sizeof(t), T(S_BATTLE_WON_FMT), (unsigned)gyBattleState.turn);

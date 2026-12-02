@@ -104,8 +104,7 @@ static void setButton(int x, int y, const char *l, bool on, bool apagado, int ts
 }
 
 void renderClock() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(S_SET_TIME), 3), 40);
@@ -115,9 +114,9 @@ void renderClock() {
   uint32_t ahora = shownClock(pet.lastSeenEpoch ? pet.lastSeenEpoch : rtcEpoch());
   char t[8];
   const char *ap = clockHHMM(ahora, clock12, t, sizeof(t));
-  // con AM/PM detras, mas pequeño si no cabe (12:59 PM) en lo alto del circulo
+  // con AM/PM detras, mas pequeño si no cabe (12:59 PM)
   int cs = 10, aw = *ap ? 8 + textW(ap, 3) : 0;
-  if (textW(t, cs) + aw > 320) cs = 9;
+  if (textW(t, cs) + aw > UI_TEXT_W) cs = 9;
   int cx0 = CX - (textW(t, cs) + aw) / 2;
   setSize(cs);
   setCur(cx0, 78);  // algo subido: debajo van las pildoras de la temperatura y del reloj
@@ -257,8 +256,7 @@ static void statRow(int y, StrId label, const char *val) {
 }
 
 void renderStats() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(S_STATS), 3), 40);
@@ -319,8 +317,7 @@ void clockTap(int16_t x, int16_t y) {
       pet.flushSave();
       toast(T(backupSave(pet.lastSeenEpoch) ? S_BK_SAVED : S_BK_FAIL));
     } else {  // SI: se restaura y se reinicia
-      gfx->fillScreen(RGB565_BLACK);
-      gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+      uiBg(UI_BG_DAY);
       gfx->setTextColor(UI_INK);
       setSize(2);
       setCur(centerX(T(S_RESTORING), 2), CY - 8);
@@ -481,7 +478,7 @@ void renderCardProfile() {
   // strlen()*6*size, o sea exactamente la cuenta anterior: no mueve un pixel en
   // los seis idiomas latinos (11 caracteres a tamano 3 son esos 198 px).
   setSize(3);
-  int hts = (textW(head, 3) <= 198) ? 3 : 2;
+  int hts = (textW(head, 3) <= UI_TEXT_W) ? 3 : 2;
   setSize(hts);
   setCur(centerX(head, hts), hts == 3 ? 34 : 40);
   printT(head);
@@ -668,8 +665,7 @@ void renderCardProgress() {
 }
 
 void renderCard() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   if (cardPage == 0) renderCardProfile();
   else if (cardPage == 1) renderCardStats();
   else if (cardPage == 2) renderCardMedals(0);
@@ -706,8 +702,7 @@ void openKeyboard() {
 }
 
 void renderKeyboard() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(T(S_NAME), 2), 56);

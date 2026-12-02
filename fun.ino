@@ -260,8 +260,7 @@ static void timeLeftText(char *b, size_t n, uint32_t secs, bool corto = false) {
 #define FL_W 168
 #define FL_H 124
 static void renderFunList() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   char t[40];
   snprintf(t, sizeof(t), T(S_FUN_TITLE_FMT), (long)pet.points);
   funHeader(t, UI_INK);
@@ -345,8 +344,7 @@ static void funListTap(int16_t x, int16_t y) {
 #define FP_Y0 120
 #define FP_CELL 92
 static void renderFunPick() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(S_WHO_GOES), 3), 40);
@@ -438,8 +436,8 @@ static void drawPlot(int p, uint32_t now) {
 
 static void renderGarden() {
   gfx->fillScreen(RGB565_BLACK);
-  gfx->fillRect(0, 0, 466, 200, C565(0xa8, 0xdc, 0xf8));
-  gfx->fillRect(0, 200, 466, 266, C565(0x78, 0xc0, 0x60));
+  gfx->fillRect(0, 0, SCR_W, 200, C565(0xa8, 0xdc, 0xf8));
+  gfx->fillRect(0, 200, SCR_W, 266, C565(0x78, 0xc0, 0x60));
   funHeader(T(S_FUN_GARDEN), UI_INK);
   drawWorker(CX, 226);
   uint32_t now = fnNow();
@@ -498,10 +496,10 @@ static void renderFish() {
     Serial.println("ocio pica");
   }
   gfx->fillScreen(RGB565_BLACK);
-  gfx->fillRect(0, 0, 466, 190, C565(0xa8, 0xdc, 0xf8));
-  gfx->fillRect(0, 190, 466, 276, C565(0x38, 0x88, 0xd0));
+  gfx->fillRect(0, 0, SCR_W, 190, C565(0xa8, 0xdc, 0xf8));
+  gfx->fillRect(0, 190, SCR_W, 276, C565(0x38, 0x88, 0xd0));
   for (int k = 0; k < 6; k++) gfx->drawFastHLine(40 + (k * 70) % 380, 214 + k * 22, 40, C565(0x70, 0xb8, 0xf0));
-  gfx->fillTriangle(0, 250, 0, 466, 190, 466, C565(0xe8, 0xd0, 0x98));  // orilla
+  gfx->fillTriangle(0, 250, 0, SCR_H, 190, SCR_H, C565(0xe8, 0xd0, 0x98));  // orilla
   gfx->fillRect(0, 290, 110, 176, C565(0xe8, 0xd0, 0x98));
   funHeader(T(S_FUN_FISH), UI_INK);
   drawWorker(80, 300);
@@ -568,8 +566,8 @@ static void doCast() {
 #define MN_R 64
 static void renderMine() {
   gfx->fillScreen(RGB565_BLACK);
-  gfx->fillRect(0, 0, 466, 330, C565(0x4a, 0x40, 0x48));
-  gfx->fillRect(0, 330, 466, 136, C565(0x6a, 0x58, 0x48));
+  gfx->fillRect(0, 0, SCR_W, 330, C565(0x4a, 0x40, 0x48));
+  gfx->fillRect(0, 330, SCR_W, 136, C565(0x6a, 0x58, 0x48));
   static const int16_t CR[6][2] = { { 70, 160 }, { 390, 150 }, { 150, 230 }, { 410, 290 }, { 40, 260 }, { 330, 350 } };
   for (auto &c : CR) {  // cristales en la pared
     gfx->fillTriangle(c[0], c[1] - 10, c[0] - 5, c[1] + 4, c[0] + 5, c[1] + 4, C565(0x88, 0xd8, 0xf8));
@@ -633,7 +631,7 @@ static void questPathPos(float q, int &x, int &y) {  // del campamento a la X
 
 static void renderQuest() {
   gfx->fillScreen(RGB565_BLACK);
-  gfx->fillRect(0, 0, 466, 466, C565(0xf0, 0xdc, 0xa8));
+  gfx->fillRect(0, 0, SCR_W, SCR_H, C565(0xf0, 0xdc, 0xa8));
   for (int i = 0; i <= 20; i++) {  // camino de puntos
     int x, y;
     questPathPos(i / 20.0f, x, y);
@@ -723,8 +721,7 @@ static void doQuest() {
 // ---------- lo que salio ----------
 
 static void renderFunLoot() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(fnLootTitle), 3), 70);

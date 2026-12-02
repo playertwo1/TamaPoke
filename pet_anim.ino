@@ -262,7 +262,7 @@ void behNext() {
       break;
     case ACT_WALK:
       beh.mode = 1;
-      beh.targetX = 90 + random(287);
+      beh.targetX = PET_X_MIN + 10 + random(PET_X_MAX - PET_X_MIN - 19);
       beh.until = now + 15000;
       break;
     case ACT_SEEK:  // va hacia el boton de la comida y la echa de menos
