@@ -167,6 +167,7 @@ static void renderGymList() {
     printT(rt);
   }
   gfx->setTextColor(UI_HINT);
+  setSize(2);
   setCur(centerX(T(S_GYMS_HINT), 2), 444);
   printT(T(S_GYMS_HINT));
   drawToast();
@@ -175,8 +176,7 @@ static void renderGymList() {
 static void gymListTap(int16_t x, int16_t y) {
   if (x < UI_M || x >= SCR_W - UI_M) return;
   if (y >= GL_ROUTE_Y && y < GL_ROUTE_Y + GL_ROUTE_H) {
-    if (gymRouteShown() && gyRegion < pet.unlockedRegions()) {
-      idleToggleRoute(gyRegion);
+    if (gymRouteShown() && gyRegion < pet.unlockedRegions() && idleToggleRoute(gyRegion)) {
       sfxPlay(SFX_TAP);
     }
     return;

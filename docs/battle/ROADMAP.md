@@ -48,7 +48,7 @@ As estimativas consideram ritmo de hobby (algumas horas por semana).
 
 ### Fase 0: Base
 - [x] Branch `battle` a partir de `mods`.
-- [ ] `arduino-cli` com o esp32 core 3.3.x; compilar e gravar na placa.
+- [x] `arduino-cli` com o esp32 core 3.3.x; compilar e gravar na placa.
 - [x] Rodar `test/run_tests.sh`.
 - [x] Ler `sport.h`, `gym.h` e `gyms.ino` e anotar onde o modo Batalha vai encaixar ([INTEGRATION.md](INTEGRATION.md)).
 
@@ -96,6 +96,7 @@ Plano e contratos: [IDLE.md](IDLE.md).
 - [ ] Testar na placa com um pet saudável: ligar a rota, deixar 2 h e ver o relatório ao acordar a tela.
 
 ### Fase 6: Profundidade
+- [ ] Documentar spec da Fase 6 antes de implementar (status, mapa de rotas, clima e novos efeitos).
 - [ ] Mais efeitos do banco de ideias.
 - [ ] Status: queimadura, veneno, paralisia, sono.
 - [ ] Mapa de rotas com nós: treinador, item, encontro selvagem e líder.

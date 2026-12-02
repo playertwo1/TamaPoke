@@ -21,7 +21,7 @@ bool holdOnPet() {
 // vueltas (cambios de sentido de mas de 15 px) es una caricia (como mucho una
 // cada 1,2 s)
 void strokeTrack(int16_t x, int16_t y) {
-  if (!inPetZone(tX0, tY0) || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony || swallowGesture)
+  if (!inPetZone(tX0, tY0) || !mainScreenFree() || idleReportVisible() || pet.isEgg() || pet.sleeping || pet.ceremony || swallowGesture)
     return;
   int8_t d = x > strokeLastX ? 1 : x < strokeLastX ? -1 : 0;
   if (d && d == strokeDir && ((d > 0 && x > strokeExt) || (d < 0 && x < strokeExt))) strokeExt = x;
@@ -54,7 +54,7 @@ void dragTrack(int16_t x, int16_t y) {
     return;
   }
   if (!dragOn) {
-    if (earlyMove || strokeFired || swallowGesture || !mainScreenFree() || pet.isEgg() || pet.sleeping ||
+    if (earlyMove || strokeFired || swallowGesture || !mainScreenFree() || idleReportVisible() || pet.isEgg() || pet.sleeping ||
         pet.ceremony || !pmd.loaded || abs(tX0 - (int)beh.x) > 70 || tY0 < gPmdTopY - 20 || abs(x - tX0) < 25)
       return;
     dragOn = dragFired = true;
@@ -67,7 +67,7 @@ void dragTrack(int16_t x, int16_t y) {
 
 // circulo alrededor del bicho (lejos de el, 60-200 px): una vuelta entera = gira
 void circleTrack(int16_t x, int16_t y) {
-  if (circFired || dragOn || swallowGesture || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony)
+  if (circFired || dragOn || swallowGesture || !mainScreenFree() || idleReportVisible() || pet.isEgg() || pet.sleeping || pet.ceremony)
     return;
   float cx = beh.x, cy = (gPmdTopY + PET_GROUND) / 2.0f, dx = x - cx, dy = y - cy;
   float r = sqrtf(dx * dx + dy * dy);

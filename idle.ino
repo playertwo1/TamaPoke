@@ -130,11 +130,16 @@ void idleLoop(uint32_t nowMs) {
 uint8_t idleRouteRegion() { return gIdle.region; }  // IDLE_OFF = apagada
 uint8_t idleRouteLevel() { return gIdle.routeLv; }
 
-// enciende la ruta de esa region, o la apaga si ya era esa
-void idleToggleRoute(uint8_t region) {
-  if (gIdle.region == region) idleDisable(gIdle);
-  else idleEnable(gIdle, region, pet.lastSeenEpoch);
+// enciende la ruta de esa region, o la apaga si ya era esa; false si no hay hora en el RTC
+bool idleToggleRoute(uint8_t region) {
+  if (gIdle.region == region) {
+    idleDisable(gIdle);
+  } else {
+    if (!pet.lastSeenEpoch) return false;
+    idleEnable(gIdle, region, pet.lastSeenEpoch);
+  }
   idleSave();
+  return true;
 }
 
 // lo que ensena el panel (IDLEREPORT: numeros de prueba)

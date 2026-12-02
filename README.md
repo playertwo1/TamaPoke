@@ -31,7 +31,7 @@ only on the 2.16; the screenshots and the web installer below are still from
 the round **AMOLED-1.75** build it comes from. This is a fork of
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
 into a slower, gentler life sim: all **1025** species, a UI in **nine
-languages**, no battles, and a pet that grows up over days.
+languages**, optional 3-on-3 auto-battles and idle routes (no PvP, losing only costs energy), and a pet that grows up over days.
 
 > **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
 > selling it or devices that run it). The sprites come
@@ -73,9 +73,9 @@ potions → the next morning the pet cheers about yesterday's games.**
 |---|---|---|
 | Species | Gen 1 (151) | Gen 1-9 (1025), one Pokédex page per region |
 | Languages | 8 | 9: English, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Japanese, Korean, with the official Pokémon, gym leader and badge names of each |
-| Growing up | +1 level per hour, evolution by level, battle stats, ball minigame | evolution by age with levels that match it, a day of Mega Evolution, natures, sickness, abilities, no battles |
+| Growing up | +1 level per hour, evolution by level, battle stats, ball minigame | evolution by age with levels that match it, a day of Mega Evolution, natures, sickness, abilities |
 | Tournament | — | eleven events against two random Pokémon (track, pool, jumps, weights, climbing, diving, skating, torch run, trail run), played by stats and type, no fighting |
-| Gyms | — | 8 gyms per region (72), 3-on-3 team events against the leaders and their anime Pokémon, badges, Elite Four and Champion |
+| Gyms | — | 8 gyms per region (72), 3-on-3 team events or automatic 3-on-3 battles against the leaders and their anime Pokémon, badges, Elite Four and Champion, plus idle routes that fight every 2 hours for points and training |
 | Fun | — | orchard, fishing, mining and treasure hunts by type; cost chess points, give fruits that raise training, eggs and Mega Stone shards |
 | Friends | — | put two boards side by side to become friends: play together, gifts, trading farm Pokémon, photos, races and gyms together; when apart, visits, postcards and gifts (all encrypted) |
 | On its own | — | behaviour planner, speech bubbles, self-care when plugged in |
@@ -333,7 +333,7 @@ laying it face down puts it to sleep, and a hard shake makes it dizzy.
 - In its final form, after **7 days** it asks to retire (you can choose to stay
   together for a while). It then moves to the **farm**, where you can take it
   back any time; the album keeps the page, and you open a new egg.
-- **Abilities** (0-100, no battles): strength (strength potion) slows energy loss
+- **Abilities** (0-100): strength (strength potion) slows energy loss
   by up to 50%, speed (speed potion) slows joy loss by up to 50%, and
   endurance grows by 1 for every 3 hours of good care (screen off counts in the
   daytime; night sleep and lights off pause it) and cuts the chance of
@@ -467,13 +467,22 @@ Competing tires it a little; it can't take part asleep, sick or very tired.
 
 Swipe left from the main screen and tap **Gyms**. Every region has 8 gyms (72 in
 all) with the leaders and badges from the games, and three Pokémon each leader
-used in the anime. It's still sport, not battles: each gym picks the three
-events that suit its type best, and it's a 3-on-3 team contest.
+used in the anime. Each gym can be played in **Events** (default: three sport
+events suited to its type, 3-on-3) or **Battle** (automatic 3-on-3 battle against
+the CPU with replay; tap the mode strip on the gym card to switch).
 
 - Your team is your companion plus two Pokémon you pick from the farm (you need
-  at least two there). Before starting you can swap who does which event; the
-  leader puts each of theirs where they do best.
-- Each event is one against one: win two of the three and the badge is yours.
+  at least two there). In Events you can swap who does which event before
+  starting; in Battle all three fight together, with high bond boosting support
+  moves.
+- Each event is one against one (win two of the three), or win the 3-on-3 battle,
+  and the badge is yours. Losing a battle only costs energy, never hurts your
+  companion.
+- **Idle routes**: at the bottom of any unlocked region's gym list, toggle
+  **Route** to send your companion and up to two farm favourites on automatic
+  3-on-3 battles every 2 hours (up to 12/day). Wins award points and +1 training
+  (up to +6/day); offline time is caught up from the RTC on boot, and a report
+  pops up when you wake the screen.
 - Gyms open with their region and go in order: you need the badge of the one
   before. One try per gym per day.
 - Each gym is harder than the last: the leaders' Pokémon get better genes and

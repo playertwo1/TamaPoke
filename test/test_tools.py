@@ -543,6 +543,8 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_ML_FROM_GIFT_FMT': ('dueño',),
         'S_ML_VISITED_FMT': ('dueño', 'nombre'),
         'S_MEGA_NAME_FMT': ('nombre_o_apodo', 'mega_tag'),  # la ficha de la granja (farm_ui.ino)
+        'S_IDLE_ROUTE_FMT': ('region',),          # relatorio idle (idle_ui.ino)
+        'S_IDLE_ROUTE_ELSE_FMT': ('region',),     # boton ruta en otra region (gyms.ino)
     }
     CIFRAS = {'u': 5, 'd': 5, 'lu': 10}
     ESPEC = re.compile(r'%0?\d*(lu|u|d|s)')
