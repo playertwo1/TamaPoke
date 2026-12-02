@@ -217,9 +217,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "NEW FRIEND!",  // S_TEAM_NEW_FRIEND
     "A GIFT FOR YOU!",  // S_TEAM_GIFT
     "%s joined the farm!",  // S_TEAM_JOINED_FMT
-    "Routes",  // S_HUB_ROUTES
+    "ROUTES",  // S_HUB_ROUTES
     "Easy fights, everywhere",  // S_HUB_ROUTES_HINT
-    "Cup",  // S_HUB_CUP
+    "CUP",  // S_HUB_CUP
     "5 fights, big prizes",  // S_HUB_CUP_HINT
     "Routes",  // S_ROUTES_TITLE
     "%s  Lv %u",  // S_ROUTE_ROW_FMT
@@ -3522,9 +3522,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "NOVO AMIGO!",  // S_TEAM_NEW_FRIEND
     "UM PRESENTE!",  // S_TEAM_GIFT
     "%s entrou na fazenda!",  // S_TEAM_JOINED_FMT
-    "Rotas",  // S_HUB_ROUTES
+    "ROTAS",  // S_HUB_ROUTES
     "Lutas f\240ceis em toda parte",  // S_HUB_ROUTES_HINT
-    "Torneio",  // S_HUB_CUP
+    "TORNEIO",  // S_HUB_CUP
     "5 lutas, grandes pr\202mios",  // S_HUB_CUP_HINT
     "Rotas",  // S_ROUTES_TITLE
     "%s  Nv %u",  // S_ROUTE_ROW_FMT
