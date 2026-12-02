@@ -23,7 +23,7 @@ O `battle.h` não depende da tela, usa semente fixa e grava um log. A tela só r
 **Motivo:** permite testar no PC (`test/`), simular o equilíbrio e reproduzir as lutas.
 
 ## D6 · 2026-12-02 · ~~Batalha convive com Provas nos ginásios~~ (substituída em 2026-12-02 pelo menu novo)
-Antes: nos ginásios, o jogador alternava entre Provas e Batalha. **Substituída:** as Provas e os Amigos foram removidos na etapa 1 do menu novo; os ginásios são só batalha 3v3, e a Liga virou a Copa (5 lutas seguidas com PV mantido). Ver [MENU.md](MENU.md) e [o questionário](../questionario/2026-12-02-menu-atividades.md) (D2, D10).
+Antes: nos ginásios, o jogador alternava entre Provas e Batalha. **Substituída:** as Provas e os Amigos foram removidos na etapa 1 do menu novo; os ginásios são só batalha 3v3, e a Liga virou a Copa (5 lutas seguidas com PV mantido). Ver [MENU.md](MENU.md), [o questionário](../questionario/2026-12-02-menu-atividades.md) (D2, D10) e D15 abaixo (Copa).
 **Motivo:** o menu novo (Fazenda, Rotas, Ginásios, Lazer, Torneio) não deixa espaço para dois modos de ginásio nem para Provas.
 
 ## D7 · 2026-12-02 · Lista fechada dos 12 efeitos do MVP
@@ -61,3 +61,7 @@ Na rota os rivais são treinadores comuns (genes 100, treino = média do treino 
 ## Em aberto
 
 - [ ] Definir a arquitetura e os limites da Fase 6 (status, mapa de rotas e clima) antes de implementar.
+
+## D15 · 2026-12-02 · Copa com cura total e rivais de +6 a +9; ginásios acompanham o treino do time
+A Copa (5 lutas seguidas) cura o time inteiro antes de cada luta (D21 do [questionário](../questionario/2026-12-02-menu-atividades.md)); os rivais ficam de +6 a +9 níveis acima da média do time, sem treino e com genes 90. Nos ginásios, os bônus de nível seguem +3 a +10, sem o piso por região, e o líder treina pelo menos como o time ([MENU.md](MENU.md)).
+**Motivo:** a Copa sem cura e +12..+15 dava 0 % de campeão; os ginásios davam 65–91 % em Kanto e 0–3 % em regiões altas com time fraco. Números em [MENU.md](MENU.md#resultados-rodados-em-2026-12-02-make--c-test-10-times-finais-de-tipos-variados-genes-100).

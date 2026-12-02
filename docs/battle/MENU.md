@@ -115,32 +115,53 @@ Quem tem a mochila do firmware antigo e atualiza só o app (`write_flash 0x10000
 ## Simulações (no PC, `test/test_menu.cpp`)
 
 1. **Ginásio:** time "bem montado" = 3 espécies de tipos variados, forma final/intermediária, genes 100, treino 60, nível L = 30 e 60, contra os 8 ginásios de Kanto e Johto... com `menuGymFoeLevel`. Meta (Riscos do questionário): 30–60% de vitória no ginásio com um time assim; abaixo de 30% com time de tipos variados = alerta.
-2. **Copa:** 5 lutas seguidas com HP carregado; taxa de campeão e média de lutas ganhas.
+2. **Copa:** 5 lutas seguidas, com cura total entre elas (D21); taxa de campeão e média de lutas ganhas.
 3. **Economia de uma semana:** pontos/dia (rota automática 12 lutas, 10 energia cada; lutas manuais gastando energia; ginásios; sem xadrez); alerta se < ~30 pontos/dia. O número vai para a seção de resultados deste arquivo.
 
-### Resultados (rodados em 2026-12-02, `make -C test`; 4 times finais de tipos variados, genes 100)
+### Resultados (rodados em 2026-12-02, `make -C test`; 10 times finais de tipos variados, genes 100)
 
-**Ginásio** (média dos 8 ginásios da região, 100 sementes por ginásio, níveis iguais nas 3 vagas):
+**Regras finais (D21 e ajuste de ginásios):**
+- **Copa (D21):** o time volta inteiro (cura total) antes de cada uma das 5 lutas, sem `startHp` no jogo (o motor e o replay mantêm o parâmetro, testado, sem uso hoje). Rivais a média do time + 6, 7, 7, 8 (Elite Four) e + 9 (campeão), sem piso por região (`menuCupFoeLevel`, `MENU_CUP_BONUS`). Os Pokémon da Copa vêm **sem treino e com genes 90** (`menuCupRival`): o nível os põe acima do time, não o treino.
+- **Ginásios:** bônus de nível iguais (+3 … +10), **sem o piso** `battleFoeLevel(gymDifficulty)`. O líder treina pelo menos como o time: `max(treino de leaderAthlete, treino médio do time + nível × 45 %)` (`menuGymLeader`); genes de `leaderAthlete` iguais.
 
-| Região | Nv20 tr30/70 | Nv40 tr30/70 | Nv60 tr30/70 | Nv90 tr30/70 |
-|---|---|---|---|---|
-| 0 (Kanto) | 35,8 / 64,7 % | 70,5 / 82,8 % | 77,0 / 88,5 % | 81,1 / 91,5 % |
-| 3 | 3,1 % | 33,9 / 44,5 % | 40,5 / 60,6 % | 44,2 / 66,7 % |
-| 6 | 0,2 / 3,1 % | 12,5 / 15,6 % | 29,8 / 48,4 % | 39,0 / 57,2 % |
+**Por que mudou (medido antes de alterar):**
+- A causa do 0–3 % das regiões 3 e 6 com time de nível 20 era o **piso** (`12 + região×8 + gimnasio`: nível 36–43 e 60+ contra um time de nível 20). Sem o piso, o mesmo time sobe de 0,2–3,1 % para 19–34 %.
+- Em Kanto, só com os bônus não dava: a partir de nível 60 o rival bate no teto de nível 100 e `leaderAthlete` treina pouco (8 + dificuldade×1,3 ≈ 9–18), então um time treinado ganhava 77–91 %. Por isso o líder passou a acompanhar o treino do time.
+- Na Copa, as vitórias dependem muito das espécies do alto mando e do campeão (por membro, Kanto Nv50/90, rival sem treino e genes 90: 94–100 % nos 3 primeiros, 30–53 % no 4º, 62–78 % no campeão); sem tirar treino e genes dos rivais, o Elite Four +6..+9 ficava em 0–5 % de campeão.
 
-Leitura: em Kanto o ginásio fica **mais fácil** que a meta de 30–60 % para times fortes; nas regiões 3 e 6 um time de nível baixo é esmagado pelo piso (o nível "de sempre" 12 + região×8 + ginásio), não pelo +3..+10. Os números de D11 não foram ajustados (decisão do usuário).
+**Ginásio, antes e depois** (média dos 8 ginásios da região; "antes" = +3..+10 com piso, 4 times × 100 sementes; "depois" = regras finais, 10 times × 30 sementes; treino do time 30 / 70):
 
-**Copa** (5 lutas seguidas, PV passa de uma para a outra, 400 times×sementes por linha): **0,0 % de campeão em todas as 36 combinações** de região (0, 3, 6), nível (40–100) e treino (30–100); média de 0,0 a 2,25 lutas ganhas (Kanto, Nv100, tr100: 2,25). Variantes em Kanto, Nv90:
-
-| Variante | tr70 campeão / lutas | tr100 campeão / lutas |
+| Região, nível | Antes | Depois |
 |---|---|---|
-| como está (+12..+15, sem curar) | 0,0 % / 1,50 | 0,0 % / 1,73 |
-| +6..+9, sem curar | 0,0 % / 1,76 | 0,0 % / 2,25 |
-| +0..+3, sem curar | 0,0 % / 2,04 | 0,0 % / 2,27 |
-| +12..+15, curando entre lutas | 0,2 % / 2,27 | 24,8 % / 3,15 |
-| +6..+9, curando entre lutas | 25,0 % / 3,42 | 25,0 % / 3,75 |
+| 0, Nv20 | 35,8 / 64,7 % | 29,0 / 29,3 % |
+| 0, Nv40 | 70,5 / 82,8 % | 41,5 / 41,8 % |
+| 0, Nv60 | 77,0 / 88,5 % | 46,5 / 47,7 % |
+| 0, Nv90 | 81,1 / 91,5 % | 47,0 / 56,0 % |
+| 3, Nv20 | 3,1 / 3,1 % | 25,0 / 26,2 % |
+| 3, Nv40 | 33,9 / 44,5 % | 34,6 / 36,2 % |
+| 3, Nv60 | 40,5 / 60,6 % | 38,1 / 38,2 % |
+| 6, Nv20 | 0,2 / 3,1 % | 17,8 / 24,9 % |
+| 6, Nv40 | 12,5 / 15,6 % | 23,1 / 31,9 % |
+| 6, Nv60 | 29,8 / 48,4 % | 27,5 / 35,2 % |
+| 6, Nv90 | 39,0 / 57,2 % | 34,0 / 39,6 % |
 
-Leitura: **a Copa como decidida (D3, D4: +12..+15 e sem curar) é inalcançável**, então os prêmios nunca saem. O fator dominante é o PV acumulado sem cura (mesmo com rival no mesmo nível ninguém passa de ~2 lutas). Só 1 dos 4 times (25 % = 1 em 4) chega a ganhar mesmo curando: a Copa depende muito da composição do time. É uma decisão do usuário (curar, baixar o bônus ou as duas); não foi alterada.
+Kanto, Nv30–90: 37,5–56,0 %, dentro de 30–60 % (o teste confirma Nv30/40/60). Nv20 fica em 29 % (marginal). Região 6 com time de nível baixo continua abaixo de 30 % (17,8–27,5 % até Nv60 com treino 30): sobra o treino (≈70) e os genes dos líderes da região, que o nível não alcança; não mexi neles para não sair da faixa de Kanto.
+
+**Copa** (campeão %, 10 times × 40 sementes, cura total, rivais sem treino; treino do time 20 / 40 / 60 / 80):
+
+| Região, nível | tr 20 | tr 40 | tr 60 | tr 80 |
+|---|---|---|---|---|
+| 0, Nv30 | 0,0 | 4,2 | 9,8 | 16,0 |
+| 0, Nv50 | 10,0 | 12,8 | 33,8 | 40,0 |
+| 0, Nv70 | 10,2 | 31,8 | 39,5 | 47,0 |
+| 0, Nv90 | 22,8 | 37,0 | 41,2 | 59,2 |
+| 3, Nv50 | 20,0 | 27,2 | 40,0 | 45,5 |
+| 3, Nv70 | 23,8 | 40,0 | 42,2 | 76,0 |
+| 6, Nv50 | 0,0 | 0,0 | 5,8 | 19,8 |
+| 6, Nv70 | 0,0 | 3,5 | 25,2 | 22,5 |
+| 6, Nv90 | 0,0 | 13,8 | 29,8 | 24,5 |
+
+Antes (D3/D4: +12..+15, sem curar, rivais de `leaderAthlete`): 0,0 % de campeão em todas as combinações. Agora, perto de 25 % para um time normal (Kanto Nv50–70, treino 40: 13–32 %; região 3 Nv50, treino 40: 27 %); o teste exige 12–40 % em Kanto Nv70 com treino 40 e 60. Região 6 com time fraco continua inalcançável (0 %), de nível 90 e treino ≥ 60 sobe a 25–30 %.
 
 **Economia** (rota com 5/10/12 lutas por dia; vitória medida em 200 lutas; a energia só limita quantas lutas cabem):
 

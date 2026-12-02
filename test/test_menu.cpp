@@ -109,21 +109,36 @@ TEST(menu, nivel_medio_del_equipo) {
   CHECK_EQ(menuTeamLevel(big, d3), 100);
 }
 
-TEST(menu, nivel_del_ginasio_de_3_a_10_con_piso) {
-  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(60, g, gymDifficulty(0, g)), 63 + g);
-  CHECK_EQ(menuGymFoeLevel(60, 0, gymDifficulty(0, 0)), 63);
-  CHECK_EQ(menuGymFoeLevel(60, 7, gymDifficulty(0, 7)), 70);
-  // equipo debil: manda el nivel de siempre (12 + region*8 + gimnasio)
-  CHECK_EQ(menuGymFoeLevel(5, 0, gymDifficulty(3, 2)), 12 + 3 * 8 + 2);
-  CHECK_EQ(menuGymFoeLevel(5, 3, gymDifficulty(0, 3)), 15);  // 5+3+3 = 11 < 15
-  CHECK_EQ(menuGymFoeLevel(100, 7, gymDifficulty(8, 7)), 100);  // tope
+TEST(menu, nivel_del_ginasio_de_3_a_10) {
+  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(60, g), 63 + g);
+  CHECK_EQ(menuGymFoeLevel(60, 7), 70);
+  CHECK_EQ(menuGymFoeLevel(5, 0), 8);  // ya no hay suelo por region: manda el equipo
+  CHECK_EQ(menuGymFoeLevel(100, 7), 100);  // tope
 }
 
-TEST(menu, nivel_de_la_copa_12_13_14_14_15_con_piso) {
-  const int esperado[5] = {12, 13, 14, 14, 15};
-  for (int m = 0; m < 5; ++m) CHECK_EQ(menuCupFoeLevel(50, m, leagueDifficulty(0, m)), 50 + esperado[m]);
-  CHECK_EQ(menuCupFoeLevel(5, 0, leagueDifficulty(7, 0)), 12 + 7 * 8 + 8);  // el piso de la region 7
-  CHECK_EQ(menuCupFoeLevel(95, 4, leagueDifficulty(8, 4)), 100);
+TEST(menu, el_lider_entrena_al_menos_como_el_equipo) {
+  const Athlete propio = leaderAthlete(95, gymDifficulty(0, 0));  // entrenamiento bajo en Kanto
+  const Athlete a = menuGymLeader(95, gymDifficulty(0, 0), 40, 60);  // 40 + 60 * 45 % = 67
+  CHECK_EQ((int)a.trAtk, 67);
+  CHECK_EQ((int)a.trDef, 67);
+  CHECK_EQ((int)a.trSpe, 67);
+  CHECK_EQ((int)a.geneAtk, (int)propio.geneAtk);
+  const Athlete b = menuGymLeader(95, gymDifficulty(0, 0), 0, 1);  // equipo sin entrenar: el suyo
+  CHECK_EQ((int)b.trAtk, (int)propio.trAtk);
+  CHECK_EQ((int)menuGymLeader(95, gymDifficulty(0, 0), 100, 100).trAtk, 100);  // tope
+  const uint16_t lv[3] = {10, 10, 10};
+  Athlete eq[3] = {trained(1, 30), trained(2, 60), trained(0, 90)};  // la vaga vacia no cuenta
+  CHECK_EQ((int)menuTeamTraining(eq), 45);
+  (void)lv;
+}
+
+TEST(menu, nivel_de_la_copa_6_7_7_8_9) {
+  const int esperado[5] = {6, 7, 7, 8, 9};
+  for (int m = 0; m < 5; ++m) CHECK_EQ(menuCupFoeLevel(50, m), 50 + esperado[m]);
+  CHECK_EQ(menuCupFoeLevel(95, 4), 100);
+  const Athlete r = menuCupRival(95);
+  CHECK_EQ((int)r.geneAtk, 90);
+  CHECK_EQ((int)r.trAtk, 0);
 }
 
 TEST(menu, premio_de_la_copa) {
@@ -220,120 +235,118 @@ TEST(menu, idleRollDay_so_zera_quando_o_dia_avanca) {
 // ---------- simulaciones ----------
 
 struct SimTeam { const char* nome; int16_t dex[3]; };
-// "bien montado": tres especies de tipos distintos, formas finales de lineas conocidas
+// "bien montado": tres especies de tipos distintos, formas finales de lineas conocidas (10 equipos)
 static const SimTeam EQUIPES[] = {
   {"Blastoise/Venusaur/Charizard", {9, 3, 6}},
   {"Alakazam/Gengar/Dragonite", {65, 94, 149}},
   {"Snorlax/Gyarados/Arcanine", {143, 130, 59}},
   {"Machamp/Lapras/Jolteon", {68, 131, 135}},
+  {"Gyarados/Espeon/Tyranitar", {130, 196, 248}},
+  {"Garchomp/Lucario/Salamence", {445, 448, 373}},
+  {"Venusaur/Snorlax/Raichu", {3, 143, 26}},
+  {"Charizard/Butterfree/Beedrill", {6, 12, 15}},
+  {"Gengar/Steelix/Machamp", {94, 208, 68}},
+  {"Dragonite/Dewgong/Jolteon", {149, 87, 135}},
 };
+static const int N_EQUIPES = sizeof(EQUIPES) / sizeof(EQUIPES[0]);
 
-// vitorias de um time (genes 100, treino tr) contra um ginasio, com niveis iguais nas 3 vagas
+// victorias (%) de un equipo (genes 100, entrenamiento tr, nivel lv en las 3 vagas) en un gimnasio, con las
+// reglas del juego: nivel menuGymFoeLevel y lideres de menuGymLeader (como startGymBattle)
 static double vitoriaGinasio(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region, uint8_t gym,
-                             int sementes) {
+                             int semillas) {
   Athlete a[3];
   for (int i = 0; i < 3; ++i) a[i] = trained(t.dex[i], tr);
   const uint16_t lvs[3] = {lv, lv, lv};
   const int16_t dex[3] = {t.dex[0], t.dex[1], t.dex[2]};
   const uint8_t bonds[3] = {0, 0, 0};
   const uint8_t diff = gymDifficulty(region, gym);
-  const uint8_t foeLv = menuGymFoeLevel(menuTeamLevel(lvs, dex), gym, diff);
-  int ganhas = 0;
-  for (int k = 0; k < sementes; ++k) {
+  const uint8_t avg = menuTeamLevel(lvs, dex);
+  const uint8_t foeLv = menuGymFoeLevel(avg, gym);
+  Athlete rivales[3];
+  for (int i = 0; i < 3; ++i)
+    rivales[i] = menuGymLeader(GYMS[region][gym].leader.team[i], diff, menuTeamTraining(a), avg);
+  int ganadas = 0;
+  for (int k = 0; k < semillas; ++k) {
     BattleState s;
     BattleLog log = {};
-    battleGymInit(s, a, lvs, bonds, GYMS[region][gym].leader.team, diff, 1000 + k * 7919, foeLv);
-    ganhas += battleRun(s, log) == 0;
+    battleGymInit(s, a, lvs, bonds, GYMS[region][gym].leader.team, diff, 1000 + k * 7919, foeLv, rivales);
+    ganadas += battleRun(s, log) == 0;
   }
-  return 100.0 * ganhas / sementes;
+  return 100.0 * ganadas / semillas;
 }
 
-TEST(menu, simulacao_ginasio_time_bem_montado) {
-  std::printf("\n  Vitoria nos ginasios (media dos 8 ginasios da regiao; 4 times x 100 sementes):\n");
-  std::printf("  %-8s %-8s %-8s\n", "regiao", "nivel", "treino");
-  const uint16_t niveis[] = {20, 40, 60, 90};
-  for (uint8_t region : {0, 3, 6}) {
-    for (uint16_t lv : niveis) {
-      for (uint8_t tr : {30, 70}) {
-        double soma = 0;
-        int n = 0;
-        for (const SimTeam& t : EQUIPES)
-          for (int g = 0; g < 8; ++g) {
-            soma += vitoriaGinasio(t, lv, tr, region, g, 100);
-            ++n;
-          }
-        std::printf("  r%-7u Nv%-6u tr%-6u -> %.1f%%\n", region, lv, tr, soma / n);
-      }
+static double mediaGinasios(uint8_t region, uint16_t lv, uint8_t tr, int semillas) {
+  double suma = 0;
+  int n = 0;
+  for (const SimTeam& t : EQUIPES)
+    for (int g = 0; g < 8; ++g) {
+      suma += vitoriaGinasio(t, lv, tr, region, g, semillas);
+      ++n;
     }
-  }
+  return suma / n;
 }
 
-// la Copa: 5 luchas seguidas, el PV pasa de una a otra (como startGymBattle en gyms_battle.ino). Devuelve
-// cuantas luchas seguidas gana (0..5); 5 = campeon
-static int copaGanadas(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region, uint32_t seed,
-                       int menos = 0, bool cura = false) {
+TEST(menu, simulacion_ginasio_time_bien_montado) {
+  std::printf("\n  Victoria en los gimnasios (media de los 8 de la region; 10 equipos x 30 semillas):\n");
+  std::printf("  %-8s %-8s %-9s %-9s\n", "region", "nivel", "treino 30", "treino 70");
+  for (uint8_t region : {0, 3, 6})
+    for (uint16_t lv : {20, 30, 40, 60, 90})
+      std::printf("  r%-7u Nv%-6u %6.1f%%   %6.1f%%\n", region, lv, mediaGinasios(region, lv, 30, 30),
+                  mediaGinasios(region, lv, 70, 30));
+  // meta (Q-D11, Riscos): un equipo bien montado gana entre el 30 y el 60 % en Kanto
+  for (uint16_t lv : {30, 40, 60})
+    for (uint8_t tr : {30, 70}) {
+      const double v = mediaGinasios(0, lv, tr, 30);
+      CHECK(v >= 30.0 && v <= 62.0);
+    }
+}
+
+// la Copa (Q-D21): 5 luchas seguidas, el equipo vuelve entero antes de cada una (sin startHp), los rivales
+// son menuCupRival a menuCupFoeLevel. Devuelve cuantas gana seguidas (0..5); 5 = campeon
+static int copaGanadas(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region, uint32_t semilla) {
   Athlete a[3];
   for (int i = 0; i < 3; ++i) a[i] = trained(t.dex[i], tr);
   const uint16_t lvs[3] = {lv, lv, lv};
   const int16_t dex[3] = {t.dex[0], t.dex[1], t.dex[2]};
   const uint8_t bonds[3] = {0, 0, 0};
   const uint8_t avg = menuTeamLevel(lvs, dex);
-  uint16_t carry[3] = {0xFFFF, 0xFFFF, 0xFFFF};
-  bool first = true;
   for (int m = 0; m < CUP_FIGHTS; ++m) {
-    const uint8_t diff = leagueDifficulty(region, m);
-    const uint8_t foeLv = menuClampLevel((int)menuCupFoeLevel(avg, m, diff) - menos);
+    Athlete rivales[3];
+    for (int i = 0; i < 3; ++i) rivales[i] = menuCupRival(LEAGUE[region][m].team[i]);
     BattleState s;
     BattleLog log = {};
-    battleGymInit(s, a, lvs, bonds, LEAGUE[region][m].team, diff, seed + m * 104729u, foeLv, nullptr,
-                  first || cura ? nullptr : carry);
+    battleGymInit(s, a, lvs, bonds, LEAGUE[region][m].team, leagueDifficulty(region, m),
+                  semilla + m * 104729u, menuCupFoeLevel(avg, m), rivales);
     if (battleRun(s, log) != 0) return m;
-    for (int i = 0; i < 3; ++i) carry[i] = battleSlot(s, i).hp;
-    first = false;
   }
   return CUP_FIGHTS;
 }
 
-TEST(menu, simulacion_copa_cinco_luchas_con_hp_arrastrado) {
-  std::printf("\n  Copa (5 luchas seguidas, PV arrastrado; 4 equipos x 100 semillas):\n");
-  std::printf("  %-8s %-8s %-8s %-9s %-10s\n", "region", "nivel", "treino", "campeon", "media luchas");
-  const uint16_t niveis[] = {40, 60, 90, 100};
-  for (uint8_t region : {0, 3, 6})
-    for (uint16_t lv : niveis)
-      for (uint8_t tr : {30, 70, 100}) {
-        int camp = 0, luchas = 0, n = 0;
-        for (const SimTeam& t : EQUIPES)
-          for (int k = 0; k < 100; ++k) {
-            const int g = copaGanadas(t, lv, tr, region, 7000 + k * 7919);
-            camp += g == CUP_FIGHTS;
-            luchas += g;
-            ++n;
-          }
-        std::printf("  r%-7u Nv%-6u tr%-6u %5.1f%%    %.2f\n", region, lv, tr, 100.0 * camp / n,
-                    (double)luchas / n);
-      }
-  // variantes para decidir (D4/D11): menos nivel de rival (bonus 12..15 menos N) o curando entre luchas
-  std::printf("\n  Variantes de la Copa, region 0, Nv90 (4 equipos x 100 semillas):\n");
-  std::printf("  %-26s %-8s %-9s %-10s\n", "variante", "treino", "campeon", "media luchas");
-  struct Var { const char* n; int menos; bool cura; };
-  const Var vars[] = {{"como esta (+12..+15)", 0, false}, {"+6..+9 sin curar", 6, false},
-                      {"+0..+3 sin curar", 12, false}, {"+12..+15 curando", 0, true},
-                      {"+6..+9 curando", 6, true}};
-  for (const Var& v : vars)
-    for (uint8_t tr : {70, 100}) {
-      int camp = 0, luchas = 0, n = 0;
-      for (const SimTeam& t : EQUIPES)
-        for (int k = 0; k < 100; ++k) {
-          const int g = copaGanadas(t, 90, tr, 0, 7000 + k * 7919, v.menos, v.cura);
-          camp += g == CUP_FIGHTS;
-          luchas += g;
-          ++n;
-        }
-      std::printf("  %-26s tr%-6u %5.1f%%    %.2f\n", v.n, tr, 100.0 * camp / n, (double)luchas / n);
+static double campeonesCopa(uint8_t region, uint16_t lv, uint8_t tr, int semillas) {
+  int camp = 0, n = 0;
+  for (const SimTeam& t : EQUIPES)
+    for (int k = 0; k < semillas; ++k) {
+      camp += copaGanadas(t, lv, tr, region, 7000 + k * 7919) == CUP_FIGHTS;
+      ++n;
     }
-  // la Copa de verdad: el resultado es entero 0..5 y es repetible con la misma semilla
-  CHECK_EQ(copaGanadas(EQUIPES[0], 90, 70, 0, 1), copaGanadas(EQUIPES[0], 90, 70, 0, 1));
-  CHECK(copaGanadas(EQUIPES[0], 90, 70, 0, 1) <= CUP_FIGHTS);
+  return 100.0 * camp / n;
+}
+
+TEST(menu, simulacion_copa_cura_total_y_rivales_sin_entrenar) {
+  std::printf("\n  Copa: campeon %% (10 equipos x 40 semillas; el equipo se cura antes de cada lucha):\n");
+  std::printf("  %-8s %-8s %-8s %-8s %-8s %-8s\n", "region", "nivel", "tr 20", "tr 40", "tr 60", "tr 80");
+  for (uint8_t region : {0, 3, 6})
+    for (uint16_t lv : {30, 50, 70, 90})
+      std::printf("  r%-7u Nv%-6u %6.1f%% %6.1f%% %6.1f%% %6.1f%%\n", region, lv,
+                  campeonesCopa(region, lv, 20, 40), campeonesCopa(region, lv, 40, 40),
+                  campeonesCopa(region, lv, 60, 40), campeonesCopa(region, lv, 80, 40));
+  // meta (Q-D21): cerca del 25 % para un equipo normal (sin entrenamiento al maximo)
+  for (uint8_t tr : {40, 60}) {
+    const double v = campeonesCopa(0, 70, tr, 40);
+    CHECK(v >= 12.0 && v <= 40.0);
+  }
+  // repetible con la misma semilla
+  CHECK_EQ(copaGanadas(EQUIPES[0], 70, 40, 0, 1), copaGanadas(EQUIPES[0], 70, 40, 0, 1));
 }
 
 // economia de puntos: una semana de Rotas manuales + la automatica (3 + diff/8 por victoria). La tasa
