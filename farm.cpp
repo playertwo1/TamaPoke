@@ -104,7 +104,11 @@ static void indexDel(int16_t dex) {
 
 bool farmReady() { return sdReady; }
 
+static bool loadOk = false;
+bool farmLoadOk() { return loadOk && sdReady; }
+
 bool farmLoad(Pet &p) {
+  loadOk = false;
   count = 0;
   memset(p.farmReg, 0, sizeof(p.farmReg));
   if (!sdReady) return false;
@@ -134,6 +138,7 @@ bool farmLoad(Pet &p) {
   dir.close();
   Serial.printf("granja: %d\n", count);
   p.farmLoaded(shiny);  // una copia restaurada mas vieja que la granja (issue #20)
+  loadOk = true;
   return true;
 }
 

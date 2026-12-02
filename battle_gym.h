@@ -20,7 +20,8 @@ static inline BattleReward battleReward(uint8_t difficulty, uint32_t rnd) {
 
 static inline void battleGymInit(BattleState& state, const Athlete player[3],
                                  const uint16_t playerLevels[3], const uint8_t bonds[3],
-                                 const int16_t foes[3], uint8_t difficulty, uint32_t seed) {
+                                 const int16_t foes[3], uint8_t difficulty, uint32_t seed,
+                                 uint8_t foeLevel = 0) {  // 0 = battleFoeLevel(difficulty)
   Athlete team[2][3];
   uint8_t levels[2][3];
   for (int i = 0; i < 3; ++i) {
@@ -28,7 +29,7 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
     team[1][i] = leaderAthlete(foes[i], difficulty);
     // Conserva el nivel al pasarlo a un byte; el motor aplica su propio limite.
     levels[0][i] = playerLevels[i] > UINT8_MAX ? UINT8_MAX : playerLevels[i];
-    levels[1][i] = battleFoeLevel(difficulty);
+    levels[1][i] = foeLevel ? foeLevel : battleFoeLevel(difficulty);
   }
   battleInit(state, team, levels, seed);
   for (int i = 0; i < 3; ++i) battleSetBoost(state, i, battleHighBond(bonds[i]));

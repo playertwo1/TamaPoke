@@ -302,6 +302,8 @@ TEST(idle, route_level_sobe_com_3_vitorias_e_desce_com_2_derrotas) {
   forte.energy = 100;
   for (int i = 0; i < 3; ++i) {
     forte.team[i] = athleteOf(150);
+    forte.team[i].trAtk = forte.team[i].trDef = forte.team[i].trSpe = 100;  // o rival nasce no mesmo nivel
+    forte.team[i].geneAtk = forte.team[i].geneDef = forte.team[i].geneSpe = 110;
     forte.levels[i] = 100;
     forte.bonds[i] = 0;
   }
@@ -313,7 +315,7 @@ TEST(idle, route_level_sobe_com_3_vitorias_e_desce_com_2_derrotas) {
     CHECK(f.fought);
     CHECK(f.won);
   }
-  CHECK_EQ(s.routeLv, 1);
+  CHECK_EQ(s.routeLv, IDLE_ROUTE_START + 1);
   CHECK_EQ(s.streak, 0);
 
   // troca de sinal: uma derrota (streak -1) e depois uma vitoria recomeca em +1
@@ -335,19 +337,19 @@ TEST(idle, route_level_sobe_com_3_vitorias_e_desce_com_2_derrotas) {
   fraco.team[0] = athleteOf(10);
   fraco.levels[0] = fraco.levels[1] = fraco.levels[2] = 1;
   IdleState d = rotaLigada(T0);
-  d.routeLv = 4;
+  d.routeLv = 20;  // rival 17 niveis acima da media do time (TEAM.md): perde sempre
   for (int k = 0; k < 2; ++k) {
     const IdleFight f = idleFight(d, fraco, T0 + k * HORA, true);
     CHECK(f.fought);
     CHECK(!f.won);
   }
-  CHECK_EQ(d.routeLv, 3);
+  CHECK_EQ(d.routeLv, 19);
   CHECK_EQ(d.streak, 0);
 
-  // no chao: 2 derrotas nao passam de 0
+  // no chao: derrotas seguidas nunca levam routeLv abaixo de 0 nem acima do teto
   IdleState chao = rotaLigada(T0);
-  for (int k = 0; k < 2; ++k) idleFight(chao, fraco, T0 + k * HORA, true);
-  CHECK_EQ(chao.routeLv, 0);
+  chao.routeLv = 0;
+  for (int k = 0; k < 40; ++k) idleFight(chao, fraco, T0 + k * HORA, true);
   CHECK(chao.routeLv <= IDLE_ROUTE_MAX);
 }
 

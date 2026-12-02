@@ -4,6 +4,7 @@
 #include "idle_battle.h"
 
 IdleState gIdle;
+TeamState gTeam;               // trio y reclutas (team.ino; aqui porque las pestañas van por orden)
 bool idleShowReport = false;   // pinta el panel del relatorio en la pantalla principal
 bool idleReportFake = false;   // IDLEREPORT: el panel con numeros de prueba (no se graba)
 static bool idleDirty = false;
@@ -40,6 +41,12 @@ static void idleBuildPet(IdlePet &p) {
   p.team[0] = petAthlete();
   p.levels[0] = pet.level();
   p.bonds[0] = pet.bond;
+  p.petDex = pet.speciesId;
+  p.farmOk = farmLoadOk();  // con la granja mal leida, ni trio ni reclutas (podrian pisar a alguien)
+  if (p.farmOk) {
+    p.tstate = &gTeam;
+    memcpy(p.farmReg, pet.farmReg, sizeof(p.farmReg));
+  }
   if (!farmReady()) return;
   int pick[2] = { -1, -1 }, n = 0;
   for (int i = 0; i < farmCount() && n < 2; i++)
@@ -76,18 +83,20 @@ static void idleApply(const IdlePet &p, uint32_t points) {
 // setup: tras pet.syncClock(e). seenBefore = pet.savedEpoch() leido ANTES de syncClock
 void idleBoot(uint32_t e, uint32_t seenBefore) {
   idleLoad();
+  teamLoad();  // migracion de routeLv incluida: antes de cualquier lucha (team.ino)
   if (!e) return;
+  teamStarterTick(e);  // el trio llega antes de recuperar lo que paso apagada
   const bool offline = seenBefore && e >= seenBefore + IDLE_OFFLINE_MIN_S;
   IdlePet p;
   idleBuildPet(p);
   IdleState antes = gIdle;
   uint32_t points = 0;
   uint16_t n = idleAdvance(gIdle, p, e, offline, IDLE_CATCHUP_MAX, &points);
+  teamCommitRecruits(p, e);  // los reclutas, a la granja (SD) antes de grabar nada
   if (memcmp(&antes, &gIdle, sizeof(gIdle))) idleSave();  // primero el estado idle (I8)...
-  if (n) {
-    idleApply(p, points);
-    pet.flushSave();  // ...y despues el pet (idleApply lo marco)
-  }
+  teamSave();  // ...luego el de los reclutas...
+  if (n) idleApply(p, points);
+  pet.flushSave();  // ...y despues el pet (idleApply, el trio y los reclutas lo marcaron)
   if (idleReportPending(gIdle)) idleShowReport = true;
   Serial.printf("idle: rota=%u nv=%u luchas=%u pts=%lu offline=%d proxima=%lu\n", gIdle.region,
                 gIdle.routeLv, n, (unsigned long)points, offline, (unsigned long)gIdle.nextAt);
@@ -104,10 +113,12 @@ void idleLoop(uint32_t nowMs) {
   if (nowMs - last >= 60000) {
     last = nowMs;
     const uint32_t now = pet.lastSeenEpoch;
+    teamLoop(now);  // el trio de un save nuevo (team.ino)
     if (idleSkipJump(gIdle, now)) {
       Serial.println("idle: el reloj salto, horarios descartados");
       idleDirty = true;
-    } else if (gIdle.region < REGION_COUNT && gIdle.nextAt && now >= gIdle.nextAt) {
+    } else if (gIdle.region < REGION_COUNT && gIdle.nextAt && now >= gIdle.nextAt &&
+               mainScreenFree()) {  // con la granja o una lista abierta, el recluta esperaria
       IdlePet p;
       idleBuildPet(p);
       uint32_t points = 0;
@@ -118,6 +129,12 @@ void idleLoop(uint32_t nowMs) {
                       (unsigned long)points, pet.energy);
       }
       if (memcmp(&antes, &gIdle, sizeof(gIdle))) idleDirty = true;
+      if (p.nRec) {  // un recluta: a la granja y todo a la NVS ya (idle antes que team, que el pet)
+        teamCommitRecruits(p, now);
+        idleSave();
+        teamSave();
+        pet.flushSave();
+      }
     }
   }
   // como el autoguardado del pet: solo con la pantalla atenuada/apagada o durmiendo (la
@@ -184,6 +201,7 @@ void idleConsole(const String &line) {
     idleReportClear(s);
     IdlePet p;
     idleBuildPet(p);
+    p.tstate = nullptr;  // la simulacion no recluta: gastaria el tope de verdad
     Serial.printf("idlesim: apto=%d huevo=%d vacio=%d ceremonia=%u expedicion=%d enfermo=%d "
                   "regiones=%u equipo=%d/%d/%d nv=%u/%u/%u\n",
                   p.eligible, pet.isEgg(), pet.vacant, pet.ceremony, pet.questAway(), pet.sick,

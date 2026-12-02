@@ -3,9 +3,11 @@
 // treino e relatorio. Logica pura: sem Pet, Arduino nem tela (testada em test/test_idle.cpp).
 #include "battle_gym.h"
 #include "idle_trainer.h"
+#include "team.h"  // recrutas (docs/battle/TEAM.md)
 
 constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 1, IDLE_MAX_PER_DAY = 12, IDLE_ENERGY = 10,
-                  IDLE_TRAIN_MAX_DAY = 6, IDLE_ROUTE_MAX = 23;
+                  IDLE_TRAIN_MAX_DAY = 6, IDLE_ROUTE_MAX = 23,
+                  IDLE_ROUTE_START = 3;  // routeLv neutro: rival = media del equipo (TEAM.md)
 constexpr uint32_t IDLE_INTERVAL_S = 7200, IDLE_OFFLINE_MIN_S = 7200, IDLE_WINDOW_S = 7 * 86400;
 constexpr uint16_t IDLE_CATCHUP_MAX = 84;
 
@@ -29,6 +31,14 @@ struct IdlePet {              // o que a logica precisa do pet
   Athlete team[3];            // pet + 2 (dex 0 = vaga vazia); o treino atualiza team[0].tr*
   uint16_t levels[3];
   uint8_t bonds[3];
+  // recrutas (TEAM.md): tstate == nullptr = sin reclutas. farmReg es una copia de Pet::farmReg que
+  // la logica va marcando; rec[] sale con quienes entran en la granja (el .ino los guarda)
+  TeamState* tstate;
+  bool farmOk;                // hay SD
+  int16_t petDex;
+  uint8_t farmReg[TEAM_REG_BYTES];
+  TeamRec rec[TEAM_PEND_MAX];
+  uint8_t nRec;
 };
 
 struct IdleFight { bool fought, won; uint8_t points; int8_t trainStat; };  // -1 = sem treino
@@ -39,6 +49,7 @@ static inline void idleDefaults(IdleState& s) {
   s = {};
   s.ver = IDLE_VER;
   s.region = IDLE_OFF;
+  s.routeLv = IDLE_ROUTE_START;
 }
 
 static inline bool idleValid(const IdleState& s) {
@@ -64,6 +75,25 @@ static inline uint8_t idleDifficulty(const IdleState& s) {
   return diff > 88 ? 88 : diff;
 }
 
+// Nivel medio del equipo (puestos con dex >= 1), redondeado; 1 si no hay nadie.
+static inline uint8_t idleTeamLevel(const IdlePet& p) {
+  uint32_t sum = 0, n = 0;
+  for (int i = 0; i < 3; ++i)
+    if (p.team[i].dex >= 1) {
+      sum += p.levels[i];
+      ++n;
+    }
+  if (!n) return 1;
+  const uint32_t avg = (sum + n / 2) / n;
+  return avg < 1 ? 1 : avg > 100 ? 100 : (uint8_t)avg;
+}
+
+// Nivel de los rivales de la ruta: media del equipo + (routeLv - IDLE_ROUTE_START), 1..100.
+static inline uint8_t idleFoeLevel(const IdlePet& p, const IdleState& s) {
+  const int lv = idleTeamLevel(p) + (int)s.routeLv - (int)IDLE_ROUTE_START;
+  return lv < 1 ? 1 : lv > 100 ? 100 : (uint8_t)lv;
+}
+
 // Uma luta no horario t. Sem energia (ligada) nao luta. Atualiza routeLv, streak, rep*,
 // trainRot, trainToday e team[0].tr*; nao mexe em foughtToday, nextAt nem day.
 static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool offline) {
@@ -79,7 +109,8 @@ static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool off
   const uint8_t diff = idleDifficulty(s);
   static BattleState state;  // ~2 KB com o log: fora da pilha do loop
   static BattleLog log;
-  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1));
+  const uint8_t foeLv = idleFoeLevel(p, s);
+  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), foeLv);
   log.n = 0;
   log.overflow = false;
   battleRun(state, log);
@@ -91,6 +122,10 @@ static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool off
     idleSat8(s.repWins);
     f.points = 3 + diff / 8;
     s.repPoints = s.repPoints > 65535 - f.points ? 65535 : s.repPoints + f.points;
+    if (p.tstate && p.nRec < TEAM_PEND_MAX) {  // puede pedir entrar en la granja (TEAM.md)
+      const int16_t dex = teamRecruitRoll(*p.tstate, t, foes, seed, p.farmOk, p.petDex, p.farmReg);
+      if (dex) p.rec[p.nRec++] = {dex, foeLv, TEAM_KIND_RECRUIT};
+    }
     s.streak = s.streak > 0 ? s.streak + 1 : 1;
     if (s.streak >= 3) {
       if (s.routeLv < IDLE_ROUTE_MAX) ++s.routeLv;

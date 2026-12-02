@@ -264,7 +264,8 @@ bool render() {
 
   drawMailPanel();  // lo que trae el mensajero, encima de todo
   if (reportPending) drawReport();
-  if (idleReportVisible()) renderIdleReport();  // relatorio de las luchas idle (idle_ui.ino)
+  if (teamCelebVisible()) renderTeamCelebration();  // un recluta o el trio entra en la granja (team_ui.ino)
+  else if (idleReportVisible()) renderIdleReport();  // relatorio de las luchas idle (idle_ui.ino)
   drawToast();
   gfx->flush();
   return true;

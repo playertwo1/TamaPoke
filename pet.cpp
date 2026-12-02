@@ -580,7 +580,7 @@ void Pet::rename(const char *name) {
 
 // ---------- nivel ----------
 // forma anterior de una especie (0 si es la primera): por evolvesTo o por una rama
-static int16_t prevForm(int16_t dex) {
+int16_t prevForm(int16_t dex) {
   for (int16_t p = 1; p <= DEX_COUNT; p++)
     if (DEX_TBL[p].evolvesTo == dex) return p;
   for (int i = 0; i < NUM_DEX_BRANCHES; i++)

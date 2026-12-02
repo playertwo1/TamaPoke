@@ -213,6 +213,8 @@ static inline uint32_t farmAge(uint32_t ageMinutes, uint32_t farmEpoch, uint32_t
 // del compañero y el de la granja. La etapa es la del individuo, no la de la especie: un
 // Pikachu o un Snorlax que salen del huevo empiezan en el 1 aunque tengan forma anterior
 uint16_t levelOf(int16_t dex, uint8_t evoCount, uint32_t ageMinutes);
+// forma anterior de una especie (0 si es la primera): por evolvesTo o por una rama
+int16_t prevForm(int16_t dex);
 // primera edad con ese nivel (UINT32_MAX si no llega en 60 dias)
 uint32_t ageForLevel(int16_t dex, uint8_t evoCount, uint16_t level);
 
