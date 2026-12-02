@@ -23,6 +23,8 @@ public:
   size_t putUInt(const char *k, uint32_t v);
   size_t putBytes(const char *k, const void *v, size_t len);
   size_t putString(const char *k, const char *v);
+  // con un String de Arduino (lo define el simulador); en los tests no se usa
+  template <class S> auto putString(const char *k, const S &v) -> decltype(v.c_str(), size_t()) { return putString(k, v.c_str()); }
 
   bool getBool(const char *k, bool def = false);
   uint8_t getUChar(const char *k, uint8_t def = 0);
@@ -32,6 +34,7 @@ public:
   int32_t getInt(const char *k, int32_t def = 0);
   uint32_t getUInt(const char *k, uint32_t def = 0);
   size_t getBytes(const char *k, void *buf, size_t maxLen);
+  size_t getBytesLength(const char *k);
   size_t getString(const char *k, char *buf, size_t maxLen);
 
 private:
@@ -42,4 +45,8 @@ private:
 
 // helpers de test: borra toda la "NVS" simulada
 void mockNvsReset();
+// persistencia a archivo y contador de cambios (solo el simulador de PC, sim/)
+uint32_t mockNvsRevision();
+bool mockNvsSave(const char *path);
+bool mockNvsLoad(const char *path);
 size_t mockNvsKeyCount(const char *ns);

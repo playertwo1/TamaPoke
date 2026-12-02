@@ -1,0 +1,45 @@
+# Recorrido de pantallas para el modo headless. Uso (desde la raiz del repo):
+#   sim/build/tamapoke_sim --headless --script sim/scripts/tour.txt --shots sim/shots
+WAIT 1500
+SHOT 00-inicial
+DEMO
+WAIT 2500
+SHOT 01-principal
+FARM
+WAIT 1500
+SHOT 02-granja
+FARM
+WAIT 1000
+GYM 0 0
+WAIT 1500
+SHOT 03-gimnasio
+GYMBATTLE 0 0
+WAIT 2000
+SHOT 04-batalla-inicio
+FRAMES 05-replay
+WAIT 1200
+FRAMES off
+WAIT 14000
+SHOT 06-batalla-resultado
+CLICK 240 240
+WAIT 1500
+SHOT 06b-medalla
+CLICK 240 240
+WAIT 1500
+SHOT 07-gimnasios-lista
+CLICK 240 404
+WAIT 1500
+SHOT 08-ruta-activada
+DRAG 80 240 400 240
+WAIT 1500
+SHOT 09-actividades
+DRAG 80 240 400 240
+WAIT 1500
+SHOT 09b-principal-con-ruta
+IDLEREPORT
+WAIT 1500
+SHOT 10-ruta-informe
+ADVANCE 2h
+IDLESIM 24
+WAIT 500
+QUIT
