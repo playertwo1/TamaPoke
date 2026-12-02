@@ -117,7 +117,7 @@ Plano, contratos e simulações: [MENU.md](MENU.md). Decisões: [questionário](
 ### Fase 6: Profundidade
 - [x] Documentar spec da Fase 6 (passo 1: efeitos e clima em `FASE6-EFEITOS.md`; status e mapa de rotas ainda abertos).
 - [x] Mais efeitos do banco de ideias (12 novos, ids 12..23).
-- [ ] Status: queimadura, veneno, paralisia, sono.
+- [x] Status: veneno, queimadura, paralisia, sono e congelamento (passo 2, [FASE6-STATUS.md](FASE6-STATUS.md)).
 - [ ] Mapa de rotas com nós: treinador, item, encontro selvagem e líder.
 - [x] A luta herda o clima real; Drizzle, Drought e afins (Invocador).
 

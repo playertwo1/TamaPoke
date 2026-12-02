@@ -182,6 +182,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Power",  // S_REPLAY_POWER
     "Regenerator",  // S_REPLAY_REGEN
     "Armor",  // S_REPLAY_ARMOR
+    "Poison",  // S_REPLAY_POISON
+    "Burn",  // S_REPLAY_BURN
+    "Paralyze",  // S_REPLAY_PARALYZE
+    "Sleep",  // S_REPLAY_SLEEP
+    "Freeze",  // S_REPLAY_FREEZE
+    "Contagion",  // S_REPLAY_CONTACT
     "Route report",  // S_IDLE_TITLE
     "Battles: %u  Wins: %u",  // S_IDLE_FIGHTS_FMT
     "+%u pts",  // S_IDLE_POINTS_FMT
@@ -232,6 +238,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Its attacks do 1.1x damage",  // S_SK_FX21
     "Heals 1/16 HP each turn",  // S_SK_FX22
     "Takes 0.9x damage",  // S_SK_FX23
+    "Poisons a foe: 1/8 HP a turn",  // S_SK_FX24
+    "Burns a foe: 1/16 HP, half Atk",  // S_SK_FX25
+    "Paralyzes a foe: slower, may skip",  // S_SK_FX26
+    "Puts a foe to sleep, 1-3 turns",  // S_SK_FX27
+    "Freezes a foe, up to 3 turns",  // S_SK_FX28
+    "When hit, may give a status",  // S_SK_FX29
     "HP",  // S_SK_HP
     "Atk",  // S_SK_ATK
     "Def",  // S_SK_DEF
@@ -253,6 +265,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Storm",  // S_BW_STORM
     "{2} blocked {1}'s attack",  // S_REPLAY_BLOCK
     "Weather: {1}",  // S_REPLAY_WEATHER
+    "PSN",  // S_BS_TAG_POISON
+    "BRN",  // S_BS_TAG_BURN
+    "PAR",  // S_BS_TAG_PARALYSIS
+    "SLP",  // S_BS_TAG_SLEEP
+    "FRZ",  // S_BS_TAG_FREEZE
+    "{1} is fully paralyzed!",  // S_REPLAY_SKIP_PAR
+    "{1} is fast asleep",  // S_REPLAY_SKIP_SLEEP
+    "{1} is frozen solid",  // S_REPLAY_SKIP_FREEZE
+    "{1} woke up!",  // S_REPLAY_END_SLEEP
+    "{1} thawed out!",  // S_REPLAY_END_FREEZE
+    "{1} is hurt by poison",  // S_REPLAY_DMG_POISON
+    "{1} is hurt by its burn",  // S_REPLAY_DMG_BURN
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Kitchen",  // S_FUN_COOK
@@ -510,6 +534,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_POWER
     nullptr,  // S_REPLAY_REGEN
     nullptr,  // S_REPLAY_ARMOR
+    nullptr,  // S_REPLAY_POISON
+    nullptr,  // S_REPLAY_BURN
+    nullptr,  // S_REPLAY_PARALYZE
+    nullptr,  // S_REPLAY_SLEEP
+    nullptr,  // S_REPLAY_FREEZE
+    nullptr,  // S_REPLAY_CONTACT
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -560,6 +590,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX21
     nullptr,  // S_SK_FX22
     nullptr,  // S_SK_FX23
+    nullptr,  // S_SK_FX24
+    nullptr,  // S_SK_FX25
+    nullptr,  // S_SK_FX26
+    nullptr,  // S_SK_FX27
+    nullptr,  // S_SK_FX28
+    nullptr,  // S_SK_FX29
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -581,6 +617,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_BW_STORM
     nullptr,  // S_REPLAY_BLOCK
     nullptr,  // S_REPLAY_WEATHER
+    nullptr,  // S_BS_TAG_POISON
+    nullptr,  // S_BS_TAG_BURN
+    nullptr,  // S_BS_TAG_PARALYSIS
+    nullptr,  // S_BS_TAG_SLEEP
+    nullptr,  // S_BS_TAG_FREEZE
+    nullptr,  // S_REPLAY_SKIP_PAR
+    nullptr,  // S_REPLAY_SKIP_SLEEP
+    nullptr,  // S_REPLAY_SKIP_FREEZE
+    nullptr,  // S_REPLAY_END_SLEEP
+    nullptr,  // S_REPLAY_END_FREEZE
+    nullptr,  // S_REPLAY_DMG_POISON
+    nullptr,  // S_REPLAY_DMG_BURN
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -1095,6 +1143,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_POWER
     nullptr,  // S_REPLAY_REGEN
     nullptr,  // S_REPLAY_ARMOR
+    nullptr,  // S_REPLAY_POISON
+    nullptr,  // S_REPLAY_BURN
+    nullptr,  // S_REPLAY_PARALYZE
+    nullptr,  // S_REPLAY_SLEEP
+    nullptr,  // S_REPLAY_FREEZE
+    nullptr,  // S_REPLAY_CONTACT
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -1145,6 +1199,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX21
     nullptr,  // S_SK_FX22
     nullptr,  // S_SK_FX23
+    nullptr,  // S_SK_FX24
+    nullptr,  // S_SK_FX25
+    nullptr,  // S_SK_FX26
+    nullptr,  // S_SK_FX27
+    nullptr,  // S_SK_FX28
+    nullptr,  // S_SK_FX29
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -1166,6 +1226,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_BW_STORM
     nullptr,  // S_REPLAY_BLOCK
     nullptr,  // S_REPLAY_WEATHER
+    nullptr,  // S_BS_TAG_POISON
+    nullptr,  // S_BS_TAG_BURN
+    nullptr,  // S_BS_TAG_PARALYSIS
+    nullptr,  // S_BS_TAG_SLEEP
+    nullptr,  // S_BS_TAG_FREEZE
+    nullptr,  // S_REPLAY_SKIP_PAR
+    nullptr,  // S_REPLAY_SKIP_SLEEP
+    nullptr,  // S_REPLAY_SKIP_FREEZE
+    nullptr,  // S_REPLAY_END_SLEEP
+    nullptr,  // S_REPLAY_END_FREEZE
+    nullptr,  // S_REPLAY_DMG_POISON
+    nullptr,  // S_REPLAY_DMG_BURN
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -1677,6 +1749,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_POWER
     nullptr,  // S_REPLAY_REGEN
     nullptr,  // S_REPLAY_ARMOR
+    nullptr,  // S_REPLAY_POISON
+    nullptr,  // S_REPLAY_BURN
+    nullptr,  // S_REPLAY_PARALYZE
+    nullptr,  // S_REPLAY_SLEEP
+    nullptr,  // S_REPLAY_FREEZE
+    nullptr,  // S_REPLAY_CONTACT
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -1727,6 +1805,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX21
     nullptr,  // S_SK_FX22
     nullptr,  // S_SK_FX23
+    nullptr,  // S_SK_FX24
+    nullptr,  // S_SK_FX25
+    nullptr,  // S_SK_FX26
+    nullptr,  // S_SK_FX27
+    nullptr,  // S_SK_FX28
+    nullptr,  // S_SK_FX29
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -1748,6 +1832,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_BW_STORM
     nullptr,  // S_REPLAY_BLOCK
     nullptr,  // S_REPLAY_WEATHER
+    nullptr,  // S_BS_TAG_POISON
+    nullptr,  // S_BS_TAG_BURN
+    nullptr,  // S_BS_TAG_PARALYSIS
+    nullptr,  // S_BS_TAG_SLEEP
+    nullptr,  // S_BS_TAG_FREEZE
+    nullptr,  // S_REPLAY_SKIP_PAR
+    nullptr,  // S_REPLAY_SKIP_SLEEP
+    nullptr,  // S_REPLAY_SKIP_FREEZE
+    nullptr,  // S_REPLAY_END_SLEEP
+    nullptr,  // S_REPLAY_END_FREEZE
+    nullptr,  // S_REPLAY_DMG_POISON
+    nullptr,  // S_REPLAY_DMG_BURN
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -2259,6 +2355,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_POWER
     nullptr,  // S_REPLAY_REGEN
     nullptr,  // S_REPLAY_ARMOR
+    nullptr,  // S_REPLAY_POISON
+    nullptr,  // S_REPLAY_BURN
+    nullptr,  // S_REPLAY_PARALYZE
+    nullptr,  // S_REPLAY_SLEEP
+    nullptr,  // S_REPLAY_FREEZE
+    nullptr,  // S_REPLAY_CONTACT
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -2309,6 +2411,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX21
     nullptr,  // S_SK_FX22
     nullptr,  // S_SK_FX23
+    nullptr,  // S_SK_FX24
+    nullptr,  // S_SK_FX25
+    nullptr,  // S_SK_FX26
+    nullptr,  // S_SK_FX27
+    nullptr,  // S_SK_FX28
+    nullptr,  // S_SK_FX29
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -2330,6 +2438,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_BW_STORM
     nullptr,  // S_REPLAY_BLOCK
     nullptr,  // S_REPLAY_WEATHER
+    nullptr,  // S_BS_TAG_POISON
+    nullptr,  // S_BS_TAG_BURN
+    nullptr,  // S_BS_TAG_PARALYSIS
+    nullptr,  // S_BS_TAG_SLEEP
+    nullptr,  // S_BS_TAG_FREEZE
+    nullptr,  // S_REPLAY_SKIP_PAR
+    nullptr,  // S_REPLAY_SKIP_SLEEP
+    nullptr,  // S_REPLAY_SKIP_FREEZE
+    nullptr,  // S_REPLAY_END_SLEEP
+    nullptr,  // S_REPLAY_END_FREEZE
+    nullptr,  // S_REPLAY_DMG_POISON
+    nullptr,  // S_REPLAY_DMG_BURN
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -2841,6 +2961,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_POWER
     nullptr,  // S_REPLAY_REGEN
     nullptr,  // S_REPLAY_ARMOR
+    nullptr,  // S_REPLAY_POISON
+    nullptr,  // S_REPLAY_BURN
+    nullptr,  // S_REPLAY_PARALYZE
+    nullptr,  // S_REPLAY_SLEEP
+    nullptr,  // S_REPLAY_FREEZE
+    nullptr,  // S_REPLAY_CONTACT
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -2891,6 +3017,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX21
     nullptr,  // S_SK_FX22
     nullptr,  // S_SK_FX23
+    nullptr,  // S_SK_FX24
+    nullptr,  // S_SK_FX25
+    nullptr,  // S_SK_FX26
+    nullptr,  // S_SK_FX27
+    nullptr,  // S_SK_FX28
+    nullptr,  // S_SK_FX29
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -2912,6 +3044,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_BW_STORM
     nullptr,  // S_REPLAY_BLOCK
     nullptr,  // S_REPLAY_WEATHER
+    nullptr,  // S_BS_TAG_POISON
+    nullptr,  // S_BS_TAG_BURN
+    nullptr,  // S_BS_TAG_PARALYSIS
+    nullptr,  // S_BS_TAG_SLEEP
+    nullptr,  // S_BS_TAG_FREEZE
+    nullptr,  // S_REPLAY_SKIP_PAR
+    nullptr,  // S_REPLAY_SKIP_SLEEP
+    nullptr,  // S_REPLAY_SKIP_FREEZE
+    nullptr,  // S_REPLAY_END_SLEEP
+    nullptr,  // S_REPLAY_END_FREEZE
+    nullptr,  // S_REPLAY_DMG_POISON
+    nullptr,  // S_REPLAY_DMG_BURN
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -3423,6 +3567,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "For\207a",  // S_REPLAY_POWER
     "Regenerar",  // S_REPLAY_REGEN
     "Coura\207a",  // S_REPLAY_ARMOR
+    "Envenenar",  // S_REPLAY_POISON
+    "Queimar",  // S_REPLAY_BURN
+    "Paralisar",  // S_REPLAY_PARALYZE
+    "Dormir",  // S_REPLAY_SLEEP
+    "Congelar",  // S_REPLAY_FREEZE
+    "Cont\240gio",  // S_REPLAY_CONTACT
     "Relat\242rio da rota",  // S_IDLE_TITLE
     "Lutas: %u  Vit\242rias: %u",  // S_IDLE_FIGHTS_FMT
     "+%u pts",  // S_IDLE_POINTS_FMT
@@ -3473,6 +3623,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ataques causam x1,1 de dano",  // S_SK_FX21
     "Cura 1/16 do HP por turno",  // S_SK_FX22
     "Recebe x0,9 de dano",  // S_SK_FX23
+    "Envenena: -1/8 do HP por turno",  // S_SK_FX24
+    "Queima: -1/16 HP e metade do Atq",  // S_SK_FX25
+    "Paralisa: lento, perde a vez",  // S_SK_FX26
+    "Faz dormir por 1 a 3 turnos",  // S_SK_FX27
+    "Congela por ate 3 turnos",  // S_SK_FX28
+    "Se atingido, pode dar status",  // S_SK_FX29
     "HP",  // S_SK_HP
     "Atq",  // S_SK_ATK
     "Def",  // S_SK_DEF
@@ -3494,6 +3650,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Tempestade",  // S_BW_STORM
     "{2} bloqueou o ataque de {1}",  // S_REPLAY_BLOCK
     "Clima: {1}",  // S_REPLAY_WEATHER
+    "ENV",  // S_BS_TAG_POISON
+    "QUE",  // S_BS_TAG_BURN
+    "PAR",  // S_BS_TAG_PARALYSIS
+    "SON",  // S_BS_TAG_SLEEP
+    "GEL",  // S_BS_TAG_FREEZE
+    "{1} nao consegue se mexer!",  // S_REPLAY_SKIP_PAR
+    "{1} est\240 dormindo",  // S_REPLAY_SKIP_SLEEP
+    "{1} est\240 congelado",  // S_REPLAY_SKIP_FREEZE
+    "{1} acordou!",  // S_REPLAY_END_SLEEP
+    "{1} descongelou!",  // S_REPLAY_END_FREEZE
+    "{1} sofre com o veneno",  // S_REPLAY_DMG_POISON
+    "{1} sofre com a queimadura",  // S_REPLAY_DMG_BURN
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Cozinha",  // S_FUN_COOK
@@ -4005,6 +4173,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_POWER
     nullptr,  // S_REPLAY_REGEN
     nullptr,  // S_REPLAY_ARMOR
+    nullptr,  // S_REPLAY_POISON
+    nullptr,  // S_REPLAY_BURN
+    nullptr,  // S_REPLAY_PARALYZE
+    nullptr,  // S_REPLAY_SLEEP
+    nullptr,  // S_REPLAY_FREEZE
+    nullptr,  // S_REPLAY_CONTACT
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -4055,6 +4229,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX21
     nullptr,  // S_SK_FX22
     nullptr,  // S_SK_FX23
+    nullptr,  // S_SK_FX24
+    nullptr,  // S_SK_FX25
+    nullptr,  // S_SK_FX26
+    nullptr,  // S_SK_FX27
+    nullptr,  // S_SK_FX28
+    nullptr,  // S_SK_FX29
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -4076,6 +4256,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_BW_STORM
     nullptr,  // S_REPLAY_BLOCK
     nullptr,  // S_REPLAY_WEATHER
+    nullptr,  // S_BS_TAG_POISON
+    nullptr,  // S_BS_TAG_BURN
+    nullptr,  // S_BS_TAG_PARALYSIS
+    nullptr,  // S_BS_TAG_SLEEP
+    nullptr,  // S_BS_TAG_FREEZE
+    nullptr,  // S_REPLAY_SKIP_PAR
+    nullptr,  // S_REPLAY_SKIP_SLEEP
+    nullptr,  // S_REPLAY_SKIP_FREEZE
+    nullptr,  // S_REPLAY_END_SLEEP
+    nullptr,  // S_REPLAY_END_FREEZE
+    nullptr,  // S_REPLAY_DMG_POISON
+    nullptr,  // S_REPLAY_DMG_BURN
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -4587,6 +4779,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_POWER
     nullptr,  // S_REPLAY_REGEN
     nullptr,  // S_REPLAY_ARMOR
+    nullptr,  // S_REPLAY_POISON
+    nullptr,  // S_REPLAY_BURN
+    nullptr,  // S_REPLAY_PARALYZE
+    nullptr,  // S_REPLAY_SLEEP
+    nullptr,  // S_REPLAY_FREEZE
+    nullptr,  // S_REPLAY_CONTACT
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -4637,6 +4835,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX21
     nullptr,  // S_SK_FX22
     nullptr,  // S_SK_FX23
+    nullptr,  // S_SK_FX24
+    nullptr,  // S_SK_FX25
+    nullptr,  // S_SK_FX26
+    nullptr,  // S_SK_FX27
+    nullptr,  // S_SK_FX28
+    nullptr,  // S_SK_FX29
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -4658,6 +4862,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_BW_STORM
     nullptr,  // S_REPLAY_BLOCK
     nullptr,  // S_REPLAY_WEATHER
+    nullptr,  // S_BS_TAG_POISON
+    nullptr,  // S_BS_TAG_BURN
+    nullptr,  // S_BS_TAG_PARALYSIS
+    nullptr,  // S_BS_TAG_SLEEP
+    nullptr,  // S_BS_TAG_FREEZE
+    nullptr,  // S_REPLAY_SKIP_PAR
+    nullptr,  // S_REPLAY_SKIP_SLEEP
+    nullptr,  // S_REPLAY_SKIP_FREEZE
+    nullptr,  // S_REPLAY_END_SLEEP
+    nullptr,  // S_REPLAY_END_FREEZE
+    nullptr,  // S_REPLAY_DMG_POISON
+    nullptr,  // S_REPLAY_DMG_BURN
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK

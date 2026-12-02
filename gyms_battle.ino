@@ -69,7 +69,7 @@ static void startGymBattle() {
     rivals[i] = gyLeague ? menuCupRival(foe().team[i]) : menuGymLeader(foe().team[i], difficulty, avgTr, avg);
   // la Copa cura al equipo entero antes de cada lucha (Q-D21): sin startHp
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
-                esp_random(), foeLv, rivals, nullptr, battleWxLive());
+                esp_random(), foeLv, rivals, nullptr, battleWxLive(), true);  // true: los rivales usan status
   if (!gyPractice) {  // (la practica de la consola ni toma ni gasta la comida)
     const Meal m = mealTake(gyMeal, gyRun, pet.mealKind, pet.mealPct, gyLeague && lgMember > 0);
     pet.markDirty();
@@ -267,6 +267,14 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_KO, a, b);
   } else if (event.type == BE_SUPPORT || event.type == BE_INTIMIDATE) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gymReplayEffect(event.value));
+  } else if (event.type == BE_STATUS_SKIP) {
+    gymReplayFormat(line, sizeof(line), event.value == BS_PARALYSIS ? S_REPLAY_SKIP_PAR
+                    : event.value == BS_SLEEP ? S_REPLAY_SKIP_SLEEP : S_REPLAY_SKIP_FREEZE, a, "");
+  } else if (event.type == BE_STATUS_END) {
+    gymReplayFormat(line, sizeof(line), event.value == BS_SLEEP ? S_REPLAY_END_SLEEP : S_REPLAY_END_FREEZE, a, "");
+  } else if (event.type == BE_STATUS_DMG) {  // el status sigue en la vista aunque el golpe lo derribe
+    gymReplayFormat(line, sizeof(line), gyReplay.view.status[actor < 6 ? actor : 0] == BS_BURN ? S_REPLAY_DMG_BURN
+                    : S_REPLAY_DMG_POISON, a, "");
   } else if (event.type == BE_BLOCK) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_BLOCK, a, b);
   } else if (event.type == BE_WEATHER) {
@@ -328,6 +336,17 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
     gfx->fillRect(x - 60, barY, (120 * animated + 254) / 255, 10, hpColor);
   }
   setSize(1);
+  const uint8_t status = gyReplay.view.status[slot];
+  if (status >= BS_POISON && status <= BS_FREEZE && animated > 0) {  // marcador del status en la esquina de la miniatura
+    static const uint16_t STATUS_COLOR[] = {C565(0x8a, 0x4f, 0xb0), C565(0xe0, 0x70, 0x20), C565(0xd8, 0xb0, 0x20),
+                                            C565(0x6a, 0x7a, 0xa8), C565(0x40, 0xa8, 0xd0)};
+    const char *tag = T(static_cast<StrId>(S_BS_TAG_POISON + status - BS_POISON));
+    const int tx = x - GY_REPLAY_CELL / 2 + 3, ty = y + 3;
+    gfx->fillRoundRect(tx, ty, textW(tag, 1) + 6, 13, 3, STATUS_COLOR[status - BS_POISON]);
+    gfx->setTextColor(UI_INK);
+    setCur(tx + 3, ty + 3);
+    printT(tag);
+  }
   for (int stat = 0; stat < 5; ++stat) {
     const int stage = gyReplay.view.stage[slot][stat];
     if (!stage) continue;

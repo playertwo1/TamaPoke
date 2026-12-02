@@ -15,8 +15,8 @@
 
 static const uint16_t SK_LAST_DEX = 1025;
 // ids validos por hueco, en el orden de los bits de la mascara (FASE6-EFEITOS.md 3.2)
-static const uint8_t SK_SUP_IDS[18] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19};
-static const uint8_t SK_PAS_IDS[7] = {9, 10, 11, 20, 21, 22, 23};
+static const uint8_t SK_SUP_IDS[23] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 28};
+static const uint8_t SK_PAS_IDS[8] = {9, 10, 11, 20, 21, 22, 23, 29};
 
 static std::string skDex(uint16_t dex) { return "dex " + std::to_string((int)dex); }
 
@@ -59,7 +59,7 @@ TEST(skills, sel_valido_na_mascara_da_o_efeito_e_fora_vira_padrao) {
   for (uint16_t dex : dexes) {
     const uint32_t smask = skillSupportMask(dex, false);
     const uint8_t sdef = skillSupportDefault(dex);
-    for (uint8_t bit = 0; bit < 18; ++bit) {
+    for (uint8_t bit = 0; bit < 23; ++bit) {
       const uint8_t id = SK_SUP_IDS[bit];
       const uint8_t want = (smask >> bit & 1) ? id : sdef;
       CHECK_MSG(skillResolveSupport(dex, skillSelOf(id), false) == want,
@@ -67,7 +67,7 @@ TEST(skills, sel_valido_na_mascara_da_o_efeito_e_fora_vira_padrao) {
     }
     const uint8_t pdef = skillPassiveDefault(dex);
     const uint8_t pmask = skillPassiveMask(dex, false);
-    for (uint8_t k = 0; k < 7; ++k) {
+    for (uint8_t k = 0; k < 8; ++k) {
       const uint8_t eff = SK_PAS_IDS[k];
       const uint8_t want = (pmask >> k & 1) ? eff : pdef;
       CHECK_MSG(skillResolvePassive(dex, skillSelOf(eff), false) == want,
@@ -81,7 +81,7 @@ TEST(skills, disco_libera_todo_apoio_0_9_y_toda_pasiva) {
   for (uint16_t dex : dexes) {
     for (uint8_t id : SK_SUP_IDS)
       CHECK_MSG(skillResolveSupport(dex, skillSelOf(id), true) == id, skDex(dex));
-    for (uint8_t k = 0; k < 7; ++k) {
+    for (uint8_t k = 0; k < 8; ++k) {
       const uint8_t eff = SK_PAS_IDS[k];
       CHECK_MSG(skillResolvePassive(dex, skillSelOf(eff), true) == eff, skDex(dex));
     }
@@ -146,7 +146,7 @@ TEST(skills, opciones_de_apoio_e_pasiva_para_todas_las_especies) {
         CHECK_MSG(skillSupportBit(so[i]) >= 0 && ((smask >> skillSupportBit(so[i]) & 1) != 0), skDex(dex) + " apoio fora da mascara");
         for (uint8_t j = 0; j < i; ++j) CHECK_MSG(so[i] != so[j], skDex(dex) + " apoio repetido");
       }
-      if (disc) CHECK_MSG(sn == 18, skDex(dex) + " con disco deberia tener 18 apoyos");
+      if (disc) CHECK_MSG(sn == 23, skDex(dex) + " con disco deberia tener 23 apoyos");
 
       uint8_t po[SKILL_OPT_MAX] = {};
       const uint8_t pn = skillPassiveOptions(dex, disc, po);
@@ -157,7 +157,7 @@ TEST(skills, opciones_de_apoio_e_pasiva_para_todas_las_especies) {
       if (pn) CHECK_MSG(po[0] == pdef, skDex(dex) + " padrao (ou nenhuma) primeiro");
       for (uint8_t i = 0; i < pn; ++i)
         for (uint8_t j = 0; j < i; ++j) CHECK_MSG(po[i] != po[j], skDex(dex) + " pasiva repetida");
-      if (disc) CHECK_MSG(pn == (pdef != EFF_NONE ? 7 : 8), skDex(dex) + " con disco: 7 u 8 pasivas");
+      if (disc) CHECK_MSG(pn == (pdef != EFF_NONE ? 8 : 9), skDex(dex) + " con disco: 8 o 9 pasivas");
     }
   }
 }
@@ -207,7 +207,7 @@ TEST(skills, rodada_volta_ao_padrao_y_solo_da_efectos_validos) {
             CHECK_MSG(eff == sel - 1 && eff != def, skDex(dex) + " sel da rueda cai no padrao o no valido");
             vistos.insert(sel);
           }
-        } while (sel && passos <= 20);
+        } while (sel && passos <= 30);
         CHECK_MSG(sel == 0 && passos == (n < 2 ? 1 : n), skDex(dex) + " rodada nao volta ao padrao");
         CHECK_MSG(vistos.size() == (n < 2 ? 0u : (size_t)n - 1), skDex(dex) + " rodada repete opciones");
         if (n < 2) CHECK_MSG(skillNextSel(dex, 0, disc, passive) == 0, skDex(dex) + " una opcion");
@@ -233,13 +233,13 @@ TEST(skills, athlete_sel_solo_pasa_escolha_valida_y_distinta_del_padrao) {
       const uint8_t pmask = skillPassiveMask(dex, disc);
       const uint8_t sdef = skillSupportDefault(dex);
       const uint8_t pdef = skillPassiveDefault(dex);
-      for (uint8_t bit = 0; bit < 18; ++bit) {
+      for (uint8_t bit = 0; bit < 23; ++bit) {
         const uint8_t id = SK_SUP_IDS[bit];
         const bool in = (smask >> bit & 1) != 0;
         const uint8_t want = (in && id != sdef) ? (uint8_t)(id + 1) : 0;
         CHECK_MSG(skillAthleteSel(dex, skillSelOf(id), disc, false) == want, skDex(dex) + " apoio athlete");
       }
-      for (uint8_t k = 0; k < 7; ++k) {
+      for (uint8_t k = 0; k < 8; ++k) {
         const uint8_t id = SK_PAS_IDS[k];
         const bool in = (pmask >> k & 1) != 0;
         const uint8_t want = (in && id != pdef) ? (uint8_t)(id + 1) : 0;

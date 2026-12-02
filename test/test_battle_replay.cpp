@@ -132,3 +132,67 @@ TEST(battle_replay, weather_events_set_and_restore_climate) {
   CHECK_EQ(r.view.wxBase, BW_SNOW);
   CHECK_EQ(r.view.wx, BW_SNOW);
 }
+
+TEST(battle_replay, status_events_group_with_their_cause_and_set_the_view) {
+  const BattleLog log = {{
+    {0, 0xff, BE_START, 0},
+    {1, 0x30, BE_SUPPORT, EFF_SLEEP},
+    {1, 0x30, BE_STATUS, BS_SLEEP},       // 0 durmio al 3: va en la ficha de la accion del suporte
+    {2, 0xf3, BE_STATUS_SKIP, BS_SLEEP},  // accion propia
+    {2, 0x30, BE_ATTACK + 4, 100},
+    {2, 0xf0, BE_STATUS_DMG, 90},         // veneno al 0: accion propia, baja el HP
+    {2, 0xf0, BE_STATUS_DMG, 0},          // y lo derriba
+    {3, 0xf3, BE_STATUS_END, BS_SLEEP},
+    {3, 0xff, BE_END, 1},
+  }, 9, false};
+  const bool present[] = {true, true, true, true, true, true};
+  Replay r;
+  replayInit(r, log, present);
+  CHECK_EQ(r.actions, 8);  // start, suporte+status, skip, ataque, dmg, dmg, end del status, fin
+  uint16_t head = 0;
+  CHECK(replayNext(r, head));  // start
+  CHECK(replayNext(r, head));  // suporte + status
+  CHECK_EQ(head, 1);
+  CHECK_EQ(r.pos, 3);
+  CHECK_EQ(r.view.status[0], BS_NONE);
+  CHECK_EQ(r.view.status[3], BS_SLEEP);  // target = nibble alto de 0x30
+  CHECK(replayNext(r, head));  // skip
+  CHECK_EQ(head, 3);
+  CHECK(replayNext(r, head));  // ataque
+  CHECK(replayNext(r, head));  // dmg 90
+  CHECK_EQ(r.view.hp[0], 90);
+  CHECK(replayNext(r, head));  // dmg 0
+  CHECK_EQ(r.view.hp[0], 0);
+  CHECK(replayNext(r, head));  // end del status
+  CHECK_EQ(r.view.status[3], BS_NONE);
+}
+
+TEST(battle_replay, final_hp_and_status_match_engine_with_status_fights) {
+  const uint8_t effects[] = {EFF_POISON, EFF_BURN, EFF_PARALYZE, EFF_SLEEP, EFF_FREEZE};
+  for (uint32_t seed = 1; seed <= 150; ++seed) {
+    uint32_t rng = seed * 7;
+    Athlete team[2][3];
+    uint8_t levels[2][3];
+    bool present[6];
+    for (int slot = 0; slot < 6; ++slot) {
+      team[slot / 3][slot % 3] = athleteOf(1 + battleRandom(rng) % BATTLE_COUNT);
+      team[slot / 3][slot % 3].supportSel = effects[battleRandom(rng) % 5] + 1;
+      if (battleRandom(rng) % 3 == 0) team[slot / 3][slot % 3].passiveSel = EFF_CONTACT + 1;
+      levels[slot / 3][slot % 3] = 5 + battleRandom(rng) % 96;
+      present[slot] = true;
+    }
+    BattleState state;
+    BattleLog log = {};
+    battleInit(state, team, levels, seed);
+    battleRun(state, log);
+    Replay r;
+    replayInit(r, log, present);
+    uint16_t head;
+    while (replayNext(r, head)) {}
+    for (int slot = 0; slot < 6; ++slot) {
+      CHECK_EQ(r.view.hp[slot], battleHpValue(battleSlot(state, slot)));
+      CHECK_EQ(r.view.status[slot], battleSlot(state, slot).status);
+    }
+    CHECK_EQ(r.pos, log.n);
+  }
+}

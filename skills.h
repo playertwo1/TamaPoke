@@ -3,18 +3,22 @@
 // guarda la eleccion. Logica pura, sin pantalla ni NVS: se prueba en el PC (test_skills.cpp).
 //
 // Codificacion (C1): sel 0 = la de la especie; sel n >= 1 = efecto de id n - 1.
-// Apoyo: efectos 0..9 y 12..19 (el 9, Intimidar, vale como apoyo activo, como en el apoyo por tipo).
-// Pasiva: efectos 9..11 y 20..23. Con el disco de habilidad (disc) vale cualquiera de los de cada hueco.
-// Las mascaras (battle_data.h) tienen un bit por OPCION: apoyo 18 bits, pasiva 7 (FASE6-EFEITOS.md 3.2).
+// Apoyo: efectos 0..9, 12..19 y 24..28 (el 9, Intimidar, vale como apoyo activo, como en el apoyo por tipo).
+// Pasiva: efectos 9..11, 20..23 y 29. Con el disco de habilidad (disc) vale cualquiera de los de cada hueco.
+// Las mascaras (battle_data.h) tienen un bit por OPCION: apoyo 23 bits, pasiva 8 (FASE6-STATUS.md 2.5).
 #include "battle.h"
 
-enum : uint8_t { SKILL_SUPPORT_BITS = 18, SKILL_PASSIVE_BITS = 7, SKILL_OPT_MAX = 18 };  // OPT_MAX: tamano del buffer de opciones
+enum : uint8_t { SKILL_SUPPORT_BITS = 23, SKILL_PASSIVE_BITS = 8, SKILL_OPT_MAX = 23 };  // OPT_MAX: tamano del buffer de opciones
 
 // id de efecto <-> bit de la mascara; el bit es -1 si el efecto no vale en ese hueco
-static inline int skillSupportBit(int id) { return id >= 0 && id < 10 ? id : id >= 12 && id <= 19 ? id - 2 : -1; }
-static inline uint8_t skillSupportIdOfBit(int bit) { return (uint8_t)(bit < 10 ? bit : bit + 2); }
-static inline int skillPassiveBit(int id) { return id >= 9 && id <= 11 ? id - 9 : id >= 20 && id <= 23 ? id - 17 : -1; }
-static inline uint8_t skillPassiveIdOfBit(int bit) { return (uint8_t)(bit < 3 ? 9 + bit : 17 + bit); }
+static inline int skillSupportBit(int id) {
+  return id >= 0 && id < 10 ? id : id >= 12 && id <= 19 ? id - 2 : id >= 24 && id <= 28 ? id - 6 : -1;
+}
+static inline uint8_t skillSupportIdOfBit(int bit) { return (uint8_t)(bit < 10 ? bit : bit < 18 ? bit + 2 : bit + 6); }
+static inline int skillPassiveBit(int id) {
+  return id >= 9 && id <= 11 ? id - 9 : id >= 20 && id <= 23 ? id - 17 : id == 29 ? 7 : -1;
+}
+static inline uint8_t skillPassiveIdOfBit(int bit) { return (uint8_t)(bit < 3 ? 9 + bit : bit < 7 ? 17 + bit : 29); }
 
 static inline uint8_t skillSelOf(uint8_t effect) { return (uint8_t)(effect + 1); }
 

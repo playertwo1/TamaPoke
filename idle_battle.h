@@ -155,7 +155,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
     rivals[i].trAtk = rivals[i].trDef = rivals[i].trSpe = foeTr;
   }
   battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), foeLv, rivals, nullptr,
-                p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t));
+                p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t), true);  // true: los rivales usan status
   battleApplyMeal(state, p.mealKind, p.mealPct);
   log.n = 0;
   log.overflow = false;
