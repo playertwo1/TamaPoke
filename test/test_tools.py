@@ -512,6 +512,8 @@ class TestBuffersDeTexto(unittest.TestCase):
 
     ARGS_S = {  # que puede llegar por cada %s, en orden
         'S_NAME_FMT': ('estrella', 'nombre_o_apodo'),
+        'S_ROUTE_ROW_FMT': ('region',),
+        'S_CUP_TITLE_FMT': ('region',),
         'S_RELEASE_FMT': ('nombre',),
         'S_FAREWELL_BTN': ('nombre_o_apodo',),
         'S_RUNAWAY_BTN': ('nombre_o_apodo',),

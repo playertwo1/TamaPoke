@@ -73,10 +73,20 @@ static inline void idleDisable(IdleState& s) {
   s.nextAt = 0;
 }
 
-static inline uint8_t idleDifficulty(const IdleState& s) {
-  if (s.region >= REGION_COUNT) return 0;
-  const int diff = s.region * 8 + s.routeLv;
+static inline uint8_t idleDifficultyFor(uint8_t region, uint8_t routeLv) {
+  if (region >= REGION_COUNT) return 0;
+  const int diff = region * 8 + routeLv;
   return diff > 88 ? 88 : diff;
+}
+
+static inline uint8_t idleDifficulty(const IdleState& s) { return idleDifficultyFor(s.region, s.routeLv); }
+
+// Cambio de dia local: los contadores del dia solo se ponen a cero cuando el dia avanza.
+static inline void idleRollDay(IdleState& s, uint32_t t) {
+  if (t / 86400 > s.day) {
+    s.day = t / 86400;
+    s.foughtToday = s.trainToday = 0;
+  }
 }
 
 // Nivel medio del equipo (puestos con dex >= 1), redondeado; 1 si no hay nadie.
@@ -115,21 +125,24 @@ static inline uint8_t idleFoeTraining(const IdlePet& p) {
   return n ? (uint8_t)(sum / n) : 0;
 }
 
-// Uma luta no horario t. Sem energia (ligada) nao luta. Atualiza routeLv, streak, rep*,
-// trainRot, trainToday e team[0].tr*; nao mexe em foughtToday, nextAt nem day.
-static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool offline) {
+// Uma luta na regiao `region` no horario t (a automatica usa s.region; a luta na hora das Rotas,
+// a regiao tocada, MENU.md). `salt` entra na semente (0 = a da automatica; a luta na hora passa um
+// numero aleatorio). Sem energia (ligada) nao luta. Atualiza routeLv, streak, rep*, trainRot,
+// trainToday e team[0].tr*; nao mexe em foughtToday, nextAt nem day. O resultado fica em
+// state/log (o replay da tela le dali).
+static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, uint32_t t,
+                                     bool offline, uint32_t salt, BattleState& state,
+                                     BattleLog& log) {
   IdleFight f = {false, false, 0, -1};
-  if (s.region >= REGION_COUNT || p.team[0].dex < 1) return f;
+  if (region >= REGION_COUNT || p.team[0].dex < 1) return f;
   if (!offline) {
     if (p.energy < IDLE_ENERGY) return f;
     p.energy -= IDLE_ENERGY;
   }
-  const uint32_t seed = idleHash(t ^ (uint32_t(uint16_t(p.team[0].dex)) << 16) ^ s.region);
+  const uint32_t seed = idleHash(t ^ (uint32_t(uint16_t(p.team[0].dex)) << 16) ^ region ^ salt);
   int16_t foes[3];
-  idleTrainer(s.region, seed, foes);
-  const uint8_t diff = idleDifficulty(s);
-  static BattleState state;  // ~2 KB com o log: fora da pilha do loop
-  static BattleLog log;
+  idleTrainer(region, seed, foes);
+  const uint8_t diff = idleDifficultyFor(region, s.routeLv);
   const uint8_t foeLv = idleFoeLevel(p, s);
   Athlete rivals[3];  // treinadores comuns: genes 100 e el entrenamiento medio del equipo
   const uint8_t foeTr = idleFoeTraining(p);
@@ -182,6 +195,13 @@ static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool off
   return f;
 }
 
+// A luta automatica: regiao da rota, sem sal, com o estado fora da pilha do loop (~2 KB com o log).
+static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool offline) {
+  static BattleState state;
+  static BattleLog log;
+  return idleFightRun(s, p, s.region, t, offline, 0, state, log);
+}
+
 // Processa os horarios devidos ate now (no maximo maxSlots horarios). Devolve as lutas que
 // rodaram e soma os pontos em *points. Ver "Recuperacao pelo RTC" em docs/battle/IDLE.md.
 static inline uint16_t idleAdvance(IdleState& s, IdlePet& p, uint32_t now, bool offline,
@@ -198,10 +218,7 @@ static inline uint16_t idleAdvance(IdleState& s, IdlePet& p, uint32_t now, bool 
     const uint32_t t = s.nextAt;
     s.nextAt += IDLE_INTERVAL_S;
     ++slots;
-    if (t / 86400 > s.day) {  // so quando o dia avanca
-      s.day = t / 86400;
-      s.foughtToday = s.trainToday = 0;
-    }
+    idleRollDay(s, t);  // so quando o dia avanca
     if (!p.eligible || s.foughtToday >= IDLE_MAX_PER_DAY) continue;
     const IdleFight f = idleFight(s, p, t, offline);
     if (!f.fought) continue;

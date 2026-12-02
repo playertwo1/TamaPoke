@@ -126,12 +126,20 @@ void drawItemIcon(int item, int x, int y) {
       gfx->fillCircle(x + 17, y + 14, 3, UI_WHITE);  // brillo
       break;
     }
+    case ITEM_ABILITY_DISC: {  // disco de habilidad: el premio de la Copa; se usa en la etapa 2
+      gfx->fillCircle(x + 24, y + 24, 18, C565(0x40, 0x40, 0x58));
+      gfx->fillCircle(x + 24, y + 24, 11, C565(0xf8, 0xd0, 0x58));
+      gfx->fillCircle(x + 24, y + 24, 4, UI_INK);
+      gfx->drawCircle(x + 24, y + 24, 18, UI_INK);
+      break;
+    }
     default: {  // huevos: el de siempre, con una gema del color de su rareza
       drawMap(SPR_EGG, SPRITE_H, x + 8, y + 8, 1, false);
       if (item == ITEM_EGG_RARE) gfx->fillCircle(x + 24, y + 26, 5, 0x4C98);
       if (item == ITEM_EGG_LEGEND) gfx->fillCircle(x + 24, y + 26, 5, UI_BAR_WARN);
       if (item == ITEM_EGG_WATER) gfx->fillCircle(x + 24, y + 26, 5, C565(0x60, 0xd8, 0xf8));
       if (item == ITEM_EGG_FOSSIL) gfx->fillCircle(x + 24, y + 26, 5, C565(0x9a, 0x68, 0x40));
+      if (item == ITEM_EGG_SHINY) gfx->fillCircle(x + 24, y + 26, 5, C565(0xf8, 0xf0, 0x90));
     }
   }
 }
@@ -230,7 +238,10 @@ void useItem(int item) {
       sfxPlay(SFX_MEDAL);
       break;
     }
-    default:  // huevos: solo con el hueco libre
+    case ITEM_ABILITY_DISC:  // las habilidades llegan en la etapa 2
+      toast(T(S_DISC_SOON));
+      break;
+    default:  // huevos (tambien el shiny): solo con el hueco libre
       if (!pet.vacant) { toast(T(S_EGG_NEED_EMPTY)); return; }
       if (pet.hatchEgg(eggKindOfItem(item))) closeShop();
   }
@@ -263,7 +274,7 @@ void shopTap(int16_t x, int16_t y) {
   int item = r * 2 + c;
   if (c > 1 || r > 5) return;
   if (shopPage == 2) {  // cosecha: lo del ocio
-    if (item < FUN_ITEMS) useItem(FUN_ITEM0 + item);
+    if (item < FUN_ITEMS) useItem(funItem(item));
     shopDirty = true;
     return;
   }
@@ -388,7 +399,7 @@ void renderShop() {
   }
   int nItems = shopPage < 2 ? SHOP_COUNT : (shopPage == 2 ? FUN_ITEMS : 0);
   for (int k = 0; k < nItems; k++) {
-    int i = shopPage == 2 ? FUN_ITEM0 + k : SHOP_LIST[k];  // la cosecha: los del ocio
+    int i = shopPage == 2 ? funItem(k) : SHOP_LIST[k];  // la cosecha: los del ocio
     int x = SHOP_X0 + (k % 2) * SHOP_W, y = SHOP_Y0 + (k / 2) * SHOP_H;
     bool apagado = (shopPage == 0) ? pet.points < ITEM_PRICE[i]
                    : pet.bag[i] == 0 || (i == ITEM_MEGA_STONE && !pet.canMega());  // sin mega: no se puede

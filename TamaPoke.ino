@@ -44,11 +44,6 @@
 #include "steps.h"
 #include "stackchan.h"
 #include "phonesteps.h"
-#include "link.h"     // "见面": otra placa por ESP-NOW
-#include "friendmsg.h" // y los juegos con un amigo (friend_play.ino)
-#include "photos.h"
-#include "mailbox.h"  // correo con amigos lejos (mail_ui.ino)
-#include "voice.h"    // la voz de los amigos en el correo
 #include "holiday.h"
 #include "memoir.h"
 #include "backup.h"
@@ -283,13 +278,9 @@ void toast(const char *m) { toastMsg = m; toastUntil = millis() + 2500; }
 
 // granja (compañeros guardados en la SD)
 bool farmOpen = false;
-bool hubOpen = false;    // a la izquierda de la principal: granja y pruebas deportivas
-bool chOpen = false;     // torneo y pruebas de los gimnasios (sports.ino)
+bool hubOpen = false;    // a la izquierda de la principal: el menu de actividades
 bool gymsOpen = false;   // gimnasios (gyms.ino)
 bool funOpen = false;    // ocio: huerto, pesca, mina, expedicion (fun.ino)
-bool linkOpen = false;   // "见面": otra placa cerca (link_ui.ino)
-bool friendsOpen = false; // "好友": amigos (ver "见面" y el correo de lejos, mail_ui.ino)
-PmdMon mailPmd;          // el mensajero que trae el correo a la principal
 uint32_t grassFxUntil = 0;  // consola GRASSFX: la mata de la hierba se ve un rato (solo se ve)
 // consola SHOTNAME: en las capturas, un nombre neutro en vez del del dueño y los de los amigos
 // (solo se ve, solo RAM; vacio = los de verdad)
@@ -299,13 +290,6 @@ PmdMon rivalPmd[2];      // torneo: los rivales; gimnasio: el del jugador (si no
 // las pruebas (sport.h): nombre, que cuenta, tipos con ventaja y color (torneo y gimnasios)
 static const StrId EV_NAME[EV_COUNT] = { S_EV_SPRINT, S_EV_HURDLES, S_EV_SWIM, S_EV_LONGJUMP, S_EV_HIGHJUMP,
                                          S_EV_LIFT, S_EV_CLIMB, S_EV_DIVE, S_EV_SKATE, S_EV_TORCH, S_EV_TRAIL };
-static const StrId EV_HOW[EV_COUNT] = { S_HOW_SPRINT, S_HOW_HURDLES, S_HOW_SWIM, S_HOW_LONGJUMP, S_HOW_HIGHJUMP,
-                                        S_HOW_LIFT, S_HOW_CLIMB, S_HOW_DIVE, S_HOW_SKATE, S_HOW_TORCH, S_HOW_TRAIL };
-static const StrId EV_BONUS[EV_COUNT] = { S_BONUS_SPRINT, S_BONUS_HURDLES, S_BONUS_SWIM, S_BONUS_LONGJUMP,
-                                          S_BONUS_HIGHJUMP, S_BONUS_LIFT, S_BONUS_CLIMB, S_BONUS_DIVE,
-                                          S_BONUS_SKATE, S_BONUS_TORCH, S_BONUS_TRAIL };
-static const uint16_t EV_COL[EV_COUNT] = { 0xC2A8, 0xEB44, 0x2C7B, 0xC4E9, 0x8B9A,
-                                           0x7BEF, 0x9407, 0x4C98, 0x4DB8, 0xEA87, 0x5A6E };
 bool farmDirty = false;
 int farmPage = 0;
 int farmDetail = -1;  // indice en la granja en vista detalle, -1 = rejilla
@@ -367,6 +351,7 @@ static const StrId ITEM_NAME[ITEM_COUNT] = {
   S_ITEM_EGG_COMMON, S_ITEM_EGG_RARE, S_ITEM_EGG_LEGEND, S_ITEM_POTION_EVO, S_ITEM_MEGA_STONE,
   S_ITEM_FRUIT_STA, S_ITEM_FRUIT_RES, S_ITEM_FRUIT_VIT, S_ITEM_FRUIT_GOLD, S_ITEM_FISH, S_ITEM_PEARL, S_ITEM_SHARD,
   S_ITEM_EGG_WATER, S_ITEM_EGG_FOSSIL, S_ITEM_POTION_END, S_ITEM_MINT, S_ITEM_SHINY_CANDY,
+  S_ITEM_ABILITY_DISC, S_ITEM_EGG_SHINY,
 };
 
 // ---------- compartido entre pestañas (las .ino se unen por orden alfabetico) ----------
@@ -513,11 +498,8 @@ void setup() {
     f.end();
   }
 
-  // el correo antes que la tarea de red: ella usa su cerrojo y su cola (mailNetSync)
-  mailBegin();  // correo con amigos lejos (lo que salia o llego se conserva)
   netSetUsb(usbPresent());
   netBegin();  // tiempo cada hora y, con USB, Stack-chan (en el otro nucleo)
-  linkSetGameHandler(friendRx);  // "见面": los mensajes de los juegos con un amigo
 
   lastInteract = lastUserAt = millis();
 }
@@ -632,36 +614,6 @@ void loop() {
     pet.setGuardian(usb && idleSince(now, lastUserAt) > 10UL * 60 * 1000);
   }
   stackchanService();
-  // "见面": la radio habla con otra placa (link.cpp). Si se cerro sola (3 min sin tocar), la pagina tambien
-  if (linkActive()) {
-    linkSetSelf(pet.isEgg() || pet.vacant ? 0 : pet.speciesId, pet.shiny, pet.level());
-    linkLoop(now);
-    // en la pagina, lo que llega de la otra placa (alguien que llega o se va, una pregunta) enciende la
-    // pantalla: si no, con USB el reloj de espera taparia la pregunta (no cuenta como toque)
-    static uint8_t vistos = 0, vistoSt = LP_IDLE;
-    uint8_t n = linkNearbyCount(), st = linkPairing().st;
-    if (linkOpen && (n != vistos || st != vistoSt)) wakeScreen(now);
-    vistos = n;
-    vistoSt = st;
-  }
-  friendLoop(now);  // juegos con un amigo: plazos, la pokedex y la foto del dia
-  // correo con amigos lejos: la hora para la tarea de red; al cerrar "见面" los amigos pueden haber
-  // cambiado (o su buzon); un regalo que no llego en 14 dias vuelve; el mensajero de la principal
-  mailTick(pet.lastSeenEpoch);
-  static bool linkEra = false;
-  if (linkEra && !linkActive()) mailRefreshFriends();
-  linkEra = linkActive();
-  uint8_t devuelto;
-  if (mailTakeRefund(devuelto)) {
-    if (!friendTestMode() && devuelto < ITEM_COUNT) {
-      pet.give(devuelto, 1);
-      pet.flushSave();  // ya salio de la cola en la NVS: que no se pierda con un reinicio
-    }
-    toast(T(S_ML_BACK));
-  }
-  mailVisitTick(now);
-  if (linkOpen && !linkActive()) linkOpen = false;
-
   // hora del NTP (al arrancar y cada hora): si el reloj se ha ido mas de 10 s
   // (o se paro sin corriente), se corrige. Sin aplicar progresion: si estuvo
   // parado, ese rato no cuenta para el bicho.
@@ -691,7 +643,7 @@ void loop() {
   // (a medianoche si esta encendida; si estaba apagada, al encenderla). Si
   // falla, se reintenta a los 30 min. Sin cuenta de chess.com no se intenta.
   static uint32_t nextSyncCheck = 0;
-  if (!wifiPortalActive() && !linkActive() && (syncRequested || (int32_t)(now - nextSyncCheck) >= 0)) {
+  if (!wifiPortalActive() && (syncRequested || (int32_t)(now - nextSyncCheck) >= 0)) {
     nextSyncCheck = now + 60000;
     if (syncRequested || (wifiHasCreds() && rtcEpoch() / 86400 != chessSyncDay())) {
       bool manual = syncRequested;
@@ -965,7 +917,7 @@ void idleWait(PowerCtx c) {
   // con "见面" abierto tampoco: la radio tiene que oir a la otra placa
   // ni con la radio aun encendida: la tarea de red la apaga en cuanto la placa puede dormir, y un
   // light sleep en medio cortaria la conexion (tambien la sincronizacion de cada 3 h con bateria)
-  if (lightSleepAllowed(c) && !linkActive() && millis() - lastRender >= 100 && !audioBusy() && !netRadioOn()) {
+  if (lightSleepAllowed(c) && millis() - lastRender >= 100 && !audioBusy() && !netRadioOn()) {
     c.usb = usbPresentNow();
     if (!lightSleepAllowed(c)) { delay(idleDelayMs(c)); return; }
     // apagada con PWR el toque no cuenta: ni impide dormir (un dedo apoyado en el bolsillo) ni despierta

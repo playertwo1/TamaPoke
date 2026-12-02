@@ -33,24 +33,12 @@ bool render() {
     renderFarm();
     return true;
   }
-  if (chOpen) {
-    renderSports();
-    return true;
-  }
   if (gymsOpen) {
     renderGyms();
     return true;
   }
   if (funOpen) {
     renderFun();
-    return true;
-  }
-  if (linkOpen) {
-    renderLink();
-    return true;
-  }
-  if (friendsOpen) {
-    renderFriends();
     return true;
   }
   if (hubOpen) {
@@ -134,7 +122,6 @@ bool render() {
     drawHeader(name, gNight ? UI_INK_NIGHT : d.accent, statusMsg());
     drawGrassPrize();  // detras del bicho
     drawVisitor(millis());
-    drawMailVisitor(millis());  // el mensajero de un amigo lejos
     if (pet.questAway()) drawAwaySign();  // de expedicion (fun.ino)
     else drawPet();
     drawBath();
@@ -262,7 +249,6 @@ bool render() {
     else drawChoiceDialog();
   }
 
-  drawMailPanel();  // lo que trae el mensajero, encima de todo
   if (reportPending) drawReport();
   if (teamCelebVisible()) renderTeamCelebration();  // un recluta o el trio entra en la granja (team_ui.ino)
   else if (idleReportVisible()) renderIdleReport();  // relatorio de las luchas idle (idle_ui.ino)

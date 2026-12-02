@@ -1,0 +1,363 @@
+#include "framework.h"
+#include "../battle_menu.h"
+#include "../battle_replay.h"
+#include "../idle_battle.h"
+#include "../gyms.h"
+#include <cstdio>
+#include <cstring>
+#include <vector>
+
+// Menu novo (docs/battle/MENU.md): HP inicial del motor, niveles de gimnasio y Copa, premio de la
+// Copa, la lucha de las Rotas y las simulaciones de calibracion.
+
+static const uint32_t T0 = 20000u * 86400u;
+
+static Athlete trained(int16_t dex, uint8_t tr) {
+  Athlete a = athleteOf(dex);
+  a.trAtk = a.trDef = a.trSpe = tr;
+  return a;
+}
+
+// ---------- motor: HP inicial ----------
+
+TEST(menu, battleInit_sin_startHp_es_igual_que_antes) {
+  const Athlete team[2][3] = {{athleteOf(9), athleteOf(3), athleteOf(6)},
+                              {athleteOf(130), athleteOf(149), athleteOf(65)}};
+  const uint8_t lv[2][3] = {{30, 30, 30}, {33, 33, 33}};
+  BattleState a, b;
+  BattleLog la = {}, lb = {};
+  battleInit(a, team, lv, 7);
+  battleInit(b, team, lv, 7, nullptr);
+  CHECK(!memcmp(&a, &b, sizeof(a)));
+  battleRun(a, la);
+  battleRun(b, lb);
+  CHECK_EQ(la.n, lb.n);
+  CHECK(!memcmp(la.ev, lb.ev, la.n * sizeof(BattleEvent)));
+}
+
+TEST(menu, startHp_corta_en_el_maximo_y_no_toca_al_rival) {
+  const Athlete team[2][3] = {{athleteOf(9), athleteOf(3), athleteOf(6)},
+                              {athleteOf(130), athleteOf(149), athleteOf(65)}};
+  const uint8_t lv[2][3] = {{30, 30, 30}, {33, 33, 33}};
+  const uint16_t hp[3] = {10, 60000, 1};
+  BattleState s;
+  battleInit(s, team, lv, 7, hp);
+  CHECK_EQ(battleSlot(s, 0).hp, 10);
+  CHECK_EQ(battleSlot(s, 1).hp, battleSlot(s, 1).maxHp);  // por encima del maximo: el maximo
+  CHECK_EQ(battleSlot(s, 2).hp, 1);
+  for (int i = 3; i < 6; ++i) CHECK_EQ(battleSlot(s, i).hp, battleSlot(s, i).maxHp);
+}
+
+TEST(menu, el_caido_no_actua_ni_aplica_intimidate) {
+  // Gyarados (130) tiene Intimidate de pasiva: caido no baja el Ataque del rival ni sale en el log
+  CHECK_EQ(battlePassive(130), (uint8_t)EFF_INTIMIDATE);
+  const Athlete team[2][3] = {{athleteOf(130), athleteOf(3), athleteOf(6)},
+                              {athleteOf(9), athleteOf(65), athleteOf(94)}};
+  const uint8_t lv[2][3] = {{40, 40, 40}, {40, 40, 40}};
+  const uint16_t hp[3] = {0, 9999, 9999};
+  BattleState s;
+  BattleLog log = {};
+  battleInit(s, team, lv, 11, hp);
+  CHECK_EQ(battleSlot(s, 0).hp, 0);
+  for (int i = 3; i < 6; ++i) CHECK_EQ(battleSlot(s, i).stage[0], 0);
+  battleRun(s, log);
+  for (int i = 0; i < log.n; ++i) {
+    CHECK(log.ev[i].type != BE_INTIMIDATE || (log.ev[i].actor & 15) != 0);
+    CHECK((log.ev[i].actor & 15) != 0 || log.ev[i].type == BE_START || log.ev[i].type == BE_END ||
+          (log.ev[i].actor >> 4) == 0);  // el puesto 0 solo aparece como objetivo (no actua)
+  }
+  CHECK_EQ(battleSlot(s, 0).hp, 0);
+}
+
+TEST(menu, replayInit_con_startHp) {
+  BattleLog log = {};
+  const bool present[6] = {true, true, true, true, true, false};
+  const uint8_t hp0[6] = {0, 100, 255, 255, 40, 0};
+  Replay r;
+  replayInit(r, log, present, hp0);
+  for (int i = 0; i < 6; ++i) CHECK_EQ(r.view.hp[i], hp0[i]);
+  replayInit(r, log, present);  // sin startHp: 255 donde hay alguien
+  for (int i = 0; i < 6; ++i) CHECK_EQ(r.view.hp[i], present[i] ? 255 : 0);
+}
+
+TEST(menu, el_hp_pasa_de_una_lucha_a_la_otra) {
+  // dos luchas seguidas: lo que queda en la primera es el HP con que empieza la segunda
+  const Athlete player[3] = {trained(9, 40), trained(3, 40), trained(6, 40)};
+  const uint16_t lv[3] = {30, 30, 30};
+  const uint8_t bonds[3] = {0, 0, 0};
+  const int16_t foes[3] = {87, 91, 124};
+  BattleState s1, s2;
+  BattleLog log = {};
+  battleGymInit(s1, player, lv, bonds, foes, 0, 5, 30);
+  battleRun(s1, log);
+  uint16_t carry[3];
+  for (int i = 0; i < 3; ++i) carry[i] = battleSlot(s1, i).hp;
+  battleGymInit(s2, player, lv, bonds, foes, 0, 6, 30, nullptr, carry);
+  for (int i = 0; i < 3; ++i) CHECK_EQ(battleSlot(s2, i).hp, carry[i]);
+  for (int i = 3; i < 6; ++i) CHECK_EQ(battleSlot(s2, i).hp, battleSlot(s2, i).maxHp);
+}
+
+// ---------- niveles, premio ----------
+
+TEST(menu, nivel_medio_del_equipo) {
+  const uint16_t lv[3] = {10, 20, 31};
+  const int16_t d3[3] = {1, 2, 3}, d2[3] = {1, 2, 0}, d0[3] = {0, 0, 0};
+  CHECK_EQ(menuTeamLevel(lv, d3), 20);  // (61 + 1) / 3
+  CHECK_EQ(menuTeamLevel(lv, d2), 15);  // vaga vazia nao conta
+  CHECK_EQ(menuTeamLevel(lv, d0), 1);
+  const uint16_t big[3] = {250, 250, 250};
+  CHECK_EQ(menuTeamLevel(big, d3), 100);
+}
+
+TEST(menu, nivel_del_ginasio_de_3_a_10_con_piso) {
+  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(60, g, gymDifficulty(0, g)), 63 + g);
+  CHECK_EQ(menuGymFoeLevel(60, 0, gymDifficulty(0, 0)), 63);
+  CHECK_EQ(menuGymFoeLevel(60, 7, gymDifficulty(0, 7)), 70);
+  // equipo debil: manda el nivel de siempre (12 + region*8 + gimnasio)
+  CHECK_EQ(menuGymFoeLevel(5, 0, gymDifficulty(3, 2)), 12 + 3 * 8 + 2);
+  CHECK_EQ(menuGymFoeLevel(5, 3, gymDifficulty(0, 3)), 15);  // 5+3+3 = 11 < 15
+  CHECK_EQ(menuGymFoeLevel(100, 7, gymDifficulty(8, 7)), 100);  // tope
+}
+
+TEST(menu, nivel_de_la_copa_12_13_14_14_15_con_piso) {
+  const int esperado[5] = {12, 13, 14, 14, 15};
+  for (int m = 0; m < 5; ++m) CHECK_EQ(menuCupFoeLevel(50, m, leagueDifficulty(0, m)), 50 + esperado[m]);
+  CHECK_EQ(menuCupFoeLevel(5, 0, leagueDifficulty(7, 0)), 12 + 7 * 8 + 8);  // el piso de la region 7
+  CHECK_EQ(menuCupFoeLevel(95, 4, leagueDifficulty(8, 4)), 100);
+}
+
+TEST(menu, premio_de_la_copa) {
+  int cuenta[5] = {};
+  for (uint32_t r = 0; r < 4000; ++r) ++cuenta[menuCupPrize(r, false)];
+  CHECK_EQ(cuenta[CUP_EGG_LEGEND], 1000);
+  CHECK_EQ(cuenta[CUP_MEGA_STONE], 1000);
+  CHECK_EQ(cuenta[CUP_ABILITY_DISC], 1000);
+  CHECK_EQ(cuenta[CUP_SHINY_CHARM], 1000);
+  CHECK_EQ(cuenta[CUP_EGG_SHINY], 0);
+  memset(cuenta, 0, sizeof(cuenta));
+  for (uint32_t r = 0; r < 4000; ++r) ++cuenta[menuCupPrize(r, true)];  // ya se dio el amuleto
+  CHECK_EQ(cuenta[CUP_SHINY_CHARM], 0);
+  CHECK_EQ(cuenta[CUP_EGG_SHINY], 1000);
+  CHECK_EQ(cuenta[CUP_EGG_LEGEND] + cuenta[CUP_MEGA_STONE] + cuenta[CUP_ABILITY_DISC], 3000);
+}
+
+// ---------- lucha de las Rotas ----------
+
+static IdlePet equipo(uint16_t lv, uint8_t tr = 20) {
+  IdlePet p = {};
+  p.eligible = true;
+  p.energy = 100;
+  const int16_t dex[3] = {7, 1, 4};
+  for (int i = 0; i < 3; ++i) {
+    p.team[i] = trained(dex[i], tr);
+    p.levels[i] = lv;
+  }
+  return p;
+}
+
+TEST(menu, idleFightRun_igual_que_idleFight_con_sal_0) {
+  for (uint32_t k = 0; k < 40; ++k) {
+    IdleState s1, s2;
+    idleDefaults(s1);
+    idleEnable(s1, 1, T0);
+    s2 = s1;
+    IdlePet p1 = equipo(25), p2 = equipo(25);
+    static BattleState st;
+    static BattleLog lg;
+    const uint32_t t = T0 + k * 7200;
+    const IdleFight a = idleFight(s1, p1, t, false);
+    const IdleFight b = idleFightRun(s2, p2, 1, t, false, 0, st, lg);
+    CHECK_EQ(a.won, b.won);
+    CHECK_EQ(a.points, b.points);
+    CHECK_EQ(p1.energy, p2.energy);
+    CHECK(!memcmp(&s1, &s2, sizeof(s1)));
+    CHECK(lg.n > 0);
+  }
+}
+
+TEST(menu, luta_na_hora_usa_a_regiao_pedida_e_a_sal) {
+  IdleState s;
+  idleDefaults(s);  // rota desligada: a luta na hora funciona igual
+  IdlePet p = equipo(25);
+  static BattleState st;
+  static BattleLog lg;
+  const IdleFight f = idleFightRun(s, p, 2, T0, false, 123, st, lg);
+  CHECK(f.fought);
+  CHECK_EQ(p.energy, 100 - IDLE_ENERGY);
+  CHECK_EQ(s.region, IDLE_OFF);  // a regiao da rota automatica nao muda
+  CHECK_EQ(s.nextAt, 0u);
+  // sal diferente = outra luta (mesmo horario)
+  IdleState s2 = s;
+  IdlePet p2 = equipo(25);
+  static BattleLog lg2;
+  static BattleState st2;
+  idleFightRun(s2, p2, 2, T0, false, 124, st2, lg2);
+  bool igual = lg.n == lg2.n && !memcmp(lg.ev, lg2.ev, lg.n * sizeof(BattleEvent));
+  CHECK(!igual);
+  // regiao invalida ou sem energia: nao luta
+  IdlePet p3 = equipo(25);
+  CHECK(!idleFightRun(s, p3, REGION_COUNT, T0, false, 0, st, lg).fought);
+  p3.energy = IDLE_ENERGY - 1;
+  CHECK(!idleFightRun(s, p3, 0, T0, false, 0, st, lg).fought);
+}
+
+TEST(menu, idleRollDay_so_zera_quando_o_dia_avanca) {
+  IdleState s;
+  idleDefaults(s);
+  s.day = 100;
+  s.foughtToday = 5;
+  s.trainToday = 4;
+  idleRollDay(s, 100 * 86400 + 5);
+  CHECK_EQ(s.foughtToday, 5);
+  idleRollDay(s, 99 * 86400);
+  CHECK_EQ(s.trainToday, 4);
+  idleRollDay(s, 101 * 86400);
+  CHECK_EQ(s.foughtToday, 0);
+  CHECK_EQ(s.trainToday, 0);
+  CHECK_EQ(s.day, 101u);
+}
+
+// ---------- simulaciones ----------
+
+struct SimTeam { const char* nome; int16_t dex[3]; };
+// "bien montado": tres especies de tipos distintos, formas finales de lineas conocidas
+static const SimTeam EQUIPES[] = {
+  {"Blastoise/Venusaur/Charizard", {9, 3, 6}},
+  {"Alakazam/Gengar/Dragonite", {65, 94, 149}},
+  {"Snorlax/Gyarados/Arcanine", {143, 130, 59}},
+  {"Machamp/Lapras/Jolteon", {68, 131, 135}},
+};
+
+// vitorias de um time (genes 100, treino tr) contra um ginasio, com niveis iguais nas 3 vagas
+static double vitoriaGinasio(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region, uint8_t gym,
+                             int sementes) {
+  Athlete a[3];
+  for (int i = 0; i < 3; ++i) a[i] = trained(t.dex[i], tr);
+  const uint16_t lvs[3] = {lv, lv, lv};
+  const int16_t dex[3] = {t.dex[0], t.dex[1], t.dex[2]};
+  const uint8_t bonds[3] = {0, 0, 0};
+  const uint8_t diff = gymDifficulty(region, gym);
+  const uint8_t foeLv = menuGymFoeLevel(menuTeamLevel(lvs, dex), gym, diff);
+  int ganhas = 0;
+  for (int k = 0; k < sementes; ++k) {
+    BattleState s;
+    BattleLog log = {};
+    battleGymInit(s, a, lvs, bonds, GYMS[region][gym].leader.team, diff, 1000 + k * 7919, foeLv);
+    ganhas += battleRun(s, log) == 0;
+  }
+  return 100.0 * ganhas / sementes;
+}
+
+TEST(menu, simulacao_ginasio_time_bem_montado) {
+  std::printf("\n  Vitoria nos ginasios (media dos 8 ginasios da regiao; 4 times x 100 sementes):\n");
+  std::printf("  %-8s %-8s %-8s\n", "regiao", "nivel", "treino");
+  const uint16_t niveis[] = {20, 40, 60, 90};
+  for (uint8_t region : {0, 3, 6}) {
+    for (uint16_t lv : niveis) {
+      for (uint8_t tr : {30, 70}) {
+        double soma = 0;
+        int n = 0;
+        for (const SimTeam& t : EQUIPES)
+          for (int g = 0; g < 8; ++g) {
+            soma += vitoriaGinasio(t, lv, tr, region, g, 100);
+            ++n;
+          }
+        std::printf("  r%-7u Nv%-6u tr%-6u -> %.1f%%\n", region, lv, tr, soma / n);
+      }
+    }
+  }
+}
+
+// la Copa: 5 luchas seguidas, el PV pasa de una a otra (como startGymBattle en gyms_battle.ino). Devuelve
+// cuantas luchas seguidas gana (0..5); 5 = campeon
+static int copaGanadas(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region, uint32_t seed,
+                       int menos = 0, bool cura = false) {
+  Athlete a[3];
+  for (int i = 0; i < 3; ++i) a[i] = trained(t.dex[i], tr);
+  const uint16_t lvs[3] = {lv, lv, lv};
+  const int16_t dex[3] = {t.dex[0], t.dex[1], t.dex[2]};
+  const uint8_t bonds[3] = {0, 0, 0};
+  const uint8_t avg = menuTeamLevel(lvs, dex);
+  uint16_t carry[3] = {0xFFFF, 0xFFFF, 0xFFFF};
+  bool first = true;
+  for (int m = 0; m < CUP_FIGHTS; ++m) {
+    const uint8_t diff = leagueDifficulty(region, m);
+    const uint8_t foeLv = menuClampLevel((int)menuCupFoeLevel(avg, m, diff) - menos);
+    BattleState s;
+    BattleLog log = {};
+    battleGymInit(s, a, lvs, bonds, LEAGUE[region][m].team, diff, seed + m * 104729u, foeLv, nullptr,
+                  first || cura ? nullptr : carry);
+    if (battleRun(s, log) != 0) return m;
+    for (int i = 0; i < 3; ++i) carry[i] = battleSlot(s, i).hp;
+    first = false;
+  }
+  return CUP_FIGHTS;
+}
+
+TEST(menu, simulacion_copa_cinco_luchas_con_hp_arrastrado) {
+  std::printf("\n  Copa (5 luchas seguidas, PV arrastrado; 4 equipos x 100 semillas):\n");
+  std::printf("  %-8s %-8s %-8s %-9s %-10s\n", "region", "nivel", "treino", "campeon", "media luchas");
+  const uint16_t niveis[] = {40, 60, 90, 100};
+  for (uint8_t region : {0, 3, 6})
+    for (uint16_t lv : niveis)
+      for (uint8_t tr : {30, 70, 100}) {
+        int camp = 0, luchas = 0, n = 0;
+        for (const SimTeam& t : EQUIPES)
+          for (int k = 0; k < 100; ++k) {
+            const int g = copaGanadas(t, lv, tr, region, 7000 + k * 7919);
+            camp += g == CUP_FIGHTS;
+            luchas += g;
+            ++n;
+          }
+        std::printf("  r%-7u Nv%-6u tr%-6u %5.1f%%    %.2f\n", region, lv, tr, 100.0 * camp / n,
+                    (double)luchas / n);
+      }
+  // variantes para decidir (D4/D11): menos nivel de rival (bonus 12..15 menos N) o curando entre luchas
+  std::printf("\n  Variantes de la Copa, region 0, Nv90 (4 equipos x 100 semillas):\n");
+  std::printf("  %-26s %-8s %-9s %-10s\n", "variante", "treino", "campeon", "media luchas");
+  struct Var { const char* n; int menos; bool cura; };
+  const Var vars[] = {{"como esta (+12..+15)", 0, false}, {"+6..+9 sin curar", 6, false},
+                      {"+0..+3 sin curar", 12, false}, {"+12..+15 curando", 0, true},
+                      {"+6..+9 curando", 6, true}};
+  for (const Var& v : vars)
+    for (uint8_t tr : {70, 100}) {
+      int camp = 0, luchas = 0, n = 0;
+      for (const SimTeam& t : EQUIPES)
+        for (int k = 0; k < 100; ++k) {
+          const int g = copaGanadas(t, 90, tr, 0, 7000 + k * 7919, v.menos, v.cura);
+          camp += g == CUP_FIGHTS;
+          luchas += g;
+          ++n;
+        }
+      std::printf("  %-26s tr%-6u %5.1f%%    %.2f\n", v.n, tr, 100.0 * camp / n, (double)luchas / n);
+    }
+  // la Copa de verdad: el resultado es entero 0..5 y es repetible con la misma semilla
+  CHECK_EQ(copaGanadas(EQUIPES[0], 90, 70, 0, 1), copaGanadas(EQUIPES[0], 90, 70, 0, 1));
+  CHECK(copaGanadas(EQUIPES[0], 90, 70, 0, 1) <= CUP_FIGHTS);
+}
+
+// economia de puntos: una semana de Rotas manuales + la automatica (3 + diff/8 por victoria). La tasa
+// de victoria sale de idleFightRun de verdad (equipo bien montado, region 0 y 3, sin contar el ajedrez ni
+// los premios de gimnasio/Copa); la energia solo limita cuantas luchas caben por dia.
+TEST(menu, economia_de_puntos_de_una_semana_en_rotas) {
+  std::printf("\n  Puntos por dia en Rotas (win%% medido en 200 luchas; energia limita las luchas al dia):\n");
+  std::printf("  %-8s %-8s %-9s %-10s %-10s %-10s\n", "region", "nivel", "victoria", "5 luchas", "10 luchas", "12 luchas");
+  for (uint8_t region : {0, 3, 6})
+    for (uint16_t lv : {30, 60}) {
+      IdleState s;
+      idleDefaults(s);
+      int ganadas = 0, pts = 0;
+      for (int i = 0; i < 200; ++i) {
+        IdlePet p = equipo(lv, 40);
+        static BattleState st;
+        static BattleLog lg;
+        const IdleFight f = idleFightRun(s, p, region, T0 + i * 7200, true, i * 31u, st, lg);
+        ganadas += f.won;
+        pts += f.points;
+      }
+      const double porLucha = pts / 200.0;
+      std::printf("  r%-7u Nv%-6u %5.1f%%    %6.1f     %6.1f     %6.1f\n", region, lv, 100.0 * ganadas / 200,
+                  porLucha * 5, porLucha * 10, porLucha * 12);
+      CHECK(porLucha > 0);
+    }
+}

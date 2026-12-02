@@ -22,9 +22,9 @@ A derrota custa só energia.
 O `battle.h` não depende da tela, usa semente fixa e grava um log. A tela só reproduz o log.
 **Motivo:** permite testar no PC (`test/`), simular o equilíbrio e reproduzir as lutas.
 
-## D6 · 2026-12-02 · Batalha convive com Provas nos ginásios
-Nos ginásios (sem amigo conectado), o jogador alterna entre Provas (padrão) e Batalha; ambos compartilham a tentativa diária e o fechamento de insígnias/Liga ([INTEGRATION.md](INTEGRATION.md)).
-**Motivo:** preserva o modo original do fork sem obrigar ninguém a migrar.
+## D6 · 2026-12-02 · ~~Batalha convive com Provas nos ginásios~~ (substituída em 2026-12-02 pelo menu novo)
+Antes: nos ginásios, o jogador alternava entre Provas e Batalha. **Substituída:** as Provas e os Amigos foram removidos na etapa 1 do menu novo; os ginásios são só batalha 3v3, e a Liga virou a Copa (5 lutas seguidas com PV mantido). Ver [MENU.md](MENU.md) e [o questionário](../questionario/2026-12-02-menu-atividades.md) (D2, D10).
+**Motivo:** o menu novo (Fazenda, Rotas, Ginásios, Lazer, Torneio) não deixa espaço para dois modos de ginásio nem para Provas.
 
 ## D7 · 2026-12-02 · Lista fechada dos 12 efeitos do MVP
 Os 12 efeitos da Fase 2 (Reforço, Treinar, Cura, Orvalho, Isca, Barreira, Vento a favor, Sala inversa, Susto, Intimidar, Resistente e Embalo) foram validados e implementados em `battle.h` ([EFFECTS.md](EFFECTS.md), [SPEC.md](SPEC.md)).

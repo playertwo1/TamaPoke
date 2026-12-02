@@ -1,7 +1,6 @@
 #include "backup.h"
 #include "sdmon.h"
 #include "pet.h"
-#include "mailbox.h"  // mailLock: la tarea de red escribe "mail" mientras se copia
 #include <Arduino.h>
 #include <FS.h>
 #include <SD_MMC.h>
@@ -16,7 +15,7 @@
 // "link": numero de jugador y amigos de "见面" (al final: las copias viejas siguen valiendo)
 // "tpteam": el trio inicial y los reclutas de la ruta (al final: las copias viejas siguen valiendo)
 // "tpidle": la ruta de las luchas idle (al final: las copias viejas siguen valiendo)
-static const char *const NS[] = { "tamapoke", "chess", "fest", "link", "mail", "tpidle", "tpteam" };  // mail: correo de lejos
+static const char *const NS[] = { "tamapoke", "chess", "fest", "link", "mail", "tpidle", "tpteam" };  // link y mail: ya sin uso (los indices no se mueven)
 #define NS_COUNT 7
 
 static bool put(File &f, const void *d, size_t n) { return f.write((const uint8_t *)d, n) == n; }
@@ -114,12 +113,8 @@ bool backupSave(uint32_t wallEpoch) {
   uint16_t count = 0;
   bool ok = put(f, "TPBK", 4) && put(f, &ver, 1) && put(f, &wallEpoch, 4) && put(f, &count, 2);
   for (uint8_t ns = 0; ns < NS_COUNT && ok; ns++) {
-    // el correo lo escribe la tarea de red (in, inN y seen van juntos): con su cerrojo, una copia coherente
-    bool correo = !strcmp(NS[ns], "mail");
-    if (correo) mailLock();
     nvs_handle_t h;
     if (nvs_open(NS[ns], NVS_READONLY, &h) != ESP_OK) {  // espacio aun sin crear
-      if (correo) mailUnlock();
       continue;
     }
     nvs_iterator_t it = nullptr;
@@ -139,7 +134,6 @@ bool backupSave(uint32_t wallEpoch) {
     }
     nvs_release_iterator(it);
     nvs_close(h);
-    if (correo) mailUnlock();
   }
   if (ok) ok = f.seek(9) && put(f, &count, 2);  // el numero de entradas, ya sabido
   f.close();

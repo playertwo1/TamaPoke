@@ -324,15 +324,13 @@ void clockTap(int16_t x, int16_t y) {
       setCur(centerX(T(S_RESTORING), 2), CY - 8);
       printT(T(S_RESTORING));
       gfx->flush();
-      // la tarea de red parada (como con "见面"): que no escriba la NVS del correo mientras se restaura
-      // ni en el medio segundo antes de reiniciar
-      bool radio = !linkActive();
-      if (radio) netRadioTake();
+      // la tarea de red parada: que no escriba la NVS mientras se restaura ni en el medio segundo antes de reiniciar
+      netRadioTake();
       if (backupRestore()) {
         delay(500);
         ESP.restart();  // sin guardar nada mas: la mascota en RAM es la de antes
       }
-      if (radio) netRadioGive();
+      netRadioGive();
       // no se pudo (copia rota, o la NVS fallo a medio escribir): la partida de la RAM vuelve a la NVS
       pet.markDirty();
       pet.flushSave();
@@ -390,7 +388,6 @@ void clockTap(int16_t x, int16_t y) {
     if (audioEnabled()) sfxPlay(SFX_TAP);  // se oye el nivel nuevo
   } else if (row0 && col1) {  // configurar wi-fi
     clockOpen = false;
-    if (linkActive()) linkStop();  // la radio no puede estar en las dos cosas
     wifiPortalStart(pet.easyRegions);
   } else if (row1 && col0) {  // cicla idioma
     setLang((Lang)((gLang + 1) % LANG_COUNT));

@@ -261,6 +261,20 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_TEAM_NEW_FRIEND,  // celebracion de un recluta (team_ui.ino)
   S_TEAM_GIFT,        // celebracion del trio inicial
   S_TEAM_JOINED_FMT,  // "%s se une a la granja"
+  S_HUB_ROUTES,
+  S_HUB_ROUTES_HINT,
+  S_HUB_CUP,
+  S_HUB_CUP_HINT,
+  S_ROUTES_TITLE,
+  S_ROUTE_ROW_FMT,
+  S_ROUTE_AUTO,
+  S_ROUTES_HINT,
+  S_CUP_TITLE_FMT,
+  S_CUP_FIGHT_FMT,
+  S_CUP_PRIZE,
+  S_ITEM_ABILITY_DISC,
+  S_ITEM_EGG_SHINY,
+  S_DISC_SOON,
   STR_COUNT
 };
 

@@ -63,8 +63,11 @@ static inline void battleSetBoost(BattleState& s, int slot, bool on) {
   battleSlot(s, slot).supportPct = on ? 110 : 100;
 }
 
+// startHp (opcional, 3 valores): HP inicial del lado 0, para la Copa (el dano pasa de una lucha a la
+// siguiente). hp 0 = ya cayo: no actua ni aplica Intimidate. nullptr = todos con la vida llena.
 static inline void battleInit(BattleState& s, const Athlete team[2][3],
-                              const uint8_t lv[2][3], uint32_t seed) {
+                              const uint8_t lv[2][3], uint32_t seed,
+                              const uint16_t* startHp = nullptr) {
   s = {};
   s.rng = seed ? seed : 0x9e3779b9u;
   s.winner = BATTLE_ONGOING;
@@ -90,10 +93,11 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.support = battleSupport(a.dex);
       if (m.support == EFF_NONE) m.support = battleDefaultSupport(m.type1);
       m.passive = battlePassive(a.dex);
+      if (side == 0 && startHp && startHp[i] < m.maxHp) m.hp = startHp[i];
     }
   }
   for (int slot = 0; slot < 6; ++slot) {
-    if (battleSlot(s, slot).passive != EFF_INTIMIDATE) continue;
+    if (battleSlot(s, slot).passive != EFF_INTIMIDATE || !battleSlot(s, slot).hp) continue;
     for (BattleMon& enemy : s.side[1 - slot / 3].mon) {
       if (enemy.hp && enemy.stage[0] > -2) --enemy.stage[0];
     }
@@ -335,7 +339,7 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
   if (!s.turn) {
     battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_START, 0);
     for (int slot = 0; slot < 6; ++slot) {
-      if (battleSlot(s, slot).passive == EFF_INTIMIDATE)
+      if (battleSlot(s, slot).passive == EFF_INTIMIDATE && battleSlot(s, slot).hp)
         battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_INTIMIDATE, EFF_INTIMIDATE);
     }
     if (battleFinish(s, log)) return false;
