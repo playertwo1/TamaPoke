@@ -91,6 +91,27 @@ static inline Meal kitchenCook(uint16_t bag[], uint8_t recipe) {
   return {recipe, kitchenPct(recipe)};
 }
 
+// La comida vale solo para la proxima lucha empezada despues de cocinar. petKind/petPct = la del pet (se gasta al
+// tomarla); carry = la que lleva la Copa en curso, marcada con el intento (run) que la tomo. Lo que sobra de otro
+// intento (Copa retomada, otra Copa, un gimnasio) no vale; lo cocinado entre dos luchas de la Copa, si.
+struct MealCarry { Meal m; uint32_t run; };
+static inline Meal mealTake(MealCarry& carry, uint32_t run, uint8_t& petKind, uint8_t& petPct, bool continuing) {
+  if (!continuing || carry.run != run) carry = {{MEAL_NONE, 0}, run};
+  if (petKind) {
+    carry.m = {petKind, petPct};
+    petKind = petPct = 0;
+  }
+  return carry.m;
+}
+
+// ---------- Dojo: la fila de la granja se busca por especie al confirmar (los indices pueden haber cambiado) ----------
+static inline bool dojoFarmHas(int n, int16_t (*dexAt)(int), int16_t dex) {
+  if (dex < 1) return false;
+  for (int i = 0; i < n; ++i)
+    if (dexAt(i) == dex) return true;
+  return false;
+}
+
 // ---------- Zona Safari ----------
 constexpr uint8_t SAFARI_CAP = 2;  // capturas en cualquier ventana de 7 dias (aparte del TEAM_CAP de los reclutas)
 static inline uint8_t safariChancePct(uint8_t luck) { return luck >= LUCK_WON ? 70 : luck >= LUCK_PLAYED ? 55 : 40; }

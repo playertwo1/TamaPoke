@@ -55,7 +55,8 @@ static void gymBattleBegin(const uint8_t *hp0) {
 }
 
 // la comida de la cocina (LAZER.md): el gimnasio la toma en su lucha; la Copa, en la 1a de las 5, y vale las 5
-static Meal gyMeal = {MEAL_NONE, 0};
+static MealCarry gyMeal = {{MEAL_NONE, 0}, 0};
+static uint32_t gyRun = 0;  // intento en curso: la comida de otro no vale (mealTake)
 
 static void startGymBattle() {
   const uint8_t difficulty = foeDifficulty();
@@ -70,14 +71,9 @@ static void startGymBattle() {
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
                 esp_random(), foeLv, rivals);
   if (!gyPractice) {  // (la practica de la consola ni toma ni gasta la comida)
-    if (!gyLeague || lgMember == 0) {
-      gyMeal = {pet.mealKind, pet.mealPct};
-      if (pet.mealKind) {
-        pet.mealKind = pet.mealPct = 0;
-        pet.markDirty();
-      }
-    }
-    battleApplyMeal(gyBattleState, gyMeal.kind, gyMeal.pct);  // antes de calcular hp0 y de luchar
+    const Meal m = mealTake(gyMeal, gyRun, pet.mealKind, pet.mealPct, gyLeague && lgMember > 0);
+    pet.markDirty();
+    battleApplyMeal(gyBattleState, m.kind, m.pct);  // antes de calcular hp0 y de luchar
   }
   uint8_t hp0[6];
   for (int slot = 0; slot < 6; ++slot) hp0[slot] = battleHpValue(battleSlot(gyBattleState, slot));
@@ -93,6 +89,7 @@ static void startGymBattle() {
 // el equipo (el compañero y los dos elegidos de la granja) y la primera lucha
 static void beginGymBattle() {
   if (!gymStartAttempt()) return;
+  ++gyRun;  // intento nuevo: la comida que sobro de otro no vale
   teamA[0] = petAthlete();
   gyBattleLevels[0] = pet.level();
   gyBattleBonds[0] = pet.bond;

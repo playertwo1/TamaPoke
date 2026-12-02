@@ -1737,8 +1737,9 @@ void Pet::load() {
   fruitCnt = prefs.getUChar("frcnt", 0);
   // chday/chwin/chseen/chst (ajedrez, hasta la etapa 3): ya no se leen; quedan huerfanas en la NVS
   luckSeed = prefs.getUInt("lseed", 0);
-  if (!luckSeed) {  // save de antes: se sortea una vez y ya queda
-    luckSeed = ((uint32_t)random(0x7fffffff) << 1) ^ (uint32_t)random(0x7fffffff);
+  if (!luckSeed) {  // save de antes (o un backup viejo): sale de la fecha de nacimiento, asi restaurarlo no cambia la suerte
+    luckSeed = luckMix(bornEpoch ^ 0x5eed1234u);
+    if (!bornEpoch) luckSeed = ((uint32_t)random(0x7fffffff) << 1) ^ (uint32_t)random(0x7fffffff);  // sin fecha: al azar
     if (!luckSeed) luckSeed = 1;
     pendingSave = true;
   }

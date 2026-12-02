@@ -6,7 +6,7 @@
 static uint8_t lzSt = 0;            // sub-etapa de cada actividad (ver cada una)
 static uint8_t lzPage = 0;
 static uint8_t lzSel = 0;           // dojo: quien; cocina: la receta
-static int16_t dojoCand[64];        // dojo: -1 = el compañero, si no el indice en la granja
+static int16_t dojoCand[64];        // dojo: -1 = el compañero, si no la especie (dex) en la granja: los indices envejecen
 static uint8_t dojoN = 0, dojoStat = 0;
 static QuizQ lzQuiz[QUIZ_ROUNDS];
 static uint8_t lzQi = 0, lzHits = 0, lzPicked = 0, lzPts = 0;
@@ -39,7 +39,7 @@ bool lazerStart(uint8_t act) {
     static int *ord = nullptr;
     if (!ord) ord = (int *)ps_malloc(PET_DEX_MAX * sizeof(int));
     int n = (ord && farmReady()) ? farmFavOrder(ord) : 0;
-    for (int k = 0; k < n && dojoN < 64; k++) dojoCand[dojoN++] = (int16_t)ord[k];
+    for (int k = 0; k < n && dojoN < 64; k++) dojoCand[dojoN++] = farmAt(ord[k]).speciesId;
     if (!dojoN) { lzDeny(T(S_NO_PARTNER)); return false; }
     idleRollDay(gIdle, now);
     if (gIdle.trainToday >= IDLE_TRAIN_MAX_DAY) { lzDeny(T(S_DOJO_CAP)); return false; }
@@ -96,14 +96,14 @@ static void renderDojo() {
       if (k >= dojoN) break;
       int x = FP_X0 + (i % 3) * FP_CELL, y = FP_Y0 + (i / 3) * FP_CELL_H;
       gfx->drawRoundRect(x, y, FP_CELL - 6, FP_CELL_H - 6, 12, UI_TRACK);
-      int16_t dex = dojoCand[k] < 0 ? pet.speciesId : farmAt(dojoCand[k]).speciesId;
+      int16_t dex = dojoCand[k] < 0 ? pet.speciesId : dojoCand[k];
       const uint8_t *th = thumbs.get(dex);
       if (th) drawThumbIn(th, x + (FP_CELL - FP_CELL_H) / 2, y, 2, false, FP_CELL_H - 6);
     }
     lzText(T(S_SWIPE_R_BACK), 330, 2, UI_HINT);
     return;
   }
-  const int16_t dex = dojoCand[lzSel] < 0 ? pet.speciesId : farmAt(dojoCand[lzSel]).speciesId;
+  const int16_t dex = dojoCand[lzSel] < 0 ? pet.speciesId : dojoCand[lzSel];
   funHeader(T(S_DOJO_STAT), UI_INK);
   lzThumb(dex, CX - 48, 92, 96, 2, false);
   uint8_t cur[3];
@@ -146,7 +146,7 @@ static void dojoTap(int16_t x, int16_t y) {
       cur = s == 0 ? pet.trAtk : s == 1 ? pet.trDef : pet.trSpe;
     } else {
       PetRec r;
-      if (!farmPeek(farmAt(dojoCand[lzSel]).speciesId, r)) { lzDeny(T(S_LZ_NEED_SD)); return; }
+      if (!farmPeek(dojoCand[lzSel], r)) { lzDeny(T(S_LZ_NEED_SD)); return; }
       cur = s == 0 ? r.trAtk : s == 1 ? r.trDef : r.trSpe;
     }
     if (gIdle.trainToday >= IDLE_TRAIN_MAX_DAY) { lzDeny(T(S_DOJO_CAP)); return; }
@@ -158,16 +158,19 @@ static void dojoTap(int16_t x, int16_t y) {
   }
 }
 
+static int16_t dojoFarmDexAt(int i) { return farmAt(i).speciesId; }
+
 // confirmado: SD (la ficha de la granja) -> tpidle (el tope del dia) -> el pet, y solo despues se cobra
 static void dojoDo() {
   uint8_t hoy = gIdle.trainToday;
   uint8_t tr;
   PetRec r;
   const bool mine = dojoCand[lzSel] < 0;
+  if (!mine && !dojoFarmHas(farmCount(), dojoFarmDexAt, dojoCand[lzSel])) { lzBack(); lzDeny(T(S_SAFARI_ERR)); return; }
   if (mine) {
     tr = dojoStat == 0 ? pet.trAtk : dojoStat == 1 ? pet.trDef : pet.trSpe;
   } else {
-    if (!farmPeek(farmAt(dojoCand[lzSel]).speciesId, r)) { lzDeny(T(S_LZ_NEED_SD)); return; }
+    if (!farmPeek(dojoCand[lzSel], r)) { lzDeny(T(S_LZ_NEED_SD)); return; }
     tr = dojoStat == 0 ? r.trAtk : dojoStat == 1 ? r.trDef : r.trSpe;
   }
   if (!dojoTrain(hoy, tr)) { lzDeny(T(S_DOJO_CAP)); return; }
