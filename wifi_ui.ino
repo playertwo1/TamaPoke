@@ -3,6 +3,9 @@
 
 // ---------- wi-fi: configuracion y sincronizacion ----------
 
+#define WIFI_PANEL_Y (CY - 80)
+#define WIFI_PANEL_H 160
+
 void renderWifiPortal() {
   uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
@@ -10,14 +13,15 @@ void renderWifiPortal() {
   setCur(centerX(T(S_WIFI_SETUP), 3), 120);
   printT(T(S_WIFI_SETUP));
   setSize(2);
-  setCur(centerX(T(S_WIFI_HINT1), 2), 190);
+  gfx->fillRoundRect(UI_M, WIFI_PANEL_Y, UI_TEXT_W, WIFI_PANEL_H, 16, UI_WHITE);
+  setCur(centerX(T(S_WIFI_HINT1), 2), WIFI_PANEL_Y + 24);
   printT(T(S_WIFI_HINT1));
-  setCur(centerX(T(S_WIFI_HINT2), 2), 230);
+  setCur(centerX(T(S_WIFI_HINT2), 2), WIFI_PANEL_Y + 72);
   printT(T(S_WIFI_HINT2));
-  setCur(centerX(T(S_WIFI_HINT3), 2), 270);
+  setCur(centerX(T(S_WIFI_HINT3), 2), WIFI_PANEL_Y + 120);
   printT(T(S_WIFI_HINT3));
   gfx->setTextColor(UI_HINT);
-  setCur(centerX(T(S_DETAIL_BACK), 2), 330);
+  setCur(centerX(T(S_DETAIL_BACK), 2), SCR_H - UI_M - 24);
   printT(T(S_DETAIL_BACK));
   gfx->flush();
 }

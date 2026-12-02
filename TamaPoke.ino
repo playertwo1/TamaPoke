@@ -151,41 +151,46 @@ int flashIdxForDex(int16_t dex) {
 
 static const uint16_t INK_K = 0x18C4;  // spriteColor('k')
 
-// botones de icono siguiendo el arco inferior de la pantalla redonda
-// (los exteriores van mas altos para no salirse del circulo)
+// fila inferior de botones de icono
 struct Btn {
   int16_t cx, cy;
   const char *const *icon;
 };
+#define BTN_X(i) (SCR_W / 8 + (i) * SCR_W / 4)
+#define BTN_Y (SCR_H - 52)
 Btn buttons[4] = {
-  { 140, 390, SPR_ICON_FOOD },   // comer
-  { 202, 404, SPR_ICON_PLAY },   // jugar
-  { 264, 404, SPR_ICON_LIGHT },  // luz
-  { 326, 390, SPR_ICON_CLEAN },  // bano
+  { BTN_X(0), BTN_Y, SPR_ICON_FOOD },   // comer
+  { BTN_X(1), BTN_Y, SPR_ICON_PLAY },   // jugar
+  { BTN_X(2), BTN_Y, SPR_ICON_LIGHT },  // luz
+  { BTN_X(3), BTN_Y, SPR_ICON_CLEAN },  // bano
 };
-#define BTN_HALF 26  // boton de 52x52
-#define BTN_HIT 36   // radio tactil (un poco mas generoso)
+#define BTN_HALF 32  // boton de 64x64
+#define BTN_HIT 40   // radio tactil (un poco mas generoso)
 #define FEED_X (CX - 3 * FEED_CELL / 2)   // selector de comida: 3 casillas de 66 px (baya, chuche, medicina)
 #define FEED_Y 288    // y encima, si hay, otra fila con pescado y frutas (lo del ocio)
 #define FEED_H 72
 #define FEED_Y2 (FEED_Y - FEED_H - 6)
-#define STATUS_Y 22   // fila de arriba: racha, temperatura, bateria y puntos (centrada; mas abajo cabe mas)
-int16_t gPtsX0 = 258, gPtsX1 = 330;  // donde quedaron los puntos (tocarlos abre la tienda)
+#define STATUS_Y 22
+#define STATUS_HIT_H (2 * (STATUS_Y + 2))
+#define STATUS_GAP 10
+int16_t gPtsX0 = SCR_W - UI_M - 48, gPtsX1 = SCR_W - UI_M;  // donde quedaron los puntos (tocarlos abre la tienda)
 
 // grietas del huevo (pixeles 'k' sobre el sprite)
 static const uint8_t CRACK1[][2] = { {15,8},{16,9},{15,10} };
 static const uint8_t CRACK2[][2] = { {11,13},{12,14},{11,15},{20,12},{19,13},{20,14} };
 // estrellas del modo noche
-static const uint16_t STARS[][2] = { {120,140},{330,120},{370,210},{95,230},{280,90},{160,95} };
+static const uint16_t STARS[][2] = { {UI_M,145},{SCR_W - UI_M - 4,160},{SCR_W * 3 / 4,210},{SCR_W / 8,230},{CX + 40,120},{CX - 80,100} };
 
 bool wasPressed = false;
 // eleccion de inicial (primera partida): Bulbasaur / Charmander / Squirtle, 3 filas
 static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
+#define STARTER_ROW_X UI_M
+#define STARTER_ROW_W UI_TEXT_W
 #define STARTER_ROW_Y 110
 #define STARTER_ROW_H 70
 #define STARTER_ROW_GAP 8
-// boton-CTA de evolucion (centrado, mitad de pantalla)
-#define EVO_BTN_W 256
+// boton-CTA de evolucion
+#define EVO_BTN_W (UI_TEXT_W - 10)
 #define EVO_BTN_H 64
 #define EVO_BTN_X (CX - EVO_BTN_W / 2)
 #define EVO_BTN_Y 172
@@ -195,7 +200,7 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define CEVO_BTN_X (CX - CEVO_BTN_W / 2)
 #define CEVO_BTN_Y 304
 // boton-CTA de despedida (mas ancho: lleva el nombre + frase)
-#define FAR_BTN_W 408
+#define FAR_BTN_W (UI_TEXT_W - 8)
 #define FAR_BTN_H 58
 #define FAR_BTN_X (CX - FAR_BTN_W / 2)
 #define FAR_BTN_Y 176

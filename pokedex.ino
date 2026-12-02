@@ -3,9 +3,12 @@
 
 // ---------- galeria pokedex ----------
 
-#define GAL_X 73
+#define GAL_X UI_M
 #define GAL_Y 84
 #define GAL_CELL 80
+#define GAL_COL_W (UI_TEXT_W / 4)
+#define GAL_ROW_H ((SCR_H - UI_M - 32 - GAL_Y) / 4)
+#define GAL_FOOT_Y (SCR_H - UI_M - 24)
 
 // marca de "lo crio un amigo" ("见面"): un corazoncito rosa en la esquina de la casilla
 void drawFriendMark(int cx, int cy) {
@@ -105,7 +108,7 @@ void renderGallery() {
            regionRegistered(galleryRegion), rg.last - rg.first + 1);
   gfx->setTextColor(UI_INK);
   setSize(3);
-  int hs = (textW(head, 3) <= 300) ? 3 : 2;
+  int hs = (textW(head, 3) <= UI_TEXT_W - 48) ? 3 : 2;
   setSize(hs);
   setCur(centerX(head, hs), 36);
   printT(head);
@@ -114,7 +117,7 @@ void renderGallery() {
     for (int c = 0; c < 4; c++) {
       int16_t dex = rg.first + galleryPage * 16 + r * 4 + c;
       if (dex > rg.last) break;
-      int x = GAL_X + c * GAL_CELL, y = GAL_Y + r * GAL_CELL;
+      int x = GAL_X + c * GAL_COL_W + (GAL_COL_W - GAL_CELL) / 2, y = GAL_Y + r * GAL_ROW_H;
       const uint8_t *t = thumbs.get(dex);
       if (t) {
         drawThumb(t, x, y, 2, !galleryShowAll && !pet.isRegistered(dex));
@@ -141,12 +144,12 @@ void renderGallery() {
   snprintf(pg, sizeof(pg), "%d/%d", galleryPage + 1, regionPages(galleryRegion));
   gfx->setTextColor(UI_INK);
   setSize(2);
-  setCur(centerX(pg, 2), 410);
+  setCur(centerX(pg, 2), GAL_FOOT_Y);
   printT(pg);
   int w = textW(pg, 2);
-  if (galleryPage > 0) gfx->fillTriangle(CX - w / 2 - 28, 424, CX - w / 2 - 20, 410, CX - w / 2 - 12, 424, UI_INK);
+  if (galleryPage > 0) gfx->fillTriangle(CX - w / 2 - 28, GAL_FOOT_Y + 14, CX - w / 2 - 20, GAL_FOOT_Y, CX - w / 2 - 12, GAL_FOOT_Y + 14, UI_INK);
   if (galleryPage < regionPages(galleryRegion) - 1)
-    gfx->fillTriangle(CX + w / 2 + 12, 410, CX + w / 2 + 28, 410, CX + w / 2 + 20, 424, UI_INK);
+    gfx->fillTriangle(CX + w / 2 + 12, GAL_FOOT_Y, CX + w / 2 + 28, GAL_FOOT_Y, CX + w / 2 + 20, GAL_FOOT_Y + 14, UI_INK);
   gfx->flush();
 }
 
@@ -196,8 +199,8 @@ static uint16_t dimRegionPx(uint16_t v) {
 // portada de una region (una pagina por region): su paisaje grande y su nombre.
 // Abierta: cuantas hay registradas y "tocar para ver"; cerrada: apagada, con
 // candado y lo que falta de la anterior; completa: corona
-#define COVER_W 418  // paisaje a x3.6, centrado en la pantalla: lo mas grande
-#define COVER_H 166  // que cabe entero en el circulo (209^2 + 83^2 < 231^2)
+#define COVER_W UI_TEXT_W
+#define COVER_H (COVER_W * REGION_IMG_H / REGION_IMG_W)
 #define COVER_Y (CY - COVER_H / 2)
 void renderRegionCover() {
   bool abierta = galleryShowAll || galleryRegion < pet.unlockedRegions();
@@ -209,7 +212,7 @@ void renderRegionCover() {
   if (pet.regionDone & (1 << galleryRegion)) drawCrown(CX + textW(nm, 4) / 2 + 18, 100);
   // escalado al vecino mas proximo: cada fila de origen se calcula una vez
   const uint16_t *img = REGION_IMG[galleryRegion];
-  uint16_t fila[COVER_W];
+  static uint16_t fila[COVER_W];
   int sy = -1;
   for (int y = 0; y < COVER_H; y++) {
     int ny = y * REGION_IMG_H / COVER_H;
@@ -222,7 +225,7 @@ void renderRegionCover() {
     }
     gfx->draw16bitRGBBitmap(CX - COVER_W / 2, COVER_Y + y, fila, COVER_W, 1);
   }
-  int bajo = COVER_Y + COVER_H;  // 316
+  int bajo = COVER_Y + COVER_H;
   if (abierta) {
     const Region &rg = REGIONS[galleryRegion];
     char cnt[16];
@@ -294,7 +297,7 @@ void galleryTap(int16_t x, int16_t y) {
   }
   // mismo motivo que en el teclado: filtrar antes de dividir
   if (x < GAL_X || y < GAL_Y) return;
-  int c = (x - GAL_X) / GAL_CELL, r = (y - GAL_Y) / GAL_CELL;
+  int c = (x - GAL_X) / GAL_COL_W, r = (y - GAL_Y) / GAL_ROW_H;
   if (c > 3 || r > 3) return;
   int16_t dex = REGIONS[galleryRegion].first + galleryPage * 16 + r * 4 + c;
   if (dex > REGIONS[galleryRegion].last) return;

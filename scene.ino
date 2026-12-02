@@ -35,7 +35,7 @@ static const uint16_t BIOME_SOIL[6] = {
 
 void drawClouds(uint32_t now, uint16_t col) {
   for (int k = 0; k < 2; k++) {
-    int cx = (int)((now / 50 + k * 250) % 560) - 40;
+    int cx = (int)((now / 50 + k * 250) % (SCR_W + 80)) - 40;
     int cy = 70 + k * 34;
     gfx->fillCircle(cx, cy, 16, col);
     gfx->fillCircle(cx + 18, cy + 3, 13, col);
@@ -71,7 +71,7 @@ void drawNightSky(uint32_t now) {
 }
 
 // tiempo real sobre el paisaje (detras del bicho): nubes, niebla, lluvia,
-// tormenta, nieve. Solo en la parte de arriba (el panel empieza en y=312).
+// tormenta, nieve. Los adornos de temporada terminan antes del panel.
 #define WX_BOTTOM 312
 void drawWeather(uint32_t now) {
   if (!gWxView.valid) return;
@@ -83,7 +83,7 @@ void drawWeather(uint32_t now) {
   }
   if (k == WX_FOG) {  // jirones de niebla punteados que se mueven despacio
     uint16_t c = gNight ? C565(0x6a, 0x70, 0x80) : C565(0xe4, 0xe8, 0xec);
-    for (int y = 150, b = 0; y < WX_BOTTOM - 6; y += 13, b++) {
+    for (int y = 150, b = 0; y < SCR_H - 6; y += 13, b++) {
       int off = (int)((now / 80 + b * 53) % 120);
       for (int x0 = -120 + off; x0 < SCR_W; x0 += 120)
         for (int x = x0 + (b & 1) * 2; x < x0 + 70; x += 4)
@@ -93,9 +93,9 @@ void drawWeather(uint32_t now) {
   if (k == WX_RAIN || k == WX_STORM) {  // gotas inclinadas
     uint16_t c = gNight ? C565(0x70, 0x88, 0xb0) : C565(0x8c, 0xb4, 0xe0);
     for (int i = 0; i < 46; i++) {
-      int y = (int)((i * 97 + now * 3 / 4) % WX_BOTTOM);
+      int y = (int)((i * 97 + now * 3 / 4) % SCR_H);
       int x = (int)((i * 61 + SCR_W - y / 4) % SCR_W);
-      gfx->drawLine(x, y, x - 3, y + 11, c);
+      gfx->drawLine(x, y, max(0, x - 3), min(SCR_H - 1, y + 11), c);
     }
   }
   if (k == WX_STORM && (now / 150) % 46 == 0) {  // rayo de vez en cuando
@@ -110,7 +110,7 @@ void drawWeather(uint32_t now) {
   }
   if (k == WX_SNOW) {  // copos que bajan meciendose
     for (int i = 0; i < 40; i++) {
-      int y = (int)((i * 89 + now * (20 + i % 3 * 8) / 1000) % WX_BOTTOM);
+      int y = (int)((i * 89 + now * (20 + i % 3 * 8) / 1000) % SCR_H);
       int x = (int)((i * 67 + (int)(12 * sinf(now / 700.0f + i))) % SCR_W);
       if (x < 0) x += SCR_W;
       gfx->fillCircle(x, y, i % 3 == 0 ? 3 : 2, UI_WHITE);
@@ -583,7 +583,7 @@ void drawSeason(uint32_t now) {
       }
     } else {  // mariposas
       for (int i = 0; i < 2; i++) {
-        int x = (int)((now / 30 + i * 230) % 520) - 30;
+        int x = (int)((now / 30 + i * 230) % (SCR_W + 60)) - 30;
         int y = 150 + i * 50 + (int)(20 * sinf(now / 500.0f + i));
         butterfly(x, y, now, i);
       }
@@ -746,12 +746,15 @@ static void zongzi(int x, int ground) {
 }
 
 // guirnalda de luces colgando de lado a lado bajo la cabecera (comba en el centro)
-static int garlandY(int x) { return 122 + (int)(26.0f * (1.0f - (float)((x - CX) * (x - CX)) / (205.0f * 205.0f))); }
+static int garlandY(int x) { return 122 + (int)(26.0f * (1.0f - (float)((x - CX) * (x - CX)) / ((float)(CX * CX)))); }
 static void stringLights(uint32_t now) {
   static const uint16_t COL[4] = { C565(0xff, 0x40, 0x40), C565(0x40, 0xe0, 0x60), C565(0xff, 0xd0, 0x40),
                                    C565(0x50, 0xa0, 0xff) };
-  for (int x = 30; x < 436; x += 6) gfx->drawLine(x, garlandY(x), x + 6, garlandY(x + 6), C565(0x30, 0x50, 0x30));
-  for (int i = 0, x = 44; x <= 422; x += 27, i++) {
+  for (int x = 0; x < SCR_W - 1; x += 6) {
+    int end = min(x + 6, SCR_W - 1);
+    gfx->drawLine(x, garlandY(x), end, garlandY(end), C565(0x30, 0x50, 0x30));
+  }
+  for (int i = 0, x = UI_M; x <= SCR_W - UI_M; x += 27, i++) {
     bool on = ((now / 500) + i) % 3 != 0;
     gfx->fillEllipse(x, garlandY(x) + 7, 4, 6, on ? COL[i % 4] : lerp565(COL[i % 4], UI_INK, 1, 2));
   }
@@ -822,7 +825,7 @@ void drawHoliday(uint32_t now) {
     }
     case HOL_HALLOWEEN:
       for (int i = 0; i < 3; i++) {
-        int x = (int)((now / 22 + i * 190) % 560) - 50;
+        int x = (int)((now / 22 + i * 190) % (SCR_W + 100)) - 50;
         bat(x, 70 + i * 34 + (int)(10 * sinf(now / 300.0f + i)), now, i);
       }
       pumpkin(70, HOL_GROUND, 24, gNight);
@@ -861,7 +864,9 @@ void drawBackground() {
   int r = pet.isEgg() ? -1 : regionOf(pet.speciesId);
   if (r >= 0 && bg.load(r, gNight ? BG_NIGHT : gPhase == PH_TWILIGHT ? BG_TWILIGHT : BG_DAY)) {
     gfx->draw16bitRGBBitmap(0, 0, bg.px, bg.w, bg.h);
-    gfx->fillRect(0, bg.h, SCR_W, SCR_H - bg.h, gNight ? UI_BG_NIGHT : UI_BG_DAY);
+    uint16_t base = gNight ? UI_BG_NIGHT : UI_BG_DAY;
+    if (bg.w < SCR_W) gfx->fillRect(bg.w, 0, SCR_W - bg.w, min((int)bg.h, SCR_H), base);
+    if (bg.h < SCR_H) gfx->fillRect(0, bg.h, SCR_W, SCR_H - bg.h, base);
     if (gNight) drawNightSky(millis());
     return;
   }
@@ -910,7 +915,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
   // suelo
   gfx->fillRect(0, HORIZON, SCR_W, SCR_H - HORIZON, soil);
   uint16_t hill = lerp565(soil, night ? C565(0x0c, 0x12, 0x24) : C565(0xff, 0xff, 0xff), 3, 16);
-  gfx->fillRoundRect(-60, HORIZON - 14, 586, 60, 30, hill);
+  gfx->fillRect(0, HORIZON - 14, SCR_W, 60, hill);
 
   // detalles del bioma
   uint16_t dk = lerp565(soil, C565(0x10, 0x18, 0x20), night ? 11 : 7, 16);
@@ -953,13 +958,13 @@ void renderStarterSelect() {
     int16_t d = STARTER_DEX[i];
     const DexEntry &de = DEX_TBL[d];
     int ry = STARTER_ROW_Y + i * (STARTER_ROW_H + STARTER_ROW_GAP);
-    gfx->fillRoundRect(70, ry, 326, STARTER_ROW_H, 14, lerp565(de.accent, UI_WHITE, 6, 8));
-    gfx->drawRoundRect(70, ry, 326, STARTER_ROW_H, 14, de.accent);
+    gfx->fillRoundRect(STARTER_ROW_X, ry, STARTER_ROW_W, STARTER_ROW_H, 14, lerp565(de.accent, UI_WHITE, 6, 8));
+    gfx->drawRoundRect(STARTER_ROW_X, ry, STARTER_ROW_W, STARTER_ROW_H, 14, de.accent);
     const uint8_t *th = thumbs.get(d);     // miniatura del inicial (si la SD esta lista)
-    if (th) drawThumb(th, 76, ry - 5, 3, false);
+    if (th) drawThumb(th, STARTER_ROW_X + UI_M, ry - 5, 3, false);
     gfx->setTextColor(UI_INK);
     setSize(3);
-    setCur(178, ry + 24);
+    setCur(centerX(dexName(d), 3), ry + 24);
     printT(dexName(d));
   }
   gfx->flush();

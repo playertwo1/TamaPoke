@@ -96,6 +96,17 @@ static void drawGymLock(int cx, int cy) {
 
 #define GL_Y0 96
 #define GL_H 56
+#define GL_CARD_W ((UI_TEXT_W - 8) / 2)
+#define GL_CARD_H 48
+#define GL_LEAGUE_W UI_TEXT_W
+#define GL_LEAGUE_H 48
+#define GY_ACTION_W UI_TEXT_W
+#define GY_ACTION_H 48
+#define GY_DETAIL_Y 300
+#define GY_BATTLE_Y 166
+#define GY_THUMB_STEP (UI_TEXT_W / 3)
+#define GY_THUMB_X(i) (CX - 32 + ((i) - 1) * GY_THUMB_STEP)
+#define FT_NEXT_Y 340
 static void renderGymList() {
   uiBg(UI_BG_DAY);
   bool abierta = gyRegion < pet.unlockedRegions();
@@ -111,16 +122,16 @@ static void renderGymList() {
   printT(t);
   for (int k = 0; k < GYMS_PER_REGION; k++) {
     int col = k % 2, row = k / 2;
-    int x = col ? CX + 4 : CX - 170, y = GL_Y0 + row * GL_H;
+    int x = col ? CX + 4 : UI_M, y = GL_Y0 + row * GL_H;
     const GymInfo &g = GYMS[gyRegion][k];
     bool won = pet.hasBadge(gyRegion, k), open = pet.gymOpen(gyRegion, k);
-    gfx->fillRoundRect(x, y, 166, 48, 12, won ? 0xFFDF : UI_WHITE);
-    gfx->drawRoundRect(x, y, 166, 48, 12, UI_TRACK);
+    gfx->fillRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, won ? 0xFFDF : UI_WHITE);
+    gfx->drawRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, UI_TRACK);
     drawBadge(x + 26, y + 24, 16, g.leader.type, won);
     if (!open && !won) drawGymLock(x + 26, y + 26);
     gfx->setTextColor(open || won ? UI_INK : UI_HINT);
     const char *n = gymLeaderName(gyRegion, k);
-    int ts = textW(n, 2) <= 108 ? 2 : 1;  // "Professor Kukui", "Crasher Wake"...
+    int ts = textW(n, 2) <= GL_CARD_W - 58 ? 2 : 1;  // "Professor Kukui", "Crasher Wake"...
     setSize(ts);
     setCur(x + 50, y + (ts == 2 ? 16 : 20));
     printT(n);
@@ -128,7 +139,7 @@ static void renderGymList() {
   // la liga: con las 8 medallas
   bool liga = pet.leagueOpen(gyRegion), campeon = pet.leagueChampion(gyRegion);
   int y = GL_Y0 + 4 * GL_H + 4;
-  gfx->fillRoundRect(CX - 110, y, 220, 42, 14, campeon ? 0xE5CC : (liga ? 0x8B9A : UI_TRACK));
+  gfx->fillRoundRect(UI_M, y, GL_LEAGUE_W, GL_LEAGUE_H, 14, campeon ? 0xE5CC : (liga ? 0x8B9A : UI_TRACK));
   gfx->setTextColor(campeon || liga ? UI_WHITE : UI_HINT);  // apagado: gris sobre gris claro
   setSize(2);
   const char *lt = T(campeon ? S_CHAMPION : S_LEAGUE);
@@ -141,14 +152,16 @@ static void renderGymList() {
 }
 
 static void gymListTap(int16_t x, int16_t y) {
+  if (x < UI_M || x >= SCR_W - UI_M) return;
   if (y >= GL_Y0 && y < GL_Y0 + 4 * GL_H) {
+    if ((y - GL_Y0) % GL_H >= GL_CARD_H || (x >= CX - 4 && x < CX + 4)) return;
     int row = (y - GL_Y0) / GL_H, k = row * 2 + (x >= CX ? 1 : 0);
     gySel = k;
     gyLeague = false;
     gyBattle = false;
     gyStage = GY_DETAIL;
     sfxPlay(SFX_TAP);
-  } else if (y >= GL_Y0 + 4 * GL_H && y < GL_Y0 + 4 * GL_H + 50 && abs(x - CX) < 110) {
+  } else if (y >= GL_Y0 + 4 * GL_H && y < GL_Y0 + 4 * GL_H + GL_LEAGUE_H) {
     if (!pet.leagueOpen(gyRegion)) { toast(T(S_LEAGUE_LOCKED)); return; }
     gySel = 8;
     gyLeague = true;
@@ -182,7 +195,7 @@ static const char *gymBlocked() {
 static void drawTeamThumbs(const int16_t dex[3], int y) {
   for (int i = 0; i < 3; i++) {
     const uint8_t *t = thumbs.get(dex[i]);
-    if (t) drawThumb(t, CX - 140 + i * 100, y, 2, false);
+    if (t) drawThumb(t, GY_THUMB_X(i), y, 2, false);
   }
 }
 
@@ -201,7 +214,7 @@ static void renderGymDetail() {
   setSize(2);
   setCur(centerX(t, 2), 34);
   printT(t);
-  int ns = textW(foeName(), 3) <= 300 ? 3 : 2;  // "Wellenbrecher Marinus", "Professeur Euphorbe"
+  int ns = textW(foeName(), 3) <= UI_TEXT_W ? 3 : 2;  // "Wellenbrecher Marinus", "Professeur Euphorbe"
   setSize(ns);
   setCur(centerX(foeName(), ns), ns == 3 ? 60 : 64);
   printT(foeName());
@@ -241,10 +254,10 @@ static void renderGymDetail() {
       printT(n);
     }
   }
-  drawTeamThumbs(p.team, 206);
+  drawTeamThumbs(p.team, GY_BATTLE_Y + GY_ACTION_H + 6);
   const char *no = gymBlocked();
   bool repetir = !gyLeague && pet.hasBadge(gyRegion, gySel);
-  gfx->fillRoundRect(CX - 100, 300, 200, 46, 14, no ? UI_TRACK : UI_BAR_OK);
+  gfx->fillRoundRect(UI_M, GY_DETAIL_Y, GY_ACTION_W, GY_ACTION_H, 14, no ? UI_TRACK : UI_BAR_OK);
   gfx->setTextColor(no ? UI_HINT : UI_WHITE);
   setSize(2);
   const char *b = T(repetir ? S_REMATCH : S_CHALLENGE);
@@ -268,12 +281,12 @@ static void openTeam() {
 }
 
 static void gymDetailTap(int16_t x, int16_t y) {
-  if (gymBattleAvailable() && y >= 166 && y <= 196 && abs(x - CX) <= 186) {
+  if (gymBattleAvailable() && y >= GY_BATTLE_Y && y < GY_BATTLE_Y + GY_ACTION_H && abs(x - CX) < GY_ACTION_W / 2) {
     gyBattle = !gyBattle;
     sfxPlay(SFX_TAP);
     return;
   }
-  if (y < 300 || y > 346 || abs(x - CX) > 100) {  // fuera del boton: a la lista
+  if (y < GY_DETAIL_Y || y >= GY_DETAIL_Y + GY_ACTION_H || abs(x - CX) >= GY_ACTION_W / 2) {  // fuera del boton: a la lista
     gyStage = GY_LIST;
     return;
   }
@@ -295,9 +308,10 @@ static void gymDetailTap(int16_t x, int16_t y) {
 
 // ---------- equipo: el compañero y dos de la granja ----------
 
-#define FT_X0 (CX - 3 * 46)
+#define FT_X0 (CX - 3 * FT_CELL / 2)
 #define FT_Y0 150
-#define FT_CELL 92
+#define FT_CELL (UI_TEXT_W / 3)
+#define FT_CELL_H 92
 static int farmPages9() { return (farmCount() + 5) / 6; }  // 6 por pagina (3 x 2)
 // la casilla k (contando las paginas de antes) -> su indice en la granja (-1: ninguno)
 static int teamAt(int k) { return k < gyOrderN && gyOrder[k] < farmCount() ? gyOrder[k] : -1; }
@@ -336,17 +350,17 @@ static void renderGymTeam() {
   for (int i = 0; i < 6; i++) {
     int idx = teamAt(gyPage * 6 + i);
     if (idx < 0) continue;
-    int x = FT_X0 + (i % 3) * FT_CELL, y = FT_Y0 + (i / 3) * FT_CELL;
+    int x = FT_X0 + (i % 3) * FT_CELL, y = FT_Y0 + (i / 3) * FT_CELL_H;
     bool sel = farmPick[0] == idx || farmPick[1] == idx;
-    if (sel) gfx->fillRoundRect(x, y, FT_CELL - 6, FT_CELL - 6, 12, 0xB6F2);
-    gfx->drawRoundRect(x, y, FT_CELL - 6, FT_CELL - 6, 12, sel ? UI_BAR_OK : UI_TRACK);
+    if (sel) gfx->fillRoundRect(x, y, FT_CELL - 6, FT_CELL_H - 6, 12, 0xB6F2);
+    gfx->drawRoundRect(x, y, FT_CELL - 6, FT_CELL_H - 6, 12, sel ? UI_BAR_OK : UI_TRACK);
     const uint8_t *th = thumbs.get(farmAt(idx).speciesId);
-    if (th) drawThumbIn(th, x, y, 2, false, FT_CELL - 6);
+    if (th) drawThumbIn(th, x + (FT_CELL - FT_CELL_H) / 2, y, 2, false, FT_CELL_H - 6);
     drawFitMarks(farmAt(idx).speciesId, x, y, FT_CELL - 6);
     if (pet.isFav(farmAt(idx).speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
   }
   bool listo = farmPick[0] >= 0 && (juntos || farmPick[1] >= 0);
-  gfx->fillRoundRect(CX - 90, 340, 180, 42, 14, listo ? UI_BAR_OK : UI_TRACK);
+  gfx->fillRoundRect(UI_M, FT_NEXT_Y, GY_ACTION_W, GY_ACTION_H, 14, listo ? UI_BAR_OK : UI_TRACK);
   gfx->setTextColor(listo ? UI_WHITE : UI_HINT);
   setSize(2);
   setCur(CX - textW(T(S_NEXT), 2) / 2, 353);
@@ -398,14 +412,14 @@ static void toOrder() {
 }
 
 static void gymTeamTap(int16_t x, int16_t y) {
-  if (y >= 340 && y <= 382 && abs(x - CX) < 90) {
+  if (y >= FT_NEXT_Y && y < FT_NEXT_Y + GY_ACTION_H && abs(x - CX) < GY_ACTION_W / 2) {
     if (farmPick[0] < 0 || (gyFriend < 0 && farmPick[1] < 0)) { toast(T(gyFriend >= 0 ? S_PICK_ONE : S_PICK_TWO)); return; }
     sfxPlay(SFX_TAP);
     toOrder();
     return;
   }
   if (x < FT_X0 || y < FT_Y0) return;
-  int c = (x - FT_X0) / FT_CELL, r = (y - FT_Y0) / FT_CELL;
+  int c = (x - FT_X0) / FT_CELL, r = (y - FT_Y0) / FT_CELL_H;
   if (c > 2 || r > 1) return;
   int idx = teamAt(gyPage * 6 + r * 3 + c);
   if (idx < 0) return;
@@ -432,6 +446,8 @@ static const char *memberName(int i) {
 
 #define OR_Y0 92
 #define OR_H 74
+#define OR_START_Y (OR_Y0 + 3 * OR_H + 4)
+#define OR_SWAP_W (UI_TEXT_W / 3)
 static void renderGymOrder() {
   uiBg(UI_BG_DAY);
   char t[64];
@@ -448,8 +464,8 @@ static void renderGymOrder() {
   printT(T(S_LINEUP_HINT));
   for (int i = 0; i < 3; i++) {
     int y = OR_Y0 + i * OR_H;
-    gfx->fillRoundRect(CX - 175, y, 350, OR_H - 6, 12, UI_WHITE);
-    gfx->drawRoundRect(CX - 175, y, 350, OR_H - 6, 12, UI_TRACK);
+    gfx->fillRoundRect(UI_M, y, UI_TEXT_W, OR_H - 6, 12, UI_WHITE);
+    gfx->drawRoundRect(UI_M, y, UI_TEXT_W, OR_H - 6, 12, UI_TRACK);
     gfx->fillRoundRect(CX - 60, y + 6, 120, 26, 8, EV_COL[gyEv[i]]);
     gfx->setTextColor(UI_WHITE);
     const char *n = T(EV_NAME[gyEv[i]]);
@@ -458,14 +474,14 @@ static void renderGymOrder() {
     setCur(CX - textW(n, ts) / 2, y + 12);
     printT(n);
     const uint8_t *mine = thumbs.get(teamDex[gyPerm[i]]), *his = thumbs.get(foe().team[foePerm[i]]);
-    if (mine) drawThumb(mine, CX - 170, y + 2, 2, false);
-    if (his) drawThumb(his, CX + 106, y + 2, 2, false);
+    if (mine) drawThumb(mine, UI_M + (OR_SWAP_W - 64) / 2, y + 2, 2, false);
+    if (his) drawThumb(his, SCR_W - UI_M - (OR_SWAP_W + 64) / 2, y + 2, 2, false);
     gfx->setTextColor(UI_INK);
     setSize(2);
     setCur(CX - textW("vs", 2) / 2, y + 40);
     printT("vs");
   }
-  gfx->fillRoundRect(CX - 90, OR_Y0 + 3 * OR_H + 4, 180, 42, 14, UI_BAR_OK);
+  gfx->fillRoundRect(UI_M, OR_START_Y, GY_ACTION_W, GY_ACTION_H, 14, UI_BAR_OK);
   gfx->setTextColor(UI_WHITE);
   setSize(2);
   setCur(CX - textW(T(S_START), 2) / 2, OR_Y0 + 3 * OR_H + 17);
@@ -482,14 +498,14 @@ static bool gymStartAttempt() {
 }
 
 static void gymOrderTap(int16_t x, int16_t y) {
-  if (y >= OR_Y0 + 3 * OR_H && y <= OR_Y0 + 3 * OR_H + 50 && abs(x - CX) < 90) {  // empezar
+  if (y >= OR_START_Y && y < OR_START_Y + GY_ACTION_H && abs(x - CX) < GY_ACTION_W / 2) {  // empezar
     if (!gymStartAttempt()) return;
     sfxPlay(SFX_TAP);
     gyRound = gyWins = gyLost = 0;
     startRound();
     return;
   }
-  if (y < OR_Y0 || y >= OR_Y0 + 3 * OR_H || x > CX - 60) return;
+  if (y < OR_Y0 || y >= OR_Y0 + 3 * OR_H || (y - OR_Y0) % OR_H >= OR_H - 6 || x < UI_M || x >= UI_M + OR_SWAP_W) return;
   int i = (y - OR_Y0) / OR_H;  // tocar el suyo: lo cambia por el de la siguiente prueba
   int j = (i + 1) % 3;
   uint8_t t = gyPerm[i];
@@ -626,7 +642,7 @@ static void renderGymEnd() {
     drawBadge(CX, 150, 40, g.leader.type, true);
     snprintf(t, sizeof(t), T(S_GOT_BADGE_FMT), gymBadgeName(gyRegion, gySel));
     gfx->setTextColor(UI_INK);
-    int ts = gyNewBadge && textW(t, 3) <= 380 ? 3 : 2;
+    int ts = gyNewBadge && textW(t, 3) <= UI_TEXT_W ? 3 : 2;
     setSize(ts);
     setCur(centerX(t, ts), 220);
     printT(t);

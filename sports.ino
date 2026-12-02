@@ -31,8 +31,10 @@ static bool isClimb() { return chEv == EV_CLIMB; }
 static bool byTurns() { return !isRace() && !isClimb(); }  // longitud, altura, pesas, saltos al agua
 
 #define LJ_PX_M 22          // pixeles por metro en el foso
-#define LJ_BOARD_X 230      // la tabla
+#define LJ_BOARD_X (CX - 3)      // la tabla
 #define HJ_GROUND 300
+#define LIFT_GROUND (CY + 52)
+#define LIFT_STAGE_W (UI_TEXT_W * 3 / 5)
 static float turnSecs() {
   if (chEv == EV_LONGJUMP) return 3.2f;
   return 2.6f;  // altura, pesas, saltos al agua
@@ -304,7 +306,7 @@ static void drawStands(int y0, int y1) {
 }
 
 #define TRACK_X0 50
-#define TRACK_X1 416
+#define TRACK_X1 (SCR_W - 50)
 #define LANE_Y0 150
 #define LANE_H 60
 static int trackX(float pos) { return TRACK_X0 + (int)(pos * (TRACK_X1 - TRACK_X0)); }
@@ -345,8 +347,10 @@ static void drawPool() {
   gfx->fillRect(0, LANE_Y0 - 10, SCR_W, 3 * LANE_H + 10, agua);
   int fase = (int)(chTime * 30) % 24;
   for (int y = LANE_Y0; y < LANE_Y0 + 3 * LANE_H; y += 14)  // olas
-    for (int x = ((y / 14) % 2) * 12 - fase; x < SCR_W; x += 24)
-      gfx->fillRect(x, y, 10, 2, C565(0x6c, 0xb8, 0xf0));
+    for (int x = ((y / 14) % 2) * 12 - fase; x < SCR_W; x += 24) {
+      int left = max(0, x), right = min(SCR_W, x + 10);
+      if (right > left) gfx->fillRect(left, y, right - left, 2, C565(0x6c, 0xb8, 0xf0));
+    }
   for (int i = 1; i < 3; i++)  // corcheras
     for (int x = 0; x < SCR_W; x += 10)
       gfx->fillCircle(x + 4, laneTop(i), 3, (x / 10) % 3 == 0 ? C565(0xe8, 0x50, 0x3a) : UI_WHITE);
@@ -384,7 +388,7 @@ static void drawRoad() {
 // campo a traves: sendero de tierra en el bosque al anochecer, troncos que saltar
 static void drawTrail() {
   drawSky(150, C565(0x3a, 0x3a, 0x6a));
-  for (int x = -10; x < SCR_W; x += 46) {  // arboles
+  for (int x = 0; x + 46 < SCR_W; x += 46) {  // arboles
     gfx->fillTriangle(x, 150, x + 46, 150, x + 23, 70 + (x * 7) % 30, C565(0x2a, 0x6a, 0x4a));
     gfx->fillRect(x + 20, 140, 6, 12, C565(0x6a, 0x48, 0x30));
   }
@@ -403,10 +407,10 @@ static const uint16_t FLAG_COL[3] = { 0xEA87, 0x4C98, 0x9B9A };  // jugador, riv
 static void drawLongJumpField(int hechos) {
   drawSky(80, SKY);
   drawStands(80, 160);
-  gfx->fillRect(0, 160, SCR_W, 306, GRASS);
+  gfx->fillRect(0, 160, SCR_W, SCR_H - 160, GRASS);
   gfx->fillRect(20, 268, LJ_BOARD_X - 20, 14, C565(0xc0, 0x60, 0x48));  // pasillo
   gfx->fillRect(LJ_BOARD_X - 4, 266, 8, 18, UI_WHITE);                  // tabla
-  gfx->fillRect(LJ_BOARD_X + 12, 262, 214, 24, C565(0xe8, 0xcc, 0x8c));  // foso
+  gfx->fillRect(LJ_BOARD_X + 12, 262, SCR_W - UI_M - LJ_BOARD_X - 12, 24, C565(0xe8, 0xcc, 0x8c));  // foso
   gfx->setTextColor(UI_INK);
   setSize(1);
   for (int m = 3; m <= 9; m++) {
@@ -429,7 +433,7 @@ static int hjBarY(float h) { return HJ_GROUND - (int)((h - 0.5f) * 110); }
 static void drawHighJumpField(float bar) {
   drawSky(80, SKY);
   drawStands(80, 150);
-  gfx->fillRect(0, 150, SCR_W, 316, GRASS);
+  gfx->fillRect(0, 150, SCR_W, SCR_H - 150, GRASS);
   gfx->fillRect(270, HJ_GROUND - 16, 150, 22, C565(0x2f, 0x6c, 0xd8));  // colchoneta
   int by = hjBarY(bar);
   gfx->fillRect(292, by - 4, 4, HJ_GROUND - by + 4, UI_INK);  // postes
@@ -443,9 +447,9 @@ static void drawLiftStage() {
   drawStands(90, 150);
   gfx->fillTriangle(120, 0, 90, 150, 150, 150, C565(0x4a, 0x44, 0x5a));  // focos
   gfx->fillTriangle(346, 0, 316, 150, 376, 150, C565(0x4a, 0x44, 0x5a));
-  gfx->fillRect(0, 150, SCR_W, 316, C565(0x3a, 0x34, 0x4a));
-  gfx->fillRect(110, 290, 246, 22, C565(0xc0, 0x90, 0x58));  // tarima
-  gfx->fillRect(110, 312, 246, 6, C565(0x8a, 0x60, 0x38));
+  gfx->fillRect(0, 150, SCR_W, SCR_H - 150, C565(0x3a, 0x34, 0x4a));
+  gfx->fillRect(CX - LIFT_STAGE_W / 2, LIFT_GROUND - 2, LIFT_STAGE_W, 22, C565(0xc0, 0x90, 0x58));  // tarima
+  gfx->fillRect(CX - LIFT_STAGE_W / 2, LIFT_GROUND + 20, LIFT_STAGE_W, 6, C565(0x8a, 0x60, 0x38));
 }
 
 // la barra: discos rojos a los lados, a la altura y
@@ -459,7 +463,9 @@ static void drawBarbell(int cx, int y) {
 
 // saltos al agua: piscina y trampolin a la izquierda
 #define DIVE_TOP 150
-#define DIVE_WATER 290
+#define DIVE_WATER (CY + 57)
+#define DIVE_START_X (UI_M + 114)
+#define DIVE_END_X (CX + UI_TEXT_W / 6)
 static void drawDivePool() {
   drawSky(80, SKY);
   drawStands(80, 140);
@@ -468,25 +474,28 @@ static void drawDivePool() {
   gfx->fillRect(60, DIVE_TOP, 110, 8, C565(0x4f, 0x93, 0xc4));                     // plataforma
   gfx->fillRect(0, DIVE_WATER, SCR_W, SCR_H - DIVE_WATER, C565(0x2e, 0x8c, 0xd8));
   int fase = (int)(chTime * 30) % 24;
-  for (int y = DIVE_WATER + 10; y < 400; y += 14)
-    for (int x = ((y / 14) % 2) * 12 - fase; x < SCR_W; x += 24) gfx->fillRect(x, y, 10, 2, C565(0x6c, 0xb8, 0xf0));
+  for (int y = DIVE_WATER + 10; y < SCR_H - 2; y += 14)
+    for (int x = ((y / 14) % 2) * 12 - fase; x < SCR_W; x += 24) {
+      int left = max(0, x), right = min(SCR_W, x + 10);
+      if (right > left) gfx->fillRect(left, y, right - left, 2, C565(0x6c, 0xb8, 0xf0));
+    }
 }
 
 // escalada: muro con presas de colores, una via por atleta
 #define WALL_TOP 110
-#define WALL_BOT 340
+#define WALL_BOT (SCR_H - 126)
 static int climbX(int i) {
-  if (nAth == 2) return i == 0 ? 290 : 176;
-  static const int X3[3] = { CX, CX - 113, CX + 113 };
+  if (nAth == 2) return i == 0 ? CX + UI_TEXT_W / 6 : CX - UI_TEXT_W / 6;
+  static const int X3[3] = { CX, UI_M + UI_TEXT_W / 4, SCR_W - UI_M - UI_TEXT_W / 4 };
   return X3[i];
 }
 static void drawWall() {
   drawSky(SCR_H, C565(0x8a, 0xb8, 0xd8));
-  gfx->fillRect(60, 60, 346, 320, C565(0x9a, 0x84, 0x6a));  // el muro
+  gfx->fillRect(UI_M, 60, UI_TEXT_W, WALL_BOT - 50, C565(0x9a, 0x84, 0x6a));  // el muro
   static const uint16_t PRESA[4] = { C565(0xe8, 0x50, 0x3a), C565(0xf8, 0xd0, 0x40), C565(0x58, 0xb8, 0x68),
                                      C565(0x4f, 0x93, 0xc4) };
   for (int k = 0; k < 40; k++) {
-    int x = 70 + (k * 67) % 326, y = 70 + (k * 41) % 300;
+    int x = UI_M + 10 + (k * 67) % (UI_TEXT_W - 20), y = 70 + (k * 41) % 300;
     gfx->fillCircle(x, y, 5, PRESA[k % 4]);
   }
   for (int i = 0; i < nAth; i++) gfx->drawFastVLine(climbX(i), 60, WALL_BOT - 60, UI_WHITE);  // cuerdas
@@ -586,7 +595,7 @@ static void drawClimbers() {
     drawAthlete(i, chStage == CH_PLAY && p < 1, climbX(i), y, 2);
   }
   // la campana de arriba
-  gfx->fillRect(60, WALL_TOP - 30, 346, 4, C565(0xf8, 0xd0, 0x40));
+  gfx->fillRect(UI_M, WALL_TOP - 30, UI_TEXT_W, 4, C565(0xf8, 0xd0, 0x40));
 }
 
 // saltos y demas por turnos: turno k y segundos dentro del turno
@@ -624,8 +633,8 @@ static void drawTurns() {
     drawAthlete(i, chStage == CH_PLAY && t < 1.4f, x, y, 3);
   } else if (chEv == EV_LIFT) {
     drawLiftStage();
-    gPmdTopY = 292 - 36;  // sin sprite: el circulo
-    drawAthlete(i, false, CX, 292, 3);
+    gPmdTopY = LIFT_GROUND - 36;  // sin sprite: el circulo
+    drawAthlete(i, false, CX, LIFT_GROUND, 3);
     // la barra sube del suelo a justo encima de la cabeza
     float q = t < 0.6f ? 0 : (t < 1.5f ? (t - 0.6f) / 0.9f : 1.0f);
     int top = gPmdTopY - 16;
@@ -634,15 +643,15 @@ static void drawTurns() {
   } else {  // saltos al agua: de la plataforma al agua, con salpicadura
     drawDivePool();
     if (t < 0.6f) {
-      drawAthlete(i, false, 130, DIVE_TOP, 3);
+      drawAthlete(i, false, DIVE_START_X, DIVE_TOP, 3);
     } else if (t < 1.5f) {
       float q = (t - 0.6f) / 0.9f;
-      int x = 130 + (int)(q * 150), y = DIVE_TOP - (int)(sinf(3.1416f * q * 0.6f) * 50) + (int)(q * q * (DIVE_WATER - DIVE_TOP + 30));
+      int x = DIVE_START_X + (int)(q * (DIVE_END_X - DIVE_START_X)), y = DIVE_TOP - (int)(sinf(3.1416f * q * 0.6f) * 50) + (int)(q * q * (DIVE_WATER - DIVE_TOP + 30));
       drawAthlete(i, true, x, y, 3);
     } else {  // al agua: salpicadura mas pequeña cuanto mejor (mas puntos)
       int r = 30 - (int)(m / 5);
       if (r < 6) r = 6;
-      for (int s = 0; s < 6; s++) gfx->fillCircle(280 - r + s * r * 2 / 5, DIVE_WATER - 8 - (s % 3) * 8, 4, UI_WHITE);
+      for (int s = 0; s < 6; s++) gfx->fillCircle(DIVE_END_X - r + s * r * 2 / 5, DIVE_WATER - 8 - (s % 3) * 8, 4, UI_WHITE);
     }
   }
 }
@@ -661,10 +670,10 @@ static void sportsBox(int y, int h, int w) {
   gfx->fillRoundRect(CX - w / 2, y, w, h, 16, UI_BG_DAY);
   gfx->drawRoundRect(CX - w / 2, y, w, h, 16, UI_INK);
 }
-// marcador de arriba: estrecho, que arriba la pantalla redonda corta los lados
+// marcador de arriba
 static void hudBox() {
-  gfx->fillRoundRect(CX - 110, 24, 220, 40, 14, UI_BG_DAY);
-  gfx->drawRoundRect(CX - 110, 24, 220, 40, 14, UI_INK);
+  gfx->fillRoundRect(UI_M, 24, UI_TEXT_W, 40, 14, UI_BG_DAY);
+  gfx->drawRoundRect(UI_M, 24, UI_TEXT_W, 40, 14, UI_INK);
 }
 
 // una marca con su unidad
@@ -684,28 +693,32 @@ void fmtMark(char *b, size_t n, uint8_t ev, float v) {
 
 // menu del torneo: las 11 pruebas en dos columnas
 #define MENU_Y0 82
-#define MENU_H 46
+#define MENU_H 56
+#define MENU_CARD_H 48
+#define MENU_W ((UI_TEXT_W - 8) / 2)
 static void renderSportsMenu() {
   uiBg(UI_BG_DAY);
   label(T(S_HUB_SPORTS), 36, 3, UI_INK);
   for (int i = 0; i < EV_COUNT; i++) {
     int col = i % 2, row = i / 2;
-    int x = col ? CX + 4 : CX - 154, y = MENU_Y0 + row * MENU_H;
-    if (i == EV_COUNT - 1 && EV_COUNT % 2) x = CX - 75;  // la ultima sola, en medio
-    gfx->fillRoundRect(x, y, 150, 40, 12, EV_COL[i]);
+    int x = col ? CX + 4 : UI_M, y = MENU_Y0 + row * MENU_H;
+    if (i == EV_COUNT - 1 && EV_COUNT % 2) x = UI_M;  // la ultima sola, en medio
+    int w = i == EV_COUNT - 1 && EV_COUNT % 2 ? UI_TEXT_W : MENU_W;
+    gfx->fillRoundRect(x, y, w, MENU_CARD_H, 12, EV_COL[i]);
     gfx->setTextColor(UI_WHITE);
     setSize(2);
-    setCur(x + (150 - textW(T(EV_NAME[i]), 2)) / 2, y + 12);
+    setCur(x + (w - textW(T(EV_NAME[i]), 2)) / 2, y + 12);
     printT(T(EV_NAME[i]));
   }
-  label(T(S_SWIPE_R_BACK), 372, 2, UI_HINT);
+  label(T(S_SWIPE_R_BACK), MENU_Y0 + ((EV_COUNT + 1) / 2) * MENU_H + 8, 2, UI_HINT);
 }
 static int menuHit(int16_t x, int16_t y) {
-  if (y < MENU_Y0) return -1;
+  if (x < UI_M || x >= SCR_W - UI_M || y < MENU_Y0 || (y - MENU_Y0) % MENU_H >= MENU_CARD_H) return -1;
   int row = (y - MENU_Y0) / MENU_H;
   if (row > (EV_COUNT - 1) / 2) return -1;
   int i = row * 2 + (x >= CX ? 1 : 0);
   if (EV_COUNT % 2 && row == (EV_COUNT - 1) / 2) i = EV_COUNT - 1;
+  else if (x >= CX - 4 && x < CX + 4) return -1;
   return i < EV_COUNT ? i : -1;
 }
 
@@ -753,10 +766,10 @@ static void renderPodium() {
   label(T(MEDAL[chPlace - 1]), 40, 3, MEDAL_INK[chPlace - 1]);
   int orden[3];
   ranking(orden);
-  static const int PX[3] = { CX, CX - 100, CX + 100 }, PH[3] = { 70, 48, 32 };
+  static const int PX[3] = { CX, CX - UI_TEXT_W / 3, CX + UI_TEXT_W / 3 }, PH[3] = { 70, 48, 32 };
   for (int k = 0; k < 3; k++) {
-    gfx->fillRect(PX[k] - 48, 300 - PH[k], 96, PH[k], MEDAL_COL[k]);
-    gfx->drawRect(PX[k] - 48, 300 - PH[k], 96, PH[k], UI_INK);
+    gfx->fillRect(PX[k] - UI_TEXT_W / 6 + 4, 300 - PH[k], UI_TEXT_W / 3 - 8, PH[k], MEDAL_COL[k]);
+    gfx->drawRect(PX[k] - UI_TEXT_W / 6 + 4, 300 - PH[k], UI_TEXT_W / 3 - 8, PH[k], UI_INK);
     char n[4];
     snprintf(n, sizeof(n), "%d", k + 1);
     gfx->setTextColor(UI_INK);

@@ -44,26 +44,27 @@ void drawCardStat(int y, const char *label, uint16_t val, uint16_t maxBar, uint1
 void openClock() { clockOpen = true; }
 
 // ajustes: la hora en grande y cuatro botones grandes en 2 x 2
-#define SET_BTN_W 156
+#define SET_BTN_W ((UI_TEXT_W - 12) / 2)
 #define SET_BTN_H 60
-#define SET_BTN_X0 72    // columnas: 72 y 238
-#define SET_BTN_X1 238
-#define SET_BTN_Y0 190   // filas: 190 y 262
-#define SET_BTN_Y1 262
-#define STATS_BTN_Y 334
+#define SET_BTN_X0 (CX - SET_BTN_W - 6)
+#define SET_BTN_X1 (CX + 6)
+#define SET_BTN_Y0 (TEMP_PILL_Y + TEMP_PILL_H + 10)
+#define SET_BTN_Y1 (SET_BTN_Y0 + SET_BTN_H + 10)
+#define STATS_BTN_Y (SET_BTN_Y1 + SET_BTN_H + 10)
 #define STATS_BTN_H 48
 // la fila de abajo son dos botones de texto (72 y 276) con el brillo en medio,
 // mas estrecho porque solo lleva su icono
-#define STATS_BTN_W 118
-#define STATS_BTN_X1 276
-#define BRI_BTN_X 198
+#define STATS_BTN_W ((UI_TEXT_W - BRI_BTN_W - 24) / 2)
+#define STATS_BTN_X0 UI_M
+#define STATS_BTN_X1 (SCR_W - UI_M - STATS_BTN_W)
+#define BRI_BTN_X (CX - BRI_BTN_W / 2)
 #define BRI_BTN_W 70
 // unidad de la temperatura: una pildora pequeña entre el reloj y los botones
-#define TEMP_PILL_X 148  // dos pildoras bajo la hora: grados (C/F) y reloj (24 h / 12 h)
-#define H12_PILL_X 238
+#define TEMP_PILL_X (CX - TEMP_PILL_W - 6)  // dos pildoras bajo la hora: grados (C/F) y reloj (24 h / 12 h)
+#define H12_PILL_X (CX + 6)
 #define TEMP_PILL_W 80
-#define TEMP_PILL_Y 155
-#define TEMP_PILL_H 28
+#define TEMP_PILL_Y 154
+#define TEMP_PILL_H 48
 static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO" };
 
 // Boton de brillo: un sol y tres barras, encendidas las del nivel de ahora.
@@ -181,7 +182,7 @@ void renderClock() {
   setButton(SET_BTN_X1, SET_BTN_Y1, T(S_BACKUP), false, !sdReady, ts, hayCopia ? fecha : nullptr);
 
   // debajo: estadisticas, brillo y sincronizar el ajedrez ya (gris sin wi-fi o sin cuenta de chess.com)
-  const int16_t bx[2] = { SET_BTN_X0, STATS_BTN_X1 };
+  const int16_t bx[2] = { STATS_BTN_X0, STATS_BTN_X1 };
   bool puedeSync = wifiHasCreds() && chessHasAccount();
   for (int i = 0; i < 2; i++) {
     gfx->fillRoundRect(bx[i], STATS_BTN_Y, STATS_BTN_W, STATS_BTN_H, 14, UI_WHITE);
@@ -196,7 +197,7 @@ void renderClock() {
 
   gfx->setTextColor(UI_HINT);
   setSize(2);
-  setCur(centerX(T(S_CLOCK_CANCEL), 2), 396);
+  setCur(centerX(T(S_CLOCK_CANCEL), 2), SCR_H - UI_M - 40);
   printT(T(S_CLOCK_CANCEL));
 
   // version del firmware (discreta, abajo del todo)
@@ -204,13 +205,13 @@ void renderClock() {
   if (FW_BUILD[0]) snprintf(ver, sizeof(ver), "TamaPoke v%s (%s)", FW_VERSION, FW_BUILD);
   else snprintf(ver, sizeof(ver), "TamaPoke v%s", FW_VERSION);
   setSize(1);
-  setCur(centerX(ver, 1), 422);
+  setCur(centerX(ver, 1), SCR_H - UI_M - 12);
   printT(ver);
 
   drawToast();  // "copia guardada" (o que fallo)
   if (backupAsk) {  // la copia: que hacer con ella y, despues, ¿seguro?
-    gfx->fillRoundRect(64, 168, 338, 152, 16, UI_WHITE);
-    gfx->drawRoundRect(64, 168, 338, 152, 16, UI_INK);
+    gfx->fillRoundRect(UI_M, 168, UI_TEXT_W, 152, 16, UI_WHITE);
+    gfx->drawRoundRect(UI_M, 168, UI_TEXT_W, 152, 16, UI_INK);
     char tit[48];
     if (backupAsk != BK_MENU) snprintf(tit, sizeof(tit), "%s", T(backupAsk == BK_ASK_SAVE ? S_BK_SAVE_Q : S_RESTORE_Q));
     else if (hayCopia) snprintf(tit, sizeof(tit), "%s %s", T(S_BACKUP), fecha);
@@ -248,10 +249,10 @@ void renderClock() {
 static void statRow(int y, StrId label, const char *val) {
   gfx->setTextColor(UI_INK);
   setSize(2);
-  setCur(78, y);
+  setCur(UI_M, y);
   printT(T(label));
   gfx->setTextColor(0x4C98);
-  setCur(388 - textW(val, 2), y);
+  setCur(SCR_W - UI_M - textW(val, 2), y);
   printT(val);
 }
 
@@ -265,7 +266,7 @@ void renderStats() {
   for (int d = 1; d <= PET_DEX_MAX; d++)
     if (pet.isShinyRegistered(d)) shiny++;
   char v[24];
-  int y = 76, dy = 24;  // 14 filas: mas juntas, para que quepan en el circulo
+  int y = 76, dy = (SCR_H - UI_M - 32 - y) / 13;
   snprintf(v, sizeof(v), "%u", pet.raisedCount);
   statRow(y, S_ST_RAISED, v);
   snprintf(v, sizeof(v), "%u/%d", pet.registeredCount(), PET_DEX_MAX);
@@ -297,7 +298,7 @@ void renderStats() {
   statRow(y += dy, S_ST_PHONE, v);
   gfx->setTextColor(UI_HINT);
   setSize(2);
-  setCur(centerX(T(S_BACK), 2), 424);
+  setCur(centerX(T(S_BACK), 2), SCR_H - UI_M - 20);
   printT(T(S_BACK));
   gfx->flush();
 }
@@ -343,8 +344,8 @@ void clockTap(int16_t x, int16_t y) {
     statsOpen = false;
     return;
   }
-  if (x >= TEMP_PILL_X && x < TEMP_PILL_X + TEMP_PILL_W && y >= TEMP_PILL_Y - 4 &&
-      y < TEMP_PILL_Y + TEMP_PILL_H + 4) {  // grados C <-> F (por dentro todo sigue en C)
+  if (x >= TEMP_PILL_X && x < TEMP_PILL_X + TEMP_PILL_W && y >= TEMP_PILL_Y &&
+      y < TEMP_PILL_Y + TEMP_PILL_H) {  // grados C <-> F (por dentro todo sigue en C)
     tempF = !tempF;
     Preferences p;
     p.begin("tamapoke", false);
@@ -353,8 +354,8 @@ void clockTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     return;
   }
-  if (x >= H12_PILL_X && x < H12_PILL_X + TEMP_PILL_W && y >= TEMP_PILL_Y - 4 &&
-      y < TEMP_PILL_Y + TEMP_PILL_H + 4) {  // reloj de 24 h <-> 12 h (issue #15)
+  if (x >= H12_PILL_X && x < H12_PILL_X + TEMP_PILL_W && y >= TEMP_PILL_Y &&
+      y < TEMP_PILL_Y + TEMP_PILL_H) {  // reloj de 24 h <-> 12 h (issue #15)
     clock12 = !clock12;
     Preferences p;
     p.begin("tamapoke", false);
@@ -365,7 +366,7 @@ void clockTap(int16_t x, int16_t y) {
   }
   bool col0 = x >= SET_BTN_X0 && x < SET_BTN_X0 + SET_BTN_W, col1 = x >= SET_BTN_X1 && x < SET_BTN_X1 + SET_BTN_W;
   if (y >= STATS_BTN_Y && y < STATS_BTN_Y + STATS_BTN_H) {  // esta fila tiene sus propias columnas
-    if (x >= SET_BTN_X0 && x < SET_BTN_X0 + STATS_BTN_W) {
+    if (x >= STATS_BTN_X0 && x < STATS_BTN_X0 + STATS_BTN_W) {
       statsOpen = true;
     } else if (x >= BRI_BTN_X && x < BRI_BTN_X + BRI_BTN_W) {  // cicla el brillo: alto, medio, bajo
       userDim = (userDim + 1) % BRIGHT_LEVELS;
@@ -471,12 +472,7 @@ void renderCardProfile() {
   char head[48], nb[40];
   snprintf(head, sizeof(head), T(S_NAME_FMT), pet.shiny ? "*" : "", petName(nb, sizeof(nb)), pet.level());
   gfx->setTextColor(d.accent);
-  // auto-encoge: a tamano 3 los nombres largos no caben en la franja estrecha de
-  // arriba de la pantalla redonda, asi que se cortaban por el borde. El ancho se
-  // MIDE con textW(): strlen() cuenta bytes, y en una fila UTF-8 no hay un byte
-  // por caracter ni todos miden lo mismo. Con la fuente clasica textW() devuelve
-  // strlen()*6*size, o sea exactamente la cuenta anterior: no mueve un pixel en
-  // los seis idiomas latinos (11 caracteres a tamano 3 son esos 198 px).
+  // Mide el titulo UTF-8 en pixeles.
   setSize(3);
   int hts = (textW(head, 3) <= UI_TEXT_W) ? 3 : 2;
   setSize(hts);
@@ -557,6 +553,8 @@ void renderCardStats() {
 
 // paginas 2 y 3: medallas con etiqueta descriptiva, MED_PER_PAGE en cada una
 #define MED_PER_PAGE 8
+#define MED_GAP 10
+#define MED_CARD_W ((UI_TEXT_W - MED_GAP) / 2)
 void renderCardMedals(int first) {
   int got = 0;
   for (int i = 0; i < MED_COUNT; i++)
@@ -570,9 +568,9 @@ void renderCardMedals(int first) {
 
   for (int i = first; i < MED_COUNT && i < first + MED_PER_PAGE; i++) {
     int k = i - first;
-    int x = CX - 201 + (k % 2) * 206, y = 120 + (k / 2) * 54;  // a y=120 el circulo ya deja 402 px
+    int x = UI_M + (k % 2) * (MED_CARD_W + MED_GAP), y = 108 + (k / 2) * 72;
     bool g = pet.hasMedal(medalBit(i));
-    gfx->fillRoundRect(x, y, 196, 44, 10, g ? UI_BAR_OK : UI_TRACK);
+    gfx->fillRoundRect(x, y, MED_CARD_W, 44, 10, g ? UI_BAR_OK : UI_TRACK);
     if (g) {  // marca de conseguida
       gfx->fillCircle(x + 22, y + 22, 11, UI_BG_DAY);
       gfx->setTextColor(UI_BAR_OK);
@@ -689,10 +687,10 @@ void renderCard() {
 
 static const char KB_KEYS[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.-";  // 28 + DEL + OK = 30
 #define KB_COLS 6
-#define KB_X 40
+#define KB_X (CX - KB_COLS * KB_W / 2)
 #define KB_Y 150
-#define KB_W 64
-#define KB_H 52
+#define KB_W (UI_TEXT_W / KB_COLS)
+#define KB_H 54
 
 void openKeyboard() {
   kbOpen = true;
@@ -708,10 +706,10 @@ void renderKeyboard() {
   setCur(centerX(T(S_NAME), 2), 56);
   printT(T(S_NAME));
   // buffer actual
-  gfx->fillRoundRect(83, 84, 300, 40, 8, UI_WHITE);
-  gfx->drawRoundRect(83, 84, 300, 40, 8, UI_INK);
+  gfx->fillRoundRect(UI_M, 84, UI_TEXT_W, 40, 8, UI_WHITE);
+  gfx->drawRoundRect(UI_M, 84, UI_TEXT_W, 40, 8, UI_INK);
   setSize(3);
-  setCur(95, 94);
+  setCur(UI_M + 12, 94);
   printT(nameLen ? nameBuf : "_");
 
   for (int i = 0; i < 30; i++) {
