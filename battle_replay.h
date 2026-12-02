@@ -6,6 +6,7 @@ struct ReplayView {
   int8_t stage[6][5];
   uint8_t reflectT[2], tailwindT[2], followSlot[2];
   bool trickRoom;
+  uint8_t status[6];  // BS_* de cada puesto (battle_status.h), 0 = ninguno
   uint8_t wx, wxBase;  // clima de la lucha (BW_*) y el del mundo, al que vuelve el temporal
 };
 
@@ -18,7 +19,8 @@ struct Replay {
 static inline uint16_t replayActionEnd(const BattleLog& log, uint16_t head) {
   uint16_t pos = head + 1;
   while (pos < log.n && log.ev[pos].turn == log.ev[head].turn &&
-         (log.ev[pos].type == BE_HEAL || log.ev[pos].type == BE_STAGE || log.ev[pos].type == BE_WEATHER)) ++pos;
+         (log.ev[pos].type == BE_HEAL || log.ev[pos].type == BE_STAGE || log.ev[pos].type == BE_WEATHER ||
+          log.ev[pos].type == BE_STATUS)) ++pos;
   return pos;
 }
 
@@ -47,6 +49,12 @@ static inline void replayApply(ReplayView& view, const BattleEvent& event) {
   } else if (event.type == BE_STAGE) {
     const int stat = event.value / 8;
     if (target < 6 && stat < 5) view.stage[target][stat] = event.value % 8 - 2;
+  } else if (event.type == BE_STATUS) {
+    if (target < 6) view.status[target] = event.value;
+  } else if (event.type == BE_STATUS_END) {
+    if (actor < 6) view.status[actor] = 0;
+  } else if (event.type == BE_STATUS_DMG) {
+    if (actor < 6) view.hp[actor] = event.value;  // 0 = cayo
   } else if (event.type == BE_WEATHER) {
     view.wx = event.value;
     if (actor == BATTLE_NO_SLOT) view.wxBase = event.value;

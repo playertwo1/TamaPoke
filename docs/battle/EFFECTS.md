@@ -43,7 +43,11 @@ Isso dá identidade aos especialistas: Clefairy fica com Isca, Bronzong com Sala
 
 ## Efeitos da Fase 6 (ids 12..23)
 
-Proteger, Chuva, Sol, Neve, Afiar, Recuperar, Provocar, Encanto (suportes); Invocador, Força, Regenerar, Couça (passivas). São apenas opções da tela de habilidades (e do disco); padrões por espécie e rivais não mudam. Detalhes em [FASE6-EFEITOS.md](FASE6-EFEITOS.md).
+Proteger, Chuva, Sol, Neve, Afiar, Recuperar, Provocar, Encanto (suportes); Invocador, Força, Regenerar, Couraça (passivas). São apenas opções da tela de habilidades (e do disco); padrões por espécie e rivais não mudam. Detalhes em [FASE6-EFEITOS.md](FASE6-EFEITOS.md).
+
+## Status da Fase 6 (ids 24..29)
+
+Envenenar (24), Queimar (25), Paralisar (26), Dormir (27), Congelar (28) (suportes) e Contágio (29, passiva). Opções da tela de habilidades; o suporte padrão da espécie não muda. Só os rivais (`battleGymInit` com `rivalStatus`) trocam o suporte do tipo por um status quando a espécie aprende o golpe. Regras em [SPEC.md](SPEC.md) e [FASE6-STATUS.md](FASE6-STATUS.md).
 
 ## Banco de ideias (Fase 6+)
 

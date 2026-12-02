@@ -34,6 +34,13 @@ NEW_SUPPORT = (
     (18, ('taunt',)),
     (19, ('charm', 'growl', 'feather-dance', 'baby-doll-eyes', 'tickle', 'screech',
           'metal-sound', 'fake-tears', 'confide')),
+    # Fase 6 paso 2 (docs/battle/FASE6-STATUS.md): un suporte por status
+    (24, ('toxic', 'poison-powder', 'poison-gas', 'toxic-thread')),
+    (25, ('will-o-wisp',)),
+    (26, ('thunder-wave', 'stun-spore', 'glare', 'nuzzle', 'zap-cannon')),
+    (27, ('spore', 'sleep-powder', 'hypnosis', 'sing', 'lovely-kiss', 'grass-whistle', 'yawn',
+          'dark-void')),
+    (28, ('ice-beam', 'blizzard', 'freeze-dry', 'powder-snow')),
 )
 NEW_PASSIVE = (
     (20, ('drizzle', 'drought', 'snow-warning')),
@@ -43,6 +50,7 @@ NEW_PASSIVE = (
           'hydration')),
     (23, ('shell-armor', 'battle-armor', 'multiscale', 'filter', 'solid-rock', 'magic-guard',
           'unaware', 'thick-fat', 'heatproof', 'bulletproof', 'fur-coat', 'ice-scales')),
+    (29, ('static', 'flame-body', 'poison-point', 'effect-spore', 'poison-touch')),
 )
 # habilidad de clima -> BW_* de battle_wx.h (1 lluvia, 2 sol, 3 nieve)
 WX_ABILITY = {'drizzle': 1, 'drought': 2, 'snow-warning': 3}
@@ -136,13 +144,13 @@ def effect_sets(links, id_column, names, priority):
 
 
 def support_bit(effect):
-    """Bit de la mascara del suporte de id 0..9 (bit = id) o 12..19 (bit = id - 2)."""
-    return effect if effect < 10 else effect - 2
+    """Bit de la mascara del suporte de id 0..9 (bit = id), 12..19 (bit = id - 2) o 24..28 (bit = id + 1)."""
+    return effect if effect < 10 else effect - 2 if effect < 24 else effect + 1
 
 
 def passive_bit(effect):
-    """Bit de la mascara de la pasiva de id 9..11 (bit 18 + id - 9) o 20..23 (bit 21 + id - 20)."""
-    return 18 + effect - 9 if effect <= 11 else 21 + effect - 20
+    """Bit de la mascara de la pasiva de id 9..11 (bit 18 + id - 9), 20..23 (bit 21 + id - 20) o 29 (bit 30)."""
+    return 18 + effect - 9 if effect <= 11 else 21 + effect - 20 if effect < 29 else 30
 
 
 def skill_mask(dex, support, passive, primary, new_support=None, new_passive=None):
@@ -208,7 +216,8 @@ enum : uint8_t {
   EFF_HELPING_HAND = 0, EFF_COACHING, EFF_HEAL_PULSE, EFF_LIFE_DEW, EFF_REDIRECT,
   EFF_BARRIER, EFF_TAILWIND, EFF_TRICK_ROOM, EFF_FAKE_OUT, EFF_INTIMIDATE, EFF_STURDY,
   EFF_MOXIE, EFF_PROTECT = 12, EFF_RAIN, EFF_SUN, EFF_SNOW, EFF_SHARPEN, EFF_RECOVER, EFF_TAUNT,
-  EFF_CHARM, EFF_WEATHER_ABILITY = 20, EFF_POWER, EFF_REGEN, EFF_ARMOR, EFF_NONE = 255
+  EFF_CHARM, EFF_WEATHER_ABILITY = 20, EFF_POWER, EFF_REGEN, EFF_ARMOR,
+  EFF_POISON = 24, EFF_BURN, EFF_PARALYZE, EFF_SLEEP, EFF_FREEZE, EFF_CONTACT, EFF_NONE = 255
 };
 enum : uint8_t { BATTLE_TYPE_NONE = 31 };
 enum : uint8_t { BATTLE_HP, BATTLE_ATK, BATTLE_DEF, BATTLE_SPA, BATTLE_SPD, BATTLE_SPE };
@@ -241,10 +250,18 @@ static inline uint8_t battleTypeEffectiveness(uint8_t attacker, uint8_t defender
   return TYPE_CHART[attacker][defender];
 }
 static inline uint8_t battleDefaultSupport(uint8_t type) { return TYPE_DEFAULT_SUPPORT[type]; }
-// 18 bits, uno por opcion de suporte (bit k: id k si k < 10, si no id k + 2)
-static inline uint32_t battleSupportMask(uint16_t dex) { return dex <= BATTLE_COUNT ? BATTLE_SKILL_MASK[dex] & 0x3FFFFu : 0; }
-// 7 bits, uno por opcion de pasiva (bit k: id 9 + k si k < 3, si no id 17 + k)
-static inline uint8_t battlePassiveMask(uint16_t dex) { return dex <= BATTLE_COUNT ? (BATTLE_SKILL_MASK[dex] >> 18) & 0x7F : 0; }
+// 23 bits, uno por opcion de suporte (bit k: id k si k < 10, id k + 2 si k < 18, si no id k + 6)
+static inline uint32_t battleSupportMask(uint16_t dex) {
+  if (dex > BATTLE_COUNT) return 0;
+  const uint32_t m = BATTLE_SKILL_MASK[dex];
+  return (m & 0x3FFFFu) | ((m >> 25 & 0x1Fu) << 18);
+}
+// 8 bits, uno por opcion de pasiva (bit k: id 9 + k si k < 3, id 17 + k si k < 7, 29 si k = 7)
+static inline uint8_t battlePassiveMask(uint16_t dex) {
+  if (dex > BATTLE_COUNT) return 0;
+  const uint32_t m = BATTLE_SKILL_MASK[dex];
+  return (uint8_t)((m >> 18 & 0x7Fu) | ((m >> 30 & 1u) << 7));
+}
 // habilidad de clima (Drizzle/Drought/Snow Warning) de la especie: BW_RAIN/SUN/SNOW, 0 = ninguna
 static inline uint8_t battleWxAbilityOf(uint16_t dex) {
   for (unsigned i = 0; i < sizeof(BATTLE_WX_DEX) / sizeof(BATTLE_WX_DEX[0]); ++i)
@@ -260,6 +277,8 @@ SKILL_HEADER = """#ifndef PROGMEM
 // bits 10..17 : suporte, ids 12..19    (bit = id - 2)
 // bits 18..20 : pasiva, ids 9..11      (bit = id + 9)
 // bits 21..24 : pasiva, ids 20..23     (bit = id + 1)
+// bits 25..29 : suporte, ids 24..28     (bit = id + 1)
+// bit  30     : pasiva, id 29
 static const uint16_t BATTLE_WX_DEX[%d] = { %s };  // especies con Drizzle/Drought/Snow Warning
 static const uint8_t BATTLE_WX_KIND[%d] = { %s };  // BW_RAIN 1, BW_SUN 2, BW_SNOW 3 (battle_wx.h)
 static const uint32_t BATTLE_SKILL_MASK[BATTLE_COUNT + 1] PROGMEM = {
@@ -268,8 +287,8 @@ static const uint32_t BATTLE_SKILL_MASK[BATTLE_COUNT + 1] PROGMEM = {
 
 def resumen(masks):
     """Estadisticas de BATTLE_SKILL_MASK sobre las especies 1..COUNT (la 0 es un hueco)."""
-    soportes = [bin(mask & 0x3FFFF).count('1') for mask in masks[1:]]
-    pasivas = [bin((mask >> 18) & 0x7F).count('1') for mask in masks[1:]]
+    soportes = [bin((mask & 0x3FFFF) | (mask >> 25 & 0x1F) << 18).count('1') for mask in masks[1:]]
+    pasivas = [bin((mask >> 18) & 0x7F | (mask >> 30 & 1) << 7).count('1') for mask in masks[1:]]
     hist = Counter(soportes)
     pocas = sum(1 for s, p in zip(soportes, pasivas) if s == 1 and p <= 1)
     return '\n'.join((
@@ -281,6 +300,9 @@ def resumen(masks):
         f'2+ pasivas: {sum(1 for p in pasivas if p >= 2)}',
         'opciones de soporte (n -> especies): ' + ', '.join(
             f'{n} -> {hist.get(n, 0)}' for n in range(min(hist), max(hist) + 1)),
+        'especies por efecto de status (24..28 suporte, 29 pasiva): ' + ', '.join(
+            f'{e} -> {sum(1 for m in masks[1:] if m >> (support_bit(e) if e < 29 else 30) & 1)}'
+            for e in range(24, 30)),
     ))
 
 

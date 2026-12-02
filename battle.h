@@ -2,6 +2,7 @@
 #include "battle_data.h"
 #include "sport.h"
 #include "battle_wx.h"
+#include "battle_status.h"
 
 struct BattleMon {
   int16_t dex;
@@ -13,6 +14,7 @@ struct BattleMon {
   uint8_t supportPct = 100, helpPct = 100;
   bool helped, flinched;
   uint8_t protectT, tauntT;  // Fase 6: Proteger (solo el turno de uso), Provocar (turnos que quedan)
+  uint8_t status, statusT;   // Fase 6 paso 2: BS_* (battle_status.h) y acciones que aun pierde (sueno, congelacion)
 };
 
 struct BattleSide {
@@ -34,7 +36,12 @@ enum BattleEventType : uint8_t {
   BE_START, BE_INTIMIDATE, BE_ATTACK = 2, BE_FAINT = 19, BE_HEAL = 36,
   BE_SUPPORT, BE_STAGE, BE_TIMER_END, BE_END,
   BE_WEATHER,  // value = BW_*; actor = quien lo invoco, BATTLE_NO_SLOT = el del mundo
-  BE_BLOCK     // el ataque de actor (bajo) a target (alto) lo paro Proteger; value = EFF_PROTECT
+  BE_BLOCK,    // el ataque de actor (bajo) a target (alto) lo paro Proteger; value = EFF_PROTECT
+  // Status (FASE6-STATUS.md 2.4)
+  BE_STATUS,       // actor (bajo) dio el status value (BS_*) a target (alto)
+  BE_STATUS_SKIP,  // actor pierde la accion por el status value
+  BE_STATUS_END,   // se acabo el status value de actor (desperto, descongelo)
+  BE_STATUS_DMG    // actor perdio vida por veneno o quemadura; value = battleHpValue (0 = cayo)
 };
 struct BattleEvent { uint8_t turn, actor, type, value; };
 constexpr int BATTLE_LOG_MAX = 511;
@@ -78,9 +85,11 @@ static inline BattleMon& battleSlot(BattleState& s, int slot) {
 }
 
 // ids de efecto validos por hueco (FASE6-EFEITOS.md 3.1): suporte 0..9 y 12..19; pasiva 9..11 y 20..23
-static inline bool battleIsSupportId(int id) { return (id >= 0 && id <= EFF_INTIMIDATE) || (id >= EFF_PROTECT && id <= EFF_CHARM); }
+static inline bool battleIsSupportId(int id) {
+  return (id >= 0 && id <= EFF_INTIMIDATE) || (id >= EFF_PROTECT && id <= EFF_CHARM) || (id >= EFF_POISON && id <= EFF_FREEZE);
+}
 static inline bool battleIsPassiveId(int id) {
-  return (id >= EFF_INTIMIDATE && id <= EFF_MOXIE) || (id >= EFF_WEATHER_ABILITY && id <= EFF_ARMOR);
+  return (id >= EFF_INTIMIDATE && id <= EFF_MOXIE) || (id >= EFF_WEATHER_ABILITY && id <= EFF_ARMOR) || id == EFF_CONTACT;
 }
 
 // clima que invoca la pasiva Invocador de una especie: su tabla; si la eligio con el disco, por el tipo
@@ -119,7 +128,7 @@ static inline uint16_t battleStatsOf(const Athlete& a, int lv, uint16_t st[5]) {
 // siguiente). hp 0 = ya cayo: no actua ni aplica Intimidate. nullptr = todos con la vida llena.
 static inline void battleInit(BattleState& s, const Athlete team[2][3],
                               const uint8_t lv[2][3], uint32_t seed,
-                              const uint16_t* startHp = nullptr, uint8_t wx = BW_NONE) {
+                              const uint16_t* startHp = nullptr, uint8_t wx = BW_NONE, bool rivalStatus = false) {
   s = {};
   s.wx = s.wxBase = wx < BW_COUNT ? wx : (uint8_t)BW_NONE;
   s.rng = seed ? seed : 0x9e3779b9u;
@@ -140,6 +149,11 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       // escolha del jugador (ya validada por quien monto el Athlete): suporte 0..9 y 12..19, pasiva 9..11 y 20..23
       if (a.supportSel >= 1 && battleIsSupportId(a.supportSel - 1)) m.support = a.supportSel - 1;
       if (a.passiveSel >= 1 && battleIsPassiveId(a.passiveSel - 1)) m.passive = a.passiveSel - 1;
+      // rival (battleGymInit): su suporte por tipo pasa a ser un status si la especie aprende alguno (FASE6-STATUS.md 4)
+      if (rivalStatus && side == 1 && !a.supportSel && battleSupport(a.dex) == EFF_NONE) {
+        const uint8_t status = battleRivalStatusSupport(a.dex);
+        if (status != EFF_NONE) m.support = status;
+      }
       if (side == 0 && startHp && startHp[i] < m.maxHp) m.hp = startHp[i];
     }
   }
@@ -195,6 +209,7 @@ static inline void battleFx(const BattleState& s, const BattleMon& a, const Batt
   battleWxMul(s.wx, a.type1, num, den);
   if (a.passive == EFF_POWER) { num *= 11; den *= 10; }
   if (d.passive == EFF_ARMOR) { num *= 9; den *= 10; }
+  if (a.status == BS_BURN && a.st[0] >= a.st[2]) den *= 2;  // quemado: el ataque fisico (la regla de battleDamage) va a la mitad
 }
 
 static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barrier, int roll,
@@ -271,12 +286,74 @@ static inline uint8_t battleWxOfEffect(int effect) {
 // el ataque que usa m: 0 (Atq) o 2 (AtqEsp), la misma regla de battleDamage
 static inline int battleAtkStat(const BattleMon& m) { return m.st[0] >= m.st[2] ? 0 : 2; }
 
+// ---- status (FASE6-STATUS.md 2.2) ----
+static inline bool battleCanInflict(const BattleMon& m, uint8_t status) {
+  return status != BS_NONE && m.hp && m.status == BS_NONE && !battleStatusImmune(m.type1, m.type2, status);
+}
+
+// da el status a target (ya comprobado con battleCanInflict); el sueno gasta una rolagem del rng
+static inline void battleInflict(BattleState& s, BattleLog& log, int source, int target, uint8_t status) {
+  BattleMon& m = battleSlot(s, target);
+  m.status = status;
+  m.statusT = status == BS_SLEEP ? 1 + (battleRandom(s.rng) % 100 < BATTLE_SLEEP_LONG_PCT) : status == BS_FREEZE ? BATTLE_FREEZE_MAX : 0;
+  battleEmit(s, log, source, target, BE_STATUS, status);
+}
+
+static inline void battleStatusEnd(BattleState& s, BattleLog& log, int slot) {
+  BattleMon& m = battleSlot(s, slot);
+  battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_END, m.status);
+  m.status = BS_NONE;
+  m.statusT = 0;
+}
+
+// true si el status le quita la accion a slot en este momento (sueno, congelacion, paralisis)
+static inline bool battleActionBlocked(BattleState& s, BattleLog& log, int slot) {
+  BattleMon& m = battleSlot(s, slot);
+  switch (m.status) {
+    case BS_SLEEP:
+      if (m.statusT) {
+        --m.statusT;
+        battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_SKIP, BS_SLEEP);
+        return true;
+      }
+      battleStatusEnd(s, log, slot);
+      return false;
+    case BS_FREEZE: {
+      const bool thaw = battleRandom(s.rng) % 100 < BATTLE_THAW_PCT || !m.statusT;
+      if (thaw) {
+        battleStatusEnd(s, log, slot);
+        return false;
+      }
+      --m.statusT;
+      battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_SKIP, BS_FREEZE);
+      return true;
+    }
+    case BS_PARALYSIS:
+      if (battleRandom(s.rng) % 100 < BATTLE_PARA_SKIP_PCT) {
+        battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_SKIP, BS_PARALYSIS);
+        return true;
+      }
+      return false;
+  }
+  return false;
+}
+
+// fin de turno: veneno y quemadura quitan vida (pueden derribar)
+static inline void battleStatusTick(BattleState& s, BattleLog& log, int slot) {
+  BattleMon& m = battleSlot(s, slot);
+  if (!m.hp || (m.status != BS_POISON && m.status != BS_BURN)) return;
+  const int div = m.status == BS_POISON ? BATTLE_POISON_DIV : BATTLE_BURN_DIV;
+  const int damage = m.maxHp / div ? m.maxHp / div : 1;
+  m.hp = damage >= m.hp ? 0 : m.hp - damage;
+  battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_DMG, battleHpValue(m));
+}
+
 static inline BattleAction battleChoose(BattleState& s, int actor) {
   int side = actor / 3, own = side * 3, enemy = (1 - side) * 3;
   const BattleSide& allies = s.side[side];
   const BattleMon& a = battleSlot(s, actor);
   BattleAction action = {actor, -1, EFF_NONE, 0,
-                         a.st[4] * (allies.tailwindT ? 2 : 1), battleRandom(s.rng)};
+                         a.st[4] * (allies.tailwindT ? 2 : 1) / (a.status == BS_PARALYSIS ? 2 : 1), battleRandom(s.rng)};
   if (a.cooldown || a.tauntT) return action;
   int weakest = -1, lowest = 1001, strongest = -1;
   for (int i = own; i < own + 3; ++i) {
@@ -370,6 +447,22 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
       }
       break;
     }
+    case EFF_POISON: case EFF_BURN: case EFF_PARALYZE: case EFF_SLEEP: case EFF_FREEZE: {
+      // status: el enemigo que puede recibirlo y aun tiene al menos la mitad de la vida; el que mas vale segun el status
+      const uint8_t status = battleStatusOfEffect(a.support);
+      int best = 0;
+      for (int i = enemy; i < enemy + 3; ++i) {
+        const BattleMon& m = battleSlot(s, i);
+        if (!battleCanInflict(m, status) || 2 * m.hp < m.maxHp) continue;
+        const int power = status == BS_POISON ? m.maxHp : status == BS_PARALYSIS ? m.st[4]
+                          : status == BS_BURN ? (m.st[0] >= m.st[2] ? m.st[0] : 0) : m.st[battleAtkStat(m)];
+        if (power > best) {
+          best = power;
+          action.target = i;
+        }
+      }
+      break;
+    }
   }
   if (action.target >= 0) {
     action.effect = a.support;
@@ -424,6 +517,13 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
     ++a.stage[0];
     battleLogStage(s, log, actor, actor, 0);
   }
+  if (d.hp) {
+    if (d.status == BS_FREEZE && a.type1 == TY_FIRE) battleStatusEnd(s, log, target);  // el fuego descongela
+    if (d.passive == EFF_CONTACT) {  // Contagio: el atacante puede recibir un status segun los tipos del dueno
+      const uint8_t status = battleContactStatus(d.type1, d.type2);
+      if (battleCanInflict(a, status) && battleRandom(s.rng) % 100 < BATTLE_CONTACT_PCT) battleInflict(s, log, target, actor, status);
+    }
+  }
 }
 
 static inline void battleSupportAction(BattleState& s, BattleLog& log, const BattleAction& action) {
@@ -440,7 +540,8 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
       ((effect == EFF_RAIN || effect == EFF_SUN || effect == EFF_SNOW) && s.wx == battleWxOfEffect(effect)) ||
       (effect == EFF_SHARPEN && m.stage[battleAtkStat(m)] >= 2) ||
       (effect == EFF_CHARM && m.stage[battleAtkStat(m)] <= -2) ||
-      (effect == EFF_TAUNT && m.tauntT)) {
+      (effect == EFF_TAUNT && m.tauntT) ||
+      (battleStatusOfEffect(effect) && !battleCanInflict(m, battleStatusOfEffect(effect)))) {
     battleAttack(s, log, actor);
     return;
   }
@@ -498,6 +599,9 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
       battleLogStage(s, log, actor, target, stat);
       break;
     }
+    case EFF_POISON: case EFF_BURN: case EFF_PARALYZE: case EFF_SLEEP: case EFF_FREEZE:
+      battleInflict(s, log, actor, target, battleStatusOfEffect(effect));
+      break;
   }
 }
 
@@ -554,7 +658,7 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
   }
   for (int i = 0; i < count; ++i) {
     const BattleMon& m = battleSlot(s, order[i].actor);
-    if (m.hp && !m.flinched) battleSupportAction(s, log, order[i]);
+    if (m.hp && !m.flinched && !battleActionBlocked(s, log, order[i].actor)) battleSupportAction(s, log, order[i]);
   }
 
   for (int side = 0; side < 2; ++side) {
@@ -569,6 +673,7 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       m.protectT = 0;
       battleTick(s, log, m.tauntT, side * 3 + i, EFF_TAUNT);
       if (m.hp && m.passive == EFF_REGEN) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
+      battleStatusTick(s, log, side * 3 + i);
       bool expired = false;
       for (uint8_t& timer : m.coaching) {
         if (timer && !--timer) expired = true;

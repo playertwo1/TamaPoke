@@ -68,4 +68,19 @@ Cada evento ocupa quatro bytes (`turn`, `actor`, `type`, `value`). Em `actor`, o
 - `BE_STAGE` (38) carrega índice do atributo × 8 + estágio efetivo + 2. Os índices começam em Atk e seguem a ordem de `BattleMon::st`.
 - `BE_END` (40) carrega o vencedor. Ao lotar os 511 eventos, o log marca `overflow` e o motor segue a luta.
 
-A tela da Fase 4 reproduz o log. Status, clima, terrenos e golpes de poder variável ficam para a Fase 6.
+- `BE_WEATHER` (41) e `BE_BLOCK` (42): ver [FASE6-EFEITOS.md](FASE6-EFEITOS.md).
+- `BE_STATUS` (43), `BE_STATUS_SKIP` (44), `BE_STATUS_END` (45) e `BE_STATUS_DMG` (46): status, ver abaixo.
+
+A tela da Fase 4 reproduz o log. Terrenos e golpes de poder variável ficam para depois.
+
+## Status (Fase 6, passo 2)
+
+Detalhes e contratos em [FASE6-STATUS.md](FASE6-STATUS.md). Cada Pokémon tem no máximo um status (`BattleMon.status`, `BS_*`: veneno 1, queimadura 2, paralisia 3, sono 4, congelamento 5), que acaba com a luta. Vêm dos suportes 24..28 (Envenenar, Queimar, Paralisar, Dormir, Congelar) e da passiva 29 (Contágio).
+
+- Veneno: no fim do turno perde `max(1, HPmáx/8)`. Queimadura: perde `max(1, HPmáx/16)` e o ataque que usa Atq causa ×1/2. Os dois podem derrubar.
+- Paralisia: Vel ×1/2 na ordenação e 25% de perder a ação. Sono: perde 1 ação (2 com 35%) e acorda agindo. Congelamento: a cada tentativa 25% de descongelar e agir; no máximo 3 ações perdidas; ataque de tipo Fogo que acerta o congelado o descongela.
+- Imunidade por tipo (qualquer dos dois): veneno, Venenoso e Aço; queimadura, Fogo; paralisia, Elétrico; congelamento, Gelo. Sono não tem.
+- Contágio: ao dono sobreviver a um ataque, 30% de o atacante receber um status pelo tipo do dono (Fogo queima, Elétrico paralisa, Gelo congela, Planta dorme, outro envenena).
+- Ordem de uma ação: Susto, depois status (sono, congelamento, paralisia), depois o golpe. Só gasta `rng` quando há status.
+- `BE_STATUS` carrega o status em `value` (origem no nibble baixo, alvo no alto); `BE_STATUS_SKIP` e `BE_STATUS_END`, o status e o slot; `BE_STATUS_DMG`, o HP restante em 0–255 (0 = caiu).
+- IA: usa o suporte de status no inimigo elegível (vivo, sem status, não imune, com pelo menos 50% do HP): Envenenar o de maior HP máximo, Queimar o de maior Atq físico, Paralisar o de maior Vel, Dormir e Congelar o de maior ataque.
