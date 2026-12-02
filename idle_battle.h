@@ -11,7 +11,7 @@ constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 1, IDLE_MAX_PER_DAY = 12, IDLE_ENE
                   IDLE_WINS_UP = 3,      // victorias seguidas que suben routeLv
                   IDLE_LOSSES_DOWN = 1,  // derrotas seguidas que lo bajan (ruta facil, TEAM.md)
                   IDLE_FOE_OVER_MAX = 2,  // el rival nunca pasa de la media + 2
-                  IDLE_STEP_DIV = 10;     // niveles por escalon de routeLv: 1 + media / 15
+                  IDLE_STEP_DIV = 10;     // niveles por escalon de routeLv: 1 + media / 10
 constexpr uint32_t IDLE_INTERVAL_S = 7200, IDLE_OFFLINE_MIN_S = 7200, IDLE_WINDOW_S = 7 * 86400;
 constexpr uint16_t IDLE_CATCHUP_MAX = 84;
 
