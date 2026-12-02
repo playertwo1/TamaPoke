@@ -18,9 +18,9 @@ static void gymBattleLabel(int y, const char *label) {
 }
 
 static void renderGymBattleMode() {
-  gfx->fillRoundRect(CX - 76, 166, 152, 30, 10, UI_BAR_OK);
+  gfx->fillRoundRect(UI_M, GY_BATTLE_Y, GY_ACTION_W, GY_ACTION_H, 10, UI_BAR_OK);
   gfx->setTextColor(UI_WHITE);
-  gymBattleLabel(173, T(S_GYM_BATTLE));
+  gymBattleLabel(GY_BATTLE_Y + 16, T(S_GYM_BATTLE));
 }
 
 static void startGymBattle() {
@@ -59,7 +59,7 @@ static void renderGymBattleResult() {
   drawTeamThumbs(foe().team, 232);
   for (int slot = 0; slot < 6; ++slot) {
     if (battleSlot(gyBattleState, slot).hp) continue;
-    const int x = CX - 140 + (slot % 3) * 100;
+    const int x = GY_THUMB_X(slot % 3);
     const int y = slot < 3 ? 112 : 232;
     gfx->drawLine(x + 8, y + 8, x + 55, y + 55, UI_BAR_BAD);
     gfx->drawLine(x + 8, y + 55, x + 55, y + 8, UI_BAR_BAD);

@@ -229,15 +229,18 @@ static void funHeader(const char *title, uint16_t ink) {
   printT(s);
 }
 
+#define FUN_BTN_W UI_TEXT_W
+#define FUN_BTN_H 48
+
 static void funButton(int y, const char *label, uint16_t fill) {
-  gfx->fillRoundRect(CX - 100, y, 200, 46, 14, fill);
-  gfx->drawRoundRect(CX - 100, y, 200, 46, 14, UI_INK);
+  gfx->fillRoundRect(UI_M, y, FUN_BTN_W, FUN_BTN_H, 14, fill);
+  gfx->drawRoundRect(UI_M, y, FUN_BTN_W, FUN_BTN_H, 14, UI_INK);
   gfx->setTextColor(UI_WHITE);
   setSize(2);
   setCur(CX - textW(label, 2) / 2, y + 15);
   printT(label);
 }
-static bool inButton(int16_t x, int16_t y, int by) { return y >= by && y <= by + 46 && abs(x - CX) <= 100; }
+static bool inButton(int16_t x, int16_t y, int by) { return y >= by && y <= by + FUN_BTN_H && abs(x - CX) < FUN_BTN_W / 2; }
 
 // "plantar 8 pts": la accion con su precio
 static void costLabel(char *b, size_t n, StrId what, uint8_t act) {
@@ -255,9 +258,10 @@ static void timeLeftText(char *b, size_t n, uint32_t secs, bool corto = false) {
 
 // ---------- lista ----------
 
-#define FL_X0 (CX - 172)
+#define FL_X0 UI_M
 #define FL_Y0 100
-#define FL_W 168
+#define FL_GAP 8
+#define FL_W ((UI_TEXT_W - FL_GAP) / 2)
 #define FL_H 124
 static void renderFunList() {
   uiBg(UI_BG_DAY);
@@ -266,7 +270,7 @@ static void renderFunList() {
   funHeader(t, UI_INK);
   uint32_t now = fnNow();
   for (int a = 0; a < FUN_COUNT; a++) {
-    int x = FL_X0 + (a % 2) * (FL_W + 8), y = FL_Y0 + (a / 2) * (FL_H + 8);
+    int x = FL_X0 + (a % 2) * (FL_W + FL_GAP), y = FL_Y0 + (a / 2) * (FL_H + FL_GAP);
     gfx->fillRoundRect(x, y, FL_W, FL_H, 16, fnWho[a] ? FUN_COL[a] : UI_TRACK);
     gfx->drawRoundRect(x, y, FL_W, FL_H, 16, UI_INK);
     drawFunIcon(a, x + 8, y + 8);
@@ -319,8 +323,10 @@ static void renderFunList() {
 }
 
 static void funListTap(int16_t x, int16_t y) {
-  if (x < FL_X0 || y < FL_Y0 || x > FL_X0 + 2 * FL_W + 8 || y > FL_Y0 + 2 * FL_H + 8) return;
-  uint8_t a = (y >= FL_Y0 + FL_H + 4 ? 2 : 0) + (x >= FL_X0 + FL_W + 4 ? 1 : 0);
+  int dx = x - FL_X0, dy = y - FL_Y0;
+  if (dx < 0 || dy < 0 || dx >= UI_TEXT_W || dy >= 2 * FL_H + FL_GAP) return;
+  if (dx % (FL_W + FL_GAP) >= FL_W || dy % (FL_H + FL_GAP) >= FL_H) return;
+  uint8_t a = 2 * (dy / (FL_H + FL_GAP)) + dx / (FL_W + FL_GAP);
   fnAct = a;
   listCands(a);
   if (petFits(a)) {
@@ -340,9 +346,10 @@ static void funListTap(int16_t x, int16_t y) {
 
 // ---------- quien va (de la granja) ----------
 
-#define FP_X0 (CX - 3 * 46)
+#define FP_X0 (CX - 3 * FP_CELL / 2)
 #define FP_Y0 120
-#define FP_CELL 92
+#define FP_CELL (UI_TEXT_W / 3)
+#define FP_CELL_H 92
 static void renderFunPick() {
   uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
@@ -355,10 +362,10 @@ static void renderFunPick() {
   for (int i = 0; i < 6; i++) {
     int k = fnPage * 6 + i;
     if (k >= fnCandN) break;
-    int x = FP_X0 + (i % 3) * FP_CELL, y = FP_Y0 + (i / 3) * FP_CELL;
-    gfx->drawRoundRect(x, y, FP_CELL - 6, FP_CELL - 6, 12, UI_TRACK);
+    int x = FP_X0 + (i % 3) * FP_CELL, y = FP_Y0 + (i / 3) * FP_CELL_H;
+    gfx->drawRoundRect(x, y, FP_CELL - 6, FP_CELL_H - 6, 12, UI_TRACK);
     const uint8_t *th = thumbs.get(farmAt(fnCand[k]).speciesId);
-    if (th) drawThumbIn(th, x, y, 2, false, FP_CELL - 6);
+    if (th) drawThumbIn(th, x + (FP_CELL - FP_CELL_H) / 2, y, 2, false, FP_CELL_H - 6);
     if (pet.isFav(farmAt(fnCand[k]).speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
   }
   gfx->setTextColor(UI_HINT);
@@ -369,7 +376,7 @@ static void renderFunPick() {
 
 static void funPickTap(int16_t x, int16_t y) {
   if (x < FP_X0 || y < FP_Y0) return;
-  int c = (x - FP_X0) / FP_CELL, r = (y - FP_Y0) / FP_CELL;
+  int c = (x - FP_X0) / FP_CELL, r = (y - FP_Y0) / FP_CELL_H;
   if (c > 2 || r > 1) return;
   int k = fnPage * 6 + r * 3 + c;
   if (k >= fnCandN) return;
@@ -380,10 +387,10 @@ static void funPickTap(int16_t x, int16_t y) {
 // ---------- huerto ----------
 
 #define GD_Y 236
-#define GD_W 96  // "HARVEST" y "WATERED" (7 letras) caben a tamaño 2
+#define GD_W ((UI_TEXT_W - 16) / 3)  // "HARVEST" y "WATERED" (7 letras) caben a tamaño 2
 #define GD_H 66
 #define GD_BTN (GD_Y + GD_H + 30)
-static int plotX(int p) { return CX - 148 + p * 100; }
+static int plotX(int p) { return UI_M + p * (GD_W + 8); }
 
 static void drawPlot(int p, uint32_t now) {
   int x = plotX(p), y = GD_Y, cx = x + GD_W / 2;
@@ -425,8 +432,8 @@ static void drawPlot(int p, uint32_t now) {
   setSize(ts);
   setCur(cx - textW(t, ts) / 2, y + GD_H + 8);
   printT(t);
-  gfx->fillRoundRect(x, GD_BTN, GD_W, 40, 12, bc);
-  gfx->drawRoundRect(x, GD_BTN, GD_W, 40, 12, UI_INK);
+  gfx->fillRoundRect(x, GD_BTN, GD_W, FUN_BTN_H, 12, bc);
+  gfx->drawRoundRect(x, GD_BTN, GD_W, FUN_BTN_H, 12, UI_INK);
   gfx->setTextColor(bc == UI_TRACK ? UI_HINT : UI_WHITE);
   ts = textW(b, 2) <= GD_W - 8 ? 2 : 1;
   setSize(ts);
@@ -437,7 +444,7 @@ static void drawPlot(int p, uint32_t now) {
 static void renderGarden() {
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillRect(0, 0, SCR_W, 200, C565(0xa8, 0xdc, 0xf8));
-  gfx->fillRect(0, 200, SCR_W, 266, C565(0x78, 0xc0, 0x60));
+  gfx->fillRect(0, 200, SCR_W, SCR_H - 200, C565(0x78, 0xc0, 0x60));
   funHeader(T(S_FUN_GARDEN), UI_INK);
   drawWorker(CX, 226);
   uint32_t now = fnNow();
@@ -445,7 +452,7 @@ static void renderGarden() {
 }
 
 static void gardenTap(int16_t x, int16_t y) {
-  if (y < GD_Y || y > GD_BTN + 40) return;
+  if (y < GD_Y || y > GD_BTN + FUN_BTN_H) return;
   int p = -1;
   for (int k = 0; k < GARDEN_PLOTS; k++)
     if (x >= plotX(k) && x <= plotX(k) + GD_W) p = k;
@@ -497,10 +504,10 @@ static void renderFish() {
   }
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillRect(0, 0, SCR_W, 190, C565(0xa8, 0xdc, 0xf8));
-  gfx->fillRect(0, 190, SCR_W, 276, C565(0x38, 0x88, 0xd0));
+  gfx->fillRect(0, 190, SCR_W, SCR_H - 190, C565(0x38, 0x88, 0xd0));
   for (int k = 0; k < 6; k++) gfx->drawFastHLine(40 + (k * 70) % 380, 214 + k * 22, 40, C565(0x70, 0xb8, 0xf0));
   gfx->fillTriangle(0, 250, 0, SCR_H, 190, SCR_H, C565(0xe8, 0xd0, 0x98));  // orilla
-  gfx->fillRect(0, 290, 110, 176, C565(0xe8, 0xd0, 0x98));
+  gfx->fillRect(0, 290, 110, SCR_H - 290, C565(0xe8, 0xd0, 0x98));
   funHeader(T(S_FUN_FISH), UI_INK);
   drawWorker(80, 300);
   int bx = 300, by = 236;
@@ -567,7 +574,7 @@ static void doCast() {
 static void renderMine() {
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillRect(0, 0, SCR_W, 330, C565(0x4a, 0x40, 0x48));
-  gfx->fillRect(0, 330, SCR_W, 136, C565(0x6a, 0x58, 0x48));
+  gfx->fillRect(0, 330, SCR_W, SCR_H - 330, C565(0x6a, 0x58, 0x48));
   static const int16_t CR[6][2] = { { 70, 160 }, { 390, 150 }, { 150, 230 }, { 410, 290 }, { 40, 260 }, { 330, 350 } };
   for (auto &c : CR) {  // cristales en la pared
     gfx->fillTriangle(c[0], c[1] - 10, c[0] - 5, c[1] + 4, c[0] + 5, c[1] + 4, C565(0x88, 0xd8, 0xf8));
@@ -624,8 +631,11 @@ static void doDig() {
 
 // ---------- expedicion ----------
 
+#define QUEST_START_X (UI_M + 56)
+#define QUEST_END_X (SCR_W - UI_M - 56)
+
 static void questPathPos(float q, int &x, int &y) {  // del campamento a la X
-  x = 90 + (int)(q * 270);
+  x = QUEST_START_X + (int)(q * (QUEST_END_X - QUEST_START_X));
   y = 300 - (int)(q * 130) + (int)(sinf(q * 6.28f) * 24);
 }
 
@@ -637,16 +647,16 @@ static void renderQuest() {
     questPathPos(i / 20.0f, x, y);
     gfx->fillCircle(x, y, 2, C565(0x8a, 0x60, 0x38));
   }
-  gfx->fillCircle(150, 160, 30, C565(0x9c, 0xd0, 0x80));  // islas del mapa
-  gfx->fillCircle(330, 330, 36, C565(0x9c, 0xd0, 0x80));
+  gfx->fillCircle(UI_M + 88, 160, 30, C565(0x9c, 0xd0, 0x80));  // islas del mapa
+  gfx->fillCircle(SCR_W - UI_M - 64, 312, 36, C565(0x9c, 0xd0, 0x80));
   for (int k = -1; k <= 1; k++) {
-    gfx->drawLine(345 + k, 155, 375 + k, 185, UI_BAR_BAD);
-    gfx->drawLine(375 + k, 155, 345 + k, 185, UI_BAR_BAD);
+    gfx->drawLine(QUEST_END_X - 15 + k, 155, QUEST_END_X + 15 + k, 185, UI_BAR_BAD);
+    gfx->drawLine(QUEST_END_X + 15 + k, 155, QUEST_END_X - 15 + k, 185, UI_BAR_BAD);
   }
   funHeader(T(S_FUN_QUEST), UI_INK);
   uint32_t now = fnNow(), end = questRef();
   if (!end) {
-    drawWorker(90, 320);
+    drawWorker(QUEST_START_X, 320);
     gfx->setTextColor(UI_INK);
     setSize(2);
     setCur(centerX(T(S_BACK_IN_HOUR), 2), 108);
@@ -731,15 +741,15 @@ static void renderFunLoot() {
   for (int i = 0; i < rows; i++, y += 60) {
     char t[40];
     if (i < fnLoot.n) {
-      drawItemIcon(fnLoot.item[i], CX - 120, y);
+      drawItemIcon(fnLoot.item[i], UI_M + 8, y);
       snprintf(t, sizeof(t), "%s  x%u", T(ITEM_NAME[fnLoot.item[i]]), (unsigned)fnLoot.qty[i]);
     } else {
-      drawAccessory(fnAcc, CX - 96, y + 46);
+      drawAccessory(fnAcc, UI_M + 32, y + 46);
       snprintf(t, sizeof(t), "%s", T((StrId)(S_ACC_BOW + fnAcc)));
     }
     gfx->setTextColor(UI_INK);
     setSize(2);
-    setCur(CX - 60, y + 16);
+    setCur(UI_M + 68, y + 16);
     printT(t);
   }
   gfx->setTextColor(UI_HINT);

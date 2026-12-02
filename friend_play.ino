@@ -39,14 +39,15 @@ bool friendTestMode() { return fpTest; }
 void friendSetTest(bool on) { fpTest = on; }
 static char fpToastBuf[64];
 
-#define FP_ROW_X 63
-#define FP_ROW_W 340
-#define FP_GRID_X (CX - 144)
+#define FP_ROW_X UI_M
+#define FP_ROW_W UI_TEXT_W
+#define FP_GRID_X (CX - 3 * FP_GIFT_CELL / 2)
 #define FP_GRID_Y 96
-#define FP_CELL 96
-#define FP_PH_X 70   // fotos: 4 filas como el album
+#define FP_GIFT_CELL (UI_TEXT_W / 3)
+#define FP_GIFT_CELL_H 96
+#define FP_PH_X UI_M   // fotos: 4 filas como el album
 #define FP_PH_Y 86
-#define FP_PH_W 326
+#define FP_PH_W UI_TEXT_W
 #define FP_PH_RH 72
 // el menu del amigo: 6 filas, mas juntas que las 5 de actividades (hubRowAt)
 #define FPM_Y0 76
@@ -709,7 +710,17 @@ bool friendOverlaySwipe() {
 // ---------- dibujar ----------
 
 static void fpMenuRow(int row, uint16_t fill, const char *const *icon, bool on, StrId title, const char *sub) {
-  hubRowAt(FPM_Y0 + row * FPM_STEP, FPM_H, fill, icon, on, T(title), sub);
+  const int y = FPM_Y0 + row * FPM_STEP;
+  gfx->fillRoundRect(FP_ROW_X, y, FP_ROW_W, FPM_H, 18, on ? fill : UI_TRACK);
+  gfx->drawRoundRect(FP_ROW_X, y, FP_ROW_W, FPM_H, 18, UI_INK);
+  drawMap(icon, 16, FP_ROW_X + 14, y + (FPM_H - 48) / 2, 3, !on);
+  gfx->setTextColor(UI_INK);
+  setSize(3);
+  setCur(FP_ROW_X + 76, y + 2);
+  printT(T(title));
+  setSize(2);
+  setCur(FP_ROW_X + 76, y + 29);
+  printT(sub);
 }
 
 static void renderFriendMenu() {
@@ -786,8 +797,8 @@ static void fpNote(int x, int y, uint16_t c) {
 }
 
 static void fpLabel(const char *big, const char *small) {
-  gfx->fillRoundRect(CX - 165, 322, 330, 68, 14, UI_WHITE);
-  gfx->drawRoundRect(CX - 165, 322, 330, 68, 14, UI_INK);
+  gfx->fillRoundRect(UI_M, 322, UI_TEXT_W, 68, 14, UI_WHITE);
+  gfx->drawRoundRect(UI_M, 322, UI_TEXT_W, 68, 14, UI_INK);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(CX - textW(big, 3) / 2, 330);
@@ -897,15 +908,15 @@ static void renderFriendGift() {
   if (fpGiftPage * 9 >= n) fpGiftPage = 0;
   for (int k = 0; k < 9 && fpGiftPage * 9 + k < n; k++) {
     uint8_t it = its[fpGiftPage * 9 + k];
-    int x = FP_GRID_X + (k % 3) * FP_CELL, y = FP_GRID_Y + (k / 3) * FP_CELL;
-    gfx->fillRoundRect(x + 4, y + 4, FP_CELL - 8, FP_CELL - 8, 12, UI_WHITE);
-    gfx->drawRoundRect(x + 4, y + 4, FP_CELL - 8, FP_CELL - 8, 12, UI_TRACK);
-    drawItemIcon(it, x + 24, y + 10);
+    int x = FP_GRID_X + (k % 3) * FP_GIFT_CELL, y = FP_GRID_Y + (k / 3) * FP_GIFT_CELL_H;
+    gfx->fillRoundRect(x + 4, y + 4, FP_GIFT_CELL - 8, FP_GIFT_CELL_H - 8, 12, UI_WHITE);
+    gfx->drawRoundRect(x + 4, y + 4, FP_GIFT_CELL - 8, FP_GIFT_CELL_H - 8, 12, UI_TRACK);
+    drawItemIcon(it, x + (FP_GIFT_CELL - 48) / 2, y + 10);
     char c[8];
     snprintf(c, sizeof(c), "x%u", pet.bag[it]);
     gfx->setTextColor(UI_INK);
     setSize(2);
-    setCur(x + FP_CELL / 2 - textW(c, 2) / 2, y + 64);
+    setCur(x + FP_GIFT_CELL / 2 - textW(c, 2) / 2, y + 64);
     printT(c);
   }
   gfx->setTextColor(UI_HINT);
@@ -953,14 +964,16 @@ static void renderFriendPhotos() {
 
 
 // ---------- intercambio: elegir uno de la granja y la pareja ----------
-#define FPK_X0 (CX - 132)  // 3 x 3 casillas de la granja
+#define FPK_X0 (CX - 3 * FPK_CELL / 2)
 #define FPK_Y0 92
-#define FPK_CELL 88
-#define FPT_CARD_W 160     // las dos fichas: la mia a la izquierda
+#define FPK_CELL (UI_TEXT_W / 3)
+#define FPK_CELL_H 88
+#define FPT_CARD_W ((UI_TEXT_W - 40) / 2)     // las dos fichas: la mia a la izquierda
 #define FPT_CARD_Y 92
 #define FPT_CARD_H 184
 #define FPT_BTN_Y 292
 #define FPT_BTN_H 52
+#define FPT_BTN_W ((UI_TEXT_W - 20) / 2)
 
 static void renderFriendTradePick() {
   uiBg(UI_BG_DAY);
@@ -987,12 +1000,12 @@ static void renderFriendTradePick() {
   if (fpTrPage * 9 >= n) fpTrPage = 0;
   for (int k = 0; k < 9 && fpTrPage * 9 + k < n; k++) {
     const FarmEntry &e = farmAt(fpTrPage * 9 + k);
-    int x = FPK_X0 + (k % 3) * FPK_CELL, y = FPK_Y0 + (k / 3) * FPK_CELL;
+    int x = FPK_X0 + (k % 3) * FPK_CELL, y = FPK_Y0 + (k / 3) * FPK_CELL_H;
     bool no = fpTr.st == TR_PICK && fpTr.isBlocked(e.speciesId);
-    gfx->fillRoundRect(x + 3, y + 3, FPK_CELL - 6, FPK_CELL - 6, 12, no ? UI_TRACK : UI_WHITE);
-    gfx->drawRoundRect(x + 3, y + 3, FPK_CELL - 6, FPK_CELL - 6, 12, UI_TRACK);
+    gfx->fillRoundRect(x + 3, y + 3, FPK_CELL - 6, FPK_CELL_H - 6, 12, no ? UI_TRACK : UI_WHITE);
+    gfx->drawRoundRect(x + 3, y + 3, FPK_CELL - 6, FPK_CELL_H - 6, 12, UI_TRACK);
     const uint8_t *th = thumbs.get(e.speciesId);
-    if (th) drawThumbIn(th, x + 9, y + 1, 2, no, 70);
+    if (th) drawThumbIn(th, x + (FPK_CELL - 70) / 2, y + 1, 2, no, 70);
     char lv[12];
     snprintf(lv, sizeof(lv), T(S_LVL_FMT), farmLevel(e, pet.lastSeenEpoch));
     gfx->setTextColor(no ? UI_HINT : UI_INK);
@@ -1047,7 +1060,7 @@ static void renderFriendTrade(uint32_t now) {
   setSize(3);
   setCur(centerX(T(S_FR_TRADE), 3), 44);
   printT(T(S_FR_TRADE));
-  const int xl = CX - 96, xr = CX + 96;
+  const int xl = UI_M + FPT_CARD_W / 2, xr = SCR_W - UI_M - FPT_CARD_W / 2;
   bool sabe = fpTr.theirLen > 0 && (fpTr.st == TR_PAIR || fpTrDoneAt);
   PetRec mio = fpRecOf(fpTr.mineRec, fpTr.mineLen), suyo = fpRecOf(fpTr.theirRec, fpTr.theirLen);
   uint32_t t = fpTrDoneAt ? now - fpTrDoneAt : 0;
@@ -1065,13 +1078,13 @@ static void renderFriendTrade(uint32_t now) {
     return;
   }
   if (fpTr.st == TR_PAIR && !fpTr.iOk) {  // los botones: si / no
-    gfx->fillRoundRect(CX - 150, FPT_BTN_Y, 140, FPT_BTN_H, 14, UI_BAR_OK);
-    gfx->fillRoundRect(CX + 10, FPT_BTN_Y, 140, FPT_BTN_H, 14, UI_BAR_BAD);
+    gfx->fillRoundRect(UI_M, FPT_BTN_Y, FPT_BTN_W, FPT_BTN_H, 14, UI_BAR_OK);
+    gfx->fillRoundRect(CX + 10, FPT_BTN_Y, FPT_BTN_W, FPT_BTN_H, 14, UI_BAR_BAD);
     gfx->setTextColor(UI_WHITE);
     setSize(2);
-    setCur(CX - 80 - textW(T(S_FR_TRADE_GO), 2) / 2, FPT_BTN_Y + 18);
+    setCur(UI_M + FPT_BTN_W / 2 - textW(T(S_FR_TRADE_GO), 2) / 2, FPT_BTN_Y + 18);
     printT(T(S_FR_TRADE_GO));
-    setCur(CX + 80 - textW(T(S_NO), 2) / 2, FPT_BTN_Y + 18);
+    setCur(CX + 10 + FPT_BTN_W / 2 - textW(T(S_NO), 2) / 2, FPT_BTN_Y + 18);
     printT(T(S_NO));
   } else if (fpTr.active()) {
     gfx->setTextColor(UI_HINT);
@@ -1116,7 +1129,7 @@ void friendTap(int16_t x, int16_t y) {
   }
   if (fpStage == FP_GIFT) {
     if (x < FP_GRID_X || y < FP_GRID_Y) return;
-    int c = (x - FP_GRID_X) / FP_CELL, r = (y - FP_GRID_Y) / FP_CELL;
+    int c = (x - FP_GRID_X) / FP_GIFT_CELL, r = (y - FP_GRID_Y) / FP_GIFT_CELL_H;
     if (c > 2 || r > 2) return;
     uint8_t its[ITEM_COUNT];
     int n = fpGiftItems(its), k = fpGiftPage * 9 + r * 3 + c;
@@ -1128,7 +1141,7 @@ void friendTap(int16_t x, int16_t y) {
   if (fpStage == FP_PHOTOS) return;
   if (fpStage == FP_TRADE_PICK) {  // una casilla de mi granja
     if (x < FPK_X0 || y < FPK_Y0) return;
-    int c = (x - FPK_X0) / FPK_CELL, r = (y - FPK_Y0) / FPK_CELL;
+    int c = (x - FPK_X0) / FPK_CELL, r = (y - FPK_Y0) / FPK_CELL_H;
     if (c > 2 || r > 2) return;
     int idx = fpTrPage * 9 + r * 3 + c;
     if (idx < farmCount()) fpTrChoose(idx, now);
@@ -1136,11 +1149,11 @@ void friendTap(int16_t x, int16_t y) {
   }
   if (fpStage == FP_TRADE) {  // si / no
     if (fpTrDoneAt || fpTr.st != TR_PAIR || fpTr.iOk || y < FPT_BTN_Y || y > FPT_BTN_Y + FPT_BTN_H) return;
-    if (x >= CX - 150 && x <= CX - 10) {
+    if (x >= UI_M && x < UI_M + FPT_BTN_W) {
       fpIO.fi = fpTrFi;
       fpTr.confirm(fpIO, now);
       sfxPlay(SFX_TAP);
-    } else if (x >= CX + 10 && x <= CX + 150) {
+    } else if (x >= CX + 10 && x < CX + 10 + FPT_BTN_W) {
       fpTrCancel(FT_NO);
       toast(T(S_FR_TRADE_NO));
       fpStage = FP_MENU;
@@ -1150,7 +1163,7 @@ void friendTap(int16_t x, int16_t y) {
   // menu: 6 filas (las de actividades, mas juntas)
   if (x < FP_ROW_X || x >= FP_ROW_X + FP_ROW_W || y < FPM_Y0) return;
   int row = (y - FPM_Y0) / FPM_STEP;
-  if (row >= FPM_ROWS || y - FPM_Y0 - row * FPM_STEP > FPM_H) return;
+  if (row >= FPM_ROWS || y - FPM_Y0 - row * FPM_STEP >= FPM_H) return;
   if (row == FPM_PHOTO) {
     sfxPlay(SFX_TAP);
     fpPhotoPage = 0;
