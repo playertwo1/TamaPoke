@@ -49,6 +49,7 @@ Combinado: 14 perguntas · ritmo normal · usuário prefere apagar código sem u
 - Decisão: 5 lutas seguidas; o dano passa de uma para a outra; perder uma recomeça a Copa no dia seguinte (uma tentativa por dia, como `leagueTry`).
 - Por quê: é o desafio mais difícil e dá valor ao prêmio.
 - Descartado: curando entre lutas (some a estratégia de poupar o time); uma por dia (perde o clima de Copa).
+- Status: substituída por D21
 
 ### D5 - Prêmio da Copa: um aleatório por vitória
 - Pergunta: que prêmios a Copa dá (ovo lendário, pedra mega, disco de habilidade rara, amuleto shiny)?
@@ -157,6 +158,13 @@ Combinado: 14 perguntas · ritmo normal · usuário prefere apagar código sem u
 - Decisão: 1) Rotas, Ginásios mais difíceis e Copa, junto com apagar Amigos e esportes e o menu novo; 2) status e habilidades (com o disco de habilidade); 3) Lazer novo e apagar o xadrez. O time inicial (outra sessão) vem antes de tudo.
 - Por quê: destrava jogar e lutar logo.
 - Descartado: status primeiro (lutas novas demoram mais); limpeza primeiro (primeira entrega sem nada novo).
+
+### D21 - Copa curando entre lutas e rivais +6 a +9 (revisa D4 e a parte da Copa de D11, 2026-12-02)
+- Fato novo: a simulação da etapa 1 (docs/battle/MENU.md, branch `claude/etapa1-menu-8a7269`) deu 0,0% de campeão em 36 combinações com 5 lutas sem curar e rivais +12 a +15; curando e com +6 a +9, ~25%.
+- Pergunta: o que mudar (curar e baixar para +6/+9; sem curar com rivais bem mais fracos; curar e manter +12/+15)?
+- Decisão: o time volta inteiro a cada luta da Copa e os rivais ficam de +6 a +9 níveis acima da média do time (Elite Four +6 a +8, campeão +9); o resto de D4 segue (5 seguidas, perder recomeça no dia seguinte).
+- Por quê: continua difícil (~25% de campeão), mas possível para um time normal.
+- Descartado: sem curar com rivais fracos (cada luta fica fácil); curar com +12/+15 (só time com treino no máximo vence).
 
 ## Riscos
 - Apagar Amigos, esportes e xadrez (D2, D10, D13) aumenta muito o conflito com o upstream — sinal de alerta: um `git merge` do upstream com conflitos em sports.ino, gyms.ino, TamaPoke.ino, i18n.cpp.
