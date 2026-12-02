@@ -20,6 +20,32 @@ SUPPORT = (
     (5, ('reflect', 'light-screen')), (2, ('heal-pulse',)), (3, ('life-dew',)),
 )
 PASSIVE = ((9, ('intimidate',)), (10, ('sturdy',)), (11, ('moxie',)))
+# Fase 6 (docs/battle/FASE6-EFEITOS.md): solo OPCIONES de la pantalla de habilidades; no cambian el
+# suporte ni la pasiva por defecto de nadie (esos salen de SUPPORT y PASSIVE de arriba).
+NEW_SUPPORT = (
+    (12, ('protect', 'detect', 'spiky-shield', 'kings-shield', 'baneful-bunker', 'obstruct',
+          'silk-trap', 'burning-bulwark')),
+    (13, ('rain-dance',)), (14, ('sunny-day',)), (15, ('snowscape', 'hail')),
+    (16, ('swords-dance', 'nasty-plot', 'calm-mind', 'bulk-up', 'dragon-dance', 'work-up',
+          'hone-claws', 'howl', 'agility', 'quiver-dance', 'shell-smash', 'coil', 'growth',
+          'tail-glow', 'cosmic-power')),
+    (17, ('recover', 'roost', 'synthesis', 'moonlight', 'morning-sun', 'soft-boiled',
+          'slack-off', 'milk-drink', 'shore-up')),
+    (18, ('taunt',)),
+    (19, ('charm', 'growl', 'feather-dance', 'baby-doll-eyes', 'tickle', 'screech',
+          'metal-sound', 'fake-tears', 'confide')),
+)
+NEW_PASSIVE = (
+    (20, ('drizzle', 'drought', 'snow-warning')),
+    (21, ('technician', 'adaptability', 'hustle', 'sheer-force', 'iron-fist', 'tough-claws',
+          'strong-jaw', 'reckless', 'guts', 'skill-link', 'analytic')),
+    (22, ('regenerator', 'natural-cure', 'shed-skin', 'rain-dish', 'ice-body', 'poison-heal',
+          'hydration')),
+    (23, ('shell-armor', 'battle-armor', 'multiscale', 'filter', 'solid-rock', 'magic-guard',
+          'unaware', 'thick-fat', 'heatproof', 'bulletproof', 'fur-coat', 'ice-scales')),
+)
+# habilidad de clima -> BW_* de battle_wx.h (1 lluvia, 2 sol, 3 nieve)
+WX_ABILITY = {'drizzle': 1, 'drought': 2, 'snow-warning': 3}
 TYPE_NONE = 31
 EFF_NONE = 255
 
@@ -109,15 +135,39 @@ def effect_sets(links, id_column, names, priority):
     return sets
 
 
-def skill_mask(dex, support, passive, primary):
-    """Bits 0..9: suporte (efecto = bit). Bits 10..12: pasiva (efecto 9..11 = bit 10..12).
-    Incluye el suporte por defecto del tipo primario si la especie no aprende ninguno."""
+def support_bit(effect):
+    """Bit de la mascara del suporte de id 0..9 (bit = id) o 12..19 (bit = id - 2)."""
+    return effect if effect < 10 else effect - 2
+
+
+def passive_bit(effect):
+    """Bit de la mascara de la pasiva de id 9..11 (bit 18 + id - 9) o 20..23 (bit 21 + id - 20)."""
+    return 18 + effect - 9 if effect <= 11 else 21 + effect - 20
+
+
+def skill_mask(dex, support, passive, primary, new_support=None, new_passive=None):
+    """uint32, ver SKILL_HEADER. Incluye el suporte por defecto del tipo primario si la especie no
+    aprende NINGUN suporte de los viejos (0..9); los nuevos (12..19) no lo quitan."""
     learned = support.get(dex, set())
-    mask = sum(1 << effect for effect in learned)
-    mask |= sum(1 << (effect + 1) for effect in passive.get(dex, ()))
+    mask = sum(1 << support_bit(effect) for effect in learned)
+    mask |= sum(1 << support_bit(effect) for effect in (new_support or {}).get(dex, ()))
+    mask |= sum(1 << passive_bit(effect) for effect in passive.get(dex, ()))
+    mask |= sum(1 << passive_bit(effect) for effect in (new_passive or {}).get(dex, ()))
     if not learned:
-        mask |= 1 << DEFAULT_SUPPORT[primary]
+        mask |= 1 << support_bit(DEFAULT_SUPPORT[primary])
     return mask
+
+
+def wx_abilities(links, names):
+    """[(dex, BW_*)] de las especies con habilidad de clima, por dex; si hay varias, gana la de mas arriba."""
+    ids = {row['id']: WX_ABILITY[row['identifier']] for row in names if row['identifier'] in WX_ABILITY}
+    found = {}
+    for row in links:
+        kind = ids.get(row['ability_id'])
+        dex = int(row['pokemon_id'])
+        if kind is not None and 1 <= dex <= COUNT:
+            found.setdefault(dex, set()).add(kind)
+    return [(dex, min(kinds)) for dex, kinds in sorted(found.items())]
 
 
 def pack_species(dex, stats, types, support=EFF_NONE, passive=EFF_NONE):
@@ -157,7 +207,8 @@ HEADER = """// GENERADO por tools/gen_battle.py - no editar
 enum : uint8_t {
   EFF_HELPING_HAND = 0, EFF_COACHING, EFF_HEAL_PULSE, EFF_LIFE_DEW, EFF_REDIRECT,
   EFF_BARRIER, EFF_TAILWIND, EFF_TRICK_ROOM, EFF_FAKE_OUT, EFF_INTIMIDATE, EFF_STURDY,
-  EFF_MOXIE, EFF_NONE = 255
+  EFF_MOXIE, EFF_PROTECT = 12, EFF_RAIN, EFF_SUN, EFF_SNOW, EFF_SHARPEN, EFF_RECOVER, EFF_TAUNT,
+  EFF_CHARM, EFF_WEATHER_ABILITY = 20, EFF_POWER, EFF_REGEN, EFF_ARMOR, EFF_NONE = 255
 };
 enum : uint8_t { BATTLE_TYPE_NONE = 31 };
 enum : uint8_t { BATTLE_HP, BATTLE_ATK, BATTLE_DEF, BATTLE_SPA, BATTLE_SPD, BATTLE_SPE };
@@ -190,28 +241,41 @@ static inline uint8_t battleTypeEffectiveness(uint8_t attacker, uint8_t defender
   return TYPE_CHART[attacker][defender];
 }
 static inline uint8_t battleDefaultSupport(uint8_t type) { return TYPE_DEFAULT_SUPPORT[type]; }
-static inline uint16_t battleSupportMask(uint16_t dex) { return dex <= BATTLE_COUNT ? BATTLE_SKILL_MASK[dex] & 0x3FF : 0; }
-static inline uint8_t battlePassiveMask(uint16_t dex) { return dex <= BATTLE_COUNT ? (BATTLE_SKILL_MASK[dex] >> 10) & 7 : 0; }
+// 18 bits, uno por opcion de suporte (bit k: id k si k < 10, si no id k + 2)
+static inline uint32_t battleSupportMask(uint16_t dex) { return dex <= BATTLE_COUNT ? BATTLE_SKILL_MASK[dex] & 0x3FFFFu : 0; }
+// 7 bits, uno por opcion de pasiva (bit k: id 9 + k si k < 3, si no id 17 + k)
+static inline uint8_t battlePassiveMask(uint16_t dex) { return dex <= BATTLE_COUNT ? (BATTLE_SKILL_MASK[dex] >> 18) & 0x7F : 0; }
+// habilidad de clima (Drizzle/Drought/Snow Warning) de la especie: BW_RAIN/SUN/SNOW, 0 = ninguna
+static inline uint8_t battleWxAbilityOf(uint16_t dex) {
+  for (unsigned i = 0; i < sizeof(BATTLE_WX_DEX) / sizeof(BATTLE_WX_DEX[0]); ++i)
+    if (BATTLE_WX_DEX[i] == dex) return BATTLE_WX_KIND[i];
+  return 0;
+}
 """
 
 SKILL_HEADER = """#ifndef PROGMEM
 #define PROGMEM
 #endif
-// bits 0..9  : suporte (efecto de id 0..9) que la especie puede usar
-// bits 10..12: pasiva (efecto de id 9 + (bit-10))
-static const uint16_t BATTLE_SKILL_MASK[BATTLE_COUNT + 1] PROGMEM = {
+// bits 0..9   : suporte, ids 0..9      (bit = id)
+// bits 10..17 : suporte, ids 12..19    (bit = id - 2)
+// bits 18..20 : pasiva, ids 9..11      (bit = id + 9)
+// bits 21..24 : pasiva, ids 20..23     (bit = id + 1)
+static const uint16_t BATTLE_WX_DEX[%d] = { %s };  // especies con Drizzle/Drought/Snow Warning
+static const uint8_t BATTLE_WX_KIND[%d] = { %s };  // BW_RAIN 1, BW_SUN 2, BW_SNOW 3 (battle_wx.h)
+static const uint32_t BATTLE_SKILL_MASK[BATTLE_COUNT + 1] PROGMEM = {
 """
 
 
 def resumen(masks):
     """Estadisticas de BATTLE_SKILL_MASK sobre las especies 1..COUNT (la 0 es un hueco)."""
-    soportes = [bin(mask & 0x3FF).count('1') for mask in masks[1:]]
-    pasivas = [bin(mask >> 10).count('1') for mask in masks[1:]]
+    soportes = [bin(mask & 0x3FFFF).count('1') for mask in masks[1:]]
+    pasivas = [bin((mask >> 18) & 0x7F).count('1') for mask in masks[1:]]
     hist = Counter(soportes)
     pocas = sum(1 for s, p in zip(soportes, pasivas) if s == 1 and p <= 1)
     return '\n'.join((
-        f'BATTLE_SKILL_MASK: {2 * len(masks)} bytes (2*{len(masks)})',
+        f'BATTLE_SKILL_MASK: {4 * len(masks)} bytes (4*{len(masks)})',
         f'especies con exactamente 1 opcion de soporte: {soportes.count(1)}',
+        f'especies con 2 o mas opciones de soporte: {sum(1 for s in soportes if s >= 2)}',
         f'especies con 1 opcion de soporte y 0 o 1 pasiva (pocas opciones): {pocas}',
         f'especies con 0 pasivas: {pasivas.count(0)}, 1 pasiva: {pasivas.count(1)}, '
         f'2+ pasivas: {sum(1 for p in pasivas if p >= 2)}',
@@ -220,7 +284,7 @@ def resumen(masks):
     ))
 
 
-def emit_text(entries, chart, masks):
+def emit_text(entries, chart, masks, wx):
     def numbers(values):
         return ', '.join(map(str, values))
 
@@ -231,7 +295,8 @@ def emit_text(entries, chart, masks):
                   'static const uint8_t TYPE_CHART[18][18] = {'))
     lines.extend(f'  {{ {numbers(row)} }},' for row in chart)
     lines.extend(('};', '', 'static const uint8_t TYPE_DEFAULT_SUPPORT[18] = {',
-                  f'  {numbers(DEFAULT_SUPPORT)}', '};', '', SKILL_HEADER.rstrip()))
+                  f'  {numbers(DEFAULT_SUPPORT)}', '};', '',
+                  (SKILL_HEADER % (len(wx), numbers(d for d, _ in wx), len(wx), numbers(k for _, k in wx))).rstrip()))
     lines.extend(f'  {mask},  // {dex}' for dex, mask in enumerate(masks))
     lines.extend(('};', ACCESSORS))
     return '\n'.join(lines)
@@ -255,9 +320,15 @@ def main():
     entries.extend(pack_species(dex, stats.get(dex, {}), types.get(dex, {}),
                                 support.get(dex, EFF_NONE), passive.get(dex, EFF_NONE))
                    for dex in range(1, COUNT + 1))
-    masks = [0] + [skill_mask(dex, learned_support, learned_passive, types[dex][1])
-                   for dex in range(1, COUNT + 1)]
-    (ROOT / 'battle_data.h').write_bytes(emit_text(entries, chart, masks).encode('ascii'))
+    new_support = effect_sets(tabla('pokemon_moves', 'pokemon_id', 'move_id'), 'move_id',
+                              tabla('moves', 'id', 'identifier'), NEW_SUPPORT)
+    new_passive = effect_sets(tabla('pokemon_abilities', 'pokemon_id', 'ability_id'), 'ability_id',
+                              tabla('abilities', 'id', 'identifier'), NEW_PASSIVE)
+    masks = [0] + [skill_mask(dex, learned_support, learned_passive, types[dex][1],
+                              new_support, new_passive) for dex in range(1, COUNT + 1)]
+    wx = wx_abilities(tabla('pokemon_abilities', 'pokemon_id', 'ability_id'),
+                      tabla('abilities', 'id', 'identifier'))
+    (ROOT / 'battle_data.h').write_bytes(emit_text(entries, chart, masks, wx).encode('ascii'))
     print(resumen(masks), file=sys.stderr)
 
 

@@ -106,3 +106,29 @@ TEST(battle_replay, action_duration_is_bounded) {
   CHECK_EQ(replayActionMs(40), 300);
   CHECK_EQ(replayActionMs(1000), 60);
 }
+
+TEST(battle_replay, weather_events_set_and_restore_climate) {
+  const BattleLog log = {{
+    {0, 0xff, BE_START, 0},
+    {0, 0xff, BE_WEATHER, BW_SNOW},       // clima del mundo
+    {1, 0x00, BE_SUPPORT, EFF_RAIN},
+    {1, 0x00, BE_WEATHER, BW_RAIN},       // temporal de la lucha
+    {2, 0x30, BE_ATTACK, 0},
+    {2, 0x30, BE_BLOCK, EFF_PROTECT},
+    {6, 0xf0, BE_TIMER_END, EFF_RAIN},    // acaba: vuelve al del mundo
+    {6, 0xff, BE_END, 0},
+  }, 8, false};
+  const bool present[] = {true, true, true, true, true, true};
+  Replay r;
+  replayInit(r, log, present);
+  uint16_t head = 0;
+  CHECK_EQ(r.view.wx, BW_NONE);
+  int seen = 0;
+  while (replayNext(r, head)) {
+    if (head == 1) CHECK_EQ(r.view.wx, BW_SNOW);
+    ++seen;
+  }
+  CHECK(seen > 0);
+  CHECK_EQ(r.view.wxBase, BW_SNOW);
+  CHECK_EQ(r.view.wx, BW_SNOW);
+}

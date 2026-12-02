@@ -44,6 +44,8 @@ struct IdlePet {              // o que a logica precisa do pet
   TeamRec rec[TEAM_PEND_MAX];
   uint8_t nRec;
   uint8_t mealKind, mealPct;  // comida de la cocina (LAZER.md): la aplica idleFightRun; 0 = ninguna. La ruta automatica la deja en 0
+  WxSnap wx;                  // lo que se sabe del tiempo (FASE6-EFEITOS.md 3.5): idleFightRun saca el clima de la lucha en t
+  uint8_t wxFixed = 0xFF;     // != 0xFF: clima BW_* ya decidido ("Luchar ya", en vivo); manda sobre wx
 };
 
 struct IdleFight { bool fought, won; uint8_t points; int8_t trainStat; };  // -1 = sem treino
@@ -152,7 +154,8 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
     rivals[i].geneAtk = rivals[i].geneDef = rivals[i].geneSpe = 100;
     rivals[i].trAtk = rivals[i].trDef = rivals[i].trSpe = foeTr;
   }
-  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), foeLv, rivals);
+  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), foeLv, rivals, nullptr,
+                p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t));
   battleApplyMeal(state, p.mealKind, p.mealPct);
   log.n = 0;
   log.overflow = false;

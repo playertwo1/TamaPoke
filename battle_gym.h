@@ -23,7 +23,8 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
                                  const int16_t foes[3], uint8_t difficulty, uint32_t seed,
                                  uint8_t foeLevel = 0,   // 0 = battleFoeLevel(difficulty)
                                  const Athlete* foeTeam = nullptr,    // nullptr = leaderAthlete
-                                 const uint16_t* startHp = nullptr) {  // HP inicial del jugador (Copa)
+                                 const uint16_t* startHp = nullptr,    // HP inicial del jugador (Copa)
+                                 uint8_t wx = BW_NONE) {               // clima de la lucha (battle_wx.h)
   Athlete team[2][3];
   uint8_t levels[2][3];
   for (int i = 0; i < 3; ++i) {
@@ -33,6 +34,6 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
     levels[0][i] = playerLevels[i] > UINT8_MAX ? UINT8_MAX : playerLevels[i];
     levels[1][i] = foeLevel ? foeLevel : battleFoeLevel(difficulty);
   }
-  battleInit(state, team, levels, seed, startHp);
+  battleInit(state, team, levels, seed, startHp, wx);
   for (int i = 0; i < 3; ++i) battleSetBoost(state, i, battleHighBond(bonds[i]));
 }

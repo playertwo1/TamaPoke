@@ -90,6 +90,7 @@ static void routeFight(uint8_t region) {
   IdlePet p;
   idleBuildPet(p);
   if (p.team[0].dex < 1) { toast(T(S_NO_PARTNER)); return; }
+  p.wxFixed = battleWxLive();  // "Luchar ya": solo el clima en vivo (sin datos de hace 4 h = sin clima), no el ultimo conocido
   p.mealKind = pet.mealKind;  // la comida de la cocina vale para esta lucha (la automatica nunca la usa)
   p.mealPct = pet.mealPct;
   idleRollDay(gIdle, now);  // el tope de treino del dia es el mismo que el de la automatica

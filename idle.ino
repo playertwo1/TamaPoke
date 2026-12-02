@@ -17,6 +17,7 @@ static void idleLoad() {
   if (p.isKey("st") && p.getBytesLength("st") == sizeof(s) &&
       p.getBytes("st", &s, sizeof(s)) == sizeof(s) && idleValid(s))
     gIdle = s;
+  if (p.isKey("wx")) battleWxLoaded(p.getULong64("wx", 0));  // ultimo clima conocido (FASE6-EFEITOS.md 2.5)
   p.end();
 }
 
@@ -24,6 +25,10 @@ void idleSave() {
   Preferences p;
   if (!p.begin("tpidle", false)) return;
   p.putBytes("st", &gIdle, sizeof(gIdle));
+  if (gWxLastDirty && gIdle.region != IDLE_OFF) {  // solo con la ruta encendida
+    p.putULong64("wx", battleWxToSave());
+    battleWxSaved();
+  }
   p.end();
   idleDirty = false;
 }
@@ -42,6 +47,7 @@ static void idleBuildPet(IdlePet &p) {
   p.levels[0] = pet.level();
   p.bonds[0] = pet.bond;
   p.petDex = pet.speciesId;
+  p.wx = battleWxForIdle();
   p.farmOk = farmLoadOk();  // con la granja mal leida, ni trio ni reclutas (podrian pisar a alguien)
   if (p.farmOk) {
     p.tstate = &gTeam;
@@ -114,6 +120,8 @@ void idleLoop(uint32_t nowMs) {
     last = nowMs;
     const uint32_t now = pet.lastSeenEpoch;
     teamLoop(now);  // el trio de un save nuevo (team.ino)
+    battleWxNote(now);  // recordar el tiempo en vivo para la ruta sin red
+    if (gWxLastDirty && gIdle.region != IDLE_OFF) idleDirty = true;
     if (idleSkipJump(gIdle, now)) {
       Serial.println("idle: el reloj salto, horarios descartados");
       idleDirty = true;

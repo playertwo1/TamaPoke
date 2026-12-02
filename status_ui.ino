@@ -98,7 +98,7 @@ static void renderStatusView(const StatusView &v) {
   printT(l);
 
   // apoyo y pasiva en uso
-  uint8_t opt[SKILL_SUPPORT_N];
+  uint8_t opt[SKILL_OPT_MAX];
   const uint8_t nSup = skillSupportOptions(dex, v.disc, opt);
   statusRow(ST_SUP_Y, T(S_SK_SUPPORT), skillResolveSupport(dex, v.supportSel, v.disc), nSup, v.editable);
   const uint8_t nPas = skillPassiveOptions(dex, v.disc, opt);

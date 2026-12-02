@@ -115,11 +115,11 @@ Plano, contratos e simulações: [MENU.md](MENU.md). Decisões: [questionário](
 - [ ] Etapa 2: usar o disco de habilidade; xadrez no menu.
 
 ### Fase 6: Profundidade
-- [ ] Documentar spec da Fase 6 antes de implementar (status, mapa de rotas, clima e novos efeitos).
-- [ ] Mais efeitos do banco de ideias.
+- [x] Documentar spec da Fase 6 (passo 1: efeitos e clima em `FASE6-EFEITOS.md`; status e mapa de rotas ainda abertos).
+- [x] Mais efeitos do banco de ideias (12 novos, ids 12..23).
 - [ ] Status: queimadura, veneno, paralisia, sono.
 - [ ] Mapa de rotas com nós: treinador, item, encontro selvagem e líder.
-- [ ] A luta herda o clima real; Drizzle, Drought e afins.
+- [x] A luta herda o clima real; Drizzle, Drought e afins (Invocador).
 
 ## Riscos
 
