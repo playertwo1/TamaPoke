@@ -177,6 +177,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SHINY CANDY",
     "%s is shiny now!",
     "No shiny colours for it",
+    "Events",  // S_GYM_EVENTS
+    "Battle",  // S_GYM_BATTLE
+    "Won (%u turns)",  // S_BATTLE_WON_FMT
+    "Lost (%u turns)",  // S_BATTLE_LOST_FMT
+    "+%u pts",  // S_BATTLE_POINTS_FMT
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -390,6 +395,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "闪光糖",
     "%s 变成异色了！",
     "它没有异色的样子",
+    "比赛",  // S_GYM_EVENTS
+    "对战",  // S_GYM_BATTLE
+    "胜利（%u回合）",  // S_BATTLE_WON_FMT
+    "失败（%u回合）",  // S_BATTLE_LOST_FMT
+    "+%u点",  // S_BATTLE_POINTS_FMT
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -946,6 +956,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "CARAMELO SHINY",  // S_ITEM_SHINY_CANDY
     "%s ya es shiny!",  // S_SHINY_NOW_FMT
     "No tiene colores shiny",  // S_NO_SHINY_ART
+    "Pruebas",  // S_GYM_EVENTS
+    "Batalla",  // S_GYM_BATTLE
+    "Victoria (%u turnos)",  // S_BATTLE_WON_FMT
+    "Derrota (%u turnos)",  // S_BATTLE_LOST_FMT
+    "+%u pts",  // S_BATTLE_POINTS_FMT
   },
   // ---------------- FR ----------------
   {
@@ -1499,6 +1514,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BONBON CHROMA",  // S_ITEM_SHINY_CANDY
     "%s est chromatique!",  // S_SHINY_NOW_FMT
     "Pas de couleurs chroma",  // S_NO_SHINY_ART
+    "\220preuves",  // S_GYM_EVENTS
+    "Combat",  // S_GYM_BATTLE
+    "Victoire (%u tours)",  // S_BATTLE_WON_FMT
+    "D\202faite (%u tours)",  // S_BATTLE_LOST_FMT
+    "+%u pts",  // S_BATTLE_POINTS_FMT
   },
   // ---------------- DE ----------------
   {
@@ -2052,6 +2072,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SCHILLER-BONBON",  // S_ITEM_SHINY_CANDY
     "%s schillert jetzt!",  // S_SHINY_NOW_FMT
     "Keine Schillerfarben",  // S_NO_SHINY_ART
+    "Disziplinen",  // S_GYM_EVENTS
+    "Kampf",  // S_GYM_BATTLE
+    "Sieg (%u Runden)",  // S_BATTLE_WON_FMT
+    "Niederlage (%u Runden)",  // S_BATTLE_LOST_FMT
+    "+%u Pkt.",  // S_BATTLE_POINTS_FMT
   },
   // ---------------- IT ----------------
   {
@@ -2605,6 +2630,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "CARAMELLA SHINY",  // S_ITEM_SHINY_CANDY
     "%s ora \212 cromatico!",  // S_SHINY_NOW_FMT
     "Niente colori cromatici",  // S_NO_SHINY_ART
+    "Prove",  // S_GYM_EVENTS
+    "Lotta",  // S_GYM_BATTLE
+    "Vittoria (%u turni)",  // S_BATTLE_WON_FMT
+    "Sconfitta (%u turni)",  // S_BATTLE_LOST_FMT
+    "+%u punti",  // S_BATTLE_POINTS_FMT
   },
   // ---------------- PT ----------------
   {
@@ -3158,6 +3188,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "DOCE BRILHANTE",  // S_ITEM_SHINY_CANDY
     "%s agora \202 brilhante!",  // S_SHINY_NOW_FMT
     "Sem cores brilhantes",  // S_NO_SHINY_ART
+    "Provas",  // S_GYM_EVENTS
+    "Batalha",  // S_GYM_BATTLE
+    "Vit\242ria (%u turnos)",  // S_BATTLE_WON_FMT
+    "Derrota (%u turnos)",  // S_BATTLE_LOST_FMT
+    "+%u pontos",  // S_BATTLE_POINTS_FMT
   },
   // ---------------- JA ----------------
   {
@@ -3711,6 +3746,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "いろちがいアメ",  // S_ITEM_SHINY_CANDY
     "%sが いろちがいに なった！",  // S_SHINY_NOW_FMT
     "いろちがいの すがたが ない",  // S_NO_SHINY_ART
+    "しあい",  // S_GYM_EVENTS
+    "バトル",  // S_GYM_BATTLE
+    "かった (%uターン)",  // S_BATTLE_WON_FMT
+    "まけた (%uターン)",  // S_BATTLE_LOST_FMT
+    "+%uポイント",  // S_BATTLE_POINTS_FMT
   },
   // ---------------- KO ----------------
   {
@@ -4264,6 +4304,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "이로치 사탕",  // S_ITEM_SHINY_CANDY
     "%s 이로치가 됐어요!",  // S_SHINY_NOW_FMT
     "이로치 모습이 없어요",  // S_NO_SHINY_ART
+    "경기",  // S_GYM_EVENTS
+    "배틀",  // S_GYM_BATTLE
+    "승리 (%u턴)",  // S_BATTLE_WON_FMT
+    "패배 (%u턴)",  // S_BATTLE_LOST_FMT
+    "+%u점",  // S_BATTLE_POINTS_FMT
   },
 };
 

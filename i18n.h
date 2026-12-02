@@ -224,6 +224,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_FR_TRADE_HAS_FMT, S_FR_TRADE_SAME,
   // caramelo shiny de la tienda (shop.ino)
   S_ITEM_SHINY_CANDY, S_SHINY_NOW_FMT, S_NO_SHINY_ART,
+  S_GYM_EVENTS, S_GYM_BATTLE,
+  S_BATTLE_WON_FMT, S_BATTLE_LOST_FMT, S_BATTLE_POINTS_FMT,
   STR_COUNT
 };
 

@@ -9,6 +9,7 @@ struct BattleMon {
   uint8_t type1, type2, support, passive;
   int8_t stage[5];
   uint8_t cooldown, coaching[2];
+  uint8_t supportPct = 100, helpPct = 100;
   bool helped, flinched;
 };
 
@@ -56,6 +57,10 @@ static inline int battleClamp(int value, int low, int high) {
 
 static inline BattleMon& battleSlot(BattleState& s, int slot) {
   return s.side[slot / 3].mon[slot % 3];
+}
+
+static inline void battleSetBoost(BattleState& s, int slot, bool on) {
+  battleSlot(s, slot).supportPct = on ? 110 : 100;
 }
 
 static inline void battleInit(BattleState& s, const Athlete team[2][3],
@@ -118,7 +123,9 @@ static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barr
   uint32_t numerator = (2 * a.lv / 5 + 2) * 60 * a.st[attack] * stageNum[as] * stageDen[ds];
   uint32_t denominator = 50 * d.st[defense] * stageDen[as] * stageNum[ds];
   uint32_t base = numerator / denominator + 2;
-  int damage = base * 3 * effectiveness * (a.helped ? 3 : 2) * roll / (1600 * (barrier ? 2 : 1));
+  // Mantiene el mismo redondeo cuando el apoyo no tiene bonificacion.
+  int help = a.helped ? 3 * a.helpPct / 2 : 100;
+  int damage = uint64_t(base) * 3 * effectiveness * help * roll / (80000 * (barrier ? 2 : 1));
   return damage ? damage : 1;
 }
 
@@ -268,7 +275,7 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
   a.cooldown = 4;
   battleEmit(s, log, actor, target, BE_SUPPORT, effect);
   switch (effect) {
-    case EFF_HELPING_HAND: m.helped = true; break;
+    case EFF_HELPING_HAND: m.helped = true; m.helpPct = a.supportPct; break;
     case EFF_COACHING:
       for (int i = 0; i < 3; ++i) {
         int slot = actor / 3 * 3 + i;
@@ -280,10 +287,10 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
         battleLogStage(s, log, actor, slot, 1);
       }
       break;
-    case EFF_HEAL_PULSE: battleHeal(s, log, actor, target, 50); break;
+    case EFF_HEAL_PULSE: battleHeal(s, log, actor, target, 50 * a.supportPct / 100); break;
     case EFF_LIFE_DEW:
       for (int i = 0; i < 3; ++i) {
-        if (allies.mon[i].hp) battleHeal(s, log, actor, actor / 3 * 3 + i, 15);
+        if (allies.mon[i].hp) battleHeal(s, log, actor, actor / 3 * 3 + i, 15 * a.supportPct / 100);
       }
       break;
     case EFF_REDIRECT: allies.followIdx = actor % 3; allies.followT = 2; break;

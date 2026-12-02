@@ -1,13 +1,14 @@
-// Gimnasios: torneos por equipos, nada de peleas (gym.h: reglas; gyms.h: lideres, medallas y
+// Gimnasios: torneos por equipos (gym.h: reglas; gyms.h: lideres, medallas y
 // equipos de cada region). 8 por region, en orden, solo en regiones abiertas; al final, la
 // liga (alto mando y campeon, uno tras otro). Se juega a 3 contra 3: el compañero y dos de
 // la granja contra los tres del lider; en cada prueba uno contra uno, gana quien se lleve 2.
 // Un intento al dia por gimnasio (y por liga). Las pruebas las juega sports.ino.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
-enum : uint8_t { GY_LIST = 0, GY_DETAIL, GY_TEAM, GY_ORDER, GY_END, GY_WAIT };  // WAIT: a que conteste el amigo
+enum : uint8_t { GY_LIST = 0, GY_DETAIL, GY_TEAM, GY_ORDER, GY_END, GY_WAIT, GY_BATTLE };  // WAIT: a que conteste el amigo
 static uint8_t gyStage = GY_LIST, gyRegion = 0, gySel = 0;  // gySel 0..7 gimnasio, 8 liga
 static bool gyLeague = false;
+static bool gyBattle = false;
 static uint8_t lgMember = 0;             // liga: 0..3 alto mando, 4 campeon
 static int16_t teamDex[3];               // 0 = el compañero, 1 y 2 de la granja
 static Athlete teamA[3];
@@ -29,6 +30,14 @@ static FAthlete gyFriendAth;
 static bool gyHelper = false;           // soy el amigo: solo se ve lo que manda el
 static uint32_t gyWaitAt = 0;
 
+static bool gymBattleAvailable();
+static void renderGymBattleMode();
+static void beginGymBattle();
+static uint8_t *gymBattleFarmBond(int slot);
+static void renderGymBattleResult();
+static void gymBattleResultTap();
+static void renderGymBattleRewards();
+
 static const GymPerson &foe() { return gyLeague ? LEAGUE[gyRegion][lgMember] : GYMS[gyRegion][gySel].leader; }
 static const char *foeName() { return gyLeague ? leagueName(gyRegion, lgMember) : gymLeaderName(gyRegion, gySel); }
 static uint8_t foeDifficulty() {
@@ -40,6 +49,7 @@ void openGyms() {
   if (pet.ceremony) return;
   gymsOpen = true;
   gyPractice = false;
+  gyBattle = false;
   gyFriend = -1;
   gyStage = GY_LIST;
   // la primera region abierta en la que aun falte algo
@@ -136,6 +146,7 @@ static void gymListTap(int16_t x, int16_t y) {
     int row = (y - GL_Y0) / GL_H, k = row * 2 + (x >= CX ? 1 : 0);
     gySel = k;
     gyLeague = false;
+    gyBattle = false;
     gyStage = GY_DETAIL;
     sfxPlay(SFX_TAP);
   } else if (y >= GL_Y0 + 4 * GL_H && y < GL_Y0 + 4 * GL_H + 50 && abs(x - CX) < 110) {
@@ -143,6 +154,7 @@ static void gymListTap(int16_t x, int16_t y) {
     gySel = 8;
     gyLeague = true;
     lgMember = 0;
+    gyBattle = false;
     gyStage = GY_DETAIL;
     sfxPlay(SFX_TAP);
   }
@@ -211,15 +223,25 @@ static void renderGymDetail() {
   }
   // sus tres pruebas y sus tres pokemon
   gymEvents(type, gyEv);
-  for (int i = 0; i < 3; i++) {
-    gfx->fillRoundRect(CX - 186 + i * 126, 166, 120, 30, 10, EV_COL[gyEv[i]]);
-    gfx->setTextColor(UI_WHITE);
-    setSize(2);
-    const char *n = T(EV_NAME[gyEv[i]]);
-    int ts = textW(n, 2) <= 114 ? 2 : 1;
-    setSize(ts);
-    setCur(CX - 126 + i * 126 - textW(n, ts) / 2, 174);
-    printT(n);
+  const bool solo = gymBattleAvailable();
+  if (gyBattle && solo) renderGymBattleMode();
+  else {
+    if (solo) {
+      const char *mode = T(S_GYM_EVENTS);
+      gfx->setTextColor(UI_INK);
+      setSize(1);
+      setCur(centerX(mode, 1), 166);
+      printT(mode);
+    }
+    for (int i = 0; i < 3; i++) {
+      gfx->fillRoundRect(CX - 186 + i * 126, (solo ? 178 : 166), 120, (solo ? 18 : 30), 10, EV_COL[gyEv[i]]);
+      gfx->setTextColor(UI_WHITE);
+      const char *n = T(EV_NAME[gyEv[i]]);
+      int ts = !solo && textW(n, 2) <= 114 ? 2 : 1;
+      setSize(ts);
+      setCur(CX - 126 + i * 126 - textW(n, ts) / 2, solo ? 183 : 174);
+      printT(n);
+    }
   }
   drawTeamThumbs(p.team, 206);
   const char *no = gymBlocked();
@@ -248,6 +270,11 @@ static void openTeam() {
 }
 
 static void gymDetailTap(int16_t x, int16_t y) {
+  if (gymBattleAvailable() && y >= 166 && y <= 196 && abs(x - CX) <= 186) {
+    gyBattle = !gyBattle;
+    sfxPlay(SFX_TAP);
+    return;
+  }
   if (y < 300 || y > 346 || abs(x - CX) > 100) {  // fuera del boton: a la lista
     gyStage = GY_LIST;
     return;
@@ -331,10 +358,12 @@ static void renderGymTeam() {
 }
 
 // el atleta de uno de la granja: sus genes y su entrenamiento (de su ficha en la SD)
-static Athlete farmAthlete(int idx) {
+static Athlete farmAthlete(int idx, uint8_t *bond) {
+  if (bond) *bond = 0;
   PetRec r;
   Athlete a = athleteOf(farmAt(idx).speciesId);
   if (farmPeek(farmAt(idx).speciesId, r)) {
+    if (bond) *bond = r.bond;
     a.geneAtk = r.geneAtk;
     a.geneDef = r.geneDef;
     a.geneSpe = r.geneSpe;
@@ -347,6 +376,7 @@ static Athlete farmAthlete(int idx) {
 }
 
 static void toOrder() {
+  if (!gymBattleAvailable()) gyBattle = false;
   teamDex[0] = pet.speciesId;
   teamA[0] = petAthlete();
   for (int i = 0; i < 2; i++) {
@@ -356,7 +386,11 @@ static void toOrder() {
       continue;
     }
     teamDex[i + 1] = farmAt(farmPick[i]).speciesId;
-    teamA[i + 1] = farmAthlete(farmPick[i]);
+    teamA[i + 1] = farmAthlete(farmPick[i], gyBattle ? gymBattleFarmBond(i + 1) : nullptr);
+  }
+  if (gyBattle) {
+    beginGymBattle();
+    return;
   }
   const GymPerson &p = foe();
   gymEvents(p.type < TY_COUNT ? p.type : TY_NORMAL, gyEv);
@@ -445,10 +479,15 @@ static void renderGymOrder() {
 
 static void startRound();
 
+static bool gymStartAttempt() {
+  const bool ok = gyPractice || (gyLeague ? (lgMember > 0 || pet.startLeague(gyRegion)) : pet.startGym(gyRegion, gySel));
+  if (!ok) toast(T(S_GYM_TRIED));
+  return ok;
+}
+
 static void gymOrderTap(int16_t x, int16_t y) {
   if (y >= OR_Y0 + 3 * OR_H && y <= OR_Y0 + 3 * OR_H + 50 && abs(x - CX) < 90) {  // empezar
-    bool ok = gyPractice || (gyLeague ? (lgMember > 0 || pet.startLeague(gyRegion)) : pet.startGym(gyRegion, gySel));
-    if (!ok) { toast(T(S_GYM_TRIED)); return; }
+    if (!gymStartAttempt()) return;
     sfxPlay(SFX_TAP);
     gyRound = gyWins = gyLost = 0;
     startRound();
@@ -508,32 +547,19 @@ void gymScoreLine(int y, bool won) {
   printT(t);
 }
 
-void gymRoundDone(bool won) {
-  if (won) gyWins++;
-  else gyLost++;
-  if (gyWins < 2 && gyLost < 2) {  // aun no se ha decidido: la siguiente
-    gyRound++;
-    startRound();
-    return;
-  }
-  gyWon = gyWins >= 2;
+static bool gymAdvanceLeague() {
+  if (!gyLeague || lgMember >= LEAGUE_SIZE - 1) return false;
+  ++lgMember;
+  return true;
+}
+
+static void finishGym(bool won) {
+  gyWon = won;
   gyItem = 0xFF;
   gyNewBadge = false;
-  if (gyPractice) {
-    if (gyLeague && gyWon && lgMember < LEAGUE_SIZE - 1) {
-      lgMember++;
-      toOrder();
-      return;
-    }
-  } else if (gyLeague) {
-    if (gyWon && lgMember < LEAGUE_SIZE - 1) {  // siguiente del alto mando (o el campeon)
-      lgMember++;
-      toOrder();
-      return;
-    }
-    if (gyWon) gyNewBadge = pet.winLeague(gyRegion);
-  } else if (gyWon) {
-    gyNewBadge = pet.winGym(gyRegion, gySel, gyItem);
+  if (!gyPractice && gyWon) {
+    if (gyLeague) gyNewBadge = pet.winLeague(gyRegion);
+    else gyNewBadge = pet.winGym(gyRegion, gySel, gyItem);
   }
   if (!gyPractice) pet.sportsDone(gyWon);
   sfxPlay(gyWon ? SFX_MEDAL : SFX_TAP);
@@ -551,6 +577,19 @@ void gymRoundDone(bool won) {
                 gyNewBadge, gyItem);
 }
 
+void gymRoundDone(bool won) {
+  if (won) gyWins++;
+  else gyLost++;
+  if (gyWins < 2 && gyLost < 2) {  // aun no se ha decidido: la siguiente
+    gyRound++;
+    startRound();
+    return;
+  }
+  const bool seriesWon = gyWins >= 2;
+  if (seriesWon && gymAdvanceLeague()) toOrder();
+  else finishGym(seriesWon);
+}
+
 static void renderGymEnd() {
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
@@ -562,14 +601,16 @@ static void renderGymEnd() {
     setCur(centerX(m, 2), 84);
     printT(m);
     drawTeamThumbs(foe().team, 120);
-    snprintf(t, sizeof(t), "%s %u : %u %s", T(S_YOU), (unsigned)gyWins, (unsigned)gyLost, foeName());
-    setCur(centerX(t, 2), 212);
-    printT(t);
-    gfx->setTextColor(UI_HINT);
-    setCur(centerX(T(S_GYM_TIP1), 2), 262);
-    printT(T(S_GYM_TIP1));
-    setCur(centerX(T(S_GYM_TIP2), 2), 286);
-    printT(T(S_GYM_TIP2));
+    if (!gyBattle) {
+      snprintf(t, sizeof(t), "%s %u : %u %s", T(S_YOU), (unsigned)gyWins, (unsigned)gyLost, foeName());
+      setCur(centerX(t, 2), 212);
+      printT(t);
+      gfx->setTextColor(UI_HINT);
+      setCur(centerX(T(S_GYM_TIP1), 2), 262);
+      printT(T(S_GYM_TIP1));
+      setCur(centerX(T(S_GYM_TIP2), 2), 286);
+      printT(T(S_GYM_TIP2));
+    }
   } else if (gyLeague) {
     drawBadge(CX, 150, 40, TY_DRAGON, true);
     gfx->setTextColor(0xBC23);  // oro oscuro: se lee sobre el fondo claro
@@ -602,6 +643,7 @@ static void renderGymEnd() {
       printT(t);
     }
   }
+  if (gyBattle) renderGymBattleRewards();
   gfx->setTextColor(UI_HINT);
   setSize(2);
   setCur(centerX(T(S_TAP_NEXT), 2), 372);
@@ -613,6 +655,7 @@ void gymsPractice(uint8_t r, uint8_t k) {
   if (r >= REGION_COUNT || k > 8) return;
   hubOpen = gymsOpen = true;
   gyPractice = true;
+  gyBattle = false;
   gyFriend = -1;
   gyRegion = r;
   gySel = k;
@@ -629,6 +672,7 @@ void renderGyms() {
     case GY_DETAIL: renderGymDetail(); break;
     case GY_TEAM: renderGymTeam(); break;
     case GY_ORDER: renderGymOrder(); break;
+    case GY_BATTLE: renderGymBattleResult(); break;
     case GY_WAIT:  // esperando al amigo (con un plazo)
       if (millis() - gyWaitAt > 35000) {
         toast(T(S_FR_GONE));
@@ -648,6 +692,7 @@ void gymsTap(int16_t x, int16_t y) {
     case GY_DETAIL: gymDetailTap(x, y); break;
     case GY_TEAM: gymTeamTap(x, y); break;
     case GY_ORDER: gymOrderTap(x, y); break;
+    case GY_BATTLE: gymBattleResultTap(); break;
     case GY_WAIT: break;
     default:
       if (millis() - gyEndAt < 1500) break;  // no con un toque que aun llega
@@ -688,6 +733,7 @@ bool gymsWithFriendNow() { return (gymsOpen && gyFriend >= 0) || gyHelper; }
 void gymsWithFriend(uint8_t fi) {
   openGyms();
   gyFriend = fi;
+  gyBattle = false;
   gyPractice = friendTestMode();  // consola FRIENDTEST: sin gastar el intento ni ganar nada
 }
 
@@ -725,6 +771,7 @@ void gymsFriendGone(uint8_t fi) {
 // soy el amigo que ayuda: una prueba tal como la mando el (mi compañero sale como "YOU")
 void gymsHelperRound(const FRound &r) {
   gyHelper = true;
+  gyBattle = false;
   gyRegion = r.region < REGION_COUNT ? r.region : 0;
   gyLeague = r.gym >= 8;
   gySel = gyLeague ? 8 : r.gym;

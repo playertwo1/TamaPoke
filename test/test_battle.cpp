@@ -15,6 +15,36 @@ static bool golpe(const BattleEvent& e) {
   return e.type >= BE_ATTACK && e.type < BE_HEAL;
 }
 
+TEST(battle, vinculo_mejora_la_cura) {
+  for (bool boost : {false, true}) {
+    for (int effect : {EFF_HEAL_PULSE, EFF_LIFE_DEW}) {
+      BattleState s = duelo();
+      BattleMon& mon = battleSlot(s, 0);
+      mon.maxHp = 100;
+      mon.hp = 10;
+      BattleLog log = {};
+      battleSetBoost(s, 0, boost);
+      battleSupportAction(s, log, {0, 0, effect, 0, 0, 0});
+      CHECK_EQ(mon.hp, effect == EFF_HEAL_PULSE ? (boost ? 65 : 60) : (boost ? 26 : 25));
+    }
+  }
+}
+
+TEST(battle, vinculo_mejora_el_refuerzo_del_aliado) {
+  BattleState normal = duelo(7, 4);
+  battleSlot(normal, 3).maxHp = battleSlot(normal, 3).hp = 1000;
+  BattleState boosted = normal;
+  BattleLog log = {};
+  battleSetBoost(boosted, 1, true);
+  battleSupportAction(normal, log, {1, 0, EFF_HELPING_HAND, 5, 0, 0});
+  battleSupportAction(boosted, log, {1, 0, EFF_HELPING_HAND, 5, 0, 0});
+  CHECK_EQ(battleSlot(normal, 0).helpPct, 100);
+  CHECK_EQ(battleSlot(boosted, 0).helpPct, 110);
+  battleAttack(normal, log, 0);
+  battleAttack(boosted, log, 0);
+  CHECK_EQ(battleSlot(boosted, 3).hp < battleSlot(normal, 3).hp, true);
+}
+
 static int primerGolpe(const BattleLog& log, unsigned turn) {
   for (unsigned i = 0; i < log.n; ++i) {
     if (log.ev[i].turn == turn && golpe(log.ev[i])) return log.ev[i].actor & 15;

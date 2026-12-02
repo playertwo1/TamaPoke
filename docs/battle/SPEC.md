@@ -40,6 +40,8 @@ O suporte da espécie tem preferência sobre o padrão do tipo principal. A pass
 
 As curas param no HP máximo. Barreira, Vento e Isca renovam o contador quando usados novamente. As contribuições de Treinar são somadas ao estágio persistente antes de aplicar o limite.
 
+Com vínculo de pelo menos 80, o usuário do suporte cura 55% com Cura e 16% com Orvalho, e seu Reforço multiplica o próximo ataque do aliado por 165/100.
+
 ## Turno e IA
 
 O motor escolhe as ações dos vivos no início do turno. Ordena por prioridade, depois Vel efetiva decrescente (crescente com Sala inversa) e por desempate do xorshift32. A ordem fica fixa até o fim do turno. O motor pula quem caiu ou sofreu Susto e resolve o alvo de ataque na hora do golpe. No fim do turno reduz os contadores e limpa Reforço e Susto. A semente 0 vira `0x9e3779b9`.

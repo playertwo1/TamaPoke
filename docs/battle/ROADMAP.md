@@ -69,12 +69,13 @@ As estimativas consideram ritmo de hobby (algumas horas por semana).
 - [x] Simular 10 mil lutas no PC para checar o equilíbrio (A vence 50,2%; média de 5,7 turnos; 1,6% chegam ao turno 30).
 
 ### Fase 3: Integração
-- [ ] Opção para escolher entre Provas e Batalha nos ginásios.
-- [ ] Time = pet ativo + 2 da fazenda (`gymTeamTap`, `gymOrderTap`).
-- [ ] Adversários de `gyms.h`, com nível pela `gymDifficulty`.
-- [ ] Recompensas: pontos, medalha, chance de ovo raro. Derrota: só −energia.
-- [ ] Vínculo alto dá +10% na força do suporte.
-- [ ] Textos em `i18n.cpp`.
+- [x] Opção para escolher entre Provas e Batalha nos ginásios (só sem amigo; Provas é o padrão).
+- [x] Time = pet ativo + 2 da fazenda (`gymTeamTap`; a Batalha pula a escalação).
+- [x] Adversários de `gyms.h`, com nível 12 + `gymDifficulty` (máximo 100).
+- [x] Recompensas: pontos (10 + dificuldade/2), medalha, 10% de chance de ovo raro. Derrota: só −energia.
+- [x] Vínculo alto (≥ 80) dá +10% na força do suporte.
+- [x] Textos em `i18n.cpp` (9 idiomas).
+- [ ] Testar na placa: Kanto jogável em batalha.
 
 ### Fase 4: Tela
 - [ ] Rival em cima, você embaixo, 3 sprites de cada lado, HP em arco na borda.
