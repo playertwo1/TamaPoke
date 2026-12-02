@@ -10,8 +10,6 @@ static uint16_t gyBattleLevels[3];
 static uint8_t gyBattleBonds[3];
 static uint16_t gyRewardPts;             // puntos de lo que se acaba de ganar (la Copa los suma)
 static bool gyRewardEgg;                 // ... y si salio un huevo raro
-static uint16_t gyCarryHp[3];            // Copa: la vida con que acaba una lucha empieza la siguiente
-static bool gyCarryOn = false;
 static uint8_t gyRouteTrain[3];          // Rotas: el entrenamiento ganado en la lucha de ahora
 #define GY_REPLAY_CELL 120  // casilla de cada miniatura (40x40 a 3x)
 static Replay gyReplay;
@@ -58,10 +56,14 @@ static void startGymBattle() {
   const uint8_t difficulty = foeDifficulty();
   int16_t dex[3] = { teamA[0].dex, teamA[1].dex, teamA[2].dex };
   const uint8_t avg = menuTeamLevel(gyBattleLevels, dex);
-  const uint8_t foeLv = gyLeague ? menuCupFoeLevel(avg, lgMember, difficulty)
-                                 : menuGymFoeLevel(avg, gySel, difficulty);
+  const uint8_t avgTr = menuTeamTraining(teamA);
+  const uint8_t foeLv = gyLeague ? menuCupFoeLevel(avg, lgMember) : menuGymFoeLevel(avg, gySel);
+  Athlete rivals[3];  // Copa: sin entrenar; gimnasio: el lider, con el entrenamiento del equipo como minimo
+  for (int i = 0; i < 3; ++i)
+    rivals[i] = gyLeague ? menuCupRival(foe().team[i]) : menuGymLeader(foe().team[i], difficulty, avgTr, avg);
+  // la Copa cura al equipo entero antes de cada lucha (Q-D21): sin startHp
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
-                esp_random(), foeLv, nullptr, gyCarryOn ? gyCarryHp : nullptr);
+                esp_random(), foeLv, rivals);
   uint8_t hp0[6];
   for (int slot = 0; slot < 6; ++slot) hp0[slot] = battleHpValue(battleSlot(gyBattleState, slot));
   gyBattleLog.n = 0;
@@ -83,7 +85,6 @@ static void beginGymBattle() {
     teamA[i + 1] = farmAthlete(farmPick[i], &gyBattleBonds[i + 1]);
     gyBattleLevels[i + 1] = farmLevel(farmAt(farmPick[i]), pet.lastSeenEpoch);
   }
-  gyCarryOn = false;
   gyRewardPts = 0;
   gyRewardEgg = false;
   startGymBattle();
@@ -93,7 +94,6 @@ static void beginGymBattle() {
 // de 2 en la granja, el pet ocupa los tres puestos (solo prueba: no toca la granja ni da premios)
 void gymsPracticeBattle(uint8_t region, uint8_t gym) {
   gymsPractice(region, gym);
-  gyCarryOn = false;
   gyRewardPts = 0;
   gyRewardEgg = false;
   teamA[0] = petAthlete();
@@ -154,10 +154,6 @@ static void gymBattleResultTap() {
       pet.markDirty();
       gyRewardEgg = true;
     }
-  }
-  if (won && gyLeague) {  // Copa: lo que queda de vida pasa a la siguiente lucha
-    for (int i = 0; i < 3; ++i) gyCarryHp[i] = battleSlot(gyBattleState, i).hp;
-    gyCarryOn = true;
   }
   if (won && gymAdvanceLeague()) {
     startGymBattle();

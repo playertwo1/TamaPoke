@@ -5,8 +5,10 @@
 #include "cup.h"  // premio de la Copa (tambien lo usa pet.cpp, sin traer el motor)
 
 constexpr uint8_t MENU_GYM_BONUS_FIRST = 3;   // gimnasio 1: media del equipo + 3 ... gimnasio 8: + 10 (Q-D11)
-constexpr uint8_t MENU_CUP_BONUS_FIRST = 12;  // Copa: media + 12 (primero) ... + 15 (campeon)
 constexpr uint8_t CUP_FIGHTS = 5;             // alto mando (4) + campeon
+// Copa (Q-D21): rival = media del equipo + 6, 7, 7, 8 (alto mando) y + 9 (campeon)
+static const uint8_t MENU_CUP_BONUS[CUP_FIGHTS] = {6, 7, 7, 8, 9};
+constexpr uint8_t MENU_GYM_TRAIN_PCT = 45;    // el lider entrena al menos: entrenamiento del equipo + nivel * 45 %
 
 // Nivel medio, redondeado, de los puestos con dex >= 1; 1 si no hay nadie; 1..100.
 static inline uint8_t menuTeamLevel(const uint16_t levels[3], const int16_t dex[3]) {
@@ -21,21 +23,45 @@ static inline uint8_t menuTeamLevel(const uint16_t levels[3], const int16_t dex[
   return avg < 1 ? 1 : avg > 100 ? 100 : (uint8_t)avg;
 }
 
+// Entrenamiento medio (de las tres capacidades) de los puestos con dex >= 1; 0 si no hay nadie.
+static inline uint8_t menuTeamTraining(const Athlete team[3]) {
+  uint32_t sum = 0, n = 0;
+  for (int i = 0; i < 3; ++i)
+    if (team[i].dex >= 1) {
+      sum += team[i].trAtk + team[i].trDef + team[i].trSpe;
+      n += 3;
+    }
+  return n ? (uint8_t)(sum / n) : 0;
+}
+
 static inline uint8_t menuClampLevel(int level) {
   return level < 1 ? 1 : level > 100 ? 100 : (uint8_t)level;
 }
 
-// Rival de gimnasio (gym 0..7): media + 3 + gym, nunca por debajo del nivel de siempre.
-static inline uint8_t menuGymFoeLevel(uint8_t teamAvg, uint8_t gym, uint8_t difficulty) {
-  const int byTeam = (int)teamAvg + MENU_GYM_BONUS_FIRST + (gym > 7 ? 7 : gym);
-  const int floor = battleFoeLevel(difficulty);
-  return menuClampLevel(byTeam > floor ? byTeam : floor);
+// Rival de gimnasio (gym 0..7): media + 3 + gym. Ya no hay suelo: la dificultad de la region la pone
+// el lider (genes y entrenamiento de leaderAthlete), no el nivel (MENU.md, simulaciones).
+static inline uint8_t menuGymFoeLevel(uint8_t teamAvg, uint8_t gym) {
+  return menuClampLevel((int)teamAvg + MENU_GYM_BONUS_FIRST + (gym > 7 ? 7 : gym));
 }
 
-// Rival de la Copa (member 0..4): media + 12, 13, 14, 14, 15; nunca por debajo del nivel de siempre.
-static inline uint8_t menuCupFoeLevel(uint8_t teamAvg, uint8_t member, uint8_t difficulty) {
-  const int m = member >= CUP_FIGHTS ? CUP_FIGHTS - 1 : member;
-  const int byTeam = (int)teamAvg + MENU_CUP_BONUS_FIRST + (3 * m + 2) / 4;
-  const int floor = battleFoeLevel(difficulty);
-  return menuClampLevel(byTeam > floor ? byTeam : floor);
+// Pokemon del lider: los de siempre, y con al menos el entrenamiento del equipo + nivel * 45 %.
+static inline Athlete menuGymLeader(int16_t dex, uint8_t difficulty, uint8_t teamAvgTr, uint8_t teamAvgLv) {
+  Athlete a = leaderAthlete(dex, difficulty);
+  int tr = (int)teamAvgTr + (int)teamAvgLv * MENU_GYM_TRAIN_PCT / 100;
+  if (tr > 100) tr = 100;
+  if (tr > a.trAtk) a.trAtk = a.trDef = a.trSpe = (uint8_t)tr;
+  return a;
+}
+
+// Rival de la Copa (member 0..4): media + 6, 7, 7, 8, 9.
+static inline uint8_t menuCupFoeLevel(uint8_t teamAvg, uint8_t member) {
+  return menuClampLevel((int)teamAvg + MENU_CUP_BONUS[member >= CUP_FIGHTS ? CUP_FIGHTS - 1 : member]);
+}
+
+// Pokemon de la Copa: sin entrenar y con los genes mas bajos (Q-D21: el nivel es lo que los pone por encima).
+static inline Athlete menuCupRival(int16_t dex) {
+  Athlete a = athleteOf(dex);
+  a.geneAtk = a.geneDef = a.geneSpe = 90;
+  a.trAtk = a.trDef = a.trSpe = 0;
+  return a;
 }
