@@ -22,6 +22,7 @@ struct Athlete {
   uint8_t geneAtk, geneDef, geneSpe;  // 90..110 (% del stat de la especie)
   uint8_t trAtk, trDef, trSpe;        // 0..100 entrenado
   bool mega;
+  uint8_t supportSel = 0, passiveSel = 0;  // STATUS.md C1: 0 = el de la especie; n = efecto n-1
 };
 
 // 1 = primera forma, 2 = evoluciona de otra, 3 = de una que ya evoluciono. Los

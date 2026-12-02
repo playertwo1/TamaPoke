@@ -164,7 +164,8 @@ static uint32_t screenKey() {
                         (uint32_t)pet.trAtk, (uint32_t)pet.trDef, (uint32_t)pet.trSpe, (uint32_t)pet.geneAtk,
                         (uint32_t)pet.geneDef, (uint32_t)pet.geneSpe, (uint32_t)pet.careMistakes,
                         (uint32_t)pet.fullness, (uint32_t)pet.joy, (uint32_t)pet.energy, (uint32_t)pet.hygiene,
-                        (uint32_t)pet.stepsToday, (uint32_t)gLang })
+                        (uint32_t)pet.stepsToday, (uint32_t)gLang, (uint32_t)pet.supportSel,
+                        (uint32_t)pet.passiveSel, (uint32_t)pet.skillDisc, (uint32_t)pet.bag[ITEM_ABILITY_DISC] })
       h = mixKey(h, v);
     for (const char *c = pet.nick; *c; c++) h = mixKey(h, (uint8_t)*c);
   }

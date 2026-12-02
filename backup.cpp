@@ -181,7 +181,8 @@ bool backupPetRec(PetRec &r, uint32_t now) {
       { "poop", &r.poops }, { "wgt", &r.weight }, { "gatk", &r.geneAtk }, { "gdef", &r.geneDef },
       { "gspe", &r.geneSpe }, { "tatk", &r.trAtk }, { "tdef", &r.trDef }, { "tspe", &r.trSpe },
       { "mist", &r.careMistakes }, { "bond", &r.bond }, { "sick", &r.sick }, { "nat", &r.nature },
-      { "evoc", &r.evoCount }, { "evob", &r.evoBoost } };
+      { "evoc", &r.evoCount }, { "evob", &r.evoBoost },
+      { "sksup", &r.supportSel }, { "skpas", &r.passiveSel }, { "skdsc", &r.skillDisc } };
     for (auto &m : U8)
       if (!strcmp(key, m.k)) *m.p = u8;
     if (!strcmp(key, "dexn")) r.speciesId = (int16_t)u16;

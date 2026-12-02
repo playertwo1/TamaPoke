@@ -344,6 +344,7 @@ void onTap(int16_t x, int16_t y) {
     return;
   }
   if (cardOpen) {
+    if (cardPage == 1 && statusCardTap(x, y)) return;  // estado y habilidades: filas y disco (status_ui.ino)
     if (cardPage == 0 && y < 84) openKeyboard();  // tocar el nombre = renombrar
     else if (cardPage == CARD_PAGES - 1 && x >= CEVO_BTN_X && x <= CEVO_BTN_X + CEVO_BTN_W &&
              y >= CEVO_BTN_Y && y <= CEVO_BTN_Y + CEVO_BTN_H) {

@@ -230,7 +230,34 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Prize",  // S_CUP_PRIZE
     "ABILITY DISC",  // S_ITEM_ABILITY_DISC
     "SHINY EGG",  // S_ITEM_EGG_SHINY
-    "Discs work soon",  // S_DISC_SOON
+    "Use it in Status",  // S_DISC_SOON
+    "Next ally hit x1.5",  // S_SK_FX0
+    "Allies +1 Atk/Def, 3 turns",  // S_SK_FX1
+    "Heals an ally by half HP",  // S_SK_FX2
+    "Heals the team a little",  // S_SK_FX3
+    "Draws foe attacks, 2 turns",  // S_SK_FX4
+    "Half damage to team, 3 turns",  // S_SK_FX5
+    "Team Speed x2, 3 turns",  // S_SK_FX6
+    "Slowest moves first, 4 turns",  // S_SK_FX7
+    "Turn 1: foe loses its move",  // S_SK_FX8
+    "Lowers foe Atk by 1",  // S_SK_FX9
+    "Survives a KO at full HP",  // S_SK_FX10
+    "+1 Atk after each KO",  // S_SK_FX11
+    "HP",  // S_SK_HP
+    "Atk",  // S_SK_ATK
+    "Def",  // S_SK_DEF
+    "SpAtk",  // S_SK_SPA
+    "SpDef",  // S_SK_SPD
+    "Speed",  // S_SK_SPE
+    "Genes %u/%u/%u",  // S_SK_GENES_FMT
+    "Support",  // S_SK_SUPPORT
+    "Passive",  // S_SK_PASSIVE
+    "None",  // S_SK_NONE
+    "Use disc",  // S_SK_DISC_BTN
+    "Disc: any ability",  // S_SK_DISC_ON
+    "Care",  // S_SK_CARE
+    "Tap a row to change",  // S_SK_TAP
+    "Disc used!",  // S_SK_DISC_USED
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -498,6 +525,33 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ITEM_ABILITY_DISC
     nullptr,  // S_ITEM_EGG_SHINY
     nullptr,  // S_DISC_SOON
+    nullptr,  // S_SK_FX0
+    nullptr,  // S_SK_FX1
+    nullptr,  // S_SK_FX2
+    nullptr,  // S_SK_FX3
+    nullptr,  // S_SK_FX4
+    nullptr,  // S_SK_FX5
+    nullptr,  // S_SK_FX6
+    nullptr,  // S_SK_FX7
+    nullptr,  // S_SK_FX8
+    nullptr,  // S_SK_FX9
+    nullptr,  // S_SK_FX10
+    nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_HP
+    nullptr,  // S_SK_ATK
+    nullptr,  // S_SK_DEF
+    nullptr,  // S_SK_SPA
+    nullptr,  // S_SK_SPD
+    nullptr,  // S_SK_SPE
+    nullptr,  // S_SK_GENES_FMT
+    nullptr,  // S_SK_SUPPORT
+    nullptr,  // S_SK_PASSIVE
+    nullptr,  // S_SK_NONE
+    nullptr,  // S_SK_DISC_BTN
+    nullptr,  // S_SK_DISC_ON
+    nullptr,  // S_SK_CARE
+    nullptr,  // S_SK_TAP
+    nullptr,  // S_SK_DISC_USED
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1108,6 +1162,33 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ITEM_ABILITY_DISC
     nullptr,  // S_ITEM_EGG_SHINY
     nullptr,  // S_DISC_SOON
+    nullptr,  // S_SK_FX0
+    nullptr,  // S_SK_FX1
+    nullptr,  // S_SK_FX2
+    nullptr,  // S_SK_FX3
+    nullptr,  // S_SK_FX4
+    nullptr,  // S_SK_FX5
+    nullptr,  // S_SK_FX6
+    nullptr,  // S_SK_FX7
+    nullptr,  // S_SK_FX8
+    nullptr,  // S_SK_FX9
+    nullptr,  // S_SK_FX10
+    nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_HP
+    nullptr,  // S_SK_ATK
+    nullptr,  // S_SK_DEF
+    nullptr,  // S_SK_SPA
+    nullptr,  // S_SK_SPD
+    nullptr,  // S_SK_SPE
+    nullptr,  // S_SK_GENES_FMT
+    nullptr,  // S_SK_SUPPORT
+    nullptr,  // S_SK_PASSIVE
+    nullptr,  // S_SK_NONE
+    nullptr,  // S_SK_DISC_BTN
+    nullptr,  // S_SK_DISC_ON
+    nullptr,  // S_SK_CARE
+    nullptr,  // S_SK_TAP
+    nullptr,  // S_SK_DISC_USED
   },
   // ---------------- FR ----------------
   {
@@ -1715,6 +1796,33 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ITEM_ABILITY_DISC
     nullptr,  // S_ITEM_EGG_SHINY
     nullptr,  // S_DISC_SOON
+    nullptr,  // S_SK_FX0
+    nullptr,  // S_SK_FX1
+    nullptr,  // S_SK_FX2
+    nullptr,  // S_SK_FX3
+    nullptr,  // S_SK_FX4
+    nullptr,  // S_SK_FX5
+    nullptr,  // S_SK_FX6
+    nullptr,  // S_SK_FX7
+    nullptr,  // S_SK_FX8
+    nullptr,  // S_SK_FX9
+    nullptr,  // S_SK_FX10
+    nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_HP
+    nullptr,  // S_SK_ATK
+    nullptr,  // S_SK_DEF
+    nullptr,  // S_SK_SPA
+    nullptr,  // S_SK_SPD
+    nullptr,  // S_SK_SPE
+    nullptr,  // S_SK_GENES_FMT
+    nullptr,  // S_SK_SUPPORT
+    nullptr,  // S_SK_PASSIVE
+    nullptr,  // S_SK_NONE
+    nullptr,  // S_SK_DISC_BTN
+    nullptr,  // S_SK_DISC_ON
+    nullptr,  // S_SK_CARE
+    nullptr,  // S_SK_TAP
+    nullptr,  // S_SK_DISC_USED
   },
   // ---------------- DE ----------------
   {
@@ -2322,6 +2430,33 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ITEM_ABILITY_DISC
     nullptr,  // S_ITEM_EGG_SHINY
     nullptr,  // S_DISC_SOON
+    nullptr,  // S_SK_FX0
+    nullptr,  // S_SK_FX1
+    nullptr,  // S_SK_FX2
+    nullptr,  // S_SK_FX3
+    nullptr,  // S_SK_FX4
+    nullptr,  // S_SK_FX5
+    nullptr,  // S_SK_FX6
+    nullptr,  // S_SK_FX7
+    nullptr,  // S_SK_FX8
+    nullptr,  // S_SK_FX9
+    nullptr,  // S_SK_FX10
+    nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_HP
+    nullptr,  // S_SK_ATK
+    nullptr,  // S_SK_DEF
+    nullptr,  // S_SK_SPA
+    nullptr,  // S_SK_SPD
+    nullptr,  // S_SK_SPE
+    nullptr,  // S_SK_GENES_FMT
+    nullptr,  // S_SK_SUPPORT
+    nullptr,  // S_SK_PASSIVE
+    nullptr,  // S_SK_NONE
+    nullptr,  // S_SK_DISC_BTN
+    nullptr,  // S_SK_DISC_ON
+    nullptr,  // S_SK_CARE
+    nullptr,  // S_SK_TAP
+    nullptr,  // S_SK_DISC_USED
   },
   // ---------------- IT ----------------
   {
@@ -2929,6 +3064,33 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ITEM_ABILITY_DISC
     nullptr,  // S_ITEM_EGG_SHINY
     nullptr,  // S_DISC_SOON
+    nullptr,  // S_SK_FX0
+    nullptr,  // S_SK_FX1
+    nullptr,  // S_SK_FX2
+    nullptr,  // S_SK_FX3
+    nullptr,  // S_SK_FX4
+    nullptr,  // S_SK_FX5
+    nullptr,  // S_SK_FX6
+    nullptr,  // S_SK_FX7
+    nullptr,  // S_SK_FX8
+    nullptr,  // S_SK_FX9
+    nullptr,  // S_SK_FX10
+    nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_HP
+    nullptr,  // S_SK_ATK
+    nullptr,  // S_SK_DEF
+    nullptr,  // S_SK_SPA
+    nullptr,  // S_SK_SPD
+    nullptr,  // S_SK_SPE
+    nullptr,  // S_SK_GENES_FMT
+    nullptr,  // S_SK_SUPPORT
+    nullptr,  // S_SK_PASSIVE
+    nullptr,  // S_SK_NONE
+    nullptr,  // S_SK_DISC_BTN
+    nullptr,  // S_SK_DISC_ON
+    nullptr,  // S_SK_CARE
+    nullptr,  // S_SK_TAP
+    nullptr,  // S_SK_DISC_USED
   },
   // ---------------- PT ----------------
   {
@@ -3535,7 +3697,34 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Pr\202mio",  // S_CUP_PRIZE
     "DISCO HABIL.",  // S_ITEM_ABILITY_DISC
     "OVO SHINY",  // S_ITEM_EGG_SHINY
-    "Discos em breve",  // S_DISC_SOON
+    "Use no Status",  // S_DISC_SOON
+    "Pr\242ximo golpe do aliado x1,5",  // S_SK_FX0
+    "Aliados +1 Atq/Def, 3 turnos",  // S_SK_FX1
+    "Cura metade do HP de um aliado",  // S_SK_FX2
+    "Cura um pouco o HP do time",  // S_SK_FX3
+    "Atrai ataques, 2 turnos",  // S_SK_FX4
+    "Dano pela metade, 3 turnos",  // S_SK_FX5
+    "Vel do time x2, 3 turnos",  // S_SK_FX6
+    "Inverte a Vel, 4 turnos",  // S_SK_FX7
+    "Turno 1: inimigo perde a vez",  // S_SK_FX8
+    "Reduz 1 de Atq do inimigo",  // S_SK_FX9
+    "Sobrevive a um KO com HP cheio",  // S_SK_FX10
+    "+1 Atq a cada KO",  // S_SK_FX11
+    "HP",  // S_SK_HP
+    "Atq",  // S_SK_ATK
+    "Def",  // S_SK_DEF
+    "AtqE",  // S_SK_SPA
+    "DefE",  // S_SK_SPD
+    "Vel",  // S_SK_SPE
+    "Genes %u/%u/%u",  // S_SK_GENES_FMT
+    "Suporte",  // S_SK_SUPPORT
+    "Passiva",  // S_SK_PASSIVE
+    "Nenhuma",  // S_SK_NONE
+    "Usar disco",  // S_SK_DISC_BTN
+    "Disco: qualquer habilidade",  // S_SK_DISC_ON
+    "Cuidar",  // S_SK_CARE
+    "Toque numa linha para trocar",  // S_SK_TAP
+    "Disco usado!",  // S_SK_DISC_USED
   },
   // ---------------- JA ----------------
   {
@@ -4143,6 +4332,33 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ITEM_ABILITY_DISC
     nullptr,  // S_ITEM_EGG_SHINY
     nullptr,  // S_DISC_SOON
+    nullptr,  // S_SK_FX0
+    nullptr,  // S_SK_FX1
+    nullptr,  // S_SK_FX2
+    nullptr,  // S_SK_FX3
+    nullptr,  // S_SK_FX4
+    nullptr,  // S_SK_FX5
+    nullptr,  // S_SK_FX6
+    nullptr,  // S_SK_FX7
+    nullptr,  // S_SK_FX8
+    nullptr,  // S_SK_FX9
+    nullptr,  // S_SK_FX10
+    nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_HP
+    nullptr,  // S_SK_ATK
+    nullptr,  // S_SK_DEF
+    nullptr,  // S_SK_SPA
+    nullptr,  // S_SK_SPD
+    nullptr,  // S_SK_SPE
+    nullptr,  // S_SK_GENES_FMT
+    nullptr,  // S_SK_SUPPORT
+    nullptr,  // S_SK_PASSIVE
+    nullptr,  // S_SK_NONE
+    nullptr,  // S_SK_DISC_BTN
+    nullptr,  // S_SK_DISC_ON
+    nullptr,  // S_SK_CARE
+    nullptr,  // S_SK_TAP
+    nullptr,  // S_SK_DISC_USED
   },
   // ---------------- KO ----------------
   {
@@ -4750,6 +4966,33 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ITEM_ABILITY_DISC
     nullptr,  // S_ITEM_EGG_SHINY
     nullptr,  // S_DISC_SOON
+    nullptr,  // S_SK_FX0
+    nullptr,  // S_SK_FX1
+    nullptr,  // S_SK_FX2
+    nullptr,  // S_SK_FX3
+    nullptr,  // S_SK_FX4
+    nullptr,  // S_SK_FX5
+    nullptr,  // S_SK_FX6
+    nullptr,  // S_SK_FX7
+    nullptr,  // S_SK_FX8
+    nullptr,  // S_SK_FX9
+    nullptr,  // S_SK_FX10
+    nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_HP
+    nullptr,  // S_SK_ATK
+    nullptr,  // S_SK_DEF
+    nullptr,  // S_SK_SPA
+    nullptr,  // S_SK_SPD
+    nullptr,  // S_SK_SPE
+    nullptr,  // S_SK_GENES_FMT
+    nullptr,  // S_SK_SUPPORT
+    nullptr,  // S_SK_PASSIVE
+    nullptr,  // S_SK_NONE
+    nullptr,  // S_SK_DISC_BTN
+    nullptr,  // S_SK_DISC_ON
+    nullptr,  // S_SK_CARE
+    nullptr,  // S_SK_TAP
+    nullptr,  // S_SK_DISC_USED
   },
 };
 

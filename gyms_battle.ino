@@ -33,6 +33,8 @@ Athlete petAthlete() {
   a.trDef = pet.trDef;
   a.trSpe = pet.trSpe;
   a.mega = pet.isMega();
+  a.supportSel = skillAthleteSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
+  a.passiveSel = skillAthleteSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);
   return a;
 }
 

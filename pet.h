@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <stddef.h>  // offsetof
+#include <string.h>
 
 // 1 tick = 1 minuto de juego. Baja este valor para probar mas rapido
 // (p. ej. 5000UL = las estadisticas caen 12x mas rapido).
@@ -190,7 +191,7 @@ static const uint16_t ACC_PRICE[ACC_COUNT] = { 15, 15, 25, 30, 40, 80 };
 // estado, edad...). Lo del jugador (racha, pokedex, records) no va aqui.
 // Se escribe tal cual en la SD (/farm/fNNNN.bin); PET_REC_VER cambia si cambia
 // la estructura.
-#define PET_REC_VER 5  // 2: + bornEpoch, 3: + farmEpoch, 4: + evoluciones, 5: + megaUntil
+#define PET_REC_VER 6  // 2: + bornEpoch, 3: + farmEpoch, 4: + evoluciones, 5: + megaUntil, 6: + habilidades
 struct PetRec {
   uint8_t ver;
   uint8_t shiny, fullness, joy, energy, hygiene, poops, weight;
@@ -205,11 +206,38 @@ struct PetRec {
   uint8_t evoCount, evoBoost;  // v4: veces que ha evolucionado; pocion tomada
   uint8_t fruitCnt, fruitDay8;  // frutas de hoy en la granja (dia % 256); antes relleno a 0
   uint32_t megaUntil;  // v5: hora local en que termina la forma mega
+  uint8_t supportSel, passiveSel;  // v6: habilidad elegida (STATUS.md C1: 0 = la de la especie, n = efecto n-1)
+  uint8_t skillDisc;               // v6: 1 = ya uso el disco de habilidad en el (vale cualquier habilidad)
+  uint8_t skillRsv;                // v6: reservado (0); sin relleno sin nombre al final
 };
 #define PET_REC_V1_SIZE offsetof(PetRec, bornEpoch)
 #define PET_REC_V2_SIZE offsetof(PetRec, farmEpoch)
 #define PET_REC_V3_SIZE offsetof(PetRec, evoCount)
 #define PET_REC_V4_SIZE offsetof(PetRec, megaUntil)
+#define PET_REC_V5_SIZE offsetof(PetRec, supportSel)
+static_assert(sizeof(PetRec) == PET_REC_V5_SIZE + 4, "PetRec v6: 4 bytes mas que la v5");
+
+// Version de una ficha por el largo de su fichero (0 = largo que no es de ninguna).
+static inline uint8_t petRecVersionOfSize(size_t n) {
+  return n == sizeof(PetRec) ? PET_REC_VER : n == PET_REC_V5_SIZE ? 5 : n == PET_REC_V4_SIZE ? 4
+       : n == PET_REC_V3_SIZE ? 3 : n == PET_REC_V2_SIZE ? 2 : n == PET_REC_V1_SIZE ? 1 : 0;
+}
+// La ficha tal como se graba: siempre con la version actual (una leida como v5 y reescrita saldria
+// con 68 B y ver 5, y la lectura la rechazaria: STATUS.md, revision A1).
+static inline PetRec petRecForWrite(const PetRec &r) {
+  PetRec cur = r;
+  cur.ver = PET_REC_VER;
+  return cur;
+}
+// De los n bytes de un fichero a una PetRec (lo que falta queda en 0): false si el largo no es de
+// ninguna version, el byte de version no cuadra con el largo o la especie no existe.
+static inline bool petRecFromBytes(const uint8_t *buf, size_t n, PetRec &r) {
+  memset(&r, 0, sizeof(r));
+  const uint8_t ver = petRecVersionOfSize(n);
+  if (!ver) return false;
+  memcpy(&r, buf, n);
+  return r.ver == ver && r.speciesId >= 1 && r.speciesId <= PET_DEX_MAX;
+}
 
 bool recIsMega(const PetRec &r, uint32_t now);
 
@@ -419,6 +447,8 @@ public:
   bool winLeague(uint8_t region, uint32_t rnd, uint8_t &item);
   uint8_t collectGrass(GrassPrize &g);  // lo coge: a la mochila; devuelve cual era (GRASS_NONE: nada)
   uint32_t megaUntil = 0;         // epoch en que vuelve a su forma (0 = no es mega)
+  uint8_t supportSel = 0, passiveSel = 0;  // habilidad elegida (STATUS.md C1: 0 = la de la especie)
+  bool skillDisc = false;         // uso el disco de habilidad: vale cualquier habilidad (NVS sksup, skpas, skdsc)
   bool takeMemoir(MemRec &r);  // el ultimo final, una vez, para guardarlo en el album
   bool buyAccessory(uint8_t a);   // paga y lo guarda (ya comprado: false)
   void wearAccessory(uint8_t a);  // ponerselo; si ya lo llevaba, quitarselo
