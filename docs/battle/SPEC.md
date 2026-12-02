@@ -1,86 +1,69 @@
 # SPEC — Motor de batalha 3v3
 
-Status: rascunho v0.1 · Vale para a Fase 2 do [ROADMAP](ROADMAP.md)
+Fase 2 do [ROADMAP](ROADMAP.md). Os três Pokémon de cada lado entram juntos. A é o jogador (pet ativo + 2 da fazenda, nível de cada um) e B é a CPU (ginásio ou rota, nível pela dificuldade). Ambos usam a mesma IA.
 
-## Formato
+## Atributos e entrada
 
-- 3 contra 3, todos em campo ao mesmo tempo (formato triplo).
-- Lado A: o jogador (pet ativo + 2 da fazenda). Lado B: a CPU (ginásio ou rota).
-- Tudo automático: os dois lados usam a mesma IA.
-- Fim: um lado sem nenhum Pokémon de pé, ou turno 30. No limite de turnos, vence quem tiver a maior soma de % de HP; se empatar, vence a CPU.
-
-## Atributos
+As bases e os efeitos vêm de `battle_data.h`. Nível N limitado a 1–100, genes em porcentagem de 90–110 e treino de 0–100. Dex fora de 1–1025 começa caído, sem consultar as tabelas.
 
 ```
-stat = base_especie × gene(0.90–1.10) × (1 + treino/200) × fator_nivel × (mega ? 1.15 : 1)
-HP   = ((2·base_hp·gene)·N/100) + N + 10
+stat = ((2 × base × gene / 100) × N / 100 + 5) × (200 + treino) / 200
+HP   =  (2 × base × geneDef / 100) × N / 100 + N + 10
 ```
 
-- Bases (HP, Atk, Def, AtkEsp, DefEsp, Vel): `battle_data.h` ([DATA.md](DATA.md)).
-- `gene` e `treino`: do `Athlete` (`sport.h`). Na Fase 2, Atk/AtkEsp usam `geneAtk`/`trAtk`, Def/DefEsp usam `geneDef`/`trDef`, Vel usa `geneSpe`/`trSpe`.
-- `N` (nível): do pet (`pet.cpp`). Para a CPU, vem da dificuldade.
+Mega multiplica o stat calculado por 115/100. HP ignora treino e mega. Atk e AtkEsp usam gene/treino de Atk, Def e DefEsp usam os de Def e Vel usa os de Vel. Todo atributo válido vale pelo menos 1. Toda divisão é inteira e trunca em direção a zero.
 
-## Kit de cada Pokémon
+## Ataque
 
-| Slot | Origem | Regras |
+Alvo único, poder 60, tipo principal e STAB de 3/2. Usa Atk/Def se Atk base calculado ≥ AtkEsp base calculado. Caso contrário usa AtkEsp/DefEsp. Estágios efetivos vão de −2 a +2, com fatores 4/9, 2/3, 1, 3/2 e 9/4. Vel não tem estágio.
+
+A base do dano é `(2 × N / 5 + 2) × 60 × A / (50 × D) + 2`. Os fatores de estágio entram no quociente A/D como frações exatas. Após calcular a base inteira, aplica STAB, eficácia, Reforço, Barreira e rolagem em um único quociente. A eficácia é o produto dos fatores dos tipos do defensor, representado em quartos (0, 1, 2, 4, 8 ou 16). A rolagem vai de 85 a 100 em porcentagem inteira. Dano mínimo de 1, exceto imunidade.
+
+## Efeitos
+
+O suporte da espécie tem preferência sobre o padrão do tipo principal. A passiva vem da espécie. Após usar suporte, ficam três turnos completos de recarga.
+
+| ID | Efeito | Regra |
 |---|---|---|
-| Ataque | Tipo principal | Poder 60; físico se Atk ≥ AtkEsp, senão especial |
-| Suporte | Golpe de status real da espécie, se estiver implementado; senão, o padrão do tipo | Recarga de 3 turnos |
-| Passiva | Habilidade real da espécie, se estiver implementada; senão, nenhuma | Sempre ativa |
+| 0 | Reforço | Prioridade +5. Próximo ataque do aliado escolhido ×3/2. Expira no fim do turno. |
+| 1 | Treinar | +1 Atk e Def aos outros aliados vivos por três turnos, contando o de uso. Cada aplicação expira por conta própria. |
+| 2 | Cura | Recupera 50% do HP máximo de um aliado, inclusive o usuário. |
+| 3 | Orvalho | Recupera 15% do HP máximo de cada aliado vivo, inclusive o usuário. |
+| 4 | Isca | Redireciona ataques inimigos ao usuário enquanto vivo por dois turnos, contando o de uso. |
+| 5 | Barreira | Reduz à metade o dano físico e especial recebido pelo lado por três turnos, contando o de uso. |
+| 6 | Vento a favor | Dobra a Vel do lado pelas três próximas ordenações. |
+| 7 | Sala inversa | Inverte a ordem de Vel pelas quatro próximas ordenações. Outro uso encerra o efeito. |
+| 8 | Susto | Prioridade +3, só no turno 1. Sem dano. O inimigo com maior valor entre Atk e AtkEsp perde a ação se ainda não agiu. |
+| 9 | Intimidar | Passiva reduz em 1 o estágio de Atk dos inimigos vivos no início. Como suporte, reduz em 1 o Atk do inimigo de maior Atk elegível. |
+| 10 | Resistente | Golpe letal com HP cheio deixa 1 HP. |
+| 11 | Embalo | Cada KO aumenta em 1 o estágio de Atk do atacante. |
 
-## Turno
+As curas param no HP máximo. Barreira, Vento e Isca renovam o contador quando usados novamente. As contribuições de Treinar são somadas ao estágio persistente antes de aplicar o limite.
 
-1. Cada Pokémon de pé escolhe uma ação (IA).
-2. Ordem: prioridade (Fake Out +3, Helping Hand +5) → Vel (com Trick Room, a ordem se inverte) → empate decidido pela semente.
-3. Executa as ações e grava cada evento no log.
-4. Fim do turno: cura contínua, dano de status, contagem de buffs e barreiras, recargas −1.
+## Turno e IA
 
-## Dano
+O motor escolhe as ações dos vivos no início do turno. Ordena por prioridade, depois Vel efetiva decrescente (crescente com Sala inversa) e por desempate do xorshift32. A ordem fica fixa até o fim do turno. O motor pula quem caiu ou sofreu Susto e resolve o alvo de ataque na hora do golpe. No fim do turno reduz os contadores e limpa Reforço e Susto. A semente 0 vira `0x9e3779b9`.
 
-```
-dano = ((2·N/5 + 2) · Poder · A/D / 50 + 2)
-       × STAB(1.5)
-       × eficácia (0, 0.25, 0.5, 1, 2, 4)
-       × buffs (estágios: ×1.5 por +1, ×0.67 por −1, limite ±2)
-       × barreira (0.5 se houver Reflect / Light Screen no lado defensor)
-       × aleatório (0.85–1.00)
-```
-- `A`/`D` = Atk/Def ou AtkEsp/DefEsp, conforme a categoria.
-- Mínimo de 1 de dano se a eficácia for maior que 0.
+A IA usa a primeira regra aplicável ao suporte disponível, considerando os atributos calculados antes de estágios:
 
-## IA (mesma para os dois lados)
+1. Cura ou Orvalho se alguém do time estiver abaixo de 40% de HP. Cura mira o menor percentual.
+2. No turno 1, usa Susto, Vento a favor, Sala inversa, Barreira ou Intimidar.
+3. Usa Reforço ou Treinar quando o outro aliado vivo de maior Atk estiver sem Reforço e sem Treinar.
+4. Usa Isca quando o membro vivo com menor percentual de HP for outro aliado abaixo de 50%.
+5. Ataca. Prioriza KO estimado com a rolagem de 85%, depois o maior dano com essa mesma estimativa. Em empate escolhe o menor slot. Isca ativa tem preferência. Suporte em recarga ou sem alvo elegível vira ataque.
 
-Avalia na ordem e escolhe a primeira regra que se aplica:
-1. Um aliado abaixo de 40% de HP e Cura/Orvalho disponível → cura o aliado mais ferido.
-2. Turno 1 e efeito de controle disponível (Susto, Vento a favor, Sala inversa, Barreira) → usa.
-3. Buff disponível e o aliado com maior Atk sem buff → aplica nele.
-4. Isca disponível e o aliado mais frágil abaixo de 50% → usa.
-5. Ataca: o alvo que pode derrubar tem preferência; senão, o de maior dano esperado (eficácia × dano estimado).
+Os percentuais de seleção e pontuação são inteiros em milésimos. Empates na seleção de suporte usam o menor slot.
 
-## Determinismo e replay
+## Fim e replay
 
-- PRNG: xorshift32 com `seed` fixa por luta.
-- `battleRun(seed)` produz um `BattleLog` com eventos de 4 bytes (`turno`, `ator`, `tipo_evento`, `valor`).
-- A tela (Fase 4) só reproduz o log, sem recalcular nada.
-- Teste: a mesma semente e os mesmos times dão sempre o mesmo log.
+Sem combatentes de pé, o lado perde. Após o turno 30 vence a maior soma de HP em milésimos do máximo individual. B vence o empate, inclusive se ambos começarem vazios. `battleInit` aplica as passivas. `battleStep` retorna verdadeiro se executou um turno e falso quando não há turno para jogar. Após o fim nada é acrescentado. `battleRun` retorna o vencedor (0 ou 1).
 
-## Interface (rascunho)
+Cada evento ocupa quatro bytes (`turn`, `actor`, `type`, `value`). Em `actor`, o nibble baixo é o autor e o alto é o alvo. O slot é lado × 3 + posição, com 15 para ausência de slot. Para eventos de lado usa o primeiro slot daquele lado.
 
-```cpp
-struct BattleMon {
-  int16_t dex; uint8_t lv;
-  uint16_t hp, maxHp; uint16_t st[5];  // atk def spa spd spe
-  uint8_t type1, type2, support, passive;
-  int8_t stage[5]; uint8_t cooldown, flags;
-};
-struct BattleSide { BattleMon mon[3]; uint8_t reflectT, tailwindT, followIdx, followT; };
-struct BattleState { BattleSide side[2]; uint8_t turn, trickRoomT; uint32_t rng; };
+- `BE_START` (0) abre o replay. `BE_INTIMIDATE` (1) identifica o autor da passiva, aplicada a todo o lado rival.
+- `BE_ATTACK` (2) e `BE_FAINT` (19) somam ao código a eficácia em quartos. O golpe letal produz um único evento de KO. `BE_HEAL` (36) registra cura. O valor desses eventos é o HP restante em escala 0–255, com 0 reservado para KO e 255 para HP cheio.
+- `BE_SUPPORT` (37) e `BE_TIMER_END` (39) carregam o ID do efeito. O segundo uso de Sala inversa aparece como suporte e encerra a sala.
+- `BE_STAGE` (38) carrega índice do atributo × 8 + estágio efetivo + 2. Os índices começam em Atk e seguem a ordem de `BattleMon::st`.
+- `BE_END` (40) carrega o vencedor. Ao lotar os 511 eventos, o log marca `overflow` e o motor segue a luta.
 
-void battleInit(BattleState&, const Athlete team[2][3], const uint8_t lv[2][3], uint32_t seed);
-bool battleStep(BattleState&, BattleLog&);   // false quando acaba
-uint8_t battleRun(BattleState&, BattleLog&);  // 0 = vence A, 1 = vence B
-```
-
-## Fora do escopo do MVP
-
-- Status (queimadura, veneno, paralisia, sono), clima, terrenos e golpes reais com poder variável. Entram na Fase 6.
+A tela da Fase 4 reproduz o log. Status, clima, terrenos e golpes de poder variável ficam para a Fase 6.

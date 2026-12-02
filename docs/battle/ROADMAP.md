@@ -60,13 +60,13 @@ As estimativas consideram ritmo de hobby (algumas horas por semana).
 - [x] Flash < 16 KB (tabelas: 8.550 bytes).
 
 ### Fase 2: Motor ([SPEC.md](SPEC.md))
-- [ ] `battle.h`, lógica pura e sem depender da tela, como `sport.h`.
-- [ ] `BattleMon`, `BattleSide`, `BattleState`, `battleStep()`, `battleRun(seed)`.
-- [ ] Os 12 efeitos do MVP ([EFFECTS.md](EFFECTS.md)).
-- [ ] IA conforme a SPEC.
-- [ ] Log de eventos < 2 KB por luta.
-- [ ] `test/test_battle.cpp`: vantagem de tipo, Trick Room, Sturdy, Follow Me, limite de 30 turnos, mesma semente = mesmo resultado.
-- [ ] Simular 10 mil lutas no PC para checar o equilíbrio.
+- [x] `battle.h`, lógica pura e sem depender da tela, como `sport.h`.
+- [x] `BattleMon`, `BattleSide`, `BattleState`, `battleInit(seed)`, `battleStep()`, `battleRun()`.
+- [x] Os 12 efeitos do MVP ([EFFECTS.md](EFFECTS.md)).
+- [x] IA conforme a SPEC.
+- [x] Log de eventos ≤ 2 KB por luta (511 eventos; o maior na simulação usou 134).
+- [x] `test/test_battle.cpp`: vantagem de tipo, Trick Room, Sturdy, Follow Me, limite de 30 turnos, mesma semente = mesmo resultado.
+- [x] Simular 10 mil lutas no PC para checar o equilíbrio (A vence 50,2%; média de 5,7 turnos; 1,6% chegam ao turno 30).
 
 ### Fase 3: Integração
 - [ ] Opção para escolher entre Provas e Batalha nos ginásios.
