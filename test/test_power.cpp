@@ -148,10 +148,10 @@ TEST(power, la_bateria_se_lee_menos_veces_con_la_pantalla_apagada) {
 }
 
 // Escenario: se toca el bicho y se deja 10 minutos. Se cuentan los frames volcados (cada uno
-// son 466*466*2 bytes por QSPI) y los despertares del bucle con la politica de antes
+// son 480*480*2 bytes por QSPI) y los despertares del bucle con la politica de antes
 // (10 fps siempre, 1 ms de pausa) y con la nueva.
 TEST(power, diez_minutos_sin_tocar_vuelcan_mucho_menos_que_antes) {
-  const uint32_t frameBytes = 466u * 466u * 2u;
+  const uint32_t frameBytes = 480u * 480u * 2u;
   uint64_t before = 0, after = 0;
   uint32_t lastAfter = 0;
   for (uint32_t t = 0; t < 600000; t += 10) {

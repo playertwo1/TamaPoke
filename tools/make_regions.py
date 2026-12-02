@@ -23,7 +23,7 @@ SRC = os.path.join(HERE, 'assets', 'regions_source.png')
 OUT = os.path.join(HERE, '..', 'regions.h')
 
 W, H = 116, 46  # casilla del menu de regiones
-BG_W, BG_H = 466, 312  # fondo: la escena por encima del panel inferior (y 312)
+BG_W, BG_H = 480, 312  # fondo: la escena por encima del panel inferior (y 312), de lado a lado
 BG_DIR = os.path.join(HERE, 'sdcard', 'mons')
 
 # (primero, ultimo) numero de Pokedex de cada generacion

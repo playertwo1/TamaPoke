@@ -361,8 +361,8 @@ bool SdBg::load(int r, uint8_t luz) {
     memcpy(&fh, head + 6, 2);
   }
   uint32_t n = (uint32_t)fw * fh;
-  // la medida tiene que ser la del fichero y caber en la escena (466 de ancho)
-  if (fw == 0 || fh == 0 || fw > 466 || fh > 466 || f.size() != 8 + n * 2) {
+  // la medida tiene que ser la del fichero y caber en la pantalla (480x480)
+  if (fw == 0 || fh == 0 || fw > LCD_WIDTH || fh > LCD_HEIGHT || f.size() != 8 + n * 2) {
     f.close();
     return false;
   }
