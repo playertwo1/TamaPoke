@@ -24,7 +24,6 @@ uint8_t audioVolume() { return sVol; }
 void audioSetSleeping(bool) {}
 bool audioBusy() { return false; }
 void audioSetIdle(bool) {}
-bool voicePlay(int16_t *, uint32_t) { return false; }
 
 // ---- reloj (RTC): epoch "de pared" = hora local del PC como si fuera UTC, mas lo adelantado ----
 static int64_t sSkipSecs = 0;

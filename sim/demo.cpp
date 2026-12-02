@@ -16,7 +16,7 @@ static void farmAddMon(int16_t dex, uint16_t level, uint8_t evo) {
   r.ver = PET_REC_VER;
   r.speciesId = dex;
   r.fullness = r.joy = r.energy = r.hygiene = 80;
-  r.geneAtk = 9; r.geneDef = 8; r.geneSpe = 10;
+  r.geneAtk = 96; r.geneDef = 100; r.geneSpe = 104;
   r.nature = 0;
   r.bond = 40;
   r.evoCount = evo;

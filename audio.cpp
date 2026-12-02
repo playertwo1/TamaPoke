@@ -236,23 +236,6 @@ void sfxPlay(uint8_t id) {
   }
 }
 
-bool voicePlay(int16_t *pcm, uint32_t n) {
-  if (!pcm || !n || !gReady || !gOn || !gQ) return false;
-  // en reposo, o con la mascota dormida, el amplificador esta apagado: que se encienda lo que dura
-  // la voz, contando desde lo que ya tenga por delante (otra voz en cola: nunca se acorta)
-  uint32_t now = millis(), antes = gVoiceUntil;
-  bool habia = gVoiceHold && (int32_t)(gVoiceUntil - now) > 0;
-  gVoiceUntil = (habia ? gVoiceUntil : now) + n / (SAMPLE_RATE / 1000) + 1500;
-  gVoiceHold = true;
-  updateAmplifierPower();
-  AudioReq r = { 0, pcm, n };
-  if (xQueueSend(gQ, &r, 0) == pdTRUE) return true;
-  gVoiceUntil = antes;  // no entro en la cola: lo de antes, como estaba
-  gVoiceHold = habia;
-  updateAmplifierPower();
-  return false;
-}
-
 void audioSetEnabled(bool on) {
   gOn = on;
   updateAmplifierPower();

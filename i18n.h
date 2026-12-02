@@ -123,8 +123,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_TAP_OPEN,
   // diez mil pasos en el dia: premio
   S_SAY_STEP_BONUS,
-  // pagina de actividades (a la izquierda de la principal): granja y pruebas deportivas
-  S_HUB_TITLE, S_HUB_SPORTS, S_HUB_SPORTS_HINT, S_ASLEEP, S_SWIPE_R_BACK,
+  // pagina de actividades
+  S_HUB_TITLE, S_ASLEEP, S_SWIPE_R_BACK,
   // megaevolucion: la piedra, el nombre, por que no se puede, y los avisos de empezar y acabar
   S_ITEM_MEGA_STONE, S_MEGA_NAME_FMT, S_MEGA_NO_FORM, S_MEGA_ALREADY, S_SAY_MEGA, S_SAY_MEGA_END,
   // sports day: nombres, que cuenta en cada prueba, rivales, marcas y resultado
@@ -175,30 +175,6 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_BOOK_FMT, S_THIS_WEEK, S_BOOK_IN_FMT, S_BOOK_OUT_FMT,
   S_BOOK_LAST_FMT, S_WEEK_BANNER, S_WEEK_SUM_FMT,
   S_HOCKEY_BANNER, S_HOCKEY_FMT, S_HOCKEY_MAX_FMT,  // practica de hockey desde el movil
-  // "见面": encontrar otra placa y hacerse amigos (link_ui.ino)
-  S_HUB_LINK, S_HUB_LINK_HINT, S_LINK_WAITING, S_LINK_NOBODY, S_LINK_TAP,
-  S_LINK_FRIEND_OK, S_LINK_FRIEND, S_LINK_REPAIR, S_LINK_FAR, S_LINK_UPDATE,
-  S_LINK_ASK_FMT, S_LINK_ASK2, S_LINK_ASKED2, S_LINK_WAIT_YES,
-  S_LINK_CODE_HINT, S_LINK_DONE_FMT, S_LINK_FAIL, S_LINK_SAID_NO, S_LINK_REPAIR_Q,
-  S_LINK_FULL,
-  // juegos con un amigo (friend_play.ino): menu, jugar, regalos, invitaciones, fotos
-  S_FR_PLAY, S_FR_PLAY_SUB, S_FR_GIFT, S_FR_GIFT_SUB, S_FR_RACE,
-  S_FR_RACE_SUB, S_FR_GYM, S_FR_GYM_SUB, S_FR_PHOTO, S_FR_PHOTO_SUB_FMT,
-  S_FR_OLD, S_FR_HIFIVE_HINT, S_FR_HIFIVE, S_FR_GIFT_PICK, S_FR_GIFT_EMPTY,
-  S_FR_GIFT_Q, S_FR_GIFT_WAIT, S_FR_GIFT_IN_FMT, S_FR_GIFT_IN2_FMT, S_FR_GIFT_SENT,
-  S_FR_GIFT_BACK, S_FR_GIFT_GOT_FMT, S_FR_RACE_IN_FMT, S_FR_GYM_IN_FMT, S_FR_GO_Q_FMT,
-  S_FR_WAIT_FRIEND, S_FR_BUSY, S_FR_CANT, S_FR_GONE, S_PICK_ONE,
-  S_FR_WON, S_FR_LOST, S_FR_NO_PHOTOS, S_FR_RUN, S_FR_CATCH,
-  S_FR_DANCE,
-  // amigos lejos (mail_ui.ino): pagina "好友", mandar y el mensajero
-  S_LINK_TITLE, S_HUB_FRIENDS_SUB, S_ML_READY, S_ML_NEED_MEET, S_ML_NO_FRIENDS,
-  S_ML_SYNC, S_ML_SYNCING, S_ML_VISIT, S_ML_VISIT_SUB, S_ML_CARD,
-  S_ML_CARD_SUB, S_ML_GIFT, S_ML_ONWAY_FMT, S_ML_PICK_MSGR, S_ML_PICK_PHRASE,
-  S_ML_PICK_STICKER, S_ML_CARRIES_FMT, S_ML_SEND_Q, S_ML_VISIT_Q_FMT, S_ML_SENT,
-  S_ML_FULL, S_ML_LIMIT, S_ML_FROM_CARD_FMT, S_ML_FROM_GIFT_FMT, S_ML_VISITED_FMT,
-  S_ML_BACK, S_ML_TAP,
-  S_PH_HELLO, S_PH_MISS, S_PH_PLAY, S_PH_TOMORROW, S_PH_MORNING, S_PH_DREAMS,
-  S_PH_THANKS, S_PH_CHEER, S_PH_BIRTHDAY, S_PH_HAPPY, S_PH_EVOLVED,
   S_BACKUP, S_BK_SAVE, S_BK_SAVE_Q, S_BK_SAVED, S_BK_FAIL,
   S_REWARD_BANNER, S_REWARD_FMT, S_BOOK_EXTRA_FMT,
   // ficha "成长": por que el boton de evolucionar esta apagado
@@ -208,13 +184,9 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_ITEM_POTION_END,
   S_VOL_HIGH, S_VOL_MED, S_VOL_LOW,
   S_NEXT_LVL_H_FMT,
-  S_ML_NO_WIFI,  // amigos lejos: sin Wi-Fi configurado el correo no sale nunca
   S_UNLOCK_EASY_HINT,  // region cerrada con las regiones faciles del portal (issue #13)
   S_ITEM_MINT,  // la menta de la tienda (issue #19)
   S_FARM_HAS_ONE,  // la granja guarda uno por especie: otro igual no entra (issue #20)
-  // intercambio de uno de la granja con un amigo (friend_play.ino)
-  S_FR_TRADE, S_FR_TRADE_SUB, S_FR_TRADE_IN_FMT, S_FR_TRADE_GO, S_FR_TRADE_GOT_FMT, S_FR_TRADE_NO,
-  S_FR_TRADE_HAS_FMT, S_FR_TRADE_SAME,
   // caramelo shiny de la tienda (shop.ino)
   S_ITEM_SHINY_CANDY, S_SHINY_NOW_FMT, S_NO_SHINY_ART,
   S_GYM_EVENTS, S_GYM_BATTLE,

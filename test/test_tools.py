@@ -527,23 +527,7 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_GOT_BADGE_FMT': ('medalla_gym',),
         'S_ALSO_GOT_FMT': ('objeto',),
         'S_GOOD_AT_FMT': ('prueba', 'prueba'),  # las dos pruebas del torneo en que destaca
-        'S_LINK_ASK_FMT': ('nombre_o_dueño',),  # "见面": el compañero de otra placa, o el dueño si es amigo
-        'S_LINK_DONE_FMT': ('dueño',),           # el nombre que manda la otra placa (LINK_NAME = 16)
-        'S_FR_GIFT_IN_FMT': ('dueño',),          # juegos con un amigo (friend_play.ino)
-        'S_FR_GIFT_IN2_FMT': ('objeto',),
-        'S_FR_GIFT_GOT_FMT': ('objeto',),
-        'S_FR_TRADE_IN_FMT': ('dueño',),           # intercambio (friend_play.ino)
-        'S_FR_TRADE_GOT_FMT': ('nombre_o_apodo',),
-        'S_FR_TRADE_HAS_FMT': ('dueño',),
         'S_SHINY_NOW_FMT': ('nombre_o_apodo',),      # caramelo shiny (shop.ino)
-        'S_FR_RACE_IN_FMT': ('dueño',),
-        'S_FR_GYM_IN_FMT': ('dueño',),
-        'S_FR_GO_Q_FMT': ('prueba_o_lider',),    # la prueba de la carrera o el lider del gimnasio
-        'S_ML_CARRIES_FMT': ('nombre_o_apodo',), # amigos lejos (mail_ui.ino): el mensajero
-        'S_ML_VISIT_Q_FMT': ('dueño',),
-        'S_ML_FROM_CARD_FMT': ('dueño',),
-        'S_ML_FROM_GIFT_FMT': ('dueño',),
-        'S_ML_VISITED_FMT': ('dueño', 'nombre'),
         'S_MEGA_NAME_FMT': ('nombre_o_apodo', 'mega_tag'),  # la ficha de la granja (farm_ui.ino)
         'S_IDLE_ROUTE_FMT': ('region',),          # relatorio idle (idle_ui.ino)
         'S_IDLE_ROUTE_ELSE_FMT': ('region',),     # boton ruta en otra region (gyms.ino)
