@@ -2,7 +2,6 @@
 #include "framework.h"
 #include "shim/Arduino.h"
 #include "../stackchan.h"
-#include "../chess.h"
 #include "shim/Preferences.h"
 #include <string.h>
 #include <string>
@@ -117,20 +116,12 @@ TEST(stackchan, comprar_solo_lo_barato_y_con_puntos) {
   CHECK(empieza(usar(p, MCP_BUY, nullptr, ITEM_POTION_STR, 1), "积分不够"));
 }
 
-TEST(stackchan, pokedex_ajedrez_y_granja) {
+TEST(stackchan, pokedex_y_granja) {
   Pet p;
   nacer(p, 4);
   std::string r = usar(p, MCP_POKEDEX);
   CHECK_MSG(empieza(r, "图鉴登记了 1/1025 只"), r);
   CHECK_MSG(tiene(r, "关都 1/151"), r);
-  CHECK_MSG(empieza(usar(p, MCP_CHESS), "还没有同步过"), "sin sincronizar");
-  ChessReport rep;
-  rep.games = 2;
-  rep.wins = 1;
-  rep.gamePts = 11;
-  chessSaveReport(rep, 20763);  // 6 de noviembre de 2026
-  r = usar(p, MCP_CHESS);
-  CHECK_MSG(empieza(r, "最近一次同步是 11月6日：下了 2 盘"), r);
   CHECK(empieza(usar(p, MCP_FARM), "没有插 SD 卡"));
   CHECK(empieza(usar(p, MCP_FARM, nullptr, 0, 0, ""), "农场里还没有"));
   CHECK(empieza(usar(p, MCP_FARM, nullptr, 0, 0, "皮卡丘 Lv.3"), "农场里有：皮卡丘"));
@@ -162,8 +153,8 @@ TEST(stackchan, la_lista_de_herramientas) {
   JsonDocument k;
   k["kind"] = "farm";
   CHECK_EQ(stackchanFind("tamapoke_info", k.as<JsonVariantConst>()), (int)MCP_FARM);
-  k["kind"] = "chess";
-  CHECK_EQ(stackchanFind("tamapoke_info", k.as<JsonVariantConst>()), (int)MCP_CHESS);
+  k["kind"] = "chess";  // ya no existe
+  CHECK_EQ(stackchanFind("tamapoke_info", k.as<JsonVariantConst>()), -1);
   // los nombres de antes siguen funcionando
   CHECK_EQ(stackchanFind("tamapoke_feed", nada), (int)MCP_FEED);
   CHECK_EQ(stackchanFind("tamapoke_pokedex", nada), (int)MCP_POKEDEX);

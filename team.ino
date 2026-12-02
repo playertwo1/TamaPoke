@@ -60,6 +60,14 @@ static bool teamAdmit(int16_t dex, uint8_t level, uint8_t kind, uint32_t now) {
   return true;
 }
 
+// Zona Safari (docs/battle/LAZER.md): como un recluta, pero sin tocar el tope de la semana de la ruta (recAt)
+// y con su propio tope en el pet. La ficha a la SD y la celebracion en tpteam; el pet lo graba quien llama.
+bool teamSafariAdmit(int16_t dex, uint8_t level, uint32_t now) {
+  if (!farmLoadOk() || !teamAdmit(dex, level, TEAM_KIND_RECRUIT, now)) return false;
+  teamSave();
+  return true;
+}
+
 // El trio (D12): una vez, con pet vivo y la granja leida bien; completa la granja hasta 2.
 void teamStarterTick(uint32_t now) {
   static uint32_t failedAt = 0;  // tras un fallo de la SD no se insiste cada minuto

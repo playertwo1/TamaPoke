@@ -13,7 +13,7 @@ TEST(fun, cada_tipo_tiene_su_ocio) {
   CHECK_EQ((int)funOf(TY_GHOST), (int)FUN_QUEST);
   int n[FUN_COUNT] = {};
   for (int t = 0; t < TY_COUNT; t++) n[funOf(t)]++;
-  for (int f = 0; f < FUN_COUNT; f++) CHECK(n[f] >= 3);  // todos tienen varios tipos
+  for (int f = 0; f < FUN_OLD; f++) CHECK(n[f] >= 3);  // todos tienen varios tipos
 }
 
 TEST(fun, el_huerto_madura_antes_si_se_riega) {
@@ -27,7 +27,7 @@ TEST(fun, el_huerto_madura_antes_si_se_riega) {
   CHECK_EQ(plotLeft(t0, true, t0 + 13 * 3600), 0UL);
 }
 
-TEST(fun, el_ajedrez_da_suerte) {
+TEST(fun, la_suerte_da_mas_premios) {
   float u[5] = { 0.9f, 0.5f, 0.5f, 0.5f, 0.5f };
   CHECK_EQ(gardenLoot(u, LUCK_NONE).total(), 2);
   CHECK_EQ(gardenLoot(u, LUCK_PLAYED).total(), 3);  // se jugo: una mas

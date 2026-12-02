@@ -1,6 +1,6 @@
 #pragma once
 
-// Datos personales del dueño: nombre, cuenta de chess.com, lugar del tiempo y
+// Datos personales del dueño: nombre, lugar del tiempo y
 // zona horaria. Los de verdad van en config_private.h, que NO se sube al
 // repositorio (esta en .gitignore): copia config_private.example.h como
 // config_private.h y rellenalo. Sin ese archivo se compila con estos valores de
@@ -27,10 +27,6 @@ static_assert(sizeof(OWNER_NAME) <= 17, "OWNER_NAME: 16 bytes como mucho (cabe e
 #endif
 #ifndef MAILBOX_KEY
 #define MAILBOX_KEY ""
-#endif
-
-#ifndef CHESS_USER
-#define CHESS_USER ""  // usuario de chess.com por defecto; manda el del portal Wi-Fi (vacio = solo el del portal)
 #endif
 
 // lugar por defecto (manda la ciudad del portal Wi-Fi). Tiempo de Open-Meteo: coordenadas y zona

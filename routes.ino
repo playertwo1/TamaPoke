@@ -90,10 +90,16 @@ static void routeFight(uint8_t region) {
   IdlePet p;
   idleBuildPet(p);
   if (p.team[0].dex < 1) { toast(T(S_NO_PARTNER)); return; }
+  p.mealKind = pet.mealKind;  // la comida de la cocina vale para esta lucha (la automatica nunca la usa)
+  p.mealPct = pet.mealPct;
   idleRollDay(gIdle, now);  // el tope de treino del dia es el mismo que el de la automatica
   IdleState s = gIdle;
   const IdleFight f = idleFightRun(s, p, region, now, false, esp_random(), gyBattleState, gyBattleLog);
   if (!f.fought) { toast(T(S_TOO_TIRED)); return; }
+  if (pet.mealKind) {  // se gasto en esta lucha
+    pet.mealKind = pet.mealPct = 0;
+    pet.markDirty();
+  }
   // lo que comparte con la automatica; la region, la agenda, el contador del dia y el relato no se tocan
   gIdle.routeLv = s.routeLv;
   gIdle.streak = s.streak;

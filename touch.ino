@@ -409,10 +409,6 @@ void onTap(int16_t x, int16_t y) {
     feedMenuUntil = 0;
     return;
   }
-  if (reportPending) {        // el resumen del ajedrez se cierra con un toque
-    reportPending = false;
-    return;
-  }
   if (y < STATUS_HIT_H && x >= min(gPtsX0, (int16_t)(gPtsX1 - 48)) && x <= gPtsX1 + UI_M - 1) {  // contador de puntos: abre la tienda
     openShop(0);
     return;

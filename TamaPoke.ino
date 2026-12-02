@@ -39,7 +39,6 @@
 #include "power.h"
 #include "farm.h"
 #include "regions.h"
-#include "chess.h"
 #include "wifisync.h"
 #include "shake.h"
 #include "steps.h"
@@ -303,10 +302,6 @@ bool shopOpen = false;
 bool shopDirty = false;
 int shopPage = 0;
 
-// resumen de la ultima sincronizacion del ajedrez: se enseña una vez
-ChessReport lastReport;
-bool reportPending = false;
-bool syncRequested = false;  // consola SYNC o recien guardado el wi-fi: sincronizar ya
 uint8_t choiceKind = 0;     // dialogo de decision: 0 ninguno, 1 evolucion, 2 despedida
 uint32_t choiceUntil = 0;   // se cierra solo a este millis
 int16_t tX0, tY0, tXl, tYl; // gesto en curso (inicio y ultima posicion)
@@ -638,20 +633,6 @@ void loop() {
     wifiPortalStop();
     pet.setEasyRegions(wifiPortalEasy());
     toast(T(S_WIFI_SAVED));
-    syncRequested = true;
-  }
-
-  // sincronizacion diaria del ajedrez: la primera vez que se ve un dia nuevo
-  // (a medianoche si esta encendida; si estaba apagada, al encenderla). Si
-  // falla, se reintenta a los 30 min. Sin cuenta de chess.com no se intenta.
-  static uint32_t nextSyncCheck = 0;
-  if (!wifiPortalActive() && (syncRequested || (int32_t)(now - nextSyncCheck) >= 0)) {
-    nextSyncCheck = now + 60000;
-    if (syncRequested || (wifiHasCreds() && rtcEpoch() / 86400 != chessSyncDay())) {
-      bool manual = syncRequested;
-      syncRequested = false;
-      if (chessHasAccount() && !runChessSync(manual)) nextSyncCheck = now + 30UL * 60 * 1000;
-    }
   }
 
   // anota la hora real cada 30 s (se persiste en cada save del juego)

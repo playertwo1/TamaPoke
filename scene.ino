@@ -308,23 +308,16 @@ void renderStandby() {
 // la pantalla principal esta libre (sin otras pantallas ni dialogos encima)
 bool mainScreenFree() {
   return !galleryOpen && !farmOpen && !hubOpen && !gymsOpen && !funOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
-         !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !reportPending && !pet.awaitingStarter();
+         !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !pet.awaitingStarter();
 }
 
-// que decir: primero lo que necesita; si no, el ajedrez de anoche, la hora o su caracter
+// que decir: primero lo que necesita; si no, la hora o su caracter
 const char *pickBubble() {
   if (pet.fullness < 40) return T(S_SAY_HUNGRY);
   if (pet.hygiene < 40 || pet.poops) return T(S_SAY_DIRTY);
   if (pet.energy < 30) return T(S_SAY_TIRED);
   if (pet.joy < 40) return T(S_SAY_BORED);
   int r = random(100), h = sceneHour();
-  ChessReport rep;
-  uint32_t day;
-  if (r < 30 && chessLoadReport(rep, day) && day == pet.lastSeenEpoch / 86400 && rep.games) {
-    if (!rep.wins) return T(S_SAY_CHESS_PLAYED);
-    snprintf(bubbleBuf, sizeof(bubbleBuf), T(S_SAY_CHESS_WIN_FMT), rep.wins);
-    return bubbleBuf;
-  }
   if (r < 50 && h >= 6 && h < 10) return T(S_SAY_MORNING);
   if (r < 50 && h >= 21) return T(S_SAY_NIGHT);
   if (r < 75) return T(pet.nature == NAT_EASY || pet.nature >= NAT_COUNT ? S_SAY_EASY

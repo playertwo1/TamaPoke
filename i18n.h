@@ -74,10 +74,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_ITEM_EGG_COMMON, S_ITEM_EGG_RARE, S_ITEM_EGG_LEGEND,
   S_BOUGHT, S_NO_POINTS, S_NONE_LEFT, S_USED, S_MAXED, S_NOT_SICK, S_CHARM_AUTO,
   S_EGG_NEED_EMPTY, S_NO_PARTNER, S_PICK_EGG, S_GO_SHOP,
-  // resumen del ajedrez (lo que gano ayer)
-  S_REPORT_FMT, S_REPORT_PTS_FMT, S_REPORT_BEST,
   // wi-fi y sincronizacion
-  S_WIFI_SETUP, S_WIFI_HINT1, S_WIFI_HINT2, S_WIFI_SAVED, S_SYNCING, S_SYNC_FAIL,
+  S_WIFI_SETUP, S_WIFI_HINT1, S_WIFI_HINT2, S_WIFI_SAVED,
   // fiestas: saludo en la cabecera (orden de HOL_* en holiday.h, desde HOL_NEWYEAR)
   S_HOL_NEWYEAR, S_HOL_CNY, S_HOL_LANTERN, S_HOL_VALENTINE, S_HOL_EASTER, S_HOL_MOTHER,
   S_HOL_DRAGONBOAT, S_HOL_FATHER, S_HOL_CANADA, S_HOL_MIDAUTUMN, S_HOL_THANKSGIVING,
@@ -95,7 +93,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_NAT_EASY, S_NAT_GLUTTON, S_NAT_PLAYFUL, S_NAT_TIDY, S_NAT_LAZY,
   // bocadillos: lo que dice el compañero de vez en cuando
   S_SAY_MORNING, S_SAY_NIGHT, S_SAY_HUNGRY, S_SAY_DIRTY, S_SAY_BORED, S_SAY_TIRED,
-  S_SAY_CHESS_WIN_FMT, S_SAY_CHESS_PLAYED, S_SAY_LOVE, S_SAY_HI,
+  S_SAY_LOVE, S_SAY_HI,
   S_SAY_GLUTTON, S_SAY_PLAYFUL, S_SAY_TIDY, S_SAY_LAZY, S_SAY_EASY,
   // complementos (orden de ACC_* en pet.h) y su pagina de la tienda
   S_ACC_BOW, S_ACC_FLOWER, S_ACC_CAP, S_ACC_WITCH, S_ACC_TOPHAT, S_ACC_CROWN,
@@ -120,14 +118,9 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_DATE_FMT, S_WD_0, S_WD_1, S_WD_2, S_WD_3, S_WD_4, S_WD_5, S_WD_6,
   // estadisticas (boton en los ajustes)
   S_STATS, S_ST_RAISED, S_ST_DEX, S_ST_SHINY, S_ST_UNLOCKED, S_ST_DONE, S_ST_STREAK, S_ST_MEDALS,
-  S_ST_STEPS, S_ST_CHESS, S_ST_FARM,
+  S_ST_STEPS, S_ST_FARM,
   // portada de cada region en la pokedex
   S_TAP_OPEN,
-  // ajustes: sincronizar el ajedrez ya, y aviso si no habia nada nuevo
-  S_SYNC_NOW, S_SYNC_NONE,
-  // la cuenta de chess.com se pone en el portal Wi-Fi: pista en su pantalla y
-  // aviso si se pide sincronizar sin ella
-  S_WIFI_HINT3, S_NEED_CHESS,
   // diez mil pasos en el dia: premio
   S_SAY_STEP_BONUS,
   // pagina de actividades (a la izquierda de la principal): granja y pruebas deportivas
@@ -179,8 +172,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_HOURS_FMT, S_MINS_FMT,  // huerto: lo que le falta a cada parcela (corto, para que quepa)
   S_BUY_FOR_FMT, S_SPEND_Q_FMT,  // confirmar antes de gastar puntos (tienda, ocio)
   // libro de puntos (ultima pagina de la tienda) y resumen de la semana
-  S_BOOK_FMT, S_THIS_WEEK, S_BOOK_CHESS_FMT, S_BOOK_IN_FMT, S_BOOK_OUT_FMT,
-  S_BOOK_LAST_FMT, S_BOOK_CHESS_TOP, S_BOOK_MORE_CHESS, S_WEEK_BANNER, S_WEEK_SUM_FMT,
+  S_BOOK_FMT, S_THIS_WEEK, S_BOOK_IN_FMT, S_BOOK_OUT_FMT,
+  S_BOOK_LAST_FMT, S_WEEK_BANNER, S_WEEK_SUM_FMT,
   S_HOCKEY_BANNER, S_HOCKEY_FMT, S_HOCKEY_MAX_FMT,  // practica de hockey desde el movil
   // "见面": encontrar otra placa y hacerse amigos (link_ui.ino)
   S_HUB_LINK, S_HUB_LINK_HINT, S_LINK_WAITING, S_LINK_NOBODY, S_LINK_TAP,
@@ -205,7 +198,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_ML_FULL, S_ML_LIMIT, S_ML_FROM_CARD_FMT, S_ML_FROM_GIFT_FMT, S_ML_VISITED_FMT,
   S_ML_BACK, S_ML_TAP,
   S_PH_HELLO, S_PH_MISS, S_PH_PLAY, S_PH_TOMORROW, S_PH_MORNING, S_PH_DREAMS,
-  S_PH_THANKS, S_PH_CHEER, S_PH_BIRTHDAY, S_PH_HAPPY, S_PH_CHESS, S_PH_EVOLVED,
+  S_PH_THANKS, S_PH_CHEER, S_PH_BIRTHDAY, S_PH_HAPPY, S_PH_EVOLVED,
   S_BACKUP, S_BK_SAVE, S_BK_SAVE_Q, S_BK_SAVED, S_BK_FAIL,
   S_REWARD_BANNER, S_REWARD_FMT, S_BOOK_EXTRA_FMT,
   // ficha "成长": por que el boton de evolucionar esta apagado
@@ -280,6 +273,13 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_SK_HP,  S_SK_ATK,  S_SK_DEF,  S_SK_SPA,  S_SK_SPD,  S_SK_SPE,
   S_SK_GENES_FMT,  S_SK_SUPPORT,  S_SK_PASSIVE,  S_SK_NONE,
   S_SK_DISC_BTN,  S_SK_DISC_ON,  S_SK_CARE,  S_SK_TAP,  S_SK_DISC_USED,
+  // Lazer nuevo (etapa 3, LAZER.md): solo EN y PT-BR
+  S_FUN_DOJO, S_FUN_QUIZ, S_FUN_COOK, S_FUN_SAFARI, S_LZ_DONE, S_LZ_NEED_SD, S_LZ_READY,
+  S_DOJO_PICK, S_DOJO_STAT, S_DOJO_CAP, S_DOJO_MAXED, S_DOJO_UP_FMT, S_QUIZ_TITLE, S_QUIZ_Q_FMT,
+  S_QUIZ_RIGHT, S_QUIZ_WAS_FMT, S_QUIZ_SCORE_FMT, S_QUIZ_GAIN_FMT, S_QUIZ_RULES, S_COOK_ACTIVE,
+  S_COOK_LACKS, S_COOK_RULES, S_COOK_DONE_FMT, S_MEAL_ATK, S_MEAL_DEF, S_MEAL_SPE, S_MEAL_ALL,
+  S_SAFARI_WILD, S_SAFARI_TRY, S_SAFARI_CHANCE_FMT, S_SAFARI_NONE, S_SAFARI_CAP, S_SAFARI_WON_FMT,
+  S_SAFARI_LOST, S_SAFARI_ERR, S_ASK_DOJO, S_ASK_QUIZ, S_ASK_COOK, S_ASK_SAFARI,
   STR_COUNT
 };
 

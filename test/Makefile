@@ -10,7 +10,7 @@ BUILD    := build
 BIN      := $(BUILD)/tamapoke_tests
 
 SOURCES := main.cpp shim/shim.cpp test_pet.cpp test_dex.cpp test_i18n.cpp test_blit.cpp test_batcurve.cpp test_power.cpp \
-           test_chess.cpp test_shake.cpp test_steps.cpp test_sport.cpp test_gym.cpp test_battle_data.cpp test_battle.cpp test_battle_replay.cpp test_idle_trainer.cpp test_idle.cpp test_team.cpp test_menu.cpp test_battle_gym.cpp test_fun.cpp test_wifipick.cpp test_weather.cpp test_holiday.cpp test_stackchan.cpp test_walltime.cpp test_skills.cpp $(SRC_DIR)/pet.cpp $(SRC_DIR)/i18n.cpp $(SRC_DIR)/chess.cpp \
+           test_lazer.cpp test_shake.cpp test_steps.cpp test_sport.cpp test_gym.cpp test_battle_data.cpp test_battle.cpp test_battle_replay.cpp test_idle_trainer.cpp test_idle.cpp test_team.cpp test_menu.cpp test_battle_gym.cpp test_fun.cpp test_wifipick.cpp test_weather.cpp test_holiday.cpp test_stackchan.cpp test_walltime.cpp test_skills.cpp $(SRC_DIR)/pet.cpp $(SRC_DIR)/i18n.cpp \
            $(SRC_DIR)/weather.cpp $(SRC_DIR)/holiday.cpp $(SRC_DIR)/stackchan.cpp $(SRC_DIR)/walltime.cpp
 
 # ArduinoJson (solo cabeceras): la libreria que instala arduino-cli
@@ -41,3 +41,10 @@ asan:
 
 clean:
 	rm -rf $(BUILD)
+
+# economia de una semana (docs/battle/LAZER.md): no es parte de `make`; `make econ`
+.PHONY: econ
+econ:
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -I shim -I $(ARDUINOJSON) -o $(BUILD)/econ_week econ_week.cpp shim/shim.cpp $(SRC_DIR)/pet.cpp $(SRC_DIR)/i18n.cpp $(SRC_DIR)/weather.cpp $(SRC_DIR)/holiday.cpp $(SRC_DIR)/stackchan.cpp $(SRC_DIR)/walltime.cpp
+	@./$(BUILD)/econ_week

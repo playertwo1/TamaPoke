@@ -1,10 +1,10 @@
-// Portal Wi-Fi, sincronizacion del ajedrez y ordenes de Stack-chan.
+// Portal Wi-Fi y ordenes de Stack-chan.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
-// ---------- wi-fi: configuracion y sincronizacion ----------
+// ---------- wi-fi: configuracion ----------
 
 #define WIFI_PANEL_Y (CY - 80)
-#define WIFI_PANEL_H 160
+#define WIFI_PANEL_H 112
 
 void renderWifiPortal() {
   uiBg(UI_BG_DAY);
@@ -18,32 +18,10 @@ void renderWifiPortal() {
   printT(T(S_WIFI_HINT1));
   setCur(centerX(T(S_WIFI_HINT2), 2), WIFI_PANEL_Y + 72);
   printT(T(S_WIFI_HINT2));
-  setCur(centerX(T(S_WIFI_HINT3), 2), WIFI_PANEL_Y + 120);
-  printT(T(S_WIFI_HINT3));
   gfx->setTextColor(UI_HINT);
   setCur(centerX(T(S_DETAIL_BACK), 2), SCR_H - UI_M - 24);
   printT(T(S_DETAIL_BACK));
   gfx->flush();
-}
-
-// sincroniza con chess.com (bloquea unos segundos: aviso en pantalla mientras)
-bool runChessSync(bool manual) {
-  uiBg(UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(T(S_SYNCING), 2), CY - 8);
-  printT(T(S_SYNCING));
-  gfx->flush();
-  ChessReport rep;
-  bool ok = chessSync(pet, rep);
-  bool nuevo = ok && (rep.games > 0 || rep.bonusPts > 0);
-  if (nuevo) {
-    lastReport = rep;
-    reportPending = true;
-  }
-  if (!ok && manual) toast(T(S_SYNC_FAIL));
-  if (ok && manual && !nuevo) toast(T(S_SYNC_NONE));
-  return ok;
 }
 
 // ---------- Stack-chan (xiaozhi MCP): sus ordenes, en el bucle principal ----------

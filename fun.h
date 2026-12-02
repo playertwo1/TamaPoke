@@ -1,8 +1,9 @@
 #pragma once
 #include "pet.h"
 #include "sport.h"
+#include "lazer.h"
 
-// Ocio (fun.ino): cosas que hacer segun el tipo, que cuestan puntos (los del ajedrez) y no
+// Ocio (fun.ino): cosas que hacer segun el tipo, que cuestan puntos y no
 // dan puntos: dan frutas, comida, fragmentos de piedra mega, huevos... Cuatro, y cada tipo
 // tiene la suya:
 //   huerto (planta, Bicho, Tierra, Veneno, Hada): 3 parcelas, en tiempo real; regada madura
@@ -10,10 +11,12 @@
 //   pesca (Agua, Hielo, Dragon): se recoge el sedal cuando pican; bien a tiempo, mejor pesca
 //   mina (Roca, Acero, Lucha, Fuego): se rompe la piedra a toques; fragmentos o un fosil
 //   expedicion (Normal, Volador, Electrico, Psiquico, Fantasma, Siniestro): sale una hora
-// El ajedrez del dia da suerte: si se jugo, una cosa mas; si se gano, lo raro el doble.
+// La suerte del dia (luck.h, sorteada por dia): si es buena, una cosa mas; si es muy buena, lo raro el doble.
 
-enum : uint8_t { FUN_GARDEN = 0, FUN_FISH, FUN_MINE, FUN_QUEST, FUN_COUNT };
-static const uint8_t FUN_COST[FUN_COUNT] = { 8, 5, 10, 8 };
+// Las cuatro de siempre (por tipo, FUN_OLD) y las cuatro nuevas (lazer.h: cualquier tipo, una vez al dia)
+enum : uint8_t { FUN_GARDEN = 0, FUN_FISH, FUN_MINE, FUN_QUEST, FUN_DOJO, FUN_QUIZ, FUN_COOK, FUN_SAFARI, FUN_COUNT };
+constexpr uint8_t FUN_OLD = FUN_DOJO;
+static const uint8_t FUN_COST[FUN_COUNT] = { 8, 5, 10, 8, 15, 3, 5, 15 };
 #define GARDEN_WET_SECS (12UL * 3600)
 #define GARDEN_DRY_SECS (24UL * 3600)
 #define QUEST_SECS 3600UL
@@ -53,7 +56,7 @@ struct FunLoot {
   int total() const { int s = 0; for (int i = 0; i < n; i++) s += qty[i]; return s; }
 };
 
-// u[]: numeros al azar en [0, 1). Frutas: 2 o 3 (+1 si hoy se jugo al ajedrez); cada una de
+// u[]: numeros al azar en [0, 1). Frutas: 2 o 3 (+1 con buena suerte); cada una de
 // una capacidad, o dorada (5%, 10% si se gano)
 static inline FunLoot gardenLoot(const float u[5], uint8_t luck) {
   FunLoot l;

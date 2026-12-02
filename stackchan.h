@@ -11,7 +11,7 @@
 // tiene demasiadas y las ultimas en llegar desaparecen.
 enum : uint8_t {
   MCP_STATUS = 0, MCP_FEED, MCP_PLAY, MCP_BATH, MCP_PET, MCP_SLEEP, MCP_WAKE,
-  MCP_CANDY, MCP_MEDICINE, MCP_CHESS, MCP_POKEDEX, MCP_BUY, MCP_FARM, MCP_TOOL_COUNT
+  MCP_CANDY, MCP_MEDICINE, MCP_POKEDEX, MCP_BUY, MCP_FARM, MCP_TOOL_COUNT
 };
 // por voz solo se compran cosas baratas (un error del reconocimiento no cuesta mucho)
 #define MCP_BUY_MAX 5  // unidades por orden

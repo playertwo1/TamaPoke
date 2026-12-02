@@ -3,6 +3,7 @@
 #include <Preferences.h>
 #include <stddef.h>  // offsetof
 #include <string.h>
+#include "luck.h"
 
 // 1 tick = 1 minuto de juego. Baja este valor para probar mas rapido
 // (p. ej. 5000UL = las estadisticas caen 12x mas rapido).
@@ -60,7 +61,7 @@ enum : uint8_t { CER_NONE = 0, CER_FAREWELL, CER_RUNAWAY, CER_RELEASE, CER_COLLE
 enum : uint8_t { EVO_OK = 0, EVO_BUSY, EVO_FINAL, EVO_WAIT, EVO_NEEDS, EVO_FARM, EVO_ASLEEP };
 
 // Tienda y mochila (del jugador: duran entre compañeros). Los puntos se ganan
-// jugando al ajedrez (ver chess.h); la comida basica, el baño y dormir son gratis.
+// luchando y andando; la comida basica, el baño y dormir son gratis.
 enum : uint8_t {
   ITEM_CANDY = 0, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
   ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND,
@@ -125,11 +126,10 @@ static inline uint8_t eggItem(uint8_t kind) {
 #define FRUITS_PER_DAY 3   // frutas que suben capacidades al dia (por pokemon); las demas solo llenan
 #define FRUIT_GAIN 3
 #define SHARDS_PER_STONE 10
-enum : uint8_t { LUCK_NONE = 0, LUCK_PLAYED, LUCK_WON };
 enum : uint8_t { FRUIT_UP = 0, FRUIT_FULL, FRUIT_MAXED, FRUIT_NO };  // lo que hizo comerse una fruta
 // libro de puntos: de donde vienen (ajedrez, pasos, hockey, lo demas: region, granja) y en
 // que se gastan (tienda y complementos, ocio), por semanas de lunes a domingo
-enum : uint8_t { PT_CHESS = 0, PT_STEPS, PT_HOCKEY, PT_REWARD, PT_OTHER, PT_SHOP, PT_FUN, PT_KINDS };
+enum : uint8_t { PT_CHESS = 0 /* sin uso desde la etapa 3: el indice no se mueve */, PT_STEPS, PT_HOCKEY, PT_REWARD, PT_OTHER, PT_SHOP, PT_FUN, PT_KINDS };
 // practica de hockey (SuperDeker): un Atajo del movil manda los minutos (phonesteps.h).
 // Un punto cada HOCKEY_MIN_PER_PT minutos del dia, como mucho HOCKEY_PTS_MAX al dia
 #define HOCKEY_MIN_PER_PT 5
@@ -141,7 +141,7 @@ struct PtsWeek {
   uint16_t week;                   // (dia + 3) / 7: semanas que empiezan en lunes
   uint16_t dayIn[7], dayOut[7];    // por dia (0 = lunes): ganados y gastados
   uint16_t cat[PT_KINDS];          // por origen / destino
-  uint16_t wins;                   // partidas de ajedrez ganadas
+  uint16_t wins;                   // sin uso (eran partidas de ajedrez ganadas); el blob no cambia
 };
 static inline uint16_t ptWeekOf(uint32_t day) { return (uint16_t)((day + 3) / 7); }
 static inline uint8_t ptWeekday(uint32_t day) { return (uint8_t)((day + 3) % 7); }  // 0 = lunes
@@ -346,7 +346,6 @@ public:
   // de por vida (del jugador), para la pagina de estadisticas
   uint16_t raisedCount = 0;   // compañeros nacidos
   uint32_t stepsTotal = 0;    // pasos de siempre
-  uint32_t chessPtsTotal = 0; // puntos ganados con el ajedrez
   // ocio (fun.ino): huerto (hora a la que se planto cada parcela, 0 = vacia; regada: bit p),
   // expedicion (hora de vuelta y quien fue), frutas de hoy del compañero y el ajedrez de hoy
   uint32_t plotAt[GARDEN_PLOTS] = {};
@@ -355,8 +354,12 @@ public:
   int16_t questDex = 0;
   uint16_t fruitDay = 0;
   uint8_t fruitCnt = 0;
-  uint16_t chessDay = 0, chessWinDay = 0;  // dia (today()) en que se jugo / se gano al ajedrez
-  uint32_t chessSeen = 0;                  // chessPtsTotal ya visto (si sube, se jugo)
+  // Lazer nuevo (lazer.h): semilla de la suerte del dia (NVS "lseed", sorteada una vez), dia (today() % 65536) en que
+  // se hizo cada una de Dojo/Quiz/Cocina/Safari, hora local de las ultimas capturas del Safari y la comida lista
+  uint32_t luckSeed = 0;
+  uint16_t lzDay[4] = {};
+  uint32_t lzSaf[2] = {};
+  uint8_t mealKind = 0, mealPct = 0;       // comida de la cocina para la proxima lucha (kind 0 = ninguna)
   uint32_t funFinds = 0;                   // cosas sacadas del ocio, de siempre (estadisticas)
   PtsWeek ptNow = {}, ptLast = {};         // libro de puntos: esta semana y la anterior
   uint16_t hockeyDay = 0, hockeyMin = 0;   // hockey: dia y minutos de hoy
@@ -459,14 +462,12 @@ public:
   bool farmHarvest(int farmCount, uint8_t &pts, uint8_t &item);
   static bool isNightMinute(int m) { return m >= NIGHT_SLEEP_MIN || m < NIGHT_WAKE_MIN; }
   void addPoints(int32_t n);              // puntos de otra cosa (consola...): al libro como PT_OTHER
-  void earn(int32_t n, uint8_t src);      // gana puntos y lo apunta en el libro (PT_CHESS, PT_STEPS...)
+  void earn(int32_t n, uint8_t src);      // gana puntos y lo apunta en el libro (PT_STEPS, PT_REWARD...)
   void ptRoll();                          // cambia de semana en el libro si toca
   uint8_t hockey(uint16_t min);           // minutos de practica de hockey: los puntos que da ahora
   uint8_t reward(uint8_t pts);            // premio de casa (Atajo de un padre): los puntos que da de verdad
-  // sincronizacion de ajedrez: medallas para el compañero que estaba presente
-  void chessMedals(uint16_t wins, bool record);
   // ocio (fun.ino / fun.h)
-  uint8_t chessLuck() const;            // LUCK_*: hoy se jugo / se gano al ajedrez
+  uint8_t luck() const;                 // LUCK_*: la suerte de hoy (luck.h)
   bool spend(uint16_t pts);             // paga (false: no llega)
   void give(uint8_t item, uint16_t n);  // a la mochila (los fragmentos se juntan en piedras)
   uint8_t eatFruit(uint8_t item);       // FRUIT_*: subio / solo lleno (tope del dia) / ya al maximo
@@ -477,6 +478,7 @@ public:
     return questEnd && questDex == speciesId && !vacant && lastSeenEpoch < questEnd;
   }
   uint16_t dayNow() const { return (uint16_t)today(); }
+  uint32_t dayFull() const { return today(); }  // dia local completo (0 = sin reloj), para el Lazer
 
   // stats de combate: base real de gen 1 x genes + nivel + entrenamiento
   uint16_t atkStat() const;

@@ -32,7 +32,7 @@ add_custom_command(
 
 # 2) los .cpp del juego (los que no necesitan hardware); el resto lo cubre stubs.cpp
 set(GAME_CPP
-  chess.cpp farm.cpp holiday.cpp i18n.cpp memoir.cpp
+  farm.cpp holiday.cpp i18n.cpp memoir.cpp
   pet.cpp sdmon.cpp stackchan.cpp walltime.cpp weather.cpp)
 list(TRANSFORM GAME_CPP PREPEND "${REPO}/")
 

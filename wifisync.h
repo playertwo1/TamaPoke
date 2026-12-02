@@ -1,21 +1,16 @@
 #pragma once
 #include <Arduino.h>
 #include "pet.h"
-#include "chess.h"
 #include "weather.h"
 #include "stackchan.h"
 
-// Wi-Fi: la sincronizacion diaria del ajedrez (y la hora por NTP), el tiempo
+// Wi-Fi: la hora por NTP, el tiempo
 // real para el fondo y, con USB, el control por voz desde Stack-chan.
 //
 // Configuracion: la placa abre un punto de acceso "TamaPoke" con una pagina
-// (192.168.4.1) donde se escriben la red, la contraseña y (opcional) la ciudad,
-// la cuenta de chess.com y el punto de acceso MCP de xiaozhi.me desde el movil.
+// (192.168.4.1) donde se escriben la red, la contraseña y (opcional) la ciudad
+// y el punto de acceso MCP de xiaozhi.me desde el movil.
 // Se guardan en la NVS y la placa no enseña nunca las redes ni las claves.
-//
-// Sincronizacion: conecta, pone el reloj en hora (zona de la ciudad o de config.h,
-// con horario de verano), baja /stats y los archivos mensuales necesarios de
-// chess.com, suma los puntos y desconecta.
 //
 // Tarea de red (nucleo 0, no congela la pantalla): el tiempo cada hora; con
 // USB y punto MCP configurado se queda conectada y atiende a xiaozhi (MCP por
@@ -30,11 +25,6 @@ bool wifiPortalActive();
 bool wifiPortalLoop();  // atiende la pagina; true justo cuando se guardo una red
 bool wifiPortalEasy();  // tras guardar: como dejaron la casilla de las regiones faciles (issue #13)
 void wifiPortalStop();
-
-// sincroniza ya: true si fue bien (rep = lo ganado, ya sumado a p.points)
-bool chessSync(Pet &p, ChessReport &rep);
-// dia local (rtcEpoch/86400) de la ultima sincronizacion buena
-uint32_t chessSyncDay();
 
 void netBegin();            // arranca la tarea de red (al final de setup)
 void netRadioTake();        // la pagina "见面" se queda la radio (para Stack-chan y el movil)

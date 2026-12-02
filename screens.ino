@@ -57,7 +57,7 @@ void openClock() { clockOpen = true; }
 #define STATS_BTN_W ((UI_TEXT_W - BRI_BTN_W - 24) / 2)
 #define STATS_BTN_X0 UI_M
 #define STATS_BTN_X1 (SCR_W - UI_M - STATS_BTN_W)
-#define BRI_BTN_X (CX - BRI_BTN_W / 2)
+#define BRI_BTN_X (SCR_W - UI_M - BRI_BTN_W)
 #define BRI_BTN_W 70
 // unidad de la temperatura: una pildora pequeña entre el reloj y los botones
 #define TEMP_PILL_X (CX - TEMP_PILL_W - 6)  // dos pildoras bajo la hora: grados (C/F) y reloj (24 h / 12 h)
@@ -166,7 +166,7 @@ void renderClock() {
     snprintf(fecha, sizeof(fecha), "%u/%u", f1, f2);
   }
   const char *snd = audioEnabled() ? T(S_SND_ON) : T(S_SND_OFF);
-  const StrId bl[2] = { S_STATS, S_SYNC_NOW };
+  const StrId bl[1] = { S_STATS };
   // un solo tamaño para todos los botones: el 3 si caben todos, si no el 2
   const char *grandes[4] = { snd, T(S_WIFI_SETUP), lp, T(S_BACKUP) };
   int ts = 3;
@@ -181,13 +181,12 @@ void renderClock() {
   setButton(SET_BTN_X0, SET_BTN_Y1, lp, false, false, ts);
   setButton(SET_BTN_X1, SET_BTN_Y1, T(S_BACKUP), false, !sdReady, ts, hayCopia ? fecha : nullptr);
 
-  // debajo: estadisticas, brillo y sincronizar el ajedrez ya (gris sin wi-fi o sin cuenta de chess.com)
-  const int16_t bx[2] = { STATS_BTN_X0, STATS_BTN_X1 };
-  bool puedeSync = wifiHasCreds() && chessHasAccount();
-  for (int i = 0; i < 2; i++) {
+  // debajo: estadisticas y brillo
+  const int16_t bx[1] = { STATS_BTN_X0 };
+  for (int i = 0; i < 1; i++) {
     gfx->fillRoundRect(bx[i], STATS_BTN_Y, STATS_BTN_W, STATS_BTN_H, 14, UI_WHITE);
     gfx->drawRoundRect(bx[i], STATS_BTN_Y, STATS_BTN_W, STATS_BTN_H, 14, UI_INK);
-    gfx->setTextColor(i == 1 && !puedeSync ? UI_HINT : UI_INK);
+    gfx->setTextColor(UI_INK);
     const char *l = T(bl[i]);
     setSize(ts);
     setCur(bx[i] + (STATS_BTN_W - textW(l, ts)) / 2, STATS_BTN_Y + (STATS_BTN_H - 7 * ts) / 2);
@@ -289,8 +288,6 @@ void renderStats() {
   statRow(y += dy, S_ST_FUN, v);
   snprintf(v, sizeof(v), "%lu", (unsigned long)pet.stepsTotal);
   statRow(y += dy, S_ST_STEPS, v);
-  snprintf(v, sizeof(v), "%lu", (unsigned long)pet.chessPtsTotal);
-  statRow(y += dy, S_ST_CHESS, v);
   if (farmReady()) snprintf(v, sizeof(v), "%d", farmCount());
   else snprintf(v, sizeof(v), "-");
   statRow(y += dy, S_ST_FARM, v);
@@ -373,10 +370,6 @@ void clockTap(int16_t x, int16_t y) {
       p.putUChar("bri", userDim);
       p.end();
       sfxPlay(SFX_TAP);
-    } else if (x >= STATS_BTN_X1 && x < STATS_BTN_X1 + STATS_BTN_W && wifiHasCreds()) {
-      clockOpen = false;  // sincronizar ya: el resumen sale en la pantalla principal
-      if (chessHasAccount()) syncRequested = true;
-      else toast(T(S_NEED_CHESS));  // sin cuenta: decir donde se pone
     }
     return;
   }
@@ -436,7 +429,9 @@ void drawCelebration() {
       pet.markDirty();
     }
     const PtsWeek &w = pet.ptLast;
-    snprintf(wk, sizeof(wk), T(S_WEEK_SUM_FMT), w.cat[PT_CHESS], w.cat[PT_SHOP] + w.cat[PT_FUN]);
+    unsigned gan = 0;  // lo ganado: todo lo que va antes de la tienda en el libro
+    for (int k = 0; k < PT_SHOP; k++) gan += w.cat[k];
+    snprintf(wk, sizeof(wk), T(S_WEEK_SUM_FMT), gan, w.cat[PT_SHOP] + w.cat[PT_FUN]);
     l1 = T(S_WEEK_BANNER);
     l2 = wk;
   }

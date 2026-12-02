@@ -43,6 +43,7 @@ struct IdlePet {              // o que a logica precisa do pet
   uint8_t farmReg[TEAM_REG_BYTES];
   TeamRec rec[TEAM_PEND_MAX];
   uint8_t nRec;
+  uint8_t mealKind, mealPct;  // comida de la cocina (LAZER.md): la aplica idleFightRun; 0 = ninguna. La ruta automatica la deja en 0
 };
 
 struct IdleFight { bool fought, won; uint8_t points; int8_t trainStat; };  // -1 = sem treino
@@ -152,6 +153,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
     rivals[i].trAtk = rivals[i].trDef = rivals[i].trSpe = foeTr;
   }
   battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), foeLv, rivals);
+  battleApplyMeal(state, p.mealKind, p.mealPct);
   log.n = 0;
   log.overflow = false;
   battleRun(state, log);
