@@ -1,0 +1,107 @@
+# Roadmap — Batalhas 3v3
+
+Idle game com **batalhas 3v3 automáticas contra a máquina**, dentro deste fork do TamaPoke (ESP32-S3, tela redonda 466×466, Arduino C++).
+
+Documentos relacionados:
+- [SPEC.md](SPEC.md): regras da batalha, fórmula de dano, IA e turno
+- [EFFECTS.md](EFFECTS.md): efeitos do MVP, suporte padrão por tipo e banco de ideias
+- [DATA.md](DATA.md): dados gerados, formato e orçamento de memória
+- [DECISIONS.md](DECISIONS.md): registro de decisões
+
+## Visão
+
+O cuidado com o pet vira força na luta, e montar o time (atacante + tanque + suporte) é a parte estratégica.
+
+**Regras fixas**
+- As batalhas acontecem só na placa, contra a CPU. Não há PvP.
+- Formato triplo: os 3 de cada lado ficam em campo ao mesmo tempo.
+- As lutas rodam sozinhas. O jogador decide o time, a ordem e quando lutar.
+- Perder custa só energia, nunca doença ou descuido (respeita a regra do fork).
+- O código novo fica em arquivos novos e mexe o mínimo nos existentes, para continuar puxando as atualizações do upstream.
+
+## O que o fork já entrega
+
+| Arquivo | O que tem | Como usar |
+|---|---|---|
+| `gym.h`, `gyms.ino` | Torneio 3v3 por provas, montagem e ordem do time | Reaproveitar as telas de time; a batalha vira um modo novo |
+| `gyms.h` | 9 regiões × 8 ginásios + liga, com líderes e times reais | Adversários da campanha |
+| `sport.h` | `Athlete` (genes, treino), `evoStage`, `typeOf`, 18 tipos `TY_*` | Base dos atributos de batalha |
+| `dex.h` | 1025 espécies, 4 stats base, evolução, raridade, bioma | Ampliar para 6 stats e tipo duplo |
+| `pet.cpp`, `farm.cpp` | Nível, natureza, vínculo, evolução, fazenda | Time = pet + 2 da fazenda; o vínculo dá bônus |
+| `mega.h`, `weather.cpp` | Megaevolução, clima real | Bônus de mega e de clima na luta |
+| `tools/*.py` | Geradores que puxam da PokeAPI | Mesmo caminho para os dados de batalha |
+| `test/` | Testes no PC (`test_sport`, `test_gym`) | O motor nasce testado no PC |
+
+## Fases
+
+| Fase | Entrega | Pronto quando | Estimativa |
+|---|---|---|---|
+| 0. Base | Build, gravação e testes rodando | Compila e passa nos testes sem mudar nada | 1 sem |
+| 1. Dados | `battle_data.h` gerado | Amostras batem com a PokeAPI | 1–2 sem |
+| 2. Motor | `battle.h` + testes | Lutas determinísticas e testadas | 2–3 sem |
+| 3. Integração | Modo Batalha nos ginásios | Kanto jogável em batalha | 1–2 sem |
+| 4. Tela | Replay na tela redonda | 30 fps sem estourar a RAM | 2 sem |
+| 5. Idle | Lutas automáticas em rotas | 24 h parado dá progresso coerente | 1–2 sem |
+| 6. Profundidade | Mais efeitos, mapa de rotas, status | Contínuo | — |
+
+As estimativas consideram ritmo de hobby (algumas horas por semana).
+
+### Fase 0: Base
+- [ ] Branch `battle` a partir de `mods`.
+- [ ] `arduino-cli` com o esp32 core 3.3.x; compilar e gravar na placa.
+- [ ] Rodar `test/run_tests.sh`.
+- [ ] Ler `sport.h`, `gym.h` e `gyms.ino` e anotar onde o modo Batalha vai encaixar.
+
+### Fase 1: Dados ([DATA.md](DATA.md))
+- [ ] `tools/gen_battle.py` gera `battle_data.h` a partir da PokeAPI.
+- [ ] 6 stats, tipo 1 e tipo 2, tabela de eficácia 18×18.
+- [ ] Para cada espécie: o id do golpe de suporte e da passiva (dos efeitos implementados), ou `0xFF` = padrão do tipo.
+- [ ] `test/test_tools.py`: Charizard = Fogo/Voador; Clefairy tem Follow Me; Gyarados tem Intimidate.
+- [ ] Flash < 16 KB.
+
+### Fase 2: Motor ([SPEC.md](SPEC.md))
+- [ ] `battle.h`, lógica pura e sem depender da tela, como `sport.h`.
+- [ ] `BattleMon`, `BattleSide`, `BattleState`, `battleStep()`, `battleRun(seed)`.
+- [ ] Os 12 efeitos do MVP ([EFFECTS.md](EFFECTS.md)).
+- [ ] IA conforme a SPEC.
+- [ ] Log de eventos < 2 KB por luta.
+- [ ] `test/test_battle.cpp`: vantagem de tipo, Trick Room, Sturdy, Follow Me, limite de 30 turnos, mesma semente = mesmo resultado.
+- [ ] Simular 10 mil lutas no PC para checar o equilíbrio.
+
+### Fase 3: Integração
+- [ ] Opção para escolher entre Provas e Batalha nos ginásios.
+- [ ] Time = pet ativo + 2 da fazenda (`gymTeamTap`, `gymOrderTap`).
+- [ ] Adversários de `gyms.h`, com nível pela `gymDifficulty`.
+- [ ] Recompensas: pontos, medalha, chance de ovo raro. Derrota: só −energia.
+- [ ] Vínculo alto dá +10% na força do suporte.
+- [ ] Textos em `i18n.cpp`.
+
+### Fase 4: Tela
+- [ ] Rival em cima, você embaixo, 3 sprites de cada lado, HP em arco na borda.
+- [ ] Replay de 10–15 s a partir do log, com uma linha de texto por ação.
+- [ ] Ícones de buff ou debuff.
+- [ ] Toque acelera, segurar pula.
+- [ ] Medir RAM e fps na placa.
+
+### Fase 5: Idle
+- [ ] Rotas por região com treinadores gerados por bioma e dificuldade.
+- [ ] Luta automática a cada 2 h, no máximo 12 por dia, só com energia.
+- [ ] Relatório ao abrir: lutas, vitórias, pontos, treino ganho.
+- [ ] As vitórias sobem `trAtk/trDef/trSpe`.
+- [ ] Lutas pendentes (aparelho desligado) calculadas pelo RTC ao ligar.
+
+### Fase 6: Profundidade
+- [ ] Mais efeitos do banco de ideias.
+- [ ] Status: queimadura, veneno, paralisia, sono.
+- [ ] Mapa de rotas com nós: treinador, item, encontro selvagem e líder.
+- [ ] A luta herda o clima real; Drizzle, Drought e afins.
+
+## Riscos
+
+| Risco | Mitigação |
+|---|---|
+| RAM e flash do ESP32 | Dados em `PROGMEM`, log compacto, medir em toda fase |
+| Desequilíbrio (lendários, megas, Trick Room) | Simulação de 10 mil lutas; limite de raridade por região |
+| Conflito com o upstream | Arquivos novos; poucas mudanças nos existentes |
+| Escopo crescer demais | MVP com 12 efeitos; o resto só na Fase 6 |
+| Licença | Projeto de fã, sem uso comercial (sprites CC BY-NC; Pokémon é da Nintendo) |
