@@ -1,0 +1,171 @@
+#pragma once
+// Lutas idle em rotas (Fase 5, docs/battle/IDLE.md): agenda a cada 2 h, recuperacao pelo RTC,
+// treino e relatorio. Logica pura: sem Pet, Arduino nem tela (testada em test/test_idle.cpp).
+#include "battle_gym.h"
+#include "idle_trainer.h"
+
+constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 1, IDLE_MAX_PER_DAY = 12, IDLE_ENERGY = 10,
+                  IDLE_TRAIN_MAX_DAY = 6, IDLE_ROUTE_MAX = 23;
+constexpr uint32_t IDLE_INTERVAL_S = 7200, IDLE_OFFLINE_MIN_S = 7200, IDLE_WINDOW_S = 7 * 86400;
+constexpr uint16_t IDLE_CATCHUP_MAX = 84;
+
+struct IdleState {            // persistido inteiro (blob); zerar com {} antes de usar (padding)
+  uint8_t ver;                // IDLE_VER
+  uint8_t region;             // rota ativa, IDLE_OFF = desligada
+  uint8_t routeLv;            // 0..IDLE_ROUTE_MAX
+  int8_t streak;              // >0 vitorias seguidas, <0 derrotas seguidas
+  uint32_t nextAt;            // epoch local (s) da proxima luta; 0 = sem agenda
+  uint32_t day;               // dia local (epoch/86400) dos contadores
+  uint8_t foughtToday, trainToday, trainRot;  // trainRot 0 Atq, 1 Def, 2 Vel
+  uint8_t repFights, repWins; // relatorio ainda nao visto (saturam)
+  uint8_t repTrain[3];        // +treino por stat (satura)
+  uint16_t repPoints;         // satura
+};
+static_assert(sizeof(IdleState) == 24, "IdleState muda o blob do NVS: suba IDLE_VER");
+
+struct IdlePet {              // o que a logica precisa do pet
+  bool eligible;              // avaliado uma vez com o estado de agora
+  uint8_t energy;             // 0..100; a logica desconta aqui
+  Athlete team[3];            // pet + 2 (dex 0 = vaga vazia); o treino atualiza team[0].tr*
+  uint16_t levels[3];
+  uint8_t bonds[3];
+};
+
+struct IdleFight { bool fought, won; uint8_t points; int8_t trainStat; };  // -1 = sem treino
+
+static inline void idleSat8(uint8_t& v) { if (v < 255) ++v; }
+
+static inline void idleDefaults(IdleState& s) {
+  s = {};
+  s.ver = IDLE_VER;
+  s.region = IDLE_OFF;
+}
+
+static inline bool idleValid(const IdleState& s) {
+  return s.ver == IDLE_VER && (s.region == IDLE_OFF || s.region < REGION_COUNT) &&
+         s.routeLv <= IDLE_ROUTE_MAX && s.trainRot < 3;
+}
+
+static inline void idleEnable(IdleState& s, uint8_t region, uint32_t now) {
+  if (region >= REGION_COUNT || !now) return;
+  s.region = region;
+  s.streak = 0;
+  s.nextAt = now + IDLE_INTERVAL_S;
+}
+
+static inline void idleDisable(IdleState& s) {
+  s.region = IDLE_OFF;
+  s.nextAt = 0;
+}
+
+static inline uint8_t idleDifficulty(const IdleState& s) {
+  if (s.region >= REGION_COUNT) return 0;
+  const int diff = s.region * 8 + s.routeLv;
+  return diff > 88 ? 88 : diff;
+}
+
+// Uma luta no horario t. Sem energia (ligada) nao luta. Atualiza routeLv, streak, rep*,
+// trainRot, trainToday e team[0].tr*; nao mexe em foughtToday, nextAt nem day.
+static inline IdleFight idleFight(IdleState& s, IdlePet& p, uint32_t t, bool offline) {
+  IdleFight f = {false, false, 0, -1};
+  if (s.region >= REGION_COUNT || p.team[0].dex < 1) return f;
+  if (!offline) {
+    if (p.energy < IDLE_ENERGY) return f;
+    p.energy -= IDLE_ENERGY;
+  }
+  const uint32_t seed = idleHash(t ^ (uint32_t(uint16_t(p.team[0].dex)) << 16) ^ s.region);
+  int16_t foes[3];
+  idleTrainer(s.region, seed, foes);
+  const uint8_t diff = idleDifficulty(s);
+  static BattleState state;  // ~2 KB com o log: fora da pilha do loop
+  static BattleLog log;
+  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1));
+  log.n = 0;
+  log.overflow = false;
+  battleRun(state, log);
+
+  f.fought = true;
+  f.won = state.winner == 0;
+  idleSat8(s.repFights);
+  if (f.won) {
+    idleSat8(s.repWins);
+    f.points = 3 + diff / 8;
+    s.repPoints = s.repPoints > 65535 - f.points ? 65535 : s.repPoints + f.points;
+    s.streak = s.streak > 0 ? s.streak + 1 : 1;
+    if (s.streak >= 3) {
+      if (s.routeLv < IDLE_ROUTE_MAX) ++s.routeLv;
+      s.streak = 0;
+    }
+    if (s.trainToday < IDLE_TRAIN_MAX_DAY) {
+      for (int k = 0; k < 3; ++k) {
+        const int stat = (s.trainRot + k) % 3;
+        uint8_t& v = stat == 0 ? p.team[0].trAtk : stat == 1 ? p.team[0].trDef : p.team[0].trSpe;
+        if (v >= 100) continue;
+        ++v;
+        f.trainStat = stat;
+        s.trainRot = (stat + 1) % 3;
+        ++s.trainToday;
+        idleSat8(s.repTrain[stat]);
+        break;
+      }
+    }
+  } else {
+    s.streak = s.streak < 0 ? s.streak - 1 : -1;
+    if (s.streak <= -2) {
+      if (s.routeLv) --s.routeLv;
+      s.streak = 0;
+    }
+  }
+  return f;
+}
+
+// Processa os horarios devidos ate now (no maximo maxSlots horarios). Devolve as lutas que
+// rodaram e soma os pontos em *points. Ver "Recuperacao pelo RTC" em docs/battle/IDLE.md.
+static inline uint16_t idleAdvance(IdleState& s, IdlePet& p, uint32_t now, bool offline,
+                                   uint16_t maxSlots, uint32_t* points) {
+  if (s.region >= REGION_COUNT || !s.nextAt || !now) return 0;
+  if (s.nextAt > now + IDLE_INTERVAL_S) s.nextAt = now + IDLE_INTERVAL_S;  // o relogio voltou
+  if (now > IDLE_WINDOW_S) {  // so os 7 dias mais recentes
+    const uint32_t floor = now - IDLE_WINDOW_S;
+    if (s.nextAt < floor)
+      s.nextAt += (floor - s.nextAt + IDLE_INTERVAL_S - 1) / IDLE_INTERVAL_S * IDLE_INTERVAL_S;
+  }
+  uint16_t fights = 0, slots = 0;
+  while (s.nextAt <= now && slots < maxSlots) {
+    const uint32_t t = s.nextAt;
+    s.nextAt += IDLE_INTERVAL_S;
+    ++slots;
+    if (t / 86400 > s.day) {  // so quando o dia avanca
+      s.day = t / 86400;
+      s.foughtToday = s.trainToday = 0;
+    }
+    if (!p.eligible || s.foughtToday >= IDLE_MAX_PER_DAY) continue;
+    const IdleFight f = idleFight(s, p, t, offline);
+    if (!f.fought) continue;
+    ++s.foughtToday;
+    ++fights;
+    if (points) *points += f.points;
+  }
+  // a recuperacao bateu no limite: o que sobrou e descartado
+  if (s.nextAt <= now && slots >= IDLE_CATCHUP_MAX)
+    s.nextAt += ((now - s.nextAt) / IDLE_INTERVAL_S + 1) * IDLE_INTERVAL_S;
+  return fights;
+}
+
+// Para o loop: atraso maior que um intervalo = o relogio saltou para frente (NTP). Descarta
+// sem lutas e devolve true.
+static inline bool idleSkipJump(IdleState& s, uint32_t now) {
+  if (s.region >= REGION_COUNT || !s.nextAt || !now || now <= s.nextAt ||
+      now - s.nextAt <= IDLE_INTERVAL_S)
+    return false;
+  s.nextAt += ((now - s.nextAt) / IDLE_INTERVAL_S + 1) * IDLE_INTERVAL_S;
+  return true;
+}
+
+static inline bool idleReportPending(const IdleState& s) { return s.repFights > 0; }
+
+static inline void idleReportClear(IdleState& s) {
+  s.repFights = s.repWins = 0;
+  s.repTrain[0] = s.repTrain[1] = s.repTrain[2] = 0;
+  s.repPoints = 0;
+}

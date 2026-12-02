@@ -205,6 +205,15 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Intimidate",  // S_REPLAY_INTIMIDATE
     "Sturdy",  // S_REPLAY_STURDY
     "Moxie",  // S_REPLAY_MOXIE
+    "Route report",  // S_IDLE_TITLE
+    "Battles: %u  Wins: %u",  // S_IDLE_FIGHTS_FMT
+    "+%u pts",  // S_IDLE_POINTS_FMT
+    "Training: +%u Atk +%u Def +%u Spe",  // S_IDLE_TRAIN_FMT
+    "Route: %s  Lv %u",  // S_IDLE_ROUTE_FMT
+    "Route on - Lv %u",  // S_IDLE_ROUTE_ON_FMT
+    "Start route",  // S_IDLE_ROUTE_OFF
+    "Route in %s",  // S_IDLE_ROUTE_ELSE_FMT
+    "No battles yet",  // S_IDLE_NONE
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -423,6 +432,38 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "胜利（%u回合）",  // S_BATTLE_WON_FMT
     "失败（%u回合）",  // S_BATTLE_LOST_FMT
     "+%u点",  // S_BATTLE_POINTS_FMT
+    nullptr,  // S_REPLAY_ATTACK
+    nullptr,  // S_REPLAY_KO
+    nullptr,  // S_REPLAY_USE
+    nullptr,  // S_REPLAY_EXPIRED
+    nullptr,  // S_REPLAY_HP
+    nullptr,  // S_REPLAY_STATS
+    nullptr,  // S_REPLAY_START
+    nullptr,  // S_REPLAY_SUPER
+    nullptr,  // S_REPLAY_WEAK
+    nullptr,  // S_REPLAY_IMMUNE
+    nullptr,  // S_REPLAY_HINT
+    nullptr,  // S_REPLAY_HELPING_HAND
+    nullptr,  // S_REPLAY_COACHING
+    nullptr,  // S_REPLAY_HEAL_PULSE
+    nullptr,  // S_REPLAY_LIFE_DEW
+    nullptr,  // S_REPLAY_REDIRECT
+    nullptr,  // S_REPLAY_BARRIER
+    nullptr,  // S_REPLAY_TAILWIND
+    nullptr,  // S_REPLAY_TRICK_ROOM
+    nullptr,  // S_REPLAY_FAKE_OUT
+    nullptr,  // S_REPLAY_INTIMIDATE
+    nullptr,  // S_REPLAY_STURDY
+    nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_IDLE_TITLE
+    nullptr,  // S_IDLE_FIGHTS_FMT
+    nullptr,  // S_IDLE_POINTS_FMT
+    nullptr,  // S_IDLE_TRAIN_FMT
+    nullptr,  // S_IDLE_ROUTE_FMT
+    nullptr,  // S_IDLE_ROUTE_ON_FMT
+    nullptr,  // S_IDLE_ROUTE_OFF
+    nullptr,  // S_IDLE_ROUTE_ELSE_FMT
+    nullptr,  // S_IDLE_NONE
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -984,6 +1025,38 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Victoria (%u turnos)",  // S_BATTLE_WON_FMT
     "Derrota (%u turnos)",  // S_BATTLE_LOST_FMT
     "+%u pts",  // S_BATTLE_POINTS_FMT
+    nullptr,  // S_REPLAY_ATTACK
+    nullptr,  // S_REPLAY_KO
+    nullptr,  // S_REPLAY_USE
+    nullptr,  // S_REPLAY_EXPIRED
+    nullptr,  // S_REPLAY_HP
+    nullptr,  // S_REPLAY_STATS
+    nullptr,  // S_REPLAY_START
+    nullptr,  // S_REPLAY_SUPER
+    nullptr,  // S_REPLAY_WEAK
+    nullptr,  // S_REPLAY_IMMUNE
+    nullptr,  // S_REPLAY_HINT
+    nullptr,  // S_REPLAY_HELPING_HAND
+    nullptr,  // S_REPLAY_COACHING
+    nullptr,  // S_REPLAY_HEAL_PULSE
+    nullptr,  // S_REPLAY_LIFE_DEW
+    nullptr,  // S_REPLAY_REDIRECT
+    nullptr,  // S_REPLAY_BARRIER
+    nullptr,  // S_REPLAY_TAILWIND
+    nullptr,  // S_REPLAY_TRICK_ROOM
+    nullptr,  // S_REPLAY_FAKE_OUT
+    nullptr,  // S_REPLAY_INTIMIDATE
+    nullptr,  // S_REPLAY_STURDY
+    nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_IDLE_TITLE
+    nullptr,  // S_IDLE_FIGHTS_FMT
+    nullptr,  // S_IDLE_POINTS_FMT
+    nullptr,  // S_IDLE_TRAIN_FMT
+    nullptr,  // S_IDLE_ROUTE_FMT
+    nullptr,  // S_IDLE_ROUTE_ON_FMT
+    nullptr,  // S_IDLE_ROUTE_OFF
+    nullptr,  // S_IDLE_ROUTE_ELSE_FMT
+    nullptr,  // S_IDLE_NONE
   },
   // ---------------- FR ----------------
   {
@@ -1542,6 +1615,38 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Victoire (%u tours)",  // S_BATTLE_WON_FMT
     "D\202faite (%u tours)",  // S_BATTLE_LOST_FMT
     "+%u pts",  // S_BATTLE_POINTS_FMT
+    nullptr,  // S_REPLAY_ATTACK
+    nullptr,  // S_REPLAY_KO
+    nullptr,  // S_REPLAY_USE
+    nullptr,  // S_REPLAY_EXPIRED
+    nullptr,  // S_REPLAY_HP
+    nullptr,  // S_REPLAY_STATS
+    nullptr,  // S_REPLAY_START
+    nullptr,  // S_REPLAY_SUPER
+    nullptr,  // S_REPLAY_WEAK
+    nullptr,  // S_REPLAY_IMMUNE
+    nullptr,  // S_REPLAY_HINT
+    nullptr,  // S_REPLAY_HELPING_HAND
+    nullptr,  // S_REPLAY_COACHING
+    nullptr,  // S_REPLAY_HEAL_PULSE
+    nullptr,  // S_REPLAY_LIFE_DEW
+    nullptr,  // S_REPLAY_REDIRECT
+    nullptr,  // S_REPLAY_BARRIER
+    nullptr,  // S_REPLAY_TAILWIND
+    nullptr,  // S_REPLAY_TRICK_ROOM
+    nullptr,  // S_REPLAY_FAKE_OUT
+    nullptr,  // S_REPLAY_INTIMIDATE
+    nullptr,  // S_REPLAY_STURDY
+    nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_IDLE_TITLE
+    nullptr,  // S_IDLE_FIGHTS_FMT
+    nullptr,  // S_IDLE_POINTS_FMT
+    nullptr,  // S_IDLE_TRAIN_FMT
+    nullptr,  // S_IDLE_ROUTE_FMT
+    nullptr,  // S_IDLE_ROUTE_ON_FMT
+    nullptr,  // S_IDLE_ROUTE_OFF
+    nullptr,  // S_IDLE_ROUTE_ELSE_FMT
+    nullptr,  // S_IDLE_NONE
   },
   // ---------------- DE ----------------
   {
@@ -2100,6 +2205,38 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sieg (%u Runden)",  // S_BATTLE_WON_FMT
     "Niederlage (%u Runden)",  // S_BATTLE_LOST_FMT
     "+%u Pkt.",  // S_BATTLE_POINTS_FMT
+    nullptr,  // S_REPLAY_ATTACK
+    nullptr,  // S_REPLAY_KO
+    nullptr,  // S_REPLAY_USE
+    nullptr,  // S_REPLAY_EXPIRED
+    nullptr,  // S_REPLAY_HP
+    nullptr,  // S_REPLAY_STATS
+    nullptr,  // S_REPLAY_START
+    nullptr,  // S_REPLAY_SUPER
+    nullptr,  // S_REPLAY_WEAK
+    nullptr,  // S_REPLAY_IMMUNE
+    nullptr,  // S_REPLAY_HINT
+    nullptr,  // S_REPLAY_HELPING_HAND
+    nullptr,  // S_REPLAY_COACHING
+    nullptr,  // S_REPLAY_HEAL_PULSE
+    nullptr,  // S_REPLAY_LIFE_DEW
+    nullptr,  // S_REPLAY_REDIRECT
+    nullptr,  // S_REPLAY_BARRIER
+    nullptr,  // S_REPLAY_TAILWIND
+    nullptr,  // S_REPLAY_TRICK_ROOM
+    nullptr,  // S_REPLAY_FAKE_OUT
+    nullptr,  // S_REPLAY_INTIMIDATE
+    nullptr,  // S_REPLAY_STURDY
+    nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_IDLE_TITLE
+    nullptr,  // S_IDLE_FIGHTS_FMT
+    nullptr,  // S_IDLE_POINTS_FMT
+    nullptr,  // S_IDLE_TRAIN_FMT
+    nullptr,  // S_IDLE_ROUTE_FMT
+    nullptr,  // S_IDLE_ROUTE_ON_FMT
+    nullptr,  // S_IDLE_ROUTE_OFF
+    nullptr,  // S_IDLE_ROUTE_ELSE_FMT
+    nullptr,  // S_IDLE_NONE
   },
   // ---------------- IT ----------------
   {
@@ -2658,6 +2795,38 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Vittoria (%u turni)",  // S_BATTLE_WON_FMT
     "Sconfitta (%u turni)",  // S_BATTLE_LOST_FMT
     "+%u punti",  // S_BATTLE_POINTS_FMT
+    nullptr,  // S_REPLAY_ATTACK
+    nullptr,  // S_REPLAY_KO
+    nullptr,  // S_REPLAY_USE
+    nullptr,  // S_REPLAY_EXPIRED
+    nullptr,  // S_REPLAY_HP
+    nullptr,  // S_REPLAY_STATS
+    nullptr,  // S_REPLAY_START
+    nullptr,  // S_REPLAY_SUPER
+    nullptr,  // S_REPLAY_WEAK
+    nullptr,  // S_REPLAY_IMMUNE
+    nullptr,  // S_REPLAY_HINT
+    nullptr,  // S_REPLAY_HELPING_HAND
+    nullptr,  // S_REPLAY_COACHING
+    nullptr,  // S_REPLAY_HEAL_PULSE
+    nullptr,  // S_REPLAY_LIFE_DEW
+    nullptr,  // S_REPLAY_REDIRECT
+    nullptr,  // S_REPLAY_BARRIER
+    nullptr,  // S_REPLAY_TAILWIND
+    nullptr,  // S_REPLAY_TRICK_ROOM
+    nullptr,  // S_REPLAY_FAKE_OUT
+    nullptr,  // S_REPLAY_INTIMIDATE
+    nullptr,  // S_REPLAY_STURDY
+    nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_IDLE_TITLE
+    nullptr,  // S_IDLE_FIGHTS_FMT
+    nullptr,  // S_IDLE_POINTS_FMT
+    nullptr,  // S_IDLE_TRAIN_FMT
+    nullptr,  // S_IDLE_ROUTE_FMT
+    nullptr,  // S_IDLE_ROUTE_ON_FMT
+    nullptr,  // S_IDLE_ROUTE_OFF
+    nullptr,  // S_IDLE_ROUTE_ELSE_FMT
+    nullptr,  // S_IDLE_NONE
   },
   // ---------------- PT ----------------
   {
@@ -3239,6 +3408,15 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Intimidar",  // S_REPLAY_INTIMIDATE
     "Resistente",  // S_REPLAY_STURDY
     "Embalo",  // S_REPLAY_MOXIE
+    "Relat\242rio da rota",  // S_IDLE_TITLE
+    "Lutas: %u  Vit\242rias: %u",  // S_IDLE_FIGHTS_FMT
+    "+%u pts",  // S_IDLE_POINTS_FMT
+    "Treino: +%u Atq +%u Def +%u Vel",  // S_IDLE_TRAIN_FMT
+    "Rota: %s  Nv %u",  // S_IDLE_ROUTE_FMT
+    "Rota ligada - Nv %u",  // S_IDLE_ROUTE_ON_FMT
+    "Ligar rota",  // S_IDLE_ROUTE_OFF
+    "Rota em %s",  // S_IDLE_ROUTE_ELSE_FMT
+    "Nenhuma luta ainda",  // S_IDLE_NONE
   },
   // ---------------- JA ----------------
   {
@@ -3797,6 +3975,38 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "かった (%uターン)",  // S_BATTLE_WON_FMT
     "まけた (%uターン)",  // S_BATTLE_LOST_FMT
     "+%uポイント",  // S_BATTLE_POINTS_FMT
+    nullptr,  // S_REPLAY_ATTACK
+    nullptr,  // S_REPLAY_KO
+    nullptr,  // S_REPLAY_USE
+    nullptr,  // S_REPLAY_EXPIRED
+    nullptr,  // S_REPLAY_HP
+    nullptr,  // S_REPLAY_STATS
+    nullptr,  // S_REPLAY_START
+    nullptr,  // S_REPLAY_SUPER
+    nullptr,  // S_REPLAY_WEAK
+    nullptr,  // S_REPLAY_IMMUNE
+    nullptr,  // S_REPLAY_HINT
+    nullptr,  // S_REPLAY_HELPING_HAND
+    nullptr,  // S_REPLAY_COACHING
+    nullptr,  // S_REPLAY_HEAL_PULSE
+    nullptr,  // S_REPLAY_LIFE_DEW
+    nullptr,  // S_REPLAY_REDIRECT
+    nullptr,  // S_REPLAY_BARRIER
+    nullptr,  // S_REPLAY_TAILWIND
+    nullptr,  // S_REPLAY_TRICK_ROOM
+    nullptr,  // S_REPLAY_FAKE_OUT
+    nullptr,  // S_REPLAY_INTIMIDATE
+    nullptr,  // S_REPLAY_STURDY
+    nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_IDLE_TITLE
+    nullptr,  // S_IDLE_FIGHTS_FMT
+    nullptr,  // S_IDLE_POINTS_FMT
+    nullptr,  // S_IDLE_TRAIN_FMT
+    nullptr,  // S_IDLE_ROUTE_FMT
+    nullptr,  // S_IDLE_ROUTE_ON_FMT
+    nullptr,  // S_IDLE_ROUTE_OFF
+    nullptr,  // S_IDLE_ROUTE_ELSE_FMT
+    nullptr,  // S_IDLE_NONE
   },
   // ---------------- KO ----------------
   {
@@ -4355,6 +4565,38 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "승리 (%u턴)",  // S_BATTLE_WON_FMT
     "패배 (%u턴)",  // S_BATTLE_LOST_FMT
     "+%u점",  // S_BATTLE_POINTS_FMT
+    nullptr,  // S_REPLAY_ATTACK
+    nullptr,  // S_REPLAY_KO
+    nullptr,  // S_REPLAY_USE
+    nullptr,  // S_REPLAY_EXPIRED
+    nullptr,  // S_REPLAY_HP
+    nullptr,  // S_REPLAY_STATS
+    nullptr,  // S_REPLAY_START
+    nullptr,  // S_REPLAY_SUPER
+    nullptr,  // S_REPLAY_WEAK
+    nullptr,  // S_REPLAY_IMMUNE
+    nullptr,  // S_REPLAY_HINT
+    nullptr,  // S_REPLAY_HELPING_HAND
+    nullptr,  // S_REPLAY_COACHING
+    nullptr,  // S_REPLAY_HEAL_PULSE
+    nullptr,  // S_REPLAY_LIFE_DEW
+    nullptr,  // S_REPLAY_REDIRECT
+    nullptr,  // S_REPLAY_BARRIER
+    nullptr,  // S_REPLAY_TAILWIND
+    nullptr,  // S_REPLAY_TRICK_ROOM
+    nullptr,  // S_REPLAY_FAKE_OUT
+    nullptr,  // S_REPLAY_INTIMIDATE
+    nullptr,  // S_REPLAY_STURDY
+    nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_IDLE_TITLE
+    nullptr,  // S_IDLE_FIGHTS_FMT
+    nullptr,  // S_IDLE_POINTS_FMT
+    nullptr,  // S_IDLE_TRAIN_FMT
+    nullptr,  // S_IDLE_ROUTE_FMT
+    nullptr,  // S_IDLE_ROUTE_ON_FMT
+    nullptr,  // S_IDLE_ROUTE_OFF
+    nullptr,  // S_IDLE_ROUTE_ELSE_FMT
+    nullptr,  // S_IDLE_NONE
   },
 };
 

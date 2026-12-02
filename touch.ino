@@ -14,7 +14,7 @@ bool inPetZone(int16_t x, int16_t y) {
 bool holdOnPet() {
   return !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
-         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony;
+         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !idleReportVisible();
 }
 
 // caricia: el dedo empezo sobre el bicho y va y viene en horizontal; cada dos
@@ -192,6 +192,7 @@ void onSwipeV(int dir) {
   }
   if (farmOpen || hubOpen || chOpen || gymsOpen || funOpen || linkOpen || friendsOpen || shopOpen || kbOpen || pet.ceremony) return;
   if (clockOpen) { clockOpen = statsOpen = false; return; }
+  if (idleReportVisible()) return;  // con el relatorio idle visible, solo el toque
   if (cardOpen) {
     if (dir < 0) cardOpen = false;  // arriba cierra la ficha
     return;
@@ -240,6 +241,7 @@ void onSwipe(int dir) {
     hubSwipe(dir);
     return;
   }
+  if (idleReportVisible()) return;  // con el relatorio idle visible, solo el toque
   if (cardOpen) {  // dentro de la ficha: cambiar entre las CARD_PAGES paginas
     int p = (int)cardPage + (dir > 0 ? -1 : 1);  // izquierda avanza
     cardPage = p < 0 ? 0 : (p > CARD_PAGES - 1 ? CARD_PAGES - 1 : p);
@@ -357,6 +359,10 @@ void onTap(int16_t x, int16_t y) {
     return;
   }
   if (pet.ceremony) return;  // durante la despedida no hay botones
+  if (idleReportVisible()) {  // relatorio idle encima de la principal: el toque solo lo cierra
+    idleReportTap();
+    return;
+  }
   if (cardOpen) {
     if (cardPage == 0 && y < 84) openKeyboard();  // tocar el nombre = renombrar
     else if (cardPage == CARD_PAGES - 1 && x >= CEVO_BTN_X && x <= CEVO_BTN_X + CEVO_BTN_W &&

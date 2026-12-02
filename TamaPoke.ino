@@ -21,6 +21,7 @@
 #include <driver/gpio.h>
 #include "pin_config.h"
 #include "layout.h"  // tamaño de la pantalla cuadrada y dialogos compartidos
+#include "idle_battle.h"  // IdleState en los prototipos que genera Arduino (idle.ino)
 #include "species.h"
 #include "dex.h"
 #include "pet.h"
@@ -494,7 +495,9 @@ void setup() {
     Serial.printf("RTC sin hora: sembrado en %u%s\n", seed,
                   seen > 1767225600UL ? " (desde la ultima hora guardada)" : "");
   }
+  const uint32_t idleSeen = pet.savedEpoch();  // antes de syncClock: cuanto estuvo apagada
   pet.syncClock(e);
+  idleBoot(e, idleSeen);  // luchas de la ruta mientras estaba apagada (idle.ino)
   powerBootLog(e);  // por que arranco (diagnostico de apagones: consola POWER)
   // arranca con la pantalla encendida: si dormia por tenerla apagada, despierta
   // (de noche sigue dormido hasta la mañana)
@@ -614,6 +617,7 @@ void loop() {
   // y aqui no hay animacion que se corte ni dedo esperando respuesta. Con 90s
   // de inactividad la pantalla ya atenua, asi que se vuelca enseguida; el uso
   // activo persiste igual por los guardados de cada accion (comer/jugar/...).
+  idleLoop(now);  // ruta: una lucha cada 2 h (idle.ino); graba su estado antes que el pet
   if (pet.savePending() && (screenOff || dimStage >= 1 || pet.sleeping)) {
     pet.flushSave();
   }

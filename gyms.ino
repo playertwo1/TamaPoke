@@ -110,6 +110,9 @@ static void drawGymLock(int cx, int cy) {
 #define GY_THUMB_STEP (UI_TEXT_W / 3)
 #define GY_THUMB_X(i) (CX - 32 + ((i) - 1) * GY_THUMB_STEP)
 #define FT_NEXT_Y 340
+#define GL_ROUTE_Y 380
+#define GL_ROUTE_H 48
+static bool gymRouteShown() { return gyFriend < 0 && !gyHelper; }  // sin amigo ni ayudante
 static void renderGymList() {
   uiBg(UI_BG_DAY);
   bool abierta = gyRegion < pet.unlockedRegions();
@@ -148,14 +151,36 @@ static void renderGymList() {
   const char *lt = T(campeon ? S_CHAMPION : S_LEAGUE);
   setCur(CX - textW(lt, 2) / 2, y + 13);
   printT(lt);
+  if (gymRouteShown()) {  // boton "Rota" (lutas idle), debajo de la liga
+    uint8_t rr = idleRouteRegion();
+    bool on = rr == gyRegion;
+    char rt[48];
+    if (on) snprintf(rt, sizeof(rt), T(S_IDLE_ROUTE_ON_FMT), (unsigned)idleRouteLevel());
+    else if (rr != IDLE_OFF && rr < REGION_COUNT) snprintf(rt, sizeof(rt), T(S_IDLE_ROUTE_ELSE_FMT), T((StrId)(S_REGION_1 + rr)));
+    else snprintf(rt, sizeof(rt), "%s", T(S_IDLE_ROUTE_OFF));
+    gfx->fillRoundRect(UI_M, GL_ROUTE_Y, GL_LEAGUE_W, GL_ROUTE_H, 14, !abierta ? UI_TRACK : (on ? UI_BAR_OK : UI_WHITE));
+    if (abierta && !on) gfx->drawRoundRect(UI_M, GL_ROUTE_Y, GL_LEAGUE_W, GL_ROUTE_H, 14, UI_TRACK);
+    gfx->setTextColor(!abierta ? UI_HINT : (on ? UI_WHITE : UI_INK));
+    int rs = textW(rt, 2) <= GL_LEAGUE_W - 16 ? 2 : 1;
+    setSize(rs);
+    setCur(centerX(rt, rs), GL_ROUTE_Y + (rs == 2 ? 16 : 20));
+    printT(rt);
+  }
   gfx->setTextColor(UI_HINT);
-  setCur(centerX(T(S_GYMS_HINT), 2), 396);
+  setCur(centerX(T(S_GYMS_HINT), 2), 444);
   printT(T(S_GYMS_HINT));
   drawToast();
 }
 
 static void gymListTap(int16_t x, int16_t y) {
   if (x < UI_M || x >= SCR_W - UI_M) return;
+  if (y >= GL_ROUTE_Y && y < GL_ROUTE_Y + GL_ROUTE_H) {
+    if (gymRouteShown() && gyRegion < pet.unlockedRegions()) {
+      idleToggleRoute(gyRegion);
+      sfxPlay(SFX_TAP);
+    }
+    return;
+  }
   if (y >= GL_Y0 && y < GL_Y0 + 4 * GL_H) {
     if ((y - GL_Y0) % GL_H >= GL_CARD_H || (x >= CX - 4 && x < CX + 4)) return;
     int row = (y - GL_Y0) / GL_H, k = row * 2 + (x >= CX ? 1 : 0);

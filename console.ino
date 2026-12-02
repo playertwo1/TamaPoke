@@ -399,6 +399,8 @@ void handleSerial() {
   } else if (line.startsWith("FUN ")) {  // FUN a: actividad a del ocio, de prueba (sin puntos ni premios, 600x); -1 sale
     funPractice(line.substring(4).toInt());
     Serial.println("DONE");
+  } else if (line == "IDLE" || line.startsWith("IDLESIM ") || line == "IDLEREPORT") {  // ruta idle (idle.ino)
+    idleConsole(line);
   } else if (line.startsWith("GYMBATTLE ")) {  // GYMBATTLE r k: batalla de prueba con replay (sin premios)
     int region, gym;
     char extra;

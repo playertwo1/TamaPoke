@@ -87,11 +87,13 @@ As estimativas consideram ritmo de hobby (algumas horas por semana).
 - [x] Medir fps e RAM na placa: 10,0 fps em 3 lutas (60–66 frames em 6–6,6 s, o teto do flush), 220 KB livres de heap interno e 6,3 MB de PSRAM.
 
 ### Fase 5: Idle
-- [ ] Rotas por região com treinadores gerados por bioma e dificuldade.
-- [ ] Luta automática a cada 2 h, no máximo 12 por dia, só com energia.
-- [ ] Relatório ao abrir: lutas, vitórias, pontos, treino ganho.
-- [ ] As vitórias sobem `trAtk/trDef/trSpe`.
-- [ ] Lutas pendentes (aparelho desligado) calculadas pelo RTC ao ligar.
+Plano e contratos: [IDLE.md](IDLE.md).
+- [x] Rotas por região com treinadores gerados por bioma e dificuldade (`idle_trainer.h`; botão "Rota" na lista de Ginásios).
+- [x] Luta automática a cada 2 h, no máximo 12 por dia, só com energia (`idle_battle.h`; 10 de energia com a placa ligada).
+- [x] Relatório ao abrir: lutas, vitórias, pontos, treino ganho (painel ao ligar e ao acordar a tela).
+- [x] As vitórias sobem `trAtk/trDef/trSpe` (+1 em rodízio, no máximo +6 por dia local).
+- [x] Lutas pendentes (aparelho desligado) calculadas pelo RTC ao ligar (só os 7 dias mais recentes, até 84 lutas).
+- [ ] Testar na placa com um pet saudável: ligar a rota, deixar 2 h e ver o relatório ao acordar a tela.
 
 ### Fase 6: Profundidade
 - [ ] Mais efeitos do banco de ideias.

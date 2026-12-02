@@ -131,6 +131,12 @@ static const ExpectedFmt EXPECTED[] = {
   { S_HOURS_LEFT_FMT,  "%u" },
   { S_RIPE_FMT,        "%u" },
   { S_ALSO_GOT_FMT,    "%s" },
+  { S_IDLE_FIGHTS_FMT, "%u,%u" },
+  { S_IDLE_POINTS_FMT, "%u" },
+  { S_IDLE_TRAIN_FMT,  "%u,%u,%u" },
+  { S_IDLE_ROUTE_FMT,  "%s,%u" },
+  { S_IDLE_ROUTE_ON_FMT, "%u" },
+  { S_IDLE_ROUTE_ELSE_FMT, "%s" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 

@@ -1,0 +1,200 @@
+// Lutas idle em rotas (Fase 5, docs/battle/IDLE.md): estado no NVS "tpidle", recuperacao pelo
+// RTC no boot, uma luta a cada 2 h com a placa ligada e o aviso do relatorio ao acordar.
+// (pestaña de TamaPoke.ino: Arduino la une al final del principal; gyms.ino va antes)
+#include "idle_battle.h"
+
+IdleState gIdle;
+bool idleShowReport = false;   // pinta el panel del relatorio en la pantalla principal
+bool idleReportFake = false;   // IDLEREPORT: el panel con numeros de prueba (no se graba)
+static bool idleDirty = false;
+
+static void idleLoad() {
+  idleDefaults(gIdle);
+  Preferences p;
+  if (!p.begin("tpidle", true)) return;  // aun no existe: rota desligada
+  IdleState s = {};
+  if (p.isKey("st") && p.getBytesLength("st") == sizeof(s) &&
+      p.getBytes("st", &s, sizeof(s)) == sizeof(s) && idleValid(s))
+    gIdle = s;
+  p.end();
+}
+
+void idleSave() {
+  Preferences p;
+  if (!p.begin("tpidle", false)) return;
+  p.putBytes("st", &gIdle, sizeof(gIdle));
+  p.end();
+  idleDirty = false;
+}
+
+static bool idleEligible() {
+  return !pet.isEgg() && !pet.vacant && pet.ceremony == CER_NONE && !pet.questAway() &&
+         !pet.sick && gIdle.region < pet.unlockedRegions();
+}
+
+// el equipo (I4): el pet + 2 favoritos de la granja; sin bastantes, los de mas nivel
+static void idleBuildPet(IdlePet &p) {
+  p = {};
+  p.eligible = idleEligible();
+  p.energy = pet.energy;
+  p.team[0] = petAthlete();
+  p.levels[0] = pet.level();
+  p.bonds[0] = pet.bond;
+  if (!farmReady()) return;
+  int pick[2] = { -1, -1 }, n = 0;
+  for (int i = 0; i < farmCount() && n < 2; i++)
+    if (pet.isFav(farmAt(i).speciesId)) pick[n++] = i;
+  while (n < 2) {
+    int best = -1, bestLv = -1;
+    for (int i = 0; i < farmCount(); i++) {
+      if (i == pick[0] || i == pick[1]) continue;
+      int lv = farmLevel(farmAt(i), pet.lastSeenEpoch);
+      if (lv > bestLv) {
+        best = i;
+        bestLv = lv;
+      }
+    }
+    if (best < 0) break;
+    pick[n++] = best;
+  }
+  for (int k = 0; k < n; k++) {
+    p.team[k + 1] = farmAthlete(pick[k], &p.bonds[k + 1]);
+    p.levels[k + 1] = farmLevel(farmAt(pick[k]), pet.lastSeenEpoch);
+  }
+}
+
+// lo ganado vuelve al pet (energia, entrenamiento, puntos)
+static void idleApply(const IdlePet &p, uint32_t points) {
+  pet.energy = p.energy;
+  pet.trAtk = p.team[0].trAtk;
+  pet.trDef = p.team[0].trDef;
+  pet.trSpe = p.team[0].trSpe;
+  if (points) pet.earn((int32_t)points, PT_REWARD);
+  pet.markDirty();
+}
+
+// setup: tras pet.syncClock(e). seenBefore = pet.savedEpoch() leido ANTES de syncClock
+void idleBoot(uint32_t e, uint32_t seenBefore) {
+  idleLoad();
+  if (!e) return;
+  const bool offline = seenBefore && e >= seenBefore + IDLE_OFFLINE_MIN_S;
+  IdlePet p;
+  idleBuildPet(p);
+  IdleState antes = gIdle;
+  uint32_t points = 0;
+  uint16_t n = idleAdvance(gIdle, p, e, offline, IDLE_CATCHUP_MAX, &points);
+  if (memcmp(&antes, &gIdle, sizeof(gIdle))) idleSave();  // primero el estado idle (I8)...
+  if (n) {
+    idleApply(p, points);
+    pet.flushSave();  // ...y despues el pet (idleApply lo marco)
+  }
+  if (idleReportPending(gIdle)) idleShowReport = true;
+  Serial.printf("idle: rota=%u nv=%u luchas=%u pts=%lu offline=%d proxima=%lu\n", gIdle.region,
+                gIdle.routeLv, n, (unsigned long)points, offline, (unsigned long)gIdle.nextAt);
+}
+
+// loop: cada 60 s, una lucha como mucho; el aviso al despertar la pantalla
+void idleLoop(uint32_t nowMs) {
+  const bool asleep = screenOff || dimStage > 0;
+  static bool wasAsleep = false;
+  if (wasAsleep && !asleep && idleReportPending(gIdle)) idleShowReport = true;
+  wasAsleep = asleep;
+
+  static uint32_t last = 0;
+  if (nowMs - last >= 60000) {
+    last = nowMs;
+    const uint32_t now = pet.lastSeenEpoch;
+    if (idleSkipJump(gIdle, now)) {
+      Serial.println("idle: el reloj salto, horarios descartados");
+      idleDirty = true;
+    } else if (gIdle.region < REGION_COUNT && gIdle.nextAt && now >= gIdle.nextAt) {
+      IdlePet p;
+      idleBuildPet(p);
+      uint32_t points = 0;
+      IdleState antes = gIdle;
+      if (idleAdvance(gIdle, p, now, false, 1, &points)) {
+        idleApply(p, points);  // el pet se graba con su autoguardado (pendingSave)
+        Serial.printf("idle: lucha nv=%u pts=%lu energia=%u\n", gIdle.routeLv,
+                      (unsigned long)points, pet.energy);
+      }
+      if (memcmp(&antes, &gIdle, sizeof(gIdle))) idleDirty = true;
+    }
+  }
+  // como el autoguardado del pet: solo con la pantalla atenuada/apagada o durmiendo (la
+  // escritura congela ~1 s); el estado idle antes que el pet (I8)
+  if (idleDirty && (screenOff || dimStage >= 1 || pet.sleeping)) idleSave();
+}
+
+// ---------- para la UI (ginasios y panel del relatorio) ----------
+
+uint8_t idleRouteRegion() { return gIdle.region; }  // IDLE_OFF = apagada
+uint8_t idleRouteLevel() { return gIdle.routeLv; }
+
+// enciende la ruta de esa region, o la apaga si ya era esa
+void idleToggleRoute(uint8_t region) {
+  if (gIdle.region == region) idleDisable(gIdle);
+  else idleEnable(gIdle, region, pet.lastSeenEpoch);
+  idleSave();
+}
+
+// lo que ensena el panel (IDLEREPORT: numeros de prueba)
+const IdleState &idleReportState() {
+  static IdleState fake;
+  if (!idleReportFake) return gIdle;
+  fake = gIdle;
+  if (fake.region == IDLE_OFF) fake.region = 0;
+  fake.repFights = 12;
+  fake.repWins = 9;
+  fake.repPoints = 31;
+  fake.repTrain[0] = fake.repTrain[1] = 2;
+  fake.repTrain[2] = 2;
+  return fake;
+}
+
+void idleCloseReport() {
+  idleShowReport = false;
+  if (idleReportFake) {
+    idleReportFake = false;
+    return;
+  }
+  idleReportClear(gIdle);
+  idleSave();
+}
+
+// consola: IDLE, IDLESIM h, IDLEREPORT
+void idleConsole(const String &line) {
+  if (line == "IDLE") {
+    Serial.printf("idle: rota=%u nv=%u racha=%d proxima=%lu ahora=%lu dia=%lu hoy=%u tr_hoy=%u "
+                  "rep=%u/%u pts=%u tr=%u/%u/%u\n",
+                  gIdle.region, gIdle.routeLv, gIdle.streak, (unsigned long)gIdle.nextAt,
+                  (unsigned long)pet.lastSeenEpoch, (unsigned long)gIdle.day, gIdle.foughtToday,
+                  gIdle.trainToday, gIdle.repWins, gIdle.repFights, gIdle.repPoints,
+                  gIdle.repTrain[0], gIdle.repTrain[1], gIdle.repTrain[2]);
+  } else if (line.startsWith("IDLESIM ")) {  // h horas apagada, sobre copias (no graba)
+    const uint32_t h = (uint32_t)line.substring(8).toInt();
+    IdleState s = gIdle;
+    const uint32_t now = pet.lastSeenEpoch;
+    if (s.region == IDLE_OFF) idleEnable(s, 0, now);  // sin ruta: Kanto, para probar
+    else s.nextAt = now + IDLE_INTERVAL_S;
+    idleReportClear(s);
+    IdlePet p;
+    idleBuildPet(p);
+    Serial.printf("idlesim: apto=%d huevo=%d vacio=%d ceremonia=%u expedicion=%d enfermo=%d "
+                  "regiones=%u equipo=%d/%d/%d nv=%u/%u/%u\n",
+                  p.eligible, pet.isEgg(), pet.vacant, pet.ceremony, pet.questAway(), pet.sick,
+                  pet.unlockedRegions(), p.team[0].dex, p.team[1].dex, p.team[2].dex, p.levels[0],
+                  p.levels[1], p.levels[2]);
+    p.eligible = true;  // simulacion: como si estuviera apto (el estado real va en la linea de arriba)
+    uint32_t points = 0;
+    const uint32_t t0 = millis();
+    uint16_t n = idleAdvance(s, p, now + h * 3600, true, IDLE_CATCHUP_MAX, &points);
+    Serial.printf("idlesim %luh: luchas=%u victorias=%u pts=%lu tr=+%u/+%u/+%u nv=%u ms=%lu\n",
+                  (unsigned long)h, n, s.repWins, (unsigned long)points, s.repTrain[0],
+                  s.repTrain[1], s.repTrain[2], s.routeLv, (unsigned long)(millis() - t0));
+  } else if (line == "IDLEREPORT") {
+    idleReportFake = true;
+    idleShowReport = true;
+    wakeUI();
+  }
+  Serial.println("DONE");
+}
