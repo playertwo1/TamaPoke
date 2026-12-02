@@ -34,8 +34,8 @@ Enquanto o jogador não mexe, o time do pet luta sozinho numa rota a cada 2 h. A
   - Sorteia um bioma de 0 a 5 com a semente, entre os que têm pelo menos 3 espécies elegíveis na região. Se nenhum tiver, usa a região toda.
   - Elegíveis: dex em `REGIONS[region].first..last` e `<= BATTLE_COUNT`, com raridade diferente de `R_LEGENDARIO` e `R_NONE`.
   - Sorteia 3 espécies diferentes.
-  - Dificuldade da luta: `diff = min(88, region * 8 + routeLv)`. Os atletas saem de `leaderAthlete(dex, diff)`, e o nível de `battleFoeLevel(diff)`.
-- **Nível da rota (`routeLv`, de 0 a `IDLE_ROUTE_MAX = 23`):** `streak` conta vitórias seguidas (> 0) ou derrotas seguidas (< 0); trocar de sinal recomeça em ±1. Com `streak == 3`, `routeLv` sobe 1 e `streak` volta a 0. Com `streak == -2`, desce 1 e `streak` volta a 0. Assim, um time forte sobe até três regiões acima da sua. Trocar de região mantém `routeLv` e zera `streak`.
+  - Dificuldade da luta: `diff = min(88, region * 8 + routeLv)` só decide os pontos (`3 + diff/8`). Os rivais são **treinadores comuns** (revisado em TEAM.md): `athleteOf(dex)` com genes 100 e treino igual à média do treino do time do jogador, e nível `idleFoeLevel` (média do time + degraus de `routeLv`). Não são os atletas de líder de ginásio.
+- **Nível da rota (`routeLv`, de 0 a `IDLE_ROUTE_MAX = 23`, começa em `IDLE_ROUTE_START = 3`):** `streak` conta vitórias seguidas (> 0) ou derrotas seguidas (< 0); trocar de sinal recomeça em ±1. Com `streak == IDLE_WINS_UP (3)`, `routeLv` sobe 1 e `streak` volta a 0. Com `streak == -IDLE_LOSSES_DOWN (1)`, ou seja, uma derrota, desce 1. A rota é "fácil": o nível do rival é `média do time + (routeLv − 3) × degrau`, com degrau `1 + média/10` e teto de média + 2 degraus. Trocar de região mantém `routeLv` e zera `streak`.
 - **Vitória:** pontos de I6 e treino: +1 em `trAtk`, `trDef` e `trSpe`, em rodízio (`trainRot`), se `trainToday < 6`. Um stat já em 100 passa para o próximo. Com os três em 100, não há treino e `trainToday` não sobe.
 - **Derrota:** ligada, só os 10 de energia; desligada, nada.
 - **Semente:** `seed = idleHash(t ^ (uint32_t(speciesId) << 16) ^ region)`, com `idleHash` = finalizador do splitmix32. O treinador usa `seed`, e a luta usa `idleHash(seed + 1)`. Mesma rota e horário dão a mesma luta; os `t` múltiplos de 7200 não geram sementes parecidas.
@@ -159,7 +159,7 @@ void idleReportClear(IdleState& s);
 - Time com 0, 1 e 2 favoritos e com a fazenda vazia: a luta roda e respeita as vagas vazias.
 - Determinismo: mesmo estado e mesmo `now` dão o mesmo resultado.
 - `idleTrainer`: 3 dex diferentes, todos na região e sem lendários nem `R_NONE`, para todas as regiões e 500 sementes.
-- `routeLv`: sobe com 3 vitórias, desce com 2 derrotas, troca de sinal recomeça e fica entre 0 e 23.
+- `routeLv`: sobe com 3 vitórias, desce com 1 derrota, troca de sinal recomeça e fica entre 0 e 23.
 - Simulação de 7 dias com um time de nível 30 em Kanto: taxa de vitória entre 20% e 95% e pontos por dia ≤ 170.
 
 ## Divisão do trabalho

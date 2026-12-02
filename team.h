@@ -10,7 +10,7 @@
 constexpr uint8_t TEAM_VER = 1, TEAM_PEND_MAX = 6, TEAM_KIND_STARTER = 0, TEAM_KIND_RECRUIT = 1,
                   TEAM_CAP = 3;               // recrutas en cualquier ventana de 7 dias
 constexpr uint32_t TEAM_WINDOW_S = 7u * 86400u;
-constexpr uint16_t TEAM_CHANCE_PERMILLE = 100;  // por victoria; calibrada en test_team.cpp
+constexpr uint16_t TEAM_CHANCE_PERMILLE = 80;   // por victoria; calibrada en test_team.cpp
 constexpr int TEAM_REG_BYTES = PET_DEX_BYTES;  // el bitmap de Pet::farmReg
 constexpr uint32_t TEAM_MAX_AGE_MIN = 60u * 24u * 60u;  // el tope de ageForLevel (60 dias)
 
