@@ -2,18 +2,17 @@
 
 <img src="docs/banner.png" alt="TamaPoke on the round screen: standby clock, pet card, main screen at night, Pokédex region cover and shop" width="100%">
 
-# TamaPoke with Chess
+# TamaPoke
 
-A gentle Pokémon pet that lives on real **chess.com** games.<br>
-Play chess, earn points, and spend them on candy, eggs and potions for a companion that grows up over days.
+A gentle Pokémon pet that grows up over days and fights 3-on-3 on its own.<br>
+Care for it, send it on routes, climb the gyms and the Cup, and spend your points on candy, eggs and fun.
 
-[![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#why-this-fork)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
 [![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#whats-different-from-upstream)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%202.16-E7352C?logo=espressif&logoColor=white)](#hardware)
 [![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
 
-**[chess.com points](#why-this-fork)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
+**[Why this fork](#why-this-fork)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -21,7 +20,7 @@ Play chess, earn points, and spend them on candy, eggs and potions for a compani
 
 </div>
 
-**[Website](https://mu-muu.github.io/TamaPoke/)**: hatch an egg, try a chess puzzle and run a race in your browser, and watch a [clip of the real board](https://mu-muu.github.io/TamaPoke/#build). New to the game? Read the **[player's guide](https://mu-muu.github.io/TamaPoke/guide/)**.
+**[Website](https://mu-muu.github.io/TamaPoke/)**: hatch an egg in your browser and watch a [clip of the real board](https://mu-muu.github.io/TamaPoke/#build). New to the game? Read the **[player's guide](https://mu-muu.github.io/TamaPoke/guide/)**.
 
 **[Install it from your browser](https://mu-muu.github.io/TamaPoke/web/)** (Chrome or Edge on a computer, no Arduino needed).
 
@@ -31,7 +30,7 @@ only on the 2.16; the screenshots and the web installer below are still from
 the round **AMOLED-1.75** build it comes from. This is a fork of
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
 into a slower, gentler life sim: all **1025** species, a UI in **nine
-languages**, optional 3-on-3 auto-battles and idle routes (no PvP, losing only costs energy), and a pet that grows up over days.
+languages**, 3-on-3 auto-battles, idle routes and a starter team (no PvP, losing only costs energy), and a pet that grows up over days.
 
 > **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
 > selling it or devices that run it). The sprites come
@@ -41,31 +40,25 @@ languages**, optional 3-on-3 auto-battles and idle routes (no PvP, losing only c
 
 ## Why this fork
 
-I made this for my daughter. She loves chess, but like any kid she sometimes
-loses the drive to practise. So this pet lives on chess: the games she plays on
-chess.com turn into points, and the points buy candy, potions, eggs and
-accessories for her companion.
+I made this for my daughter. She loves Pokémon but, like any kid, she sometimes
+loses the drive for what she should be doing. So this pet is a slow, gentle
+life sim: it only asks for a little care, and everything that helps it grow
+comes from doing things, not from waiting at the screen.
 
-**Play on chess.com → the board syncs every night → points buy candy, eggs and
-potions → the next morning the pet cheers about yesterday's games.**
+**Walk, care and play → points → candy, eggs and potions → a stronger team on
+the routes, in the gyms and in the Cup.**
 
-- Only real games count: games with 10+ minutes of base time, or daily games.
-  Blitz, bullet and games against bots don't. A win gives 10 points, a draw 7
-  and a loss 5 (a lost game teaches as much as a won one), and new personal
-  bests (rating, tactics, Puzzle Rush) give bonuses, so practice pays off.
-- Everything else gives only a trickle of points (steps, a small farm
-  harvest), so chess stays the main way to earn.
-- Basic care (food, play, bath, sleep) is always free. Skipping chess never
-  hurts the pet; playing just makes its life richer.
-- The board syncs once a night, and the next day the pet cheers about
-  yesterday's games ("You won 3 games!").
-- It only reads chess.com's public data for one username (the
-  [Published-Data API](https://www.chess.com/news/view/published-data-api)):
-  no login, no password, and nothing is ever posted to chess.com.
-- The username goes on the board's Wi-Fi setup page (see [Wi-Fi](#wi-fi)),
-  so the web installer build earns chess points too. If you build the firmware
-  yourself you can also set a default in `config_private.h` (see
-  [Personal settings](#personal-settings)).
+- Points come from steps (also from an iPhone), battle wins on the routes, the
+  gyms and the Cup, the Pokédex, a small daily farm harvest, hockey practice and
+  rewards that a parent gives from an iPhone. Basic care (food, play, bath,
+  sleep) is always free.
+- Nothing is lost for good: a lost fight only costs a bit of energy, and
+  skipping a day never hurts the pet.
+- Everything is local. The Wi-Fi is only used for the clock, the weather and the
+  optional Stack-chan link; no account, no login.
+- *Earlier versions of this fork got their points from the games the player
+  played on chess.com, and had a Friends page and sport events. All of that is
+  gone; saves that still carry it load fine and just ignore it.*
 
 ## What's different from upstream
 
@@ -74,15 +67,17 @@ potions → the next morning the pet cheers about yesterday's games.**
 | Species | Gen 1 (151) | Gen 1-9 (1025), one Pokédex page per region |
 | Languages | 8 | 9: English, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Japanese, Korean, with the official Pokémon, gym leader and badge names of each |
 | Growing up | +1 level per hour, evolution by level, battle stats, ball minigame | evolution by age with levels that match it, a day of Mega Evolution, natures, sickness, abilities |
-| Tournament | — | eleven events against two random Pokémon (track, pool, jumps, weights, climbing, diving, skating, torch run, trail run), played by stats and type, no fighting |
-| Gyms | — | 8 gyms per region (72), 3-on-3 team events or automatic 3-on-3 battles against the leaders and their anime Pokémon, badges, Elite Four and Champion, plus idle routes that fight every 2 hours for points and training |
-| Fun | — | orchard, fishing, mining and treasure hunts by type; cost chess points, give fruits that raise training, eggs and Mega Stone shards |
-| Friends | — | put two boards side by side to become friends: play together, gifts, trading farm Pokémon, photos, races and gyms together; when apart, visits, postcards and gifts (all encrypted) |
+| Battles | — | 3-on-3 auto-battles with a replay, against gym leaders (with their anime Pokémon), the Elite Four and the Champion, in a 12-effect system of support moves and passives; no PvP, losing only costs energy |
+| Routes | — | an idle route per region: your team fights every 2 hours (up to 12 a day) for points and training, caught up from the RTC after being off; a wake-up report; winners can join the farm |
+| Starter team | — | a new save gets two random Pokémon on the farm, so even a lone pet can fight from day one; route wins can recruit the defeated one (up to 3 per week) |
+| Status and abilities | — | a status screen for the companion and for any farm Pokémon: stats, genes, training, bond, and a support move and a passive you can change (the Ability Disc unlocks any) |
+| Gyms and Cup | — | 8 gyms per region (72), badges, and the Cup (Elite Four + Champion, 5 fights in a row with the HP carried over, one try a day) with a random big prize |
+| Fun | — | eight activities (**Lazer** in Portuguese): orchard, fishing, mining, treasure hunts by type, plus Dojo, Quiz, Kitchen and Safari for any Pokémon; a lucky or unlucky day changes the loot |
 | On its own | — | behaviour planner, speech bubbles, self-care when plugged in |
 | Collection | Pokédex gallery, streak, bond, medals | adds farm, album, stats page, accessories |
-| Points | — | chess.com games, steps (also from an iPhone), hockey practice, region rewards → shop and fun |
+| Points | — | steps (also from an iPhone), route, gym and Cup wins, hockey practice, rewards from home, region rewards → shop and fun |
 | World | biome and time-of-day backgrounds | real weather, sunrise/sunset, seasons, holidays, region landscapes |
-| Extras | battery, dimming, web installer | adds standby clock, NTP time, SD backup (daily or on demand), optional Stack-chan control |
+| Extras | battery, dimming, web installer | adds standby clock, NTP time, SD backup (daily or on demand), optional Stack-chan control, a PC simulator (`sim/`) |
 
 ## Hardware
 
@@ -155,7 +150,7 @@ For the square 2.16, build the firmware yourself: see
    board's port. It takes about a minute.
 3. **Erase device:** tick it only on a new board or one that ran other
    firmware. **When updating, leave it unticked:** the installer then only
-   writes the program, so your pet, points, friends and Wi-Fi stay. Ticking it
+   writes the program, so your pet, points and Wi-Fi stay. Ticking it
    wipes the board, pet included.
 4. No port shows up? Try another cable (some only charge), or hold **BOOT**
    while plugging it in.
@@ -168,8 +163,7 @@ For the square 2.16, build the firmware yourself: see
 
 The installer build has neutral settings: an English UI (change the language in
 settings), time and weather for wherever your internet connection is (found
-once the board is online) or for a city you enter on the Wi-Fi page, and
-chess.com points once you enter a username on that same page.
+once the board is online) or for a city you enter on the Wi-Fi page.
 
 ### Build with Arduino
 
@@ -182,7 +176,7 @@ Arduino core **esp32 3.3.x** (tested with 3.3.10) and these libraries
 | SensorLib | 0.5.1 | CST9220 touch (CST92xx driver), PCF85063 RTC, QMI8658 IMU |
 | XPowersLib | 0.3.3 | AXP2101 power management and PWR button |
 | U8g2 | 2.36.19 | font support |
-| ArduinoJson | 7.4.3 | chess.com, Open-Meteo, MCP |
+| ArduinoJson | 7.4.3 | Open-Meteo, MCP |
 | WebSockets (Markus Sattler) | 2.7.2 | Stack-chan / xiaozhi MCP |
 
 Board settings: **ESP32S3 Dev Module**, Flash **16MB**, PSRAM **OPI**,
@@ -196,22 +190,19 @@ arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 
 ### Personal settings
 
-Owner name, chess.com username, weather coordinates and time zone go in
-`config_private.h`, which is git-ignored (a city or username entered on the
+Owner name, weather coordinates and time zone go in
+`config_private.h`, which is git-ignored (a city entered on the
 Wi-Fi page takes priority). Copy
 [`config_private.example.h`](config_private.example.h) to `config_private.h`
 and fill it in. Without it the firmware builds with neutral example values from
-[`config.h`](config.h) (location found from the connection, chess.com username
-only from the Wi-Fi page).
+[`config.h`](config.h) (location found from the connection).
 
 | Setting | What it does |
 |---|---|
 | `OWNER_NAME` | name used in a few lines ("I love you, …!", birthday); 16 bytes max |
-| `CHESS_USER` | default chess.com username; one entered on the Wi-Fi page takes priority; empty = only from the Wi-Fi page |
 | `WX_LAT`, `WX_LON`, `WX_TZ` | weather location and IANA time zone (`/` written as `%2F`); without them (and without a city on the Wi-Fi page) the board finds its location from the internet connection |
 | `LOCAL_TZ` | POSIX time zone string for NTP |
 | `TZ_STD_OFFSET_H`, `TZ_DST_NA` | standard UTC offset in hours, and whether the US/Canada DST rule applies (not used when the place comes from the Wi-Fi page or the connection: then the clock takes that place's current offset from Open-Meteo, daylight saving included) |
-| `MAILBOX_URL`, `MAILBOX_KEY` | mailbox for mail with friends; ntfy.sh by default, nothing to set. For your own Cloudflare Worker, its address and key (see "Friends" below) |
 
 ### SD card
 
@@ -235,7 +226,7 @@ phone hotspot: the board joins the strongest one it can see; 2.4 GHz only, so
 on an iPhone hotspot turn on Maximize Compatibility; public Wi-Fi with a sign-in page,
 as in airports and hotels, won't work because the board can't accept it, so use a phone
 hotspot there), and optionally
-your city and your chess.com username. The city sets the clock's time zone
+your city. The city sets the clock's time zone
 (with daylight saving) and the weather; if several places share the name, add
 the state or country after a comma (`Springfield, IL`, `Lyon, France`). The
 board looks it up on [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api)
@@ -257,8 +248,7 @@ for a Stack-chan or another xiaozhi voice assistant (see
 empty. Everything is stored on the board only and never shown again (the page
 only marks which networks are saved, and shows the city it found). Leave a field empty to keep what was
 saved before, or enter `-` to remove a network (in its name), the city (back to
-the default, or to the place found from the connection), the username or the voice control endpoint. After a new username, the next sync
-only records that account's current marks.
+the default, or to the place found from the connection) or the voice control endpoint.
 
 ## How to play
 
@@ -269,9 +259,9 @@ From the main screen:
 | Gesture | Opens |
 |---|---|
 | swipe **right** | Pokédex: one cover per region, swipe on to the next region, tap a cover to open its grid (up/down for pages, tap a Pokémon for details) |
-| swipe **left** | activities: the farm (album button at the bottom), the tournament, the gyms and fun |
-| swipe **up** | the pet's card: profile, abilities, medals (swipe left/right for pages) |
-| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now |
+| swipe **left** | the activities menu, five rows: **Farm** (album button at the bottom), **Routes**, **Gyms**, **Fun** and **Cup** |
+| swipe **up** | the pet's card: profile, **status and abilities**, medals (swipe left/right for pages) |
+| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels) |
 | tap the **points** at the top | shop (items, eggs, accessories) |
 | **long press** the pet | send it to the farm, or release it |
 
@@ -339,7 +329,7 @@ laying it face down puts it to sleep, and a hard shake makes it dizzy.
   daytime; night sleep and lights off pause it) and cuts the chance of
   getting sick by up to 60%. The endurance potion isn't sold: it turns up in the
   grass on the main screen and on Fun treasure hunts, and waits on the harvest
-  page of the bag. In the tournament and the gyms each one helps where
+  page of the bag. In battles each one helps where
   its stats count: strength with Attack, speed with Speed, endurance with HP and
   Defense.
 
@@ -349,13 +339,8 @@ laying it face down puts it to sleep, and a hard shake makes it dizzy.
 
 You start with 10 points. Basic care is free.
 
-- **chess.com** (once a username is set on the Wi-Fi page or in
-  `CHESS_USER`): synced once a day at midnight, on
-  the next boot, or with **Sync now**. A game with 10+ minutes base time or a
-  daily game gives 10 points for a win, 7 for a draw and 5 for a loss; games
-  without a clock (bots) don't count. A new best rapid or daily rating gives 20, each new hundred in rapid
-  50, a new tactics or Puzzle Rush best 10. The first sync, and the first after
-  changing the username, only records your current marks.
+- **Battles**: every win on a route, in a gym or in the Cup gives points that grow with the
+  opponent's difficulty (see [Routes](#routes), [Gyms](#gyms) and [Cup](#cup)).
 - **Steps** from the accelerometer, also with the screen off (not while the
   board is switched off with a long press): 1 point per 1000 steps (5 a day at
   most), and 10 more the day you reach 10,000. An iPhone can send its own count
@@ -372,7 +357,7 @@ You start with 10 points. Basic care is free.
 | Medicine | 3 |
 | Strength potion / speed potion | 5 each |
 | Evolution potion | 100 |
-| Mega Stone (also from a tournament gold, one a day) | 150 |
+| Mega Stone (also from the Cup and from Fun) | 150 |
 | Mint (gives your companion a new random nature) | 50 |
 | Shiny charm | 50 |
 | Shiny Candy (makes your companion shiny right away) | 500 |
@@ -385,7 +370,7 @@ bag, then the **harvest** (what you get from [Fun](#fun)), then accessories, the
 Buying asks first (YES / NO), and so does anything in [Fun](#fun) that costs points.
 
 The **points book** is the last page of the shop (or tap the points at the top of the shop): this week
-day by day, points earned (green) and spent (orange), where they came from (chess, steps, hockey, rewards from home, other) and
+day by day, points earned (green) and spent (orange), where they came from (steps, hockey, rewards from home, other) and
 where they went (shop, fun), and last week. Every Monday the main screen shows a short summary of
 last week.
 
@@ -424,8 +409,7 @@ never give points.
   not included). In settings, **BACKUP** saves a fresh one at any moment
   (**SAVE NOW**) or brings it back (**RESTORE**); both ask first.
 - **Moving to another board:** SAVE NOW on the old board, then put its SD card
-  in the new one (the card also holds the farm, the album and the friend
-  photos). Flash the new board, pick any starter, set up Wi-Fi so the clock is
+  in the new one (the card also holds the farm and the album). Flash the new board, pick any starter, set up Wi-Fi so the clock is
   right, and RESTORE. When the new board looks right, erase the old one with
   the web installer, so two boards don't share one game.
 
@@ -433,149 +417,102 @@ never give points.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/dex_detail.png" width="220" alt="Pokédex entry"><br>Pokédex entry</td><td align="center"><img src="docs/screenshots/en/farm.png" width="220" alt="Farm"><br>Farm</td><td align="center"><img src="docs/screenshots/en/album.png" width="220" alt="Album"><br>Album</td></tr></table>
 
-### Tournament
+### Status and abilities
 
-Swipe left from the main screen and tap **Tournament**, then pick one of the eleven events. Your
-companion competes against two Pokémon drawn at random, each at the event's own
-venue. Nobody taps and nobody fights: it plays out by itself.
+Swipe up for the pet's card; its first page is the **status screen**: level, types, the six fight stats (HP,
+Attack, Defense, Sp. Attack, Sp. Defense, Speed), genes, training and bond, plus the **support move** and
+the **passive** it uses in every fight (one line each). Tap a row to change it among what the species
+learns in the games. An **Ability Disc** (a prize from the Cup) unlocks any support or passive for that
+one Pokémon. Tapping a Pokémon on the farm opens the same screen for it. The choice counts in the gyms, the
+Cup and the routes.
 
-Who does well depends on what each Pokémon is: its species' stats (each event
-weighs them its own way), its genes and training, its evolution stage, Mega
-Evolution (+15%) and its type. Rivals get random genes and training, and every
-event has a bit of luck, so the strongest doesn't always win.
+<table><tr><td align="center"><img src="docs/battle/img/status/01-ficha-pet.png" width="220" alt="Status screen"><br>Status screen</td><td align="center"><img src="docs/battle/img/status/02-troca-habilidade.png" width="220" alt="Changing the support move"><br>Changing a skill</td><td align="center"><img src="docs/battle/img/status/05-fazenda-pokemon.png" width="220" alt="A farm Pokémon"><br>A farm Pokémon</td></tr></table>
 
-| Event | What counts | Type bonus | Venue |
-|---|---|---|---|
-| 100m dash | speed | Electric +15%, Fighting +10% (Rock, Steel -10%) | running track with stands |
-| Hurdles | speed and spring | Fighting +15%, Bug +10% (Rock, Steel -10%) | track with hurdles |
-| 50m swim | speed and stamina | Water +25%, Ice +10% (Fire, Rock -15%) | pool with lane ropes |
-| Long jump | power and speed | Fighting, Flying +15% (Rock, Steel -10%) | run-up, board and sand pit |
-| High jump | power | Flying +25%, Psychic +15% (Rock, Steel -15%) | bar and mat |
-| Weights | power and steadiness | Fighting +20%, Steel, Rock +15% (Flying, Fairy, Bug -10%) | stage with spotlights |
-| Climbing | power and speed | Rock +20%, Ground +15%, Bug +10% (Water, Steel -10%) | climbing wall |
-| Diving | technique | Water +20%, Psychic, Flying, Fairy +10% (Fire, Rock -15%) | platform and pool |
-| Skating | speed | Ice +25%, Fairy +10% (Fire -15%) | ice rink |
-| Torch run | stamina | Fire +25%, Dragon +10% (Water, Ice -10%) | city road |
-| Trail run | a bit of everything | Dark, Ghost +15%, Poison, Grass +10% (Steel, Rock -10%) | forest trail with logs |
+### Starter team and recruits
 
-A gold medal cheers it up and, the first one each day, gives a **Mega Stone**.
-Competing tires it a little; it can't take part asleep, sick or very tired.
+A fight is 3-on-3: your companion plus two Pokémon from the farm. So that nobody is stuck, a new save finds
+**two random Pokémon** on the farm (once per save), and when a route win beats a wild Pokémon it can
+**join the farm** as a recruit, with a short celebration (at most 3 recruits in any 7 days).
 
-<table><tr><td align="center"><img src="docs/screenshots/en/tournament_menu.png" width="220" alt="Tournament"><br>Tournament</td><td align="center"><img src="docs/screenshots/en/tournament_race.png" width="220" alt="Torch run"><br>Torch run</td><td align="center"><img src="docs/screenshots/en/tournament_podium.png" width="220" alt="Podium"><br>Podium</td></tr></table>
+<table><tr><td align="center"><img src="docs/battle/img/team-celebracao-trio.png" width="220" alt="The starter trio"><br>The starter trio</td><td align="center"><img src="docs/battle/img/team-celebracao-recruta.png" width="220" alt="A recruit joins the farm"><br>A recruit</td></tr></table>
+
+### Routes
+
+Swipe left from the main screen and tap **Routes**. Each unlocked region has a route: **fight now**
+(a quick 3-on-3 against a rival of your team's level), or switch **AUTO** on so your companion and
+its two farm favourites fight on their own every 2 hours (up to 12 a day, 10 energy each). A win gives
+points and +1 training (up to +6 a day), and can recruit the defeated Pokémon. Time spent off is caught
+up from the RTC when the board starts, and a report appears when you wake the screen. The automatic route
+never uses a [Kitchen](#fun) meal.
+
+<table><tr><td align="center"><img src="docs/sim/10-ruta-informe.png" width="220" alt="Route report"><br>Route report</td></tr></table>
+
+### Cup
+
+Swipe left and tap **Cup** (the Tournament row of the menu). It opens for a region once you hold its 8 badges: the Elite Four and then the Champion, five 3-on-3
+fights in a row, one try a day per region. Your team's HP carries over from one fight to the next and nobody
+is healed, so a fallen Pokémon stays down. Winning the fifth fight gives one **random prize**, each equally likely: a legendary
+egg, a Mega Stone, an Ability Disc or a Shiny Charm (once you already have the charm, that slot is a shiny egg instead). Losing only costs
+energy, never makes the companion ill.
 
 ### Gyms
 
 Swipe left from the main screen and tap **Gyms**. Every region has 8 gyms (72 in
 all) with the leaders and badges from the games, and three Pokémon each leader
-used in the anime. Each gym can be played in **Events** (default: three sport
-events suited to its type, 3-on-3) or **Battle** (automatic 3-on-3 battle against
-the CPU with replay; tap the mode strip on the gym card to switch).
+used in the anime. A gym is an automatic **3-on-3 battle** against the CPU with a
+replay (tap for fast forward, hold to skip).
 
-- Your team is your companion plus two Pokémon you pick from the farm (you need
-  at least two there). In Events you can swap who does which event before
-  starting; in Battle all three fight together, with high bond boosting support
-  moves.
-- Each event is one against one (win two of the three), or win the 3-on-3 battle,
-  and the badge is yours. Losing a battle only costs energy, never hurts your
+- Your team is your companion plus two Pokémon you pick from the farm. All three
+  fight together, and a high bond boosts the support moves.
+- The leader's level follows your team: the team's average level plus 3 at the
+  first gym up to plus 10 at the eighth. Win the battle and the badge is yours; losing only costs energy, never hurts your
   companion.
-- **Idle routes**: at the bottom of any unlocked region's gym list, toggle
-  **Route** to send your companion and up to two farm favourites on automatic
-  3-on-3 battles every 2 hours (up to 12/day). Wins award points and +1 training
-  (up to +6/day); offline time is caught up from the RTC on boot, and a report
-  pops up when you wake the screen.
 - Gyms open with their region and go in order: you need the badge of the one
   before. One try per gym per day.
 - Each gym is harder than the last: the leaders' Pokémon get better genes and
   more training.
 - Badges 2, 4 and 6 of a region also give a rare egg, badge 8 a legendary egg.
-- With all 8 badges the region's **League** opens: the Elite Four and then the
-  Champion, one after the other (one try a day). The first win gives a
-  legendary egg and a Shiny Charm.
+- With all 8 badges the region's [Cup](#cup) opens.
 
 The gym list is also the badge case: swipe left/right to change region.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Gyms and badges"><br>Gyms and badges</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="A gym"><br>A gym</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Lineup"><br>Lineup</td></tr></table>
+<table><tr><td align="center"><img src="docs/sim/03-gimnasio.png" width="220" alt="A gym"><br>A gym</td><td align="center"><img src="docs/sim/05-replay-005.png" width="220" alt="The battle replay"><br>The replay</td><td align="center"><img src="docs/sim/06-batalla-resultado.png" width="220" alt="Result"><br>Result</td></tr></table>
 
 ### Fun
 
-Swipe left from the main screen and tap **Fun**. There are four activities and
-every type has one. Your companion goes if it's the right type (awake, healthy
-and not too tired); otherwise you pick one of the right type from the farm, so
-collecting different types pays off.
+Swipe left from the main screen and tap **Fun** (**Lazer** in Portuguese). There are eight activities, all
+paid with points. The first four are by type: your companion goes if it's the right type (awake, healthy and not too
+tired); otherwise you pick one of the right type from the farm, so collecting different types pays off. The
+other four take any Pokémon, and each can be done **once a day**.
 
-| Activity | Types | Cost | How | What you get |
-|---|---|---|---|---|
-| Orchard | Grass, Bug, Ground, Poison, Fairy | 8 per plot | 3 plots in real time: plant, water once (ripe in 12 h, 24 h if not watered), harvest | 2-3 fruits |
-| Fishing | Water, Ice, Dragon | 5 | cast, then tap when the float dips | fish, pearls, now and then a water-type egg |
-| Mining | Rock, Steel, Fighting, Fire | 10 | tap the rock until it breaks | Mega Stone shards (10 make a stone), sometimes a fossil egg |
-| Treasure | Normal, Flying, Electric, Psychic, Ghost, Dark | 8 | it sets off for an hour, then you collect | candy, medicine, potions, an accessory, rarely a shiny charm |
+| Activity | Cost | How | What you get |
+|---|---|---|---|
+| Orchard (Grass, Bug, Ground, Poison, Fairy) | 8 per plot | 3 plots in real time: plant, water once (ripe in 12 h, 24 h if not watered), harvest | 2-3 fruits |
+| Fishing (Water, Ice, Dragon) | 5 | cast, then tap when the float dips | fish, pearls, now and then a water-type egg |
+| Mining (Rock, Steel, Fighting, Fire) | 10 | tap the rock until it breaks | Mega Stone shards (10 make a stone), sometimes a fossil egg |
+| Treasure (Normal, Flying, Electric, Psychic, Ghost, Dark) | 8 | it sets off for an hour, then you collect | candy, medicine, potions, an accessory, rarely a shiny charm |
+| **Dojo** | 15 | pick a Pokémon (the companion or anyone on the farm), then Attack, Defense or Speed | +1 training in that stat (shares the +6 a day cap with the routes) |
+| **Quiz** | 3 | "Who's that Pokémon?": five silhouettes, four names each (needs the SD thumbnails) | 2 points per right answer, +3 for 5 out of 5 |
+| **Kitchen** | 5 | 2 fruits of a kind + 1 fish: a strength, guard or speed meal (+10%), or a feast of 1 gold fruit + 1 fish (+6% to all) | the meal boosts your team in the **next fight you start after cooking**; in a Cup it lasts all five fights |
+| **Safari** | 15 | one common wild Pokémon a day, in a region you have opened; tap to try | a 40-70% chance (by luck) to catch it onto the farm; at most 2 catches in any 7 days |
 
-Fun **costs points and never gives any**: points still come from chess. Chess
-also brings luck the same day: if you played, one more thing from every
-activity; if you won, the rare finds are twice as likely.
+Fun **costs points** (only the Quiz pays a little back). Instead of a game result, the **luck of the day**
+decides the loot: each day is plain (40%), good (40%, one more thing from every activity) or great (20%, the rare finds are twice as
+likely), the same all day and after a restart, and it also changes the Safari's chance.
 
 - **Fruits** raise training: strength fruit, endurance fruit and speed fruit
   +3 each, the gold fruit +3 to all three and full joy. Up to 3 a day per
   Pokémon raise anything (after that they're just a snack). Training helps in
-  the tournament and the gyms, and farm Pokémon can eat fruits too (tap one at
+  battle, and farm Pokémon can eat fruits too (tap one at
   the top of their page in the farm), since gym teammates use their own training.
 - **Fish** fills it up, a **pearl** makes it very happy. Fish and fruits are also in the
   **Feed** menu (a second row, when you have some).
 - While the companion is out on a treasure hunt, the main screen shows a sign
   with the minutes left.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="Fun"><br>Fun</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="Orchard"><br>Orchard</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="Fishing"><br>Fishing</td></tr></table>
+<table><tr><td align="center"><img src="docs/battle/img/lz-menu.png" width="220" alt="Fun"><br>Fun</td><td align="center"><img src="docs/battle/img/lz-dojo2.png" width="220" alt="Dojo"><br>Dojo</td><td align="center"><img src="docs/battle/img/lz-quiz4.png" width="220" alt="Quiz"><br>Quiz</td></tr></table>
 
-### Friends: meet and mail
-
-When a friend has a board too, the two can become friends. Swipe left on the main screen and tap **FRIENDS**: **MEET** is at
-the top and your friends are listed below. Both boards need this firmware or newer.
-
-**Meet (boards side by side)**: both open **MEET** and each board finds the other when they are close.
-Tap the other board and say yes on both; the two screens show the same 4-digit code, and once it matches you
-are friends. While the page is open the boards talk directly over radio (ESP-NOW) and home Wi-Fi pauses; it
-comes back when the page closes or after 3 idle minutes.
-
-With a friend nearby:
-
-- **Play**: the two Pokémon run, catch and dance together; when both kids tap their own Pokémon at once, they high-five.
-- **Gift**: pick something from the bag; it only goes if the friend accepts, otherwise it comes back.
-- **Trade**: each kid picks one Pokémon from their farm, both see the pair, and once both say yes they swap. Only farm Pokémon (never the companion), two different species, and not one the other farm already has. A lost message or a friend walking away never loses a Pokémon: at worst both keep a copy.
-- **Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third.
-- **Photo**: one per friend per day, the first time you meet, kept on the SD card and shown on the friend page. The Pokédex also marks species a friend has raised (they don't count as raised by you).
-
-**Mail (when apart)**: after meeting once, both boards know each other's mailbox. In the **FRIENDS** list a
-friend you can write to says "Visit, card, gift"; one that says "Meet once to mail" (for example a friend made
-before mail existed) needs one more **MEET** first. Tap the friend and pick:
-
-- **VISIT**: your companion goes to their screen. Their board says whose Pokémon came to see them, and your
-  companion stays there 3 minutes. You need a companion (not an egg), and you can visit each friend up to 3 times a day.
-- **POSTCARD**: pick a messenger (your companion or any Pokémon on your farm; it only carries the card and
-  doesn't leave your farm), then one of 12 phrases and one of 8 pictures. The phrases: Hello! · Miss you! ·
-  Let's play! · See you tomorrow! · Good morning! · Sweet dreams! · Thank you! · You can do it! · Happy
-  birthday! · Had a great day! · Won at chess today! · My Pokemon evolved!
-- **GIFT**: pick a messenger, then an item from the bag. It leaves your bag when you send it.
-
-The board asks before anything goes, then says "Sent! Arrives at the next sync". Both boards need Wi-Fi. Mail
-goes out and comes in at the next sync: every 15 minutes on USB, with the weather on battery, or sooner with
-**SYNC NOW** at the bottom of the friends page. The friend's row shows how many postcards and gifts are
-still on the way; with too many waiting, the board asks you to wait a bit.
-
-On the friend's board the messenger walks onto the main screen and waits with an envelope or a gift box until
-someone taps it ("Tap to open"). It shows the postcard or the gift, stays 3 minutes and leaves; a gift goes
-into the bag. Postcards and gifts are resent every 4 hours until the friend's board confirms them; a visit is
-sent only once. A gift that isn't confirmed within 14 days comes back to your bag ("A gift came back to your
-bag"). You can have up to 4 friends. Meeting and mail **give no points**.
-
-Mail goes through an internet mailbox, [ntfy.sh](https://ntfy.sh) by default (free, no account). Everything is
-encrypted and signed with the key made when the two boards paired, so the mailbox only sees noise. To use your
-own mailbox, deploy the free Cloudflare Worker in [`tools/mailbox-worker`](tools/mailbox-worker/README.md) and
-set `MAILBOX_URL` and `MAILBOX_KEY` in `config_private.h`. Friends belong to the save, not the board: move a
-save to another board and your friends still know it.
-
-<table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Friends"><br>Friends</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Meet"><br>Meet</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="A friend nearby"><br>A friend nearby</td></tr></table>
-
-<table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Play together"><br>Play together</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="A messenger arrives"><br>A messenger arrives</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Postcard"><br>Postcard</td></tr></table>
+<table><tr><td align="center"><img src="docs/battle/img/lz-cook1.png" width="220" alt="Kitchen"><br>Kitchen</td><td align="center"><img src="docs/battle/img/lz-safari2.png" width="220" alt="Safari"><br>Safari</td></tr></table>
 
 ### Mega Evolution
 
@@ -664,7 +601,7 @@ Wi-Fi page. Which model the agent uses (Qwen, DeepSeek...) makes no difference.
 With that endpoint saved and USB power, the board stays online as an
 MCP server. A xiaozhi agent (for example on a Stack-chan) can then check the
 pet's status and feed it, play with it, bathe it, put it to bed or wake it,
-give candy or medicine, report chess points and Pokédex progress, buy cheap
+give candy or medicine, report points and Pokédex progress, buy cheap
 items and list the farm.
 
 ## Development
@@ -675,6 +612,11 @@ python3 test/test_tools.py     # sketch and tool checks
 python3 tools/test_i18n_formats.py
 ```
 
+- PC simulator: [`sim/`](sim/README.md) runs the real sketch on a computer (SDL2 window, mouse as
+  touch, the same serial console) and saves screenshots, so screens can be checked without the board.
+  On Windows with MSYS2 UCRT64: `cmake -S sim -B sim/build -G Ninja` then `cmake --build sim/build`.
+  The screenshots of the current game in [`docs/sim/`](docs/sim) come from it.
+
 - Chinese, Japanese and Korean font: `tools/make_zh_font.py` builds `zhfont.h`
   from the WenQuanYi BDF files in the U8g2 repository (`tools/font/bdf`), with
   only the characters that are actually drawn. Run it again after adding Chinese,
@@ -683,7 +625,7 @@ python3 tools/test_i18n_formats.py
   backgrounds from `tools/assets/regions_source.png`.
 - Pokédex data: generated from PokéAPI (`tools/gen_dex*.py`).
 - Serial console at 115200 baud for debugging, for example `HEALTH`, `STATS`,
-  `SHOT` (screen dump), `WX`, `SYNC`.
+  `SHOT` (screen dump), `WX`.
 - Before publishing, `tools/privacy_check.py` scans what would be uploaded for
   the values in `config_private.h` and an optional local `.privacy_denylist`.
   It can run as a `pre-push` hook.
@@ -706,7 +648,6 @@ python3 tools/test_i18n_formats.py
 - Badge names in other languages: WikiDex, Poképédia, PokéWiki, Pokémon Central
   Wiki, the Korean Pokémon Wiki (Fandom) and Bulbapedia.
 - Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
-- Chess data from the [chess.com Published-Data API](https://www.chess.com/news/view/published-data-api).
 - Libraries: Arduino_GFX (moononournation), SensorLib and XPowersLib (Lewis
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
