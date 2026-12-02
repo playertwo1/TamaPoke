@@ -217,6 +217,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "NEW FRIEND!",  // S_TEAM_NEW_FRIEND
     "A GIFT FOR YOU!",  // S_TEAM_GIFT
     "%s joined the farm!",  // S_TEAM_JOINED_FMT
+    "Routes",  // S_HUB_ROUTES
+    "Easy fights, everywhere",  // S_HUB_ROUTES_HINT
+    "Cup",  // S_HUB_CUP
+    "5 fights, big prizes",  // S_HUB_CUP_HINT
+    "Routes",  // S_ROUTES_TITLE
+    "%s  Lv %u",  // S_ROUTE_ROW_FMT
+    "AUTO",  // S_ROUTE_AUTO
+    "Fight: costs 10 (needs 15)  AUTO: every 2h",  // S_ROUTES_HINT
+    "%s Cup",  // S_CUP_TITLE_FMT
+    "Fight %u/5",  // S_CUP_FIGHT_FMT
+    "Prize",  // S_CUP_PRIZE
+    "ABILITY DISC",  // S_ITEM_ABILITY_DISC
+    "SHINY EGG",  // S_ITEM_EGG_SHINY
+    "Discs work soon",  // S_DISC_SOON
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -470,6 +484,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_TEAM_NEW_FRIEND
     nullptr,  // S_TEAM_GIFT
     nullptr,  // S_TEAM_JOINED_FMT
+    nullptr,  // S_HUB_ROUTES
+    nullptr,  // S_HUB_ROUTES_HINT
+    nullptr,  // S_HUB_CUP
+    nullptr,  // S_HUB_CUP_HINT
+    nullptr,  // S_ROUTES_TITLE
+    nullptr,  // S_ROUTE_ROW_FMT
+    nullptr,  // S_ROUTE_AUTO
+    nullptr,  // S_ROUTES_HINT
+    nullptr,  // S_CUP_TITLE_FMT
+    nullptr,  // S_CUP_FIGHT_FMT
+    nullptr,  // S_CUP_PRIZE
+    nullptr,  // S_ITEM_ABILITY_DISC
+    nullptr,  // S_ITEM_EGG_SHINY
+    nullptr,  // S_DISC_SOON
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1066,6 +1094,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_TEAM_NEW_FRIEND
     nullptr,  // S_TEAM_GIFT
     nullptr,  // S_TEAM_JOINED_FMT
+    nullptr,  // S_HUB_ROUTES
+    nullptr,  // S_HUB_ROUTES_HINT
+    nullptr,  // S_HUB_CUP
+    nullptr,  // S_HUB_CUP_HINT
+    nullptr,  // S_ROUTES_TITLE
+    nullptr,  // S_ROUTE_ROW_FMT
+    nullptr,  // S_ROUTE_AUTO
+    nullptr,  // S_ROUTES_HINT
+    nullptr,  // S_CUP_TITLE_FMT
+    nullptr,  // S_CUP_FIGHT_FMT
+    nullptr,  // S_CUP_PRIZE
+    nullptr,  // S_ITEM_ABILITY_DISC
+    nullptr,  // S_ITEM_EGG_SHINY
+    nullptr,  // S_DISC_SOON
   },
   // ---------------- FR ----------------
   {
@@ -1659,6 +1701,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_TEAM_NEW_FRIEND
     nullptr,  // S_TEAM_GIFT
     nullptr,  // S_TEAM_JOINED_FMT
+    nullptr,  // S_HUB_ROUTES
+    nullptr,  // S_HUB_ROUTES_HINT
+    nullptr,  // S_HUB_CUP
+    nullptr,  // S_HUB_CUP_HINT
+    nullptr,  // S_ROUTES_TITLE
+    nullptr,  // S_ROUTE_ROW_FMT
+    nullptr,  // S_ROUTE_AUTO
+    nullptr,  // S_ROUTES_HINT
+    nullptr,  // S_CUP_TITLE_FMT
+    nullptr,  // S_CUP_FIGHT_FMT
+    nullptr,  // S_CUP_PRIZE
+    nullptr,  // S_ITEM_ABILITY_DISC
+    nullptr,  // S_ITEM_EGG_SHINY
+    nullptr,  // S_DISC_SOON
   },
   // ---------------- DE ----------------
   {
@@ -2252,6 +2308,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_TEAM_NEW_FRIEND
     nullptr,  // S_TEAM_GIFT
     nullptr,  // S_TEAM_JOINED_FMT
+    nullptr,  // S_HUB_ROUTES
+    nullptr,  // S_HUB_ROUTES_HINT
+    nullptr,  // S_HUB_CUP
+    nullptr,  // S_HUB_CUP_HINT
+    nullptr,  // S_ROUTES_TITLE
+    nullptr,  // S_ROUTE_ROW_FMT
+    nullptr,  // S_ROUTE_AUTO
+    nullptr,  // S_ROUTES_HINT
+    nullptr,  // S_CUP_TITLE_FMT
+    nullptr,  // S_CUP_FIGHT_FMT
+    nullptr,  // S_CUP_PRIZE
+    nullptr,  // S_ITEM_ABILITY_DISC
+    nullptr,  // S_ITEM_EGG_SHINY
+    nullptr,  // S_DISC_SOON
   },
   // ---------------- IT ----------------
   {
@@ -2845,6 +2915,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_TEAM_NEW_FRIEND
     nullptr,  // S_TEAM_GIFT
     nullptr,  // S_TEAM_JOINED_FMT
+    nullptr,  // S_HUB_ROUTES
+    nullptr,  // S_HUB_ROUTES_HINT
+    nullptr,  // S_HUB_CUP
+    nullptr,  // S_HUB_CUP_HINT
+    nullptr,  // S_ROUTES_TITLE
+    nullptr,  // S_ROUTE_ROW_FMT
+    nullptr,  // S_ROUTE_AUTO
+    nullptr,  // S_ROUTES_HINT
+    nullptr,  // S_CUP_TITLE_FMT
+    nullptr,  // S_CUP_FIGHT_FMT
+    nullptr,  // S_CUP_PRIZE
+    nullptr,  // S_ITEM_ABILITY_DISC
+    nullptr,  // S_ITEM_EGG_SHINY
+    nullptr,  // S_DISC_SOON
   },
   // ---------------- PT ----------------
   {
@@ -3438,6 +3522,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "NOVO AMIGO!",  // S_TEAM_NEW_FRIEND
     "UM PRESENTE!",  // S_TEAM_GIFT
     "%s entrou na fazenda!",  // S_TEAM_JOINED_FMT
+    "Rotas",  // S_HUB_ROUTES
+    "Lutas f\240ceis em toda parte",  // S_HUB_ROUTES_HINT
+    "Torneio",  // S_HUB_CUP
+    "5 lutas, grandes pr\202mios",  // S_HUB_CUP_HINT
+    "Rotas",  // S_ROUTES_TITLE
+    "%s  Nv %u",  // S_ROUTE_ROW_FMT
+    "AUTO",  // S_ROUTE_AUTO
+    "Lutar: custa 10 (pede 15)  AUTO: a cada 2h",  // S_ROUTES_HINT
+    "Torneio: %s",  // S_CUP_TITLE_FMT
+    "Luta %u/5",  // S_CUP_FIGHT_FMT
+    "Pr\202mio",  // S_CUP_PRIZE
+    "DISCO HABIL.",  // S_ITEM_ABILITY_DISC
+    "OVO SHINY",  // S_ITEM_EGG_SHINY
+    "Discos em breve",  // S_DISC_SOON
   },
   // ---------------- JA ----------------
   {
@@ -4031,6 +4129,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_TEAM_NEW_FRIEND
     nullptr,  // S_TEAM_GIFT
     nullptr,  // S_TEAM_JOINED_FMT
+    nullptr,  // S_HUB_ROUTES
+    nullptr,  // S_HUB_ROUTES_HINT
+    nullptr,  // S_HUB_CUP
+    nullptr,  // S_HUB_CUP_HINT
+    nullptr,  // S_ROUTES_TITLE
+    nullptr,  // S_ROUTE_ROW_FMT
+    nullptr,  // S_ROUTE_AUTO
+    nullptr,  // S_ROUTES_HINT
+    nullptr,  // S_CUP_TITLE_FMT
+    nullptr,  // S_CUP_FIGHT_FMT
+    nullptr,  // S_CUP_PRIZE
+    nullptr,  // S_ITEM_ABILITY_DISC
+    nullptr,  // S_ITEM_EGG_SHINY
+    nullptr,  // S_DISC_SOON
   },
   // ---------------- KO ----------------
   {
@@ -4624,6 +4736,20 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_TEAM_NEW_FRIEND
     nullptr,  // S_TEAM_GIFT
     nullptr,  // S_TEAM_JOINED_FMT
+    nullptr,  // S_HUB_ROUTES
+    nullptr,  // S_HUB_ROUTES_HINT
+    nullptr,  // S_HUB_CUP
+    nullptr,  // S_HUB_CUP_HINT
+    nullptr,  // S_ROUTES_TITLE
+    nullptr,  // S_ROUTE_ROW_FMT
+    nullptr,  // S_ROUTE_AUTO
+    nullptr,  // S_ROUTES_HINT
+    nullptr,  // S_CUP_TITLE_FMT
+    nullptr,  // S_CUP_FIGHT_FMT
+    nullptr,  // S_CUP_PRIZE
+    nullptr,  // S_ITEM_ABILITY_DISC
+    nullptr,  // S_ITEM_EGG_SHINY
+    nullptr,  // S_DISC_SOON
   },
 };
 

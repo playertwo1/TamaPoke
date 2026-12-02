@@ -1,21 +1,23 @@
-// Batalha de ginásio: combate automático, replay e resultado.
+// Luchas 3v3 de ginasio, Torneo y Rotas: ejecucion, replay, resultado y premios (MENU.md).
+// El resultado sale de battle.h (battleRun) y el replay se pinta desde su log (battle_replay.h).
 #include "battle_gym.h"
+#include "battle_menu.h"
 #include "battle_replay.h"
 
 static BattleState gyBattleState;
 static BattleLog gyBattleLog;
 static uint16_t gyBattleLevels[3];
 static uint8_t gyBattleBonds[3];
-static BattleReward gyBattleReward;
+static uint16_t gyRewardPts;             // puntos de lo que se acaba de ganar (la Copa los suma)
+static bool gyRewardEgg;                 // ... y si salio un huevo raro
+static uint16_t gyCarryHp[3];            // Copa: la vida con que acaba una lucha empieza la siguiente
+static bool gyCarryOn = false;
+static uint8_t gyRouteTrain[3];          // Rotas: el entrenamiento ganado en la lucha de ahora
 #define GY_REPLAY_CELL 120  // casilla de cada miniatura (40x40 a 3x)
 static Replay gyReplay;
 static uint8_t gyReplayPrevHp[6], gyReplaySpeed;
 static uint16_t gyReplayHead, gyReplayFrames, gyReplayActionMs;
 static uint32_t gyReplayStart, gyReplayClockAt, gyReplayElapsed;
-
-static uint8_t *gymBattleFarmBond(int slot) { return &gyBattleBonds[slot]; }
-
-static bool gymBattleAvailable() { return gyFriend < 0 && !gyHelper; }
 
 static void gymBattleLabel(int y, const char *label) {
   setSize(2);
@@ -23,38 +25,67 @@ static void gymBattleLabel(int y, const char *label) {
   printT(label);
 }
 
-static void renderGymBattleMode() {
-  gfx->fillRoundRect(UI_M, GY_BATTLE_Y, GY_ACTION_W, GY_ACTION_H, 10, UI_BAR_OK);
-  gfx->setTextColor(UI_WHITE);
-  gymBattleLabel(GY_BATTLE_Y + 16, T(S_GYM_BATTLE));
+// el compañero como atleta: su especie, genes, entrenamiento y si esta mega
+Athlete petAthlete() {
+  Athlete a = athleteOf(pet.speciesId);
+  a.geneAtk = pet.geneAtk;
+  a.geneDef = pet.geneDef;
+  a.geneSpe = pet.geneSpe;
+  a.trAtk = pet.trAtk;
+  a.trDef = pet.trDef;
+  a.trSpe = pet.trSpe;
+  a.mega = pet.isMega();
+  return a;
 }
 
-static void startGymBattle() {
-  const uint8_t difficulty = foeDifficulty();
-  battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds,
-                foe().team, difficulty, esp_random());
-  gyBattleLog.n = 0;
-  gyBattleLog.overflow = false;
-  battleRun(gyBattleState, gyBattleLog);
+// con el resultado ya calculado en gyBattleState/gyBattleLog (gimnasio, Copa o Rota): los rivales,
+// el replay y a pintarlo. hp0 = la vida con que empezo cada puesto (0..255; nullptr = llena)
+static void gymBattleBegin(const uint8_t *hp0) {
   bool present[6];
-  for (int slot = 0; slot < 6; ++slot)
+  for (int slot = 0; slot < 6; ++slot) {
     present[slot] = battleSlot(gyBattleState, slot).maxHp > 0;
-  replayInit(gyReplay, gyBattleLog, present);
+    if (slot >= 3) gyFoeTeam[slot - 3] = battleSlot(gyBattleState, slot).dex;
+  }
+  replayInit(gyReplay, gyBattleLog, present, hp0);
   gyReplayActionMs = replayActionMs(gyReplay.actions);
   gyReplayStart = gyReplayClockAt = millis();
   gyReplayElapsed = gyReplayFrames = 0;
   gyReplaySpeed = 1;
   gyStage = GY_REPLAY;
-  Serial.printf("batalla r=%u g=%u liga=%d miembro=%u ganador=%u turnos=%u\n",
-                gyRegion, gySel, gyLeague, lgMember, gyBattleState.winner, gyBattleState.turn);
 }
 
+static void startGymBattle() {
+  const uint8_t difficulty = foeDifficulty();
+  int16_t dex[3] = { teamA[0].dex, teamA[1].dex, teamA[2].dex };
+  const uint8_t avg = menuTeamLevel(gyBattleLevels, dex);
+  const uint8_t foeLv = gyLeague ? menuCupFoeLevel(avg, lgMember, difficulty)
+                                 : menuGymFoeLevel(avg, gySel, difficulty);
+  battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
+                esp_random(), foeLv, nullptr, gyCarryOn ? gyCarryHp : nullptr);
+  uint8_t hp0[6];
+  for (int slot = 0; slot < 6; ++slot) hp0[slot] = battleHpValue(battleSlot(gyBattleState, slot));
+  gyBattleLog.n = 0;
+  gyBattleLog.overflow = false;
+  battleRun(gyBattleState, gyBattleLog);
+  snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s", foeName());
+  gymBattleBegin(hp0);
+  Serial.printf("batalla r=%u g=%u liga=%d miembro=%u nv=%u ganador=%u turnos=%u\n",
+                gyRegion, gySel, gyLeague, lgMember, foeLv, gyBattleState.winner, gyBattleState.turn);
+}
+
+// el equipo (el compañero y los dos elegidos de la granja) y la primera lucha
 static void beginGymBattle() {
   if (!gymStartAttempt()) return;
+  teamA[0] = petAthlete();
   gyBattleLevels[0] = pet.level();
   gyBattleBonds[0] = pet.bond;
-  for (int i = 0; i < 2; ++i)
+  for (int i = 0; i < 2; ++i) {
+    teamA[i + 1] = farmAthlete(farmPick[i], &gyBattleBonds[i + 1]);
     gyBattleLevels[i + 1] = farmLevel(farmAt(farmPick[i]), pet.lastSeenEpoch);
+  }
+  gyCarryOn = false;
+  gyRewardPts = 0;
+  gyRewardEgg = false;
   startGymBattle();
 }
 
@@ -62,19 +93,21 @@ static void beginGymBattle() {
 // de 2 en la granja, el pet ocupa los tres puestos (solo prueba: no toca la granja ni da premios)
 void gymsPracticeBattle(uint8_t region, uint8_t gym) {
   gymsPractice(region, gym);
-  gyHelper = false;
-  gyBattle = true;
-  if (farmCount() >= 2) {
-    farmPick[0] = 0;
-    farmPick[1] = 1;
-    toOrder();
-    return;
-  }
-  for (int i = 0; i < 3; ++i) {
-    teamDex[i] = pet.speciesId;
-    teamA[i] = petAthlete();
-    gyBattleLevels[i] = pet.level();
-    gyBattleBonds[i] = pet.bond;
+  gyCarryOn = false;
+  gyRewardPts = 0;
+  gyRewardEgg = false;
+  teamA[0] = petAthlete();
+  gyBattleLevels[0] = pet.level();
+  gyBattleBonds[0] = pet.bond;
+  for (int i = 1; i < 3; ++i) {
+    if (farmCount() >= 2) {
+      teamA[i] = farmAthlete(i - 1, &gyBattleBonds[i]);
+      gyBattleLevels[i] = farmLevel(farmAt(i - 1), pet.lastSeenEpoch);
+    } else {
+      teamA[i] = petAthlete();
+      gyBattleLevels[i] = pet.level();
+      gyBattleBonds[i] = pet.bond;
+    }
   }
   startGymBattle();
 }
@@ -87,49 +120,63 @@ static void renderGymBattleResult() {
   else snprintf(t, sizeof(t), T(S_BATTLE_LOST_FMT), (unsigned)gyBattleState.turn);
   gfx->setTextColor(won ? UI_BAR_OK : UI_BAR_BAD);
   gymBattleLabel(76, t);
-  drawTeamThumbs(teamDex, 112);
+  int16_t mine[3];
+  for (int i = 0; i < 3; ++i) mine[i] = battleSlot(gyBattleState, i).dex;
+  drawTeamThumbs(mine, 112);
   gfx->setTextColor(UI_INK);
-  gymBattleLabel(203, foeName());
-  drawTeamThumbs(foe().team, 232);
+  gymBattleLabel(203, gyFoeTitle);
+  drawTeamThumbs(gyFoeTeam, 232);
   for (int slot = 0; slot < 6; ++slot) {
-    if (battleSlot(gyBattleState, slot).hp) continue;
+    if (battleSlot(gyBattleState, slot).hp || battleSlot(gyBattleState, slot).maxHp == 0) continue;
     const int x = GY_THUMB_X(slot % 3);
     const int y = slot < 3 ? 112 : 232;
     gfx->drawLine(x + 8, y + 8, x + 55, y + 55, UI_BAR_BAD);
     gfx->drawLine(x + 8, y + 55, x + 55, y + 8, UI_BAR_BAD);
   }
+  if (gyMode == GM_ROUTES) renderGymBattleRewards();  // la Rota ya cobro: puntos y entrenamiento
   gfx->setTextColor(UI_HINT);
   gymBattleLabel(372, T(S_TAP_NEXT));
 }
 
 static void gymBattleResultTap() {
   if (millis() - gyEndAt < 1500) return;
+  if (gyMode == GM_ROUTES) {  // una Rota: de vuelta a la lista (el premio ya se cobro)
+    gyStage = GY_ROUTES;
+    return;
+  }
   const bool won = gyBattleState.winner == 0;
+  if (won && !gyPractice) {  // cada lucha ganada paga puntos; el huevo raro, solo en los gimnasios
+    const BattleReward r = battleReward(foeDifficulty(), esp_random());
+    pet.earn(r.points, PT_REWARD);
+    gyRewardPts += r.points;
+    if (!gyLeague && r.rareEgg && pet.bag[ITEM_EGG_RARE] < 999) {
+      ++pet.bag[ITEM_EGG_RARE];
+      pet.markDirty();
+      gyRewardEgg = true;
+    }
+  }
+  if (won && gyLeague) {  // Copa: lo que queda de vida pasa a la siguiente lucha
+    for (int i = 0; i < 3; ++i) gyCarryHp[i] = battleSlot(gyBattleState, i).hp;
+    gyCarryOn = true;
+  }
   if (won && gymAdvanceLeague()) {
     startGymBattle();
     return;
   }
   finishGym(won);
-  gyBattleReward = {};
-  if (!gyPractice && won) {
-    gyBattleReward = battleReward(foeDifficulty(), esp_random());
-    pet.earn(gyBattleReward.points, PT_REWARD);
-    if (gyBattleReward.rareEgg && pet.bag[ITEM_EGG_RARE] < 999) {
-      ++pet.bag[ITEM_EGG_RARE];
-      pet.markDirty();
-    } else {
-      gyBattleReward.rareEgg = false;
-    }
-  }
 }
 
 static void renderGymBattleRewards() {
-  if (!gyBattleReward.points) return;
+  if (!gyRewardPts) return;
   char t[64];
   gfx->setTextColor(UI_BAR_OK);
-  snprintf(t, sizeof(t), T(S_BATTLE_POINTS_FMT), (unsigned)gyBattleReward.points);
+  snprintf(t, sizeof(t), T(S_BATTLE_POINTS_FMT), (unsigned)gyRewardPts);
   gymBattleLabel(324, t);
-  if (gyBattleReward.rareEgg) {
+  if (gyMode == GM_ROUTES && gyRouteTrain[0] + gyRouteTrain[1] + gyRouteTrain[2]) {
+    snprintf(t, sizeof(t), T(S_IDLE_TRAIN_FMT), (unsigned)gyRouteTrain[0], (unsigned)gyRouteTrain[1],
+             (unsigned)gyRouteTrain[2]);
+    gymBattleLabel(348, t);
+  } else if (gyRewardEgg) {
     snprintf(t, sizeof(t), T(S_ALSO_GOT_FMT), T(ITEM_NAME[ITEM_EGG_RARE]));
     gymBattleLabel(348, t);
   }
@@ -312,9 +359,13 @@ static void renderGymReplay() {
                        : actor < 6 ? C565(0xa1, 0x37, 0x22) : UI_INK;
   const unsigned progress = gyReplayElapsed - (uint32_t)(gyReplay.done - 1) * gyReplayActionMs;
   uiBg(UI_BG_DAY);
-  gymReplayText(20, foeName(), UI_INK, 2);
-  char turn[8];
-  snprintf(turn, sizeof(turn), "T%u", (unsigned)event.turn);
+  gymReplayText(20, gyFoeTitle, UI_INK, 2);
+  char turn[32];
+  int tn = snprintf(turn, sizeof(turn), "T%u", (unsigned)event.turn);
+  if (gyLeague) {  // Copa: que lucha de las cinco
+    tn += snprintf(turn + tn, sizeof(turn) - tn, "  ");
+    snprintf(turn + tn, sizeof(turn) - tn, T(S_CUP_FIGHT_FMT), (unsigned)lgMember + 1);
+  }
   gymReplayText(47, turn, UI_HINT, 1);
   for (int slot = 0; slot < 6; ++slot) gymReplayMon(slot, actor, target, progress, color);
   gymReplaySide(1, 214);

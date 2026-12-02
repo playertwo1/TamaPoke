@@ -45,7 +45,8 @@ static const uint8_t BUY_ITEM[4] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR,
 static const char *const ITEM_ZH[] = { "糖果", "药", "力量药剂", "速度药剂", "异色护符",
                                        "普通蛋", "稀有蛋", "传说蛋", "进化药水", "Mega石",
                                        "力量果", "耐力果", "速度果", "金果", "鱼", "珍珠", "Mega石碎片",
-                                       "水属性蛋", "化石蛋", "耐力药剂", "薄荷", "闪光糖" };
+                                       "水属性蛋", "化石蛋", "耐力药剂", "薄荷", "闪光糖",
+                                       "特性圆盘", "闪光蛋" };
 static_assert(sizeof(ITEM_ZH) / sizeof(ITEM_ZH[0]) == ITEM_COUNT, "falta el nombre de algun objeto");
 static const char *const NAT_ZH[NAT_COUNT] = { "乖巧", "贪吃", "爱玩", "爱干净", "懒洋洋" };
 static const char *const REGION_ZH[REGION_COUNT] = { "关都", "城都", "丰缘", "神奥", "合众",

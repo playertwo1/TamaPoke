@@ -638,7 +638,7 @@ TEST(potion, la_de_resistencia_sube_la_resistencia) {  // no se vende: sale del 
   Pet p;
   makePet(p, 4);
   CHECK_EQ(ITEM_PRICE[ITEM_POTION_END], (uint16_t)0);
-  CHECK(ITEM_POTION_END >= FUN_ITEM0);  // en la pagina de la cosecha de la mochila
+  CHECK(ITEM_POTION_END >= ITEM_FRUIT_STA);  // en la pagina de la cosecha de la mochila
   p.bag[ITEM_POTION_END] = 1;
   CHECK(p.usePotion(ITEM_POTION_END));
   CHECK_EQ(p.trDef, (uint8_t)POTION_GAIN);
@@ -1335,12 +1335,53 @@ TEST(shop, la_menta_cuesta_50) {
 
 // la pagina de la cosecha sigue con sus 10 (frutas .. pocion de resistencia): la menta no
 TEST(shop, la_menta_no_esta_en_la_cosecha) {
-  CHECK_EQ(FUN_ITEMS, 10);
-  CHECK_EQ((int)(FUN_ITEM0 + FUN_ITEMS - 1), (int)ITEM_POTION_END);
-  CHECK(ITEM_MINT >= FUN_ITEM0 + FUN_ITEMS);
-  CHECK(ITEM_SHINY_CANDY >= FUN_ITEM0 + FUN_ITEMS);
-  CHECK_EQ((int)ITEM_MINT, (int)ITEM_COUNT - 2);         // al final: la mochila guardada sigue cuadrando
-  CHECK_EQ((int)ITEM_SHINY_CANDY, (int)ITEM_COUNT - 1);
+  CHECK_EQ(FUN_ITEMS, 12);  // 10 del ocio + los 2 premios de la Copa
+  CHECK_EQ((int)funItem(FUN_ITEMS - 3), (int)ITEM_POTION_END);  // lo del ocio, y luego los 2 premios de la Copa
+  CHECK_EQ((int)funItem(FUN_ITEMS - 2), (int)ITEM_ABILITY_DISC);
+  CHECK_EQ((int)funItem(FUN_ITEMS - 1), (int)ITEM_EGG_SHINY);
+  CHECK(FUN_ITEMS <= 12);  // caben en las 6 filas de 2
+  CHECK_EQ((int)ITEM_MINT, (int)ITEM_COUNT - 4);         // al final: la mochila guardada sigue cuadrando
+  CHECK_EQ((int)ITEM_SHINY_CANDY, (int)ITEM_COUNT - 3);
+  CHECK_EQ((int)ITEM_ABILITY_DISC, (int)ITEM_COUNT - 2);  // premios de la Copa: ultimos, no se venden
+  CHECK_EQ((int)ITEM_EGG_SHINY, (int)ITEM_COUNT - 1);
+  CHECK_EQ(ITEM_PRICE[ITEM_ABILITY_DISC], (uint16_t)0);
+  CHECK_EQ(ITEM_PRICE[ITEM_EGG_SHINY], (uint16_t)0);
+}
+
+// una mochila de 22 objetos (la de antes de la Copa nueva) se lee entera; los dos nuevos, a 0
+TEST(cup, una_mochila_de_22_objetos_se_lee) {
+  Pet p;
+  makePet(p, 4);
+  uint16_t vieja[ITEM_SHINY_CANDY + 1] = {};
+  vieja[ITEM_CANDY] = 7;
+  vieja[ITEM_SHINY_CANDY] = 3;
+  Preferences pr;
+  pr.begin("tamapoke", false);
+  pr.putBytes("bag", vieja, sizeof(vieja));
+  pr.end();
+  Pet b;
+  b.begin();
+  CHECK_EQ(b.bag[ITEM_CANDY], (uint16_t)7);
+  CHECK_EQ(b.bag[ITEM_SHINY_CANDY], (uint16_t)3);
+  CHECK_EQ(b.bag[ITEM_ABILITY_DISC], (uint16_t)0);
+  CHECK_EQ(b.bag[ITEM_EGG_SHINY], (uint16_t)0);
+}
+
+// el huevo shiny: su objeto, siempre shiny, y el amuleto de la mochila no se gasta
+TEST(cup, huevo_shiny_siempre_shiny_y_no_gasta_el_amuleto) {
+  CHECK_EQ((int)eggItem(EGG_SHINY), (int)ITEM_EGG_SHINY);
+  CHECK_EQ((int)eggItem(EGG_RARE), (int)ITEM_EGG_RARE);
+  for (int k = 0; k < 40; k++) {
+    Pet p;
+    makePet(p, 4);
+    p.vacant = true;
+    p.bag[ITEM_EGG_SHINY] = 1;
+    p.bag[ITEM_SHINY_CHARM] = 2;
+    CHECK(p.hatchEgg(EGG_SHINY));
+    CHECK(p.eggIsShiny());
+    CHECK_EQ(p.bag[ITEM_EGG_SHINY], (uint16_t)0);
+    CHECK_EQ(p.bag[ITEM_SHINY_CHARM], (uint16_t)2);
+  }
 }
 
 TEST(shop, puntos_y_mochila_se_guardan) {
@@ -2835,12 +2876,63 @@ TEST(gyms, regalos_con_las_medallas_y_la_liga) {
   CHECK(!p.leagueOpen(1));
   CHECK(p.startLeague(0));
   CHECK(!p.startLeague(0));      // una vez al dia
-  uint16_t charm = p.bag[ITEM_SHINY_CHARM];
-  CHECK(p.winLeague(0));
+  uint8_t premio;
+  CHECK(p.winLeague(0, 3, premio));  // rnd 3 = el amuleto, la primera vez
   CHECK(p.leagueChampion(0));
+  CHECK_EQ((int)premio, (int)ITEM_SHINY_CHARM);
+  CHECK(p.leagueCharmGiven());
+  CHECK_EQ((int)p.leagueTitles(), 1);
+  // la Copa se repite: cada victoria da otro premio; el amuleto no se repite (huevo shiny)
+  uint16_t ovosShiny = p.bag[ITEM_EGG_SHINY];
+  CHECK(p.winLeague(0, 7, premio));
+  CHECK_EQ((int)premio, (int)ITEM_EGG_SHINY);
+  CHECK_EQ(p.bag[ITEM_EGG_SHINY], (uint16_t)(ovosShiny + 1));
+  CHECK(p.winLeague(0, 0, premio));
+  CHECK_EQ((int)premio, (int)ITEM_EGG_LEGEND);
   CHECK_EQ(p.bag[ITEM_EGG_LEGEND], (uint16_t)(legend + 2));
-  CHECK_EQ(p.bag[ITEM_SHINY_CHARM], (uint16_t)(charm + 1));
-  CHECK(!p.winLeague(0));        // campeon otra vez: ya no regala
+  CHECK(p.winLeague(0, 1, premio));
+  CHECK_EQ((int)premio, (int)ITEM_MEGA_STONE);
+  CHECK(p.winLeague(0, 2, premio));
+  CHECK_EQ((int)premio, (int)ITEM_ABILITY_DISC);
+  CHECK_EQ((int)p.leagueTitles(), 1);  // el bit del amuleto no cuenta como otra liga
+  CHECK(!p.winLeague(9, 0, premio));   // region inexistente
+}
+
+// campeon del firmware antiguo (bit de liga, sin bit del amuleto): ya recibio el amuleto
+TEST(gyms, campeon_antiguo_recibe_huevo_shiny_no_amuleto) {
+  Pet p;
+  makePet(p, 4);
+  p.setLeagueWon(1);  // save del firmware antiguo: campeon de Kanto, sin LEAGUE_NEW_BIT ni el bit del amuleto
+  uint8_t premio;
+  CHECK(p.winLeague(1, 3, premio));
+  CHECK_EQ((int)premio, (int)ITEM_EGG_SHINY);
+  CHECK(!p.leagueCharmGiven());
+}
+
+// quien gana su primera Copa con el firmware nuevo y no saca el amuleto, aun puede sacarlo despues
+TEST(gyms, el_amuleto_sigue_posible_tras_una_copa_sin_amuleto) {
+  Pet p;
+  makePet(p, 4);
+  uint8_t premio;
+  CHECK(p.winLeague(0, 0, premio));  // huevo legendario
+  CHECK_EQ((int)premio, (int)ITEM_EGG_LEGEND);
+  CHECK(p.winLeague(1, 3, premio));  // el sorteo del amuleto: ahora si sale
+  CHECK_EQ((int)premio, (int)ITEM_SHINY_CHARM);
+  CHECK(p.leagueCharmGiven());
+  CHECK(p.winLeague(2, 3, premio));  // y a partir de ahi, huevo shiny
+  CHECK_EQ((int)premio, (int)ITEM_EGG_SHINY);
+}
+
+// mochila llena del premio: no se pasa de 999 y no marca el amuleto
+TEST(gyms, premio_con_la_mochila_llena) {
+  Pet p;
+  makePet(p, 4);
+  p.bag[ITEM_SHINY_CHARM] = 999;
+  uint8_t premio;
+  CHECK(p.winLeague(0, 3, premio));
+  CHECK_EQ((int)premio, 0xFF);
+  CHECK_EQ(p.bag[ITEM_SHINY_CHARM], (uint16_t)999);
+  CHECK(!p.leagueCharmGiven());
 }
 
 TEST(gyms, se_guardan) {

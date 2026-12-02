@@ -88,7 +88,7 @@ As estimativas consideram ritmo de hobby (algumas horas por semana).
 
 ### Fase 5: Idle
 Plano e contratos: [IDLE.md](IDLE.md).
-- [x] Rotas por região com treinadores gerados por bioma e dificuldade (`idle_trainer.h`; botão "Rota" na lista de Ginásios).
+- [x] Rotas por região com treinadores gerados por bioma e dificuldade (`idle_trainer.h`; o botão AUTO mudou da lista de Ginásios para a tela Rotas, etapa 1 do menu).
 - [x] Luta automática a cada 2 h, no máximo 12 por dia, só com energia (`idle_battle.h`; 10 de energia com a placa ligada).
 - [x] Relatório ao abrir: lutas, vitórias, pontos, treino ganho (painel ao ligar e ao acordar a tela).
 - [x] As vitórias sobem `trAtk/trDef/trSpe` (+1 em rodízio, no máximo +6 por dia local).
@@ -103,6 +103,16 @@ Plano e contratos: [TEAM.md](TEAM.md).
 - [x] Calibração no PC: média de 2,5 recrutas por semana, teto 3; rota fácil (75–80% de vitória em qualquer nível e região).
 - [x] Animação de celebração nova (`team_ui.ino`, `TEAM CELEB` no console), antes do painel do relatório.
 - [ ] Testar na placa: o 1º boot grava 2 Pokémon na fazenda do save real; ver a celebração; primeiro recruta de verdade.
+
+### Etapa 1 do menu novo: Rotas, Ginásios, Torneio (Copa)
+Plano, contratos e simulações: [MENU.md](MENU.md). Decisões: [questionário](../questionario/2026-12-02-menu-atividades.md).
+- [x] Menu de 5 linhas: Fazenda, Rotas, Ginásios, Lazer, Torneio (`farm_ui.ino`).
+- [x] Rotas: luta fácil na hora, com replay, 10 de energia, mesmas regras da rota automática (`routes.ino`, `idleFightRun`).
+- [x] Ginásios só em batalha 3v3; nível do líder = média do time +3 … +10, nunca abaixo do nível de antes (`battle_menu.h`).
+- [x] Copa: 5 lutas seguidas com PV mantido (`startHp` no motor), prêmio por vitória (`cup.h`, `Pet::winLeague`), 2 itens novos (disco de habilidade, ovo shiny).
+- [x] Removidos: Amigos (link, correio, jogos com amigo, voz, fotos) e as Provas (`sports.ino`). `sport.h` fica.
+- [ ] Testar na placa (salvar o save real: os itens novos mudam a mochila 44 -> 48 B) e conferir as capturas.
+- [ ] Etapa 2: usar o disco de habilidade; xadrez no menu.
 
 ### Fase 6: Profundidade
 - [ ] Documentar spec da Fase 6 antes de implementar (status, mapa de rotas, clima e novos efeitos).

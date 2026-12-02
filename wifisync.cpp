@@ -14,7 +14,6 @@
 #include "i18n.h"  // gLang: la pagina del portal sale en el idioma de la placa
 #include "wifipick.h"
 #include "phonesteps.h"  // pasos del movil (servidor en la red de casa)
-#include "mailbox.h"     // correo con amigos lejos
 #include <mbedtls/platform.h>
 #include <esp_heap_caps.h>
 
@@ -23,7 +22,7 @@ static DNSServer *dns = nullptr;
 static bool guardado = false;
 static uint32_t portalHasta = 0;
 static volatile bool portalOn = false;
-static volatile bool linkOn = false;  // la pagina "见面" tiene la radio (link.cpp)
+static volatile bool linkOn = false;  // la restauracion de la copia tiene la radio
 #define PORTAL_MS (5UL * 60 * 1000)  // el punto de acceso se cierra solo a los 5 min
 
 // la radio es de uno solo: la tarea de red, la sincronizacion del ajedrez y el
@@ -354,7 +353,7 @@ void wifiPortalStop() {
   redBuscada = false;  // y, sin lugar propio, donde esta esa red (buscarPorRed)
 }
 
-// la pagina "见面" (ESP-NOW, link.cpp) necesita la radio en un canal fijo: como el portal,
+// el modo de restaurar la copia necesita la radio en un canal fijo: como el portal,
 // se para lo de casa (Stack-chan, el servidor del movil) y se desconecta. La tarea de red no
 // vuelve a conectar hasta netRadioGive
 void netRadioTake() {
@@ -366,7 +365,7 @@ void netRadioTake() {
   netUnlock();
 }
 
-void netRadioGive() { linkOn = false; }  // link.cpp ya apago el Wi-Fi: la tarea vuelve a conectar sola
+void netRadioGive() { linkOn = false; }
 
 // El bucle principal va a dormir la CPU (light sleep). El wifi no lo aguanta: la radio se queda sin
 // reloj en mitad de una conexion y los plazos de la red dejan de correr. Solo se duerme con la radio
@@ -964,7 +963,7 @@ static void netTask(void *) {
       continue;
     }
     netLock();
-    // otra vez, ya con el cerrojo: el portal o "见面" pueden haberlo cogido mientras se esperaba
+    // otra vez, ya con el cerrojo: el portal o la restauracion pueden haberlo cogido mientras se esperaba
     // (miramos los avisos, se pusieron y nos lo soltaron). Sin esto la tarea volvia a conectar a
     // casa justo cuando ellos acababan de dejar la radio a su gusto
     if (portalOn || linkOn) {
@@ -984,7 +983,6 @@ static void netTask(void *) {
         if (!ws) mcpStart();
         if (ws) ws->loop();
         phoneStepsLoop();
-        if (mailSyncDue(true)) mailNetSync();  // correo: cada 15 min con USB (o si lo piden)
       }
     } else if (ws || phoneStepsOn() || WiFi.getMode() != WIFI_OFF) {  // sin USB: se apaga la radio (tambien si se quedo encendida sin llegar a conectar)
       mcpStop();
@@ -999,11 +997,6 @@ static void netTask(void *) {
       if (u > 1700000000) madrugada = (wallFromUtc((uint32_t)u) / 3600) % 24 < WX_BATT_QUIET_UNTIL;
     }
     if (!wxNow && madrugada && (int32_t)(now - nextWx) >= 0) nextWx = now + 30UL * 60 * 1000;
-    if (!keep && mailSyncWanted()) {  // con bateria y piden el correo ya ("立即收发" o algo que sale)
-      if (conectar()) mailNetSync();
-      else mailSyncCancel();  // sin red: no se reintenta en cada vuelta; lo que sale espera al tiempo (3 h)
-      desconectarSiSobra();
-    }
     if (wxNow || (int32_t)(now - nextWx) >= 0) {
       wxNow = false;
       bool con = conectar();
@@ -1011,7 +1004,6 @@ static void netTask(void *) {
       if (con) buscarPorRed();  // o, sin lugar propio, donde esta la conexion
       bool ok = con && bajarTiempo();  // antes de la hora: trae el desfase de la ciudad
       if (con) pedirHora();
-      if (con && !keep) mailNetSync();  // con bateria, el correo va con el tiempo (cada 3 h)
       desconectarSiSobra();
       nextWx = millis() + (ok ? (usbPower ? WX_EVERY_MS : WX_EVERY_BATT_MS) : 15UL * 60 * 1000);
     }

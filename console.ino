@@ -83,7 +83,7 @@ void handleShake(uint32_t now) {
   }
   orientation(gy, gz, now);
   if (!ev || screenOff || pet.awaitingStarter() || pet.ceremony) return;
-  if (galleryOpen || farmOpen || hubOpen || chOpen || gymsOpen || funOpen || linkOpen || friendsOpen || shopOpen || cardOpen || kbOpen || clockOpen || wifiPortalActive()) return;
+  if (galleryOpen || farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || cardOpen || kbOpen || clockOpen || wifiPortalActive()) return;
   wakeUI();
   if (pet.isEgg()) {
     if (!pet.vacant && (ev & SHAKE_SOFT)) {
@@ -333,11 +333,6 @@ void handleSerial() {
     bool hay = backupInfo(e);
     Serial.printf("copia=%d hora=%lu\n", hay, (unsigned long)e);
     Serial.println("DONE");
-  } else if (line.startsWith("SPORT ")) {  // abre la prueba n de entrenamiento: sin premio ni cansancio (pruebas)
-    int n = line.substring(6).toInt();
-    if (n >= 0 && n < EV_COUNT) sportsPractice(n);
-    else if (chOpen) sportsSwipe(1);
-    Serial.println("DONE");
   } else if (line.startsWith("LUCK ")) {  // LUCK 0/1/2: hoy "sin / jugo / gano" al ajedrez; LUCK -1 deja lo de antes
     static uint16_t d0, w0;
     static bool guardado = false;
@@ -429,14 +424,6 @@ void handleSerial() {
     shotName[sizeof(shotName) - 1] = 0;
     Serial.printf("shotname=%s\n", shotName);
     Serial.println("DONE");
-  } else if (line.startsWith("FRIENDTEST")) {  // FRIENDTEST 1/0: juegos con un amigo sin efectos (solo RAM)
-    friendSetTest(line.substring(10).toInt() != 0);
-    Serial.printf("friendtest=%d\n", friendTestMode());
-    Serial.println("DONE");
-  } else if (line.startsWith("MAIL")) {  // correo con amigos lejos (mailbox.h): pruebas
-    consoleMail(line.substring(4));
-  } else if (line.startsWith("LINK")) {  // "见面" sin la pagina (pruebas con dos placas; ver link.h)
-    consoleLink(line.substring(4));
   } else if (line == "VISIT") {  // que venga ya alguien de la granja (pruebas)
     nextVisit = millis();
     Serial.println("DONE");
@@ -582,17 +569,6 @@ void handleSerial() {
       if (pet.isRegistered(i)) Serial.printf(" %d", i);
     Serial.println();
     Serial.println("DONE");
-  } else if (line.startsWith("VOICE ")) {  // VOICE <amigo hex> <n>: toca esa grabacion (voice.h)
-    int sp = line.indexOf(' ', 6);
-    uint64_t pid = (uint64_t)strtoul(line.substring(6, sp > 0 ? sp : line.length()).c_str(), nullptr, 16) << 32;
-    int clip = sp > 0 ? line.substring(sp + 1).toInt() : 0;
-    uint32_t n;
-    int16_t *pcm = sdLoadVoice(pid, clip, n);
-    bool ok = pcm && voicePlay(pcm, n);
-    if (pcm && !ok) free(pcm);
-    Serial.printf("voz: %s (%lu ms)\n", !pcm ? "no hay" : ok ? "suena" : "ahora no puede sonar",
-                  (unsigned long)(n / (VOICE_RATE / 1000)));
-    Serial.println("DONE");
   } else if (line == "POWER") {  // carga y ultimos arranques (por que se apago / reinicio)
     powerReport();
     Serial.println("DONE");
@@ -619,114 +595,4 @@ void handleSerial() {
                   pet.totalMedals, pet.nick);
     Serial.println("DONE");
   }
-}
-
-// LINK ON [min] / OFF / INFO / PAIRTEST / PING n [bytes] / BIG n / VER [a.b] / FORGET i|ALL / PAGE
-// PAIRTEST y VER solo cambian la RAM; FORGET si borra amigos guardados (solo para limpiar)
-void consoleLink(String a) {
-  a.trim();
-  if (a.startsWith("ON")) {
-    int min = a.substring(2).toInt();
-    bool ok = linkStart((uint32_t)(min > 0 ? min : 10) * 60000UL);
-    Serial.println(ok ? "link: ON" : "link: no se pudo");
-  } else if (a == "OFF") {
-    if (linkOpen) closeLink();
-    else linkStop();
-  } else if (a == "INFO") {
-    linkInfo();
-  } else if (a == "PAIRTEST") {
-    Serial.println(linkPairTest() ? "link: emparejando (solo RAM)..." : "link: no hay ninguna placa nueva cerca");
-  } else if (a.startsWith("PING") || a.startsWith("BIG")) {
-    bool big = a.startsWith("BIG");
-    a = a.substring(big ? 3 : 4);
-    a.trim();
-    int n = a.toInt(), sp = a.indexOf(' ');
-    int len = big ? LINK_BODY_MAX : sp > 0 ? a.substring(sp + 1).toInt() : LINK_PING_MIN;
-    if (linkPingTest(n > 0 ? n : 20, len)) return;  // el resultado (y DONE) sale al acabar
-    Serial.println("link: no hay ningun amigo que conteste cerca");
-  } else if (a.startsWith("VER")) {
-    a = a.substring(3);
-    a.trim();
-    int dot = a.indexOf('.');
-    if (a.length() && dot > 0) linkSetVersion(a.substring(0, dot).toInt(), a.substring(dot + 1).toInt());
-    else linkSetVersion(LINK_VER_MAJOR, LINK_VER_MINOR);
-    linkInfo();
-  } else if (a.startsWith("FORGET")) {
-    a = a.substring(6);
-    a.trim();
-    if (!linkActive()) Serial.println("link: primero LINK ON (los amigos se leen al abrir)");
-    else if (a == "ALL") while (linkFriendCount()) linkForget(0);
-    else if (a.length()) Serial.println(linkForget(a.toInt()) ? "link: olvidado" : "link: no existe");
-  } else if (a == "PAGE") {
-    if (linkOpen) closeLink();
-    else { hubOpen = true; openLink(); }
-  } else {
-    Serial.println("LINK ON [min] | OFF | INFO | PAIRTEST | PING n [bytes] | BIG n | VER [a.b] | FORGET i|ALL | PAGE");
-  }
-  Serial.println("DONE");
-}
-
-// MAIL INFO | SYNC | FAKE v|c|g (solo se ve: un mensajero de mentira en la principal) |
-// SEND v|c|g i [frase/objeto] (de verdad: al amigo i; con FRIENDTEST un regalo no sale de la mochila)
-void consoleMail(String a) {
-  a.trim();
-  if (a == "INFO") {
-    mailInfo();
-    mailVisitorInfo();
-  } else if (a == "SYNC") {
-    mailSyncSoon();
-    Serial.println("correo: se recoge en la proxima vuelta de la red");
-  } else if (a.startsWith("FAKE")) {
-    MailMsg m;
-    char k = a.length() > 5 ? a[5] : 'c';
-    m.type = k == 'v' ? MT_VISIT : k == 'g' ? MT_GIFT : MT_CARD;
-    linkFriendsLoad();
-    m.from = linkFriendCount() ? linkFriendAt(0).pid : 0;
-    m.species = 25;
-    m.level = 12;
-    m.phrase = 1;
-    m.sticker = 0;
-    m.item = ITEM_CANDY;
-    m.qty = 1;
-    m.id = esp_random();
-    Serial.println(mailFakeArrival(m) ? "correo: mensajero de prueba en camino (solo se ve)" : "correo: lleno");
-    if (m.type == MT_GIFT && !friendTestMode()) Serial.println("correo: OJO, sin FRIENDTEST el regalo de prueba si va a la mochila");
-  } else if (a.startsWith("SEND")) {
-    a = a.substring(4);
-    a.trim();
-    char k = a.length() ? a[0] : 'c';
-    int sp = a.indexOf(' '), sp2 = sp > 0 ? a.indexOf(' ', sp + 1) : -1;
-    int fi = sp > 0 ? a.substring(sp + 1).toInt() : 0;
-    int arg = sp2 > 0 ? a.substring(sp2 + 1).toInt() : 0;
-    if (arg < 0) arg = 0;  // negativo: m.item fuera de la mochila
-    linkFriendsLoad();
-    if (fi < 0 || fi >= linkFriendCount() || !mailFriendReady(linkFriendAt(fi).pid)) {
-      Serial.println("correo: ese amigo no esta o aun no se sabe su buzon");
-    } else {
-      MailMsg m;
-      m.type = k == 'v' ? MT_VISIT : k == 'g' ? MT_GIFT : MT_CARD;
-      m.species = pet.isEgg() ? 25 : pet.speciesId;
-      m.shiny = pet.shiny;
-      m.level = pet.level();
-      m.phrase = (uint8_t)(arg % MAIL_PHRASES);
-      m.sticker = (uint8_t)(arg % MAIL_STICKERS);
-      m.item = (uint8_t)(arg < ITEM_COUNT ? arg : 0);
-      m.qty = 1;
-      bool deMochila = m.type == MT_GIFT && !friendTestMode();
-      if (deMochila && !pet.bag[m.item]) {  // si no, el regalo salia de la nada (y a los 14 dias volvia)
-        Serial.println("correo: ese objeto no esta en la mochila (FRIENDTEST 1 para probar sin gastarlo)");
-      } else {
-        bool ok = mailSend(linkFriendAt(fi).pid, m);
-        if (ok && deMochila) {
-          pet.bag[m.item]--;
-          pet.markDirty();
-          pet.flushSave();
-        }
-        Serial.println(ok ? "correo: a la cola (sale en la proxima vuelta de la red)" : "correo: cola llena");
-      }
-    }
-  } else {
-    Serial.println("MAIL INFO | SYNC | FAKE v|c|g | SEND v|c|g amigo [frase|objeto]");
-  }
-  Serial.println("DONE");
 }

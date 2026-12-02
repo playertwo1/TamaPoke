@@ -74,6 +74,8 @@ enum : uint8_t {
   ITEM_POTION_END,  // pocion de resistencia: no se vende (ocio y hierba); al final por la mochila guardada
   ITEM_MINT,        // menta (issue #19): otro caracter al azar. Se vende; al final por la mochila guardada
   ITEM_SHINY_CANDY, // caramelo shiny: el compañero sale shiny ya. Se vende; al final por la mochila guardada
+  ITEM_ABILITY_DISC,  // premio de la Copa (MENU.md): hasta la etapa 2 solo se guarda. No se vende
+  ITEM_EGG_SHINY,     // premio de la Copa: huevo que siempre sale shiny. No se vende
   ITEM_COUNT
 };
 // lo que se vende, en el orden de la tienda y de la pagina de la mochila (6 filas de 2)
@@ -81,12 +83,17 @@ static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR,
                                      ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_EVO,
                                      ITEM_MEGA_STONE, ITEM_MINT, ITEM_SHINY_CANDY };
 #define SHOP_COUNT ((int)(sizeof(SHOP_LIST) / sizeof(SHOP_LIST[0])))
-#define FUN_ITEM0 ITEM_FRUIT_STA          // los del ocio: la pagina "cosecha" de la mochila
-#define FUN_ITEMS (ITEM_POTION_END + 1 - FUN_ITEM0)  // la menta y el caramelo shiny no: van con lo de la tienda
+// la pagina "cosecha" de la mochila: lo del ocio (frutas ... pocion de resistencia) y los premios de la Copa
+#define FUN_ITEMS (ITEM_POTION_END + 1 - ITEM_FRUIT_STA + 2)  // la menta y el caramelo shiny no: van con la tienda
+static inline uint8_t funItem(int k) {
+  return k < ITEM_POTION_END + 1 - ITEM_FRUIT_STA ? (uint8_t)(ITEM_FRUIT_STA + k)
+         : k == ITEM_POTION_END + 1 - ITEM_FRUIT_STA ? (uint8_t)ITEM_ABILITY_DISC : (uint8_t)ITEM_EGG_SHINY;
+}
 // un precio por objeto (0: no se vende); los que no son 0, los de SHOP_LIST
 static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 50, 10, 30, 100, 100, 150,  // los de la tienda
                                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,            // del ocio y la hierba
-                                       50, 500 };                              // la menta y el caramelo shiny
+                                       50, 500,                                // la menta y el caramelo shiny
+                                       0, 0 };                                 // disco de habilidad y huevo shiny (Copa)
 static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
 // premios escondidos en la hierba de la principal: uno al dia (poco), uno a la semana (de lunes
 // a domingo, algo mejor) y uno al mes (bueno). Sale el de mas valor que quede; no dan puntos
@@ -96,17 +103,21 @@ struct GrassPrize {
   uint8_t item2;  // un segundo objeto (0xFF = no hay)
 };
 // megaevolucion (mega.h): una piedra la da durante un dia y luego vuelve a su forma
+#define LEAGUE_NEW_BIT (1u << 14)    // en leagueWon: ya hubo una Copa con el firmware nuevo (lo anterior es de saves antiguos)
+#define LEAGUE_CHARM_BIT (1u << 15)  // en leagueWon: el amuleto shiny de la Copa ya se dio (una sola vez)
 #define MEGA_SECONDS (24UL * 3600)
 enum : uint8_t { MEGA_OK = 0, MEGA_NO_FORM, MEGA_ALREADY, MEGA_NO_STONE, MEGA_BUSY };
 // tipos de huevo (ITEM_EGG_COMMON + tipo) y su probabilidad base (%) de salir
 // raro y legendario; el resto es comun. El cuidado y la despedida la mejoran.
 // Los del ocio: de agua (pesca: sale uno de tipo agua) y fosil (mina: un fosil).
-enum : uint8_t { EGG_COMMON = 0, EGG_RARE, EGG_LEGEND, EGG_WATER, EGG_FOSSIL, EGG_KINDS };
+enum : uint8_t { EGG_COMMON = 0, EGG_RARE, EGG_LEGEND, EGG_WATER, EGG_FOSSIL, EGG_SHINY, EGG_KINDS };
 #define EGG_BASIC 3  // los de la tienda (salen siempre en la pantalla de elegir huevo)
-static const uint8_t EGG_RARE_PCT[EGG_KINDS] = { 10, 20, 30, 15, 0 };
-static const uint8_t EGG_LEG_PCT[EGG_KINDS] = { 3, 6, 10, 2, 0 };
+// EGG_SHINY (premio de la Copa): como el raro, pero siempre sale shiny
+static const uint8_t EGG_RARE_PCT[EGG_KINDS] = { 10, 20, 30, 15, 0, 20 };
+static const uint8_t EGG_LEG_PCT[EGG_KINDS] = { 3, 6, 10, 2, 0, 6 };
 static inline uint8_t eggItem(uint8_t kind) {
-  return kind == EGG_WATER ? ITEM_EGG_WATER : kind == EGG_FOSSIL ? ITEM_EGG_FOSSIL : ITEM_EGG_COMMON + kind;
+  return kind == EGG_WATER ? ITEM_EGG_WATER : kind == EGG_FOSSIL ? ITEM_EGG_FOSSIL
+         : kind == EGG_SHINY ? ITEM_EGG_SHINY : ITEM_EGG_COMMON + kind;
 }
 // ocio (fun.h): el huerto, la expedicion, frutas al dia y la suerte del ajedrez
 #define GARDEN_PLOTS 3
@@ -335,9 +346,6 @@ public:
   // corto (los 19 bytes de cuando habia 151) lo copia y deja el resto a 0.
   uint8_t dexReg[PET_DEX_BYTES] = { 0 };       // pokedex de criados
   uint8_t dexShinyReg[PET_DEX_BYTES] = { 0 };  // criados en version shiny
-  // criados por un amigo ("见面", friend_play.ino): solo una marca en la pokedex. No cuentan como
-  // criados: ni abren regiones ni dan el premio de region
-  uint8_t dexFriend[PET_DEX_BYTES] = { 0 };
   // racha de cuidado diario (del jugador: persiste entre crianzas)
   uint16_t streak = 0, bestStreak = 0;
   uint32_t lastCareDay = 0;
@@ -404,7 +412,11 @@ public:
   bool leagueOpen(uint8_t region) const { return region < unlockedRegions() && badgeCount(region) == 8; }
   bool leagueChampion(uint8_t region) const { return region < 9 && (leagueWon >> region) & 1; }
   bool startLeague(uint8_t region);
-  bool winLeague(uint8_t region);  // campeon por primera vez: huevo legendario y amuleto shiny
+  void setLeagueWon(uint16_t v) { leagueWon = v; }  // para las pruebas (un save antiguo)
+  bool leagueCharmGiven() const { return leagueWon & LEAGUE_CHARM_BIT; }  // la Copa ya dio el amuleto
+  bool eggIsShiny() const { return eggShiny; }  // el huevo de ahora saldra shiny
+  // Copa ganada (repetible): un premio sorteado (battle_menu.h) en item (0xFF = la mochila estaba llena)
+  bool winLeague(uint8_t region, uint32_t rnd, uint8_t &item);
   uint8_t collectGrass(GrassPrize &g);  // lo coge: a la mochila; devuelve cual era (GRASS_NONE: nada)
   uint32_t megaUntil = 0;         // epoch en que vuelve a su forma (0 = no es mega)
   bool takeMemoir(MemRec &r);  // el ultimo final, una vez, para guardarlo en el album
@@ -536,11 +548,6 @@ public:
   bool isRegistered(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (dexReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
   }
-  bool isFriendSeen(int16_t dex) const {
-    return dex >= 1 && dex <= PET_DEX_MAX && (dexFriend[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
-  }
-  void addFriendDex(const uint8_t *bits, size_t n);  // lo que ha criado un amigo (se suma)
-  void friendPlay();  // jugo con un amigo (la primera vez del dia con el): animo y vinculo
   bool isShinyRegistered(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (dexShinyReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
   }
@@ -604,7 +611,7 @@ private:
   uint32_t stoneDay = 0;       // dia (today()) de la ultima piedra ganada en las pruebas
   uint32_t grassDay = 0, grassWeek = 0, grassMonth = 0;  // ultimo premio de la hierba cogido de cada clase
   uint8_t badges[9] = {};       // medallas de gimnasio: un bit por gimnasio de cada region
-  uint16_t leagueWon = 0;       // ligas ganadas: un bit por region
+  uint16_t leagueWon = 0;       // ligas ganadas: un bit por region (0..8); LEAGUE_CHARM_BIT: la Copa ya dio el amuleto
   uint16_t gymTry[72] = {};     // dia (today()) del ultimo intento en cada gimnasio
   uint16_t leagueTry[9] = {};
   bool guardian = false;       // se cuida solo (ver setGuardian); asi no enferma

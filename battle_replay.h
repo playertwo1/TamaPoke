@@ -27,11 +27,14 @@ static inline uint16_t replayCountActions(const BattleLog& log) {
   return actions;
 }
 
-static inline void replayInit(Replay& r, const BattleLog& log, const bool present[6]) {
+// startHp (opcional): battleHpValue de cada puesto ANTES de la lucha (Copa: HP que viene de la anterior)
+static inline void replayInit(Replay& r, const BattleLog& log, const bool present[6],
+                              const uint8_t* startHp = nullptr) {
   r = {};
   r.log = &log;
   r.actions = replayCountActions(log);
-  for (int slot = 0; slot < 6; ++slot) r.view.hp[slot] = present[slot] ? 255 : 0;
+  for (int slot = 0; slot < 6; ++slot)
+    r.view.hp[slot] = !present[slot] ? 0 : startHp ? startHp[slot] : 255;
   r.view.followSlot[0] = r.view.followSlot[1] = BATTLE_NO_SLOT;
 }
 

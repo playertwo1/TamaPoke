@@ -12,7 +12,7 @@ bool inPetZone(int16_t x, int16_t y) {
 // no debe accionar botones, pero sostenerlo 3 s sobre el bicho es a proposito
 // (antes se tragaba y "la pulsacion larga no hacia nada" al volver a la placa).
 bool holdOnPet() {
-  return !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
+  return !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !gymsOpen && !funOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
          !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !idleOverlayVisible();
 }
@@ -190,7 +190,7 @@ void onSwipeV(int dir) {
     gallerySwipeV(dir);
     return;
   }
-  if (farmOpen || hubOpen || chOpen || gymsOpen || funOpen || linkOpen || friendsOpen || shopOpen || kbOpen || pet.ceremony) return;
+  if (farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || kbOpen || pet.ceremony) return;
   if (clockOpen) { clockOpen = statsOpen = false; return; }
   if (idleOverlayVisible()) return;  // con el relatorio idle visible, solo el toque
   if (cardOpen) {
@@ -217,24 +217,12 @@ void onSwipe(int dir) {
     farmSwipe(dir);
     return;
   }
-  if (chOpen) {
-    sportsSwipe(dir);
-    return;
-  }
   if (gymsOpen) {
     gymsSwipe(dir);
     return;
   }
   if (funOpen) {
     funSwipe(dir);
-    return;
-  }
-  if (linkOpen) {
-    linkSwipe(dir);
-    return;
-  }
-  if (friendsOpen) {
-    friendsSwipe(dir);
     return;
   }
   if (hubOpen) {
@@ -322,24 +310,12 @@ void onTap(int16_t x, int16_t y) {
     farmTap(x, y);
     return;
   }
-  if (chOpen) {
-    sportsTap(x, y);
-    return;
-  }
   if (gymsOpen) {
     gymsTap(x, y);
     return;
   }
   if (funOpen) {
     funTap(x, y);
-    return;
-  }
-  if (linkOpen) {
-    linkTap(x, y);
-    return;
-  }
-  if (friendsOpen) {
-    friendsTap(x, y);
     return;
   }
   if (hubOpen) {
@@ -436,7 +412,6 @@ void onTap(int16_t x, int16_t y) {
     reportPending = false;
     return;
   }
-  if (mailVisitorTap(x, y)) return;  // el mensajero de un amigo lejos (mail_ui.ino)
   if (y < STATUS_HIT_H && x >= min(gPtsX0, (int16_t)(gPtsX1 - 48)) && x <= gPtsX1 + UI_M - 1) {  // contador de puntos: abre la tienda
     openShop(0);
     return;

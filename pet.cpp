@@ -4,6 +4,7 @@
 #include "audio.h"
 #include "mega.h"
 #include "fun.h"
+#include "cup.h"
 
 // libro de puntos (abajo, con el ocio)
 static void ptAdd(uint16_t &v, int32_t n);
@@ -60,6 +61,7 @@ void Pet::newEgg(uint8_t kind) {
   starterPick = (registeredCount() == 0);  // primera partida: el jugador elige inicial
   // sorteo shiny: 1/48 base, mejor con despedida y con racha/vinculo altos;
   // un amuleto shiny de la mochila (se gasta aqui) lo divide por 4
+  const uint16_t charmAntes = bag[ITEM_SHINY_CHARM];
   int shinyBase = (lastEnd == CER_FAREWELL ? 24 : 48) - careBonus();
   if (shinyBase < 8) shinyBase = 8;
   if (bag[ITEM_SHINY_CHARM] > 0) {
@@ -68,6 +70,10 @@ void Pet::newEgg(uint8_t kind) {
     if (shinyBase < 2) shinyBase = 2;
   }
   eggShiny = (random(shinyBase) == 0);
+  if (kind == EGG_SHINY) {  // premio de la Copa: siempre shiny, y no gasta el amuleto de la mochila
+    eggShiny = true;
+    bag[ITEM_SHINY_CHARM] = charmAntes;
+  }
   eggTaps = 0;
   fullness = 80;
   joy = 80;
@@ -839,11 +845,21 @@ bool Pet::startLeague(uint8_t region) {
   return true;
 }
 
-bool Pet::winLeague(uint8_t region) {
-  if (region >= 9 || leagueChampion(region)) return false;
-  leagueWon |= 1 << region;
-  if (bag[ITEM_EGG_LEGEND] < 999) bag[ITEM_EGG_LEGEND]++;
-  if (bag[ITEM_SHINY_CHARM] < 999) bag[ITEM_SHINY_CHARM]++;
+bool Pet::winLeague(uint8_t region, uint32_t rnd, uint8_t &item) {
+  item = 0xFF;
+  if (region >= 9) return false;
+  // el amuleto solo una vez: quien ya lo recibio (bit propio) o es campeon de un save antiguo (bits
+  // 0..8 sin LEAGUE_NEW_BIT: el firmware antiguo daba el amuleto al primer campeon) recibe un huevo shiny
+  const bool charmWon = (leagueWon & LEAGUE_CHARM_BIT) || ((leagueWon & 0x1FF) && !(leagueWon & LEAGUE_NEW_BIT));
+  leagueWon |= (uint16_t)((1u << region) | LEAGUE_NEW_BIT);
+  static const uint8_t ITEMS[] = { ITEM_EGG_LEGEND, ITEM_MEGA_STONE, ITEM_ABILITY_DISC, ITEM_SHINY_CHARM, ITEM_EGG_SHINY };
+  const CupPrize prize = menuCupPrize(rnd, charmWon);
+  const uint8_t it = ITEMS[prize];
+  if (bag[it] < 999) {
+    bag[it]++;
+    item = it;
+    if (prize == CUP_SHINY_CHARM) leagueWon |= LEAGUE_CHARM_BIT;
+  }
   pendingSave = true;
   return true;
 }
@@ -1378,27 +1394,6 @@ void Pet::becomeVacant() {
   save();
 }
 
-void Pet::addFriendDex(const uint8_t *bits, size_t n) {
-  if (n > sizeof(dexFriend)) n = sizeof(dexFriend);
-  bool nuevo = false;
-  for (size_t i = 0; i < n; i++) {
-    uint8_t b = bits[i];
-    if (i == PET_DEX_BYTES - 1 && PET_DEX_MAX % 8) b &= (uint8_t)((1 << (PET_DEX_MAX % 8)) - 1);  // nada mas alla de la 1025
-    if (b & ~dexFriend[i]) nuevo = true;
-    dexFriend[i] |= b;
-  }
-  if (nuevo) pendingSave = true;
-}
-
-void Pet::friendPlay() {
-  if (ceremony != CER_NONE || isEgg() || vacant) return;
-  joy = clamp100(joy + 15);
-  heartUntil = millis() + HEART_MS;
-  addBond(3);
-  registerCare();
-  pendingSave = true;
-}
-
 void Pet::sportsDone(bool won) {
   if (ceremony != CER_NONE || isEgg() || vacant) return;
   energy = clamp100(energy - 6);
@@ -1673,7 +1668,6 @@ void Pet::save() {
   prefs.putBool("eshy", eggShiny);
   prefs.putBool("stpk", starterPick);
   prefs.putBytes("dexsh", dexShinyReg, sizeof(dexShinyReg));
-  prefs.putBytes("dexfr", dexFriend, sizeof(dexFriend));
   prefs.putBytes("fav", favReg, sizeof(favReg));
   prefs.putUInt("age", ageMinutes);
   prefs.putShort("dexn", speciesId);
@@ -1773,7 +1767,6 @@ void Pet::load() {
   eggShiny = prefs.getBool("eshy", false);
   starterPick = prefs.getBool("stpk", false);
   prefs.getBytes("dexsh", dexShinyReg, sizeof(dexShinyReg));
-  prefs.getBytes("dexfr", dexFriend, sizeof(dexFriend));
   prefs.getBytes("fav", favReg, sizeof(favReg));
   ageMinutes = prefs.getUInt("age", 0);
   if (prefs.isKey("dexn")) {

@@ -97,7 +97,7 @@ void collectCurrent() {
 #define HUB_ROW_H (HUB_ROW_STEP - 6)
 #define HUB_ROW_Y0 80
 #define HUB_ROW_STEP ((SCR_H - UI_M - 42 - HUB_ROW_Y0) / HUB_ROWS)
-enum { HUB_FARM, HUB_SPORTS, HUB_GYMS, HUB_FUN, HUB_LINK, HUB_ROWS };
+enum { HUB_FARM, HUB_ROUTES, HUB_GYMS, HUB_FUN, HUB_CUP, HUB_ROWS };  // MENU.md: 5 filas
 
 void openHub() {
   if (pet.ceremony) return;
@@ -144,12 +144,14 @@ void renderHub() {
   snprintf(n, sizeof(n), T(S_FARM_SUB_FMT), (unsigned)farmCount());
   hubRow(HUB_FARM, 0xB6F2, SPR_ICON_FARM, true, T(S_HUB_FARM), farmReady() ? n : T(S_NEED_SD));
   const char *why = sportsBlocked();
-  hubRow(HUB_SPORTS, 0xFF2E, SPR_ICON_TROPHY, !why, T(S_HUB_SPORTS), why ? why : T(S_HUB_SPORTS_HINT));
+  hubRow(HUB_ROUTES, 0xFF2E, SPR_ICON_LINK, true, T(S_HUB_ROUTES), why ? why : T(S_HUB_ROUTES_HINT));
   char b[32];
   snprintf(b, sizeof(b), T(S_BADGES_TOTAL_FMT), (unsigned)pet.totalBadges());
   hubRow(HUB_GYMS, 0xAEFF, SPR_ICON_GYM, true, T(S_GYMS), b);  // la lista sirve tambien de vitrina
   hubRow(HUB_FUN, C565(0xf8, 0xd0, 0xc8), SPR_ICON_FUN, true, T(S_HUB_FUN), T(S_HUB_FUN_HINT));
-  hubRow(HUB_LINK, C565(0xd8, 0xd8, 0xf8), SPR_ICON_LINK, true, T(S_HUB_LINK), T(S_HUB_FRIENDS_SUB));
+  bool copa = false;  // alguna liga abierta (las 8 medallas de una region abierta)
+  for (int r = 0; r < pet.unlockedRegions(); r++) copa |= pet.leagueOpen(r);
+  hubRow(HUB_CUP, C565(0xd8, 0xd8, 0xf8), SPR_ICON_TROPHY, copa, T(S_HUB_CUP), copa ? T(S_HUB_CUP_HINT) : T(S_LEAGUE_LOCKED));
   gfx->setTextColor(UI_HINT);
   setSize(2);
   setCur(centerX(T(S_SWIPE_R_BACK), 2), SCR_H - UI_M - 20);
@@ -165,11 +167,9 @@ void hubTap(int16_t x, int16_t y) {
   if (row == HUB_FARM) {
     sfxPlay(SFX_TAP);
     openFarm();
-  } else if (row == HUB_SPORTS) {
-    const char *why = sportsBlocked();
-    if (why) { toast(why); return; }
+  } else if (row == HUB_ROUTES) {
     sfxPlay(SFX_TAP);
-    openSports();
+    openRoutes();
   } else if (row == HUB_GYMS) {
     sfxPlay(SFX_TAP);
     openGyms();
@@ -177,8 +177,11 @@ void hubTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     openFun();
   } else {
+    bool copa = false;
+    for (int r = 0; r < pet.unlockedRegions(); r++) copa |= pet.leagueOpen(r);
+    if (!copa) { toast(T(S_LEAGUE_LOCKED)); return; }
     sfxPlay(SFX_TAP);
-    openFriends();  // "好友": "见面" con los de al lado y el correo con los de lejos (mail_ui.ino)
+    openCup();
   }
 }
 
