@@ -158,7 +158,7 @@ void renderTeamCelebration() {
     printT(title);
   }
   if (t > 900) {  // nombre, "se une a la granja" y nivel
-    char line[64];
+    char line[96];
     snprintf(line, sizeof(line), T(S_TEAM_JOINED_FMT), dexName(it.dex));
     tcText(line, TC_RIBBON_Y + TC_RIBBON_H + 20, UI_WHITE, 3);
     snprintf(line, sizeof(line), T(S_LVL_FMT), (unsigned)it.level);

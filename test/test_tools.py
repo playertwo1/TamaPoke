@@ -547,6 +547,11 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_MEGA_NAME_FMT': ('nombre_o_apodo', 'mega_tag'),  # la ficha de la granja (farm_ui.ino)
         'S_IDLE_ROUTE_FMT': ('region',),          # relatorio idle (idle_ui.ino)
         'S_IDLE_ROUTE_ELSE_FMT': ('region',),     # boton ruta en otra region (gyms.ino)
+        'S_TEAM_JOINED_FMT': ('nombre',),         # celebracion de recluta/trio (team_ui.ino)
+        'S_DOJO_UP_FMT': ('atributo',),           # Lazer (lazer_ui.ino): FOR/RES/VEL
+        'S_QUIZ_WAS_FMT': ('nombre',),
+        'S_COOK_DONE_FMT': ('comida',),           # MEAL_NAME (fun.ino)
+        'S_SAFARI_WON_FMT': ('nombre',),
     }
     CIFRAS = {'u': 5, 'd': 5, 'lu': 10}
     ESPEC = re.compile(r'%0?\d*(lu|u|d|s)')
@@ -640,6 +645,10 @@ class TestBuffersDeTexto(unittest.TestCase):
                 total += max(self.bytes_literal(v[li]) for k, v in self.LIT.items() if k.startswith('S_EV_'))
             elif arg == 'objeto':
                 total += max(self.bytes_literal(self.LIT[s][li]) for s in self.ITEMS)
+            elif arg == 'atributo':
+                total += max(self.bytes_literal(self.LIT[s][li]) for s in ('S_STAT_ATK', 'S_STAT_DEF', 'S_STAT_SPE'))
+            elif arg == 'comida':
+                total += max(self.bytes_literal(self.LIT[s][li]) for s in ('S_MEAL_ATK', 'S_MEAL_DEF', 'S_MEAL_SPE', 'S_MEAL_ALL'))
             elif arg == 'mega_tag':  # " X" / " Y" (tag[4])
                 total += 3
         return total
