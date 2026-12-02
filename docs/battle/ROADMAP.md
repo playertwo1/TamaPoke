@@ -84,7 +84,7 @@ As estimativas consideram ritmo de hobby (algumas horas por semana).
 - [x] Textos em inglês e português; os outros idiomas mostram o inglês.
 - [x] `GYMBATTLE r k` no console: luta de treino com replay, sem prêmios.
 - [ ] Toque acelera (1x/3x), segurar 0,7 s pula: feito, falta testar na tela.
-- [ ] Medir fps na placa (a tela redesenha a ~10 fps; a linha `replay acoes=... fps=` do Serial dá o valor). RAM medida: 220 KB livres de heap interno e 6,3 MB de PSRAM durante o replay.
+- [x] Medir fps e RAM na placa: 10,0 fps em 3 lutas (60–66 frames em 6–6,6 s, o teto do flush), 220 KB livres de heap interno e 6,3 MB de PSRAM.
 
 ### Fase 5: Idle
 - [ ] Rotas por região com treinadores gerados por bioma e dificuldade.
