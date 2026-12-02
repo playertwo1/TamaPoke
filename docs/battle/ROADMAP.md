@@ -47,17 +47,17 @@ O cuidado com o pet vira força na luta, e montar o time (atacante + tanque + su
 As estimativas consideram ritmo de hobby (algumas horas por semana).
 
 ### Fase 0: Base
-- [ ] Branch `battle` a partir de `mods`.
+- [x] Branch `battle` a partir de `mods`.
 - [ ] `arduino-cli` com o esp32 core 3.3.x; compilar e gravar na placa.
-- [ ] Rodar `test/run_tests.sh`.
-- [ ] Ler `sport.h`, `gym.h` e `gyms.ino` e anotar onde o modo Batalha vai encaixar.
+- [x] Rodar `test/run_tests.sh`.
+- [x] Ler `sport.h`, `gym.h` e `gyms.ino` e anotar onde o modo Batalha vai encaixar ([INTEGRATION.md](INTEGRATION.md)).
 
 ### Fase 1: Dados ([DATA.md](DATA.md))
-- [ ] `tools/gen_battle.py` gera `battle_data.h` a partir da PokeAPI.
-- [ ] 6 stats, tipo 1 e tipo 2, tabela de eficácia 18×18.
-- [ ] Para cada espécie: o id do golpe de suporte e da passiva (dos efeitos implementados), ou `0xFF` = padrão do tipo.
-- [ ] `test/test_tools.py`: Charizard = Fogo/Voador; Clefairy tem Follow Me; Gyarados tem Intimidate.
-- [ ] Flash < 16 KB.
+- [x] `tools/gen_battle.py` gera `battle_data.h` a partir da PokeAPI.
+- [x] 6 stats, tipo 1 e tipo 2, tabela de eficácia 18×18.
+- [x] Para cada espécie: o id do golpe de suporte e da passiva (dos efeitos implementados), ou `EFF_NONE` = padrão do tipo.
+- [x] `test/test_tools.py`: Charizard = Fogo/Voador; Clefairy tem Follow Me; Gyarados tem Intimidate.
+- [x] Flash < 16 KB (tabelas: 8.550 bytes).
 
 ### Fase 2: Motor ([SPEC.md](SPEC.md))
 - [ ] `battle.h`, lógica pura e sem depender da tela, como `sport.h`.

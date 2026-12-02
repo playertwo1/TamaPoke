@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Genera battle_data.h desde el cache de CSV de PokeAPI."""
+import csv
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CSV_DIR = ROOT / 'tools' / 'downloads' / 'pokeapi'
+CSV_URL = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/{}.csv'
+COUNT = 1025
+TYPES = ('normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison',
+         'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark',
+         'steel', 'fairy')
+DEFAULT_SUPPORT = (2, 0, 2, 2, 6, 3, 0, 9, 5, 6, 7, 3, 5, 9, 0, 9, 5, 2)
+SUPPORT = (
+    (4, ('follow-me', 'rage-powder')), (7, ('trick-room',)), (6, ('tailwind',)),
+    (8, ('fake-out',)), (0, ('helping-hand',)), (1, ('coaching',)),
+    (5, ('reflect', 'light-screen')), (2, ('heal-pulse',)), (3, ('life-dew',)),
+)
+PASSIVE = ((9, ('intimidate',)), (10, ('sturdy',)), (11, ('moxie',)))
+TYPE_NONE = 31
+EFF_NONE = 255
+
+
+def tabla(nombre, *columnas):
+    path = CSV_DIR / f'{nombre}.csv'
+    try:
+        if not path.exists():
+            CSV_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix('.csv.tmp')
+            try:
+                subprocess.run(['curl', '-fsSL', '--max-time', '120', '-o', str(tmp),
+                                CSV_URL.format(nombre)], check=True)
+                tmp.replace(path)
+            finally:
+                tmp.unlink(missing_ok=True)
+        with path.open(encoding='utf-8', newline='') as fh:
+            rows = csv.DictReader(fh)
+            missing = set(columnas) - set(rows.fieldnames or ())
+            if missing:
+                raise ValueError(f'faltan columnas: {", ".join(sorted(missing))}')
+            yield from rows
+    except (OSError, subprocess.SubprocessError, ValueError, csv.Error) as exc:
+        raise ValueError(f'{path.name}: {exc}') from exc
+
+
+def type_ids(rows):
+    ids = {}
+    for row in rows:
+        api_id = int(row['id'])
+        name = row['identifier']
+        if api_id >= 10000 or name == 'stellar':
+            continue
+        if name not in TYPES:
+            raise ValueError(f'types.csv: tipo desconocido {name}')
+        ids[api_id] = TYPES.index(name)
+    return ids
+
+
+def species_values(rows, slot, value):
+    values = {}
+    for row in rows:
+        dex = int(row['pokemon_id'])
+        if 1 <= dex <= COUNT:
+            values.setdefault(dex, {})[int(row[slot])] = value(row, dex)
+    return values
+
+
+def base_stat(row, dex):
+    stat = int(row['base_stat'])
+    if not 0 <= stat <= 255:
+        raise ValueError(f'pokemon_stats.csv: especie {dex}, stat {row["stat_id"]} fuera de uint8_t: {stat}')
+    return stat
+
+
+def species_type(row, dex, ids):
+    api_id = int(row['type_id'])
+    if api_id not in ids:
+        raise ValueError(f'pokemon_types.csv: especie {dex}, tipo desconocido {api_id}')
+    return ids[api_id]
+
+
+def priority_effects(links, id_column, names, priority):
+    ranks = {name: rank for rank, (_, group) in enumerate(priority) for name in group}
+    ids = {row['id']: ranks[row['identifier']] for row in names if row['identifier'] in ranks}
+    best = {}
+    for row in links:
+        rank = ids.get(row[id_column])
+        if rank is not None:
+            dex = int(row['pokemon_id'])
+            if 1 <= dex <= COUNT:
+                best[dex] = min(rank, best.get(dex, rank))
+    return {dex: priority[rank][0] for dex, rank in best.items()}
+
+
+def pack_species(dex, stats, types, support=EFF_NONE, passive=EFF_NONE):
+    if not all(slot in stats for slot in range(1, 7)):
+        raise ValueError(f'pokemon_stats.csv: faltan stats de la especie {dex}')
+    if 1 not in types:
+        raise ValueError(f'pokemon_types.csv: falta el tipo primario de la especie {dex}')
+    support_code = 15 if support == EFF_NONE else support
+    passive_code = 3 if passive == EFF_NONE else passive - 9
+    packed = types[1] | (types.get(2, TYPE_NONE) << 5) | (support_code << 10) | (passive_code << 14)
+    return (*(stats[slot] for slot in range(1, 7)), packed & 255, packed >> 8)
+
+
+def build_chart(rows, ids):
+    chart = [[None] * len(TYPES) for _ in TYPES]
+    factors = {0: 0, 50: 1, 100: 2, 200: 3}
+    for row in rows:
+        attack, defense = int(row['damage_type_id']), int(row['target_type_id'])
+        if attack >= 10000 or defense >= 10000:
+            continue
+        factor = int(row['damage_factor'])
+        if attack not in ids or defense not in ids or factor not in factors:
+            raise ValueError(f'type_efficacy.csv: entrada desconocida {row}')
+        chart[ids[attack]][ids[defense]] = factors[factor]
+    if any(None in row for row in chart):
+        raise ValueError('type_efficacy.csv: tabla de eficacia incompleta')
+    return chart
+
+
+HEADER = """// GENERADO por tools/gen_battle.py - no editar
+#pragma once
+#include <stdint.h>
+
+// Como dex.h: en el ESP32 las tablas static const ya van en flash, sin PROGMEM.
+#define BATTLE_COUNT 1025
+
+enum : uint8_t {
+  EFF_HELPING_HAND = 0, EFF_COACHING, EFF_HEAL_PULSE, EFF_LIFE_DEW, EFF_REDIRECT,
+  EFF_BARRIER, EFF_TAILWIND, EFF_TRICK_ROOM, EFF_FAKE_OUT, EFF_INTIMIDATE, EFF_STURDY,
+  EFF_MOXIE, EFF_NONE = 255
+};
+enum : uint8_t { BATTLE_TYPE_NONE = 31 };
+enum : uint8_t { BATTLE_HP, BATTLE_ATK, BATTLE_DEF, BATTLE_SPA, BATTLE_SPD, BATTLE_SPE };
+
+struct BattleSpecies {
+  uint8_t base[6];  // HP, Atq, Def, Atq Esp, Def Esp, Vel
+  uint8_t lo, hi;   // 5 bits por tipo, 4 de soporte, 2 de pasiva
+};
+
+static const BattleSpecies BATTLE_TBL[BATTLE_COUNT + 1] = {
+"""
+
+ACCESSORS = """
+static inline uint8_t battleBase(uint16_t dex, uint8_t stat) { return BATTLE_TBL[dex].base[stat]; }
+static inline uint8_t battleType1(uint16_t dex) { return BATTLE_TBL[dex].lo & 31; }
+static inline uint8_t battleType2(uint16_t dex) {
+  return (BATTLE_TBL[dex].lo >> 5) | ((BATTLE_TBL[dex].hi & 3) << 3);
+}
+static inline uint8_t battleSupport(uint16_t dex) {  // EFF_NONE: usa battleDefaultSupport del tipo
+  uint8_t code = (BATTLE_TBL[dex].hi >> 2) & 15;
+  if (code == 15) return EFF_NONE;
+  return code;
+}
+static inline uint8_t battlePassive(uint16_t dex) {
+  uint8_t code = BATTLE_TBL[dex].hi >> 6;
+  if (code == 3) return EFF_NONE;
+  return EFF_INTIMIDATE + code;
+}
+static inline uint8_t battleTypeEffectiveness(uint8_t attacker, uint8_t defender) {
+  return TYPE_CHART[attacker][defender];
+}
+static inline uint8_t battleDefaultSupport(uint8_t type) { return TYPE_DEFAULT_SUPPORT[type]; }
+"""
+
+
+def emit_text(entries, chart):
+    def numbers(values):
+        return ', '.join(map(str, values))
+
+    lines = [HEADER.rstrip()]
+    for dex, (*base, lo, hi) in enumerate(entries):
+        lines.append(f'  {{ {{ {numbers(base)} }}, {lo}, {hi} }},  // {dex}')
+    lines.extend(('};', '', '// Atacante, defensor: 0 = 0x, 1 = 0.5x, 2 = 1x, 3 = 2x.',
+                  'static const uint8_t TYPE_CHART[18][18] = {'))
+    lines.extend(f'  {{ {numbers(row)} }},' for row in chart)
+    lines.extend(('};', '', 'static const uint8_t TYPE_DEFAULT_SUPPORT[18] = {',
+                  f'  {numbers(DEFAULT_SUPPORT)}', '};', ACCESSORS))
+    return '\n'.join(lines)
+
+
+def main():
+    ids = type_ids(tabla('types', 'id', 'identifier'))
+    stats = species_values(tabla('pokemon_stats', 'pokemon_id', 'stat_id', 'base_stat'), 'stat_id', base_stat)
+    types = species_values(tabla('pokemon_types', 'pokemon_id', 'slot', 'type_id'), 'slot',
+                           lambda row, dex: species_type(row, dex, ids))
+    support = priority_effects(tabla('pokemon_moves', 'pokemon_id', 'move_id'), 'move_id',
+                               tabla('moves', 'id', 'identifier'), SUPPORT)
+    passive = priority_effects(tabla('pokemon_abilities', 'pokemon_id', 'ability_id'), 'ability_id',
+                               tabla('abilities', 'id', 'identifier'), PASSIVE)
+    chart = build_chart(tabla('type_efficacy', 'damage_type_id', 'target_type_id', 'damage_factor'), ids)
+    entries = [pack_species(0, dict.fromkeys(range(1, 7), 0), {1: TYPE_NONE})]
+    entries.extend(pack_species(dex, stats.get(dex, {}), types.get(dex, {}),
+                                support.get(dex, EFF_NONE), passive.get(dex, EFF_NONE))
+                   for dex in range(1, COUNT + 1))
+    (ROOT / 'battle_data.h').write_bytes(emit_text(entries, chart).encode('ascii'))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        sys.exit(str(exc))

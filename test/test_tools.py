@@ -320,10 +320,99 @@ class TestGeneratedFiles(unittest.TestCase):
                                             f'{lang} {lit}: lleva bytes que no son letras de CP437')
 
     def test_los_ficheros_generados_avisan_de_que_lo_son(self):
-        for name in ('dex.h', 'species.h', 'zhfont.h', 'website/lib/megas.ts'):
+        for name in ('dex.h', 'species.h', 'zhfont.h', 'website/lib/megas.ts', 'battle_data.h'):
             with open(os.path.join(ROOT, name), encoding='utf-8') as fh:
                 head = fh.read(400)
             self.assertIn('GENERADO', head, f'{name} deberia decir que esta generado')
+
+
+class TestBattleData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(ROOT, 'battle_data.h'), encoding='ascii') as fh:
+            cls.header = fh.read()
+        rows = re.findall(r'^  \{ \{ ([0-9, ]+) \}, (\d+), (\d+) \},  // (\d+)$',
+                          cls.table('BATTLE_TBL'), re.M)
+        cls.indices = [int(dex) for _, _, _, dex in rows]
+        cls.species = {int(dex): int(lo) | (int(hi) << 8) for _, lo, hi, dex in rows}
+
+    @classmethod
+    def table(cls, name):
+        return re.search(r'\b' + name + r'\[.*?\] = \{(.*?)\n\};',
+                         cls.header, re.S).group(1)
+
+    def test_estan_todas_las_especies_en_orden(self):
+        self.assertEqual(self.indices, list(range(1026)))
+
+    def test_tipos_de_charizard_y_pikachu(self):
+        self.assertEqual(self.species[6] & 31, 1)
+        self.assertEqual((self.species[6] >> 5) & 31, 9)
+        self.assertEqual((self.species[25] >> 5) & 31, 31)
+
+    def test_soporte_de_clefairy_clefable_y_bronzong(self):
+        for dex, effect in ((35, 4), (36, 4), (437, 7)):
+            with self.subTest(dex=dex):
+                self.assertEqual((self.species[dex] >> 10) & 15, effect)
+
+    def test_pasivas_incluyen_habilidades_ocultas(self):
+        for dex, effect in ((130, 9), (74, 10), (127, 11)):
+            with self.subTest(dex=dex):
+                self.assertEqual((self.species[dex] >> 14) + 9, effect)
+
+    def test_eficacia_de_atacante_contra_defensor(self):
+        chart = [list(map(int, re.findall(r'\d+', row)))
+                 for row in re.findall(r'\{([^}]+)\}', self.table('TYPE_CHART'))]
+        self.assertEqual([len(row) for row in chart], [18] * 18)
+        for attack, defense, factor in ((1, 3, 3), (2, 1, 3), (0, 13, 0), (4, 8, 0),
+                                        (1, 2, 1), (14, 17, 0), (13, 0, 0)):
+            with self.subTest(ataque=attack, defensa=defense):
+                self.assertEqual(chart[attack][defense], factor)
+
+    def test_soporte_predeterminado_de_todos_los_tipos(self):
+        self.assertEqual(list(map(int, re.findall(r'\d+', self.table('TYPE_DEFAULT_SUPPORT')))),
+                         [2, 0, 2, 2, 6, 3, 0, 9, 5, 6, 7, 3, 5, 9, 0, 9, 5, 2])
+
+    def test_rechaza_stat_mayor_de_un_byte(self):
+        from gen_battle import base_stat, species_values
+
+        rows = [{'pokemon_id': '6', 'stat_id': '1', 'base_stat': '256'}]
+        with self.assertRaisesRegex(ValueError, r'pokemon_stats\.csv: especie 6.*256'):
+            species_values(rows, 'stat_id', base_stat)
+
+    def test_rechaza_identificador_de_tipo_desconocido(self):
+        from gen_battle import type_ids
+
+        with self.assertRaisesRegex(ValueError, r'types\.csv: tipo desconocido invented'):
+            type_ids([{'id': '20', 'identifier': 'invented'}])
+
+    def test_rechaza_especie_sin_stats_o_tipo_primario(self):
+        from gen_battle import pack_species
+
+        with self.assertRaisesRegex(ValueError, r'pokemon_stats\.csv:.*especie 6'):
+            pack_species(6, {}, {1: 1})
+        with self.assertRaisesRegex(ValueError, r'pokemon_types\.csv:.*especie 6'):
+            pack_species(6, dict.fromkeys(range(1, 7), 100), {})
+
+    def test_rechaza_csv_sin_columna_y_fallo_de_descarga(self):
+        from pathlib import Path
+        from unittest.mock import patch
+
+        import gen_battle
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache = root / 'cache'
+            cache.mkdir()
+            header = root / 'battle_data.h'
+            header.write_bytes(b'previo')
+            with patch.multiple(gen_battle, ROOT=root, CSV_DIR=cache):
+                with patch.object(subprocess, 'run', side_effect=subprocess.CalledProcessError(22, 'curl')):
+                    with self.assertRaisesRegex(ValueError, r'types\.csv:.*curl'):
+                        gen_battle.main()
+                (cache / 'types.csv').write_text('id\n1\n', encoding='ascii')
+                with self.assertRaisesRegex(ValueError, r'types\.csv: faltan columnas: identifier'):
+                    gen_battle.main()
+            self.assertEqual(header.read_bytes(), b'previo')
 
 
 class TestSketchSanity(unittest.TestCase):
