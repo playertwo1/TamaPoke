@@ -78,16 +78,27 @@ static void muTitle(const char *t) {
   printT(t);
 }
 
+#define MU_FOOT_H 48
+#define MU_FOOT_Y (SCR_H - UI_M - MU_FOOT_H)
+#define MU_PHRASE_Y 86
+#define MU_PHRASE_H 48
+#define MU_PHRASE_STEP 54
+#define MU_STICKER_W (UI_TEXT_W / 4)
+#define MU_STICKER_Y 110
+#define MU_STICKER_H 118
+#define MU_ITEM_Y 96
+#define MU_ITEM_H 100
+
 static void muFooter(const char *t, bool pill) {
   setSize(2);
   if (pill) {
-    int w = textW(t, 2) + 36;
-    gfx->fillRoundRect(CX - w / 2, 388, w, 34, 14, UI_BAR_OK);
+    int w = UI_TEXT_W;
+    gfx->fillRoundRect(CX - w / 2, MU_FOOT_Y, w, MU_FOOT_H, 14, UI_BAR_OK);
     gfx->setTextColor(UI_WHITE);
-    setCur(CX - textW(t, 2) / 2, 397);
+    setCur(CX - textW(t, 2) / 2, MU_FOOT_Y + 16);
   } else {
     gfx->setTextColor(UI_HINT);
-    setCur(centerX(t, 2), 396);
+    setCur(centerX(t, 2), MU_FOOT_Y + 16);
   }
   printT(t);
 }
@@ -141,7 +152,7 @@ static void renderMessengers() {
     uint8_t sh;
     uint16_t lv;
     muCandidate(muPage * 9 + k, dex, sh, lv);
-    int x = FARM_X0 + (k % 3) * FARM_CELL, y = FARM_Y0 + 12 + (k / 3) * FARM_CELL;
+    int x = FARM_X0 + (k % 3) * FARM_SLOT_W + (FARM_SLOT_W - FARM_CELL) / 2, y = FARM_Y0 + 12 + (k / 3) * FARM_CELL;
     gfx->fillRoundRect(x + 4, y + 4, FARM_CELL - 8, FARM_CELL - 8, 14, UI_WHITE);
     const uint8_t *t = thumbs.get(dex);
     if (t) drawThumbIn(t, x, y, 2, false, FARM_CELL);
@@ -160,9 +171,9 @@ static void renderPhrases() {
   for (int k = 0; k < 6; k++) {
     int i = muPage * 6 + k;
     if (i >= MAIL_PHRASES) break;
-    int y = 86 + k * 48;
-    gfx->fillRoundRect(CX - 165, y, 330, 42, 12, UI_WHITE);
-    gfx->drawRoundRect(CX - 165, y, 330, 42, 12, UI_TRACK);
+    int y = MU_PHRASE_Y + k * MU_PHRASE_STEP;
+    gfx->fillRoundRect(UI_M, y, UI_TEXT_W, MU_PHRASE_H, 12, UI_WHITE);
+    gfx->drawRoundRect(UI_M, y, UI_TEXT_W, MU_PHRASE_H, 12, UI_TRACK);
     gfx->setTextColor(UI_INK);
     setSize(2);
     setCur(CX - textW(T(PHRASE[i]), 2) / 2, y + 12);
@@ -174,9 +185,9 @@ static void renderPhrases() {
 static void renderStickers() {
   muTitle(T(S_ML_PICK_STICKER));
   for (int k = 0; k < MAIL_STICKERS; k++) {
-    int x = CX - 168 + (k % 4) * 84, y = 130 + (k / 4) * 100;
-    gfx->fillRoundRect(x + 4, y + 4, 76, 76, 14, UI_WHITE);
-    drawMap(STICKER[k], 16, x + 18, y + 18, 3, false);
+    int x = UI_M + (k % 4) * MU_STICKER_W, y = MU_STICKER_Y + (k / 4) * MU_STICKER_H;
+    gfx->fillRoundRect(x + 4, y + 4, MU_STICKER_W - 8, MU_STICKER_H - 8, 14, UI_WHITE);
+    drawMap(STICKER[k], 16, x + (MU_STICKER_W - 48) / 2, y + (MU_STICKER_H - 48) / 2, 3, false);
   }
   muFooter(T(S_SWIPE_R_BACK), false);
 }
@@ -194,14 +205,14 @@ static void renderMailItems() {
   if (muPage * 9 >= n) muPage = 0;
   for (int k = 0; k < 9 && muPage * 9 + k < n; k++) {
     uint8_t it = its[muPage * 9 + k];
-    int x = CX - 144 + (k % 3) * 96, y = 96 + (k / 3) * 96;
-    gfx->fillRoundRect(x + 4, y + 4, 88, 88, 12, UI_WHITE);
-    drawItemIcon(it, x + 24, y + 10);
+    int x = FARM_X0 + (k % 3) * FARM_SLOT_W, y = MU_ITEM_Y + (k / 3) * MU_ITEM_H;
+    gfx->fillRoundRect(x + 4, y + 4, FARM_SLOT_W - 8, MU_ITEM_H - 8, 12, UI_WHITE);
+    drawItemIcon(it, x + FARM_SLOT_W / 2 - 24, y + 10);
     char c[8];
     snprintf(c, sizeof(c), "x%u", pet.bag[it]);
     gfx->setTextColor(UI_INK);
     setSize(2);
-    setCur(x + 48 - textW(c, 2) / 2, y + 64);
+    setCur(x + FARM_SLOT_W / 2 - textW(c, 2) / 2, y + 64);
     printT(c);
   }
   muFooter(T(S_SWIPE_R_BACK), false);
@@ -273,7 +284,7 @@ void friendsTap(int16_t x, int16_t y) {
     if (askTap(x, y) == 1) muSend();
     return;
   }
-  bool footer = y >= 384 && abs(x - CX) < 110;
+  bool footer = y >= MU_FOOT_Y && y < MU_FOOT_Y + MU_FOOT_H && x >= UI_M && x < SCR_W - UI_M;
   if ((muStage == MU_LIST || muStage == MU_FRIEND) && footer) {  // "立即收发"
     sfxPlay(SFX_TAP);
     if (!wifiHasCreds()) { toast(T(S_ML_NO_WIFI)); return; }  // la tarea de red no hace nada sin Wi-Fi
@@ -321,7 +332,7 @@ void friendsTap(int16_t x, int16_t y) {
   }
   if (muStage == MU_MESSENGER) {
     if (x < FARM_X0 || y < FARM_Y0 + 12) return;
-    int c = (x - FARM_X0) / FARM_CELL, r = (y - FARM_Y0 - 12) / FARM_CELL;
+    int c = (x - FARM_X0) / FARM_SLOT_W, r = (y - FARM_Y0 - 12) / FARM_CELL;
     if (c > 2 || r > 2) return;
     int i = muPage * 9 + r * 3 + c;
     if (i >= muCandidates()) return;
@@ -332,17 +343,17 @@ void friendsTap(int16_t x, int16_t y) {
     return;
   }
   if (muStage == MU_PHRASE) {
-    if (y < 86 || abs(x - CX) > 165) return;
-    int k = (y - 86) / 48, i = muPage * 6 + k;
-    if (k > 5 || i >= MAIL_PHRASES || (y - 86) % 48 > 42) return;
+    if (y < MU_PHRASE_Y || x < UI_M || x >= SCR_W - UI_M || (y - MU_PHRASE_Y) % MU_PHRASE_STEP >= MU_PHRASE_H) return;
+    int k = (y - MU_PHRASE_Y) / MU_PHRASE_STEP, i = muPage * 6 + k;
+    if (k > 5 || i >= MAIL_PHRASES) return;
     sfxPlay(SFX_TAP);
     muPhrase = (uint8_t)i;
     muStage = MU_STICKER;
     return;
   }
   if (muStage == MU_STICKER) {
-    if (y < 130 || y >= 330 || x < CX - 168 || x >= CX + 168) return;
-    int k = (x - (CX - 168)) / 84 + ((y - 130) / 100) * 4;
+    if (y < MU_STICKER_Y || y >= MU_STICKER_Y + 2 * MU_STICKER_H || x < UI_M || x >= SCR_W - UI_M) return;
+    int k = (x - UI_M) / MU_STICKER_W + ((y - MU_STICKER_Y) / MU_STICKER_H) * 4;
     if (k >= MAIL_STICKERS) return;
     sfxPlay(SFX_TAP);
     muSticker = (uint8_t)k;
@@ -350,8 +361,8 @@ void friendsTap(int16_t x, int16_t y) {
     return;
   }
   if (muStage == MU_ITEM) {
-    if (x < CX - 144 || y < 96) return;
-    int c = (x - (CX - 144)) / 96, r = (y - 96) / 96;
+    if (x < FARM_X0 || y < MU_ITEM_Y) return;
+    int c = (x - FARM_X0) / FARM_SLOT_W, r = (y - MU_ITEM_Y) / MU_ITEM_H;
     if (c > 2 || r > 2) return;
     uint8_t its[ITEM_COUNT];
     int n = muItems(its), k = muPage * 9 + r * 3 + c;
@@ -538,8 +549,8 @@ void drawMailVisitor(uint32_t now) {
     const char *t = T(S_ML_TAP);  // "点一下打开"
     setSize(2);
     int w = textW(t, 2) + 20, x = (int)mv.x - w / 2;
-    if (x < 50) x = 50;
-    if (x + w > 416) x = 416 - w;
+    if (x < UI_M) x = UI_M;
+    if (x + w > SCR_W - UI_M) x = SCR_W - UI_M - w;
     gfx->fillRoundRect(x, top - 76, w, 28, 10, UI_WHITE);
     gfx->setTextColor(UI_INK);
     setCur(x + 10, top - 70);
@@ -550,7 +561,7 @@ void drawMailVisitor(uint32_t now) {
     snprintf(t, sizeof(t), T(S_ML_VISITED_FMT), mailFromName(mv.m.from), nb);
     setSize(2);
     const char *l2 = nullptr;
-    if (textW(t, 2) > 366) {
+    if (textW(t, 2) > UI_TEXT_W - 20) {
       int n = strlen(t), best = -1;
       for (int i = 1; i < n - 1; i++)
         if (t[i] == ' ' && (best < 0 || abs(i - n / 2) < abs(best - n / 2))) best = i;
@@ -562,8 +573,8 @@ void drawMailVisitor(uint32_t now) {
     int tw = textW(t, 2);
     if (l2 && textW(l2, 2) > tw) tw = textW(l2, 2);
     int w = tw + 20, h = l2 ? 52 : 30, x = (int)mv.x - w / 2, y = top - 20 - h;
-    if (x < 40) x = 40;
-    if (x + w > 426) x = 426 - w;
+    if (x < UI_M) x = UI_M;
+    if (x + w > SCR_W - UI_M) x = SCR_W - UI_M - w;
     gfx->fillRoundRect(x, y, w, h, 10, UI_WHITE);
     gfx->drawRoundRect(x, y, w, h, 10, UI_INK);
     gfx->setTextColor(UI_INK);
@@ -583,8 +594,8 @@ void drawMailPanel() {
   if (!mv.on || mv.phase != MV_OPEN) return;
   char l1[48];
   snprintf(l1, sizeof(l1), T(mv.m.type == MT_GIFT ? S_ML_FROM_GIFT_FMT : S_ML_FROM_CARD_FMT), mailFromName(mv.m.from));
-  gfx->fillRoundRect(64, 120, 338, 200, 18, UI_WHITE);
-  gfx->drawRoundRect(64, 120, 338, 200, 18, UI_INK);
+  gfx->fillRoundRect(UI_M, 120, UI_TEXT_W, 200, 18, UI_WHITE);
+  gfx->drawRoundRect(UI_M, 120, UI_TEXT_W, 200, 18, UI_INK);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(l1, 2), 138);

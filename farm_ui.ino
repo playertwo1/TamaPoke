@@ -91,13 +91,12 @@ void collectCurrent() {
 }
 
 // ---------- actividades: la pagina a la izquierda de la principal ----------
-// cinco filas: granja, torneo, gimnasios, ocio y "见面" (la quinta acaba en y=384, aun dentro
-// del circulo: alli se puede dibujar de x=54 a 412)
-#define HUB_ROW_X 63
-#define HUB_ROW_W 340
-#define HUB_ROW_H 56
+// Filas de actividades a lo ancho de la pantalla.
+#define HUB_ROW_X UI_M
+#define HUB_ROW_W UI_TEXT_W
+#define HUB_ROW_H (HUB_ROW_STEP - 6)
 #define HUB_ROW_Y0 80
-#define HUB_ROW_STEP 62
+#define HUB_ROW_STEP ((SCR_H - UI_M - 42 - HUB_ROW_Y0) / HUB_ROWS)
 enum { HUB_FARM, HUB_SPORTS, HUB_GYMS, HUB_FUN, HUB_LINK, HUB_ROWS };
 
 void openHub() {
@@ -121,7 +120,7 @@ static void hubRowAt(int y, int h, uint16_t fill, const char *const *icon, bool 
   gfx->fillRoundRect(HUB_ROW_X, y, HUB_ROW_W, h, 18, on ? fill : UI_TRACK);
   gfx->drawRoundRect(HUB_ROW_X, y, HUB_ROW_W, h, 18, UI_INK);
   drawMap(icon, 16, HUB_ROW_X + 14, y + (h - 48) / 2, 3, !on);
-  int dy = (h - HUB_ROW_H) / 2;  // una fila mas baja: el texto, centrado igual
+  int dy = (h - 56) / 2;  // una fila mas baja: el texto, centrado igual
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(HUB_ROW_X + 76, y + 5 + dy);
@@ -153,7 +152,7 @@ void renderHub() {
   hubRow(HUB_LINK, C565(0xd8, 0xd8, 0xf8), SPR_ICON_LINK, true, T(S_HUB_LINK), T(S_HUB_FRIENDS_SUB));
   gfx->setTextColor(UI_HINT);
   setSize(2);
-  setCur(centerX(T(S_SWIPE_R_BACK), 2), 392);
+  setCur(centerX(T(S_SWIPE_R_BACK), 2), SCR_H - UI_M - 20);
   printT(T(S_SWIPE_R_BACK));
   drawToast();
   gfx->flush();
@@ -205,8 +204,9 @@ void closeFarm() {
 // rejilla de la granja: 3 x 3 casillas grandes (miniaturas a x3)
 #define FARM_COLS 3
 #define FARM_PER_PAGE 9
-#define FARM_CELL 106
-#define FARM_X0 (CX - FARM_COLS * FARM_CELL / 2)
+#define FARM_CELL ((SCR_H - UI_M - 58 - FARM_Y0) / 3)
+#define FARM_SLOT_W (UI_TEXT_W / FARM_COLS)
+#define FARM_X0 (CX - FARM_COLS * FARM_SLOT_W / 2)
 #define FARM_Y0 70
 static int farmPages() { return farmCount() > 0 ? (farmCount() + FARM_PER_PAGE - 1) / FARM_PER_PAGE : 1; }
 
@@ -267,15 +267,15 @@ void farmSwipe(int dir) {
   }
 }
 
-#define FARM_BTN_X 143
+#define FARM_BTN_X (CX - FARM_BTN_W / 2)
 #define FARM_BTN_Y 352
 #define FARM_BTN_W 180
 #define FARM_BTN_H 48
 
-#define ALBUM_BTN_X 173
-#define ALBUM_BTN_Y 398  // mas abajo lo cortaba el circulo
+#define ALBUM_BTN_X (CX - ALBUM_BTN_W / 2)
+#define ALBUM_BTN_Y (SCR_H - UI_M - ALBUM_BTN_H)
 #define ALBUM_BTN_W 120
-#define ALBUM_BTN_H 32
+#define ALBUM_BTN_H 48
 
 // frutas para los de la granja: la misma regla que el compañero (FRUITS_PER_DAY al dia,
 // en su ficha); alli no pasan hambre, asi que pasado el tope no se gasta
@@ -318,7 +318,7 @@ void farmTap(int16_t x, int16_t y) {
     albumTap(x, y);
     return;
   }
-  if (farmDetail < 0 && x >= ALBUM_BTN_X && x <= ALBUM_BTN_X + ALBUM_BTN_W && y >= ALBUM_BTN_Y - 6) {
+  if (farmDetail < 0 && x >= ALBUM_BTN_X && x <= ALBUM_BTN_X + ALBUM_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
     albumOpen = true;  // boton del album, abajo
     albumPage = 0;
     farmDirty = true;
@@ -350,7 +350,7 @@ void farmTap(int16_t x, int16_t y) {
   }
   if (y < FARM_Y0) { closeFarm(); return; }  // tocar la cabecera = salir
   if (x < FARM_X0) return;
-  int c = (x - FARM_X0) / FARM_CELL, r = (y - FARM_Y0) / FARM_CELL;
+  int c = (x - FARM_X0) / FARM_SLOT_W, r = (y - FARM_Y0) / FARM_CELL;
   if (c >= FARM_COLS || r >= FARM_COLS) return;
   int idx = farmPage * FARM_PER_PAGE + r * FARM_COLS + c;
   if (idx >= farmCount()) return;
@@ -460,7 +460,7 @@ void renderFarm() {
     int idx = farmPage * FARM_PER_PAGE + i;
     if (idx >= farmCount()) break;
     const FarmEntry &e = farmAt(idx);
-    int x = FARM_X0 + (i % FARM_COLS) * FARM_CELL, y = FARM_Y0 + (i / FARM_COLS) * FARM_CELL;
+    int x = FARM_X0 + (i % FARM_COLS) * FARM_SLOT_W + (FARM_SLOT_W - FARM_CELL) / 2, y = FARM_Y0 + (i / FARM_COLS) * FARM_CELL;
     const uint8_t *t = thumbs.get(e.speciesId);
     if (t) drawThumbIn(t, x, y, 3, false, FARM_CELL);
     if (e.shiny) {
@@ -476,14 +476,14 @@ void renderFarm() {
     snprintf(pg, sizeof(pg), "%d/%d", farmPage + 1, farmPages());
     gfx->setTextColor(UI_INK);
     setSize(2);
-    setCur(ALBUM_BTN_X - 12 - textW(pg, 2), ALBUM_BTN_Y + 8);
+    setCur(ALBUM_BTN_X - 12 - textW(pg, 2), ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
     printT(pg);
   }
   // boton del album de recuerdos
   gfx->fillRoundRect(ALBUM_BTN_X, ALBUM_BTN_Y, ALBUM_BTN_W, ALBUM_BTN_H, 10, 0x4C98);
   gfx->setTextColor(UI_WHITE);
   setSize(2);
-  setCur(ALBUM_BTN_X + (ALBUM_BTN_W - textW(T(S_ALBUM), 2)) / 2, ALBUM_BTN_Y + 8);
+  setCur(ALBUM_BTN_X + (ALBUM_BTN_W - textW(T(S_ALBUM), 2)) / 2, ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
   printT(T(S_ALBUM));
   drawToast();
   gfx->flush();
@@ -492,10 +492,10 @@ void renderFarm() {
 // ---------- album de recuerdos: una fila por compañero que acabo ----------
 
 #define ALBUM_ROWS 4
-#define ALBUM_X 70
+#define ALBUM_X UI_M
 #define ALBUM_Y 78
-#define ALBUM_W 326
-#define ALBUM_RH 76
+#define ALBUM_W UI_TEXT_W
+#define ALBUM_RH ((SCR_H - UI_M - 32 - ALBUM_Y) / ALBUM_ROWS)
 
 static int albumPages() {
   int n = memoirCount();

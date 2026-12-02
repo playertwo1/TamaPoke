@@ -2,11 +2,11 @@
 // conexion: los juegos entre placas vendran despues.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
-#define LK_ROW_X 63
-#define LK_ROW_W 340
+#define LK_ROW_X UI_M
+#define LK_ROW_W UI_TEXT_W
 #define LK_ROW_H 64
 #define LK_ROW_Y0 150
-#define LK_ROW_STEP 72
+#define LK_ROW_STEP ((SCR_H - UI_M - 44 - LK_ROW_Y0) / LK_ROWS)
 #define LK_ROWS 3
 #define LK_RESULT_MS 3500
 
@@ -92,8 +92,8 @@ static void lkRow(int row, const LinkPeer &p) {
 
 // caja en medio (como la de preguntar), con 1-3 lineas (tambien la usa friend_play.ino)
 void lkPanel(const char *l1, const char *l2, const char *big) {
-  gfx->fillRoundRect(64, 160, 338, 160, 16, UI_WHITE);
-  gfx->drawRoundRect(64, 160, 338, 160, 16, UI_INK);
+  gfx->fillRoundRect(UI_M, 160, UI_TEXT_W, 160, 16, UI_WHITE);
+  gfx->drawRoundRect(UI_M, 160, UI_TEXT_W, 160, 16, UI_INK);
   gfx->setTextColor(UI_INK);
   setSize(2);
   if (l1) { setCur(centerX(l1, 2), 182); printT(l1); }
@@ -144,7 +144,7 @@ void renderLink() {
   }
   gfx->setTextColor(UI_HINT);
   setSize(2);
-  setCur(centerX(T(S_SWIPE_R_BACK), 2), 392);
+  setCur(centerX(T(S_SWIPE_R_BACK), 2), SCR_H - UI_M - 24);
   printT(T(S_SWIPE_R_BACK));
 
   // encima: preguntas y como va el emparejamiento

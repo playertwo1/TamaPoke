@@ -136,10 +136,10 @@ void drawItemIcon(int item, int x, int y) {
   }
 }
 
-#define SHOP_X0 56     // 2 columnas x 6 filas de casillas (la menta y el caramelo shiny, en la sexta)
+#define SHOP_X0 UI_M
 #define SHOP_Y0 84
-#define SHOP_W 177
-#define SHOP_H 51      // 6 filas enteras: las esquinas de la de abajo (y = 390) caen aun dentro del circulo
+#define SHOP_W (UI_TEXT_W / 2)
+#define SHOP_H ((SCR_H - UI_M - 32 - SHOP_Y0) / 6)
 
 static int8_t shopAsk = -1;      // confirmando la compra de esto (objeto o complemento); -1 = nada
 static bool shopAskAcc = false;
@@ -435,8 +435,8 @@ void renderShop() {
 
 // ---------- sin compañero: elegir huevo de la mochila ----------
 
-#define VAC_X 103
-#define VAC_W 260
+#define VAC_X UI_M
+#define VAC_W UI_TEXT_W
 
 // filas de la pantalla de elegir huevo: los tres de la tienda siempre, los del ocio si hay,
 // el de region si hay y el boton de la tienda. Con muchas, mas juntas y empezando mas arriba
@@ -449,19 +449,20 @@ static int vacRows(int8_t out[10]) {
   out[n++] = VAC_SHOP;
   return n;
 }
-static int vacStep(int n) { return n > 5 ? 46 : 54; }
-static int vacY0(int n) { return n > 5 ? 116 : 150; }
+#define VAC_ROW_H 48
+static int vacStep(int n) { return n > 5 ? 50 : 56; }
+static int vacY0(int n) { return n > 5 ? SCR_H - UI_M - n * vacStep(n) : 150; }
 
 void drawVacant() {
   int8_t rows[10];
-  int n = vacRows(rows), step = vacStep(n), h = step - 8;
+  int n = vacRows(rows), step = vacStep(n), h = VAC_ROW_H;
   for (int i = 0; i < n; i++) {
     int y = vacY0(n) + i * step;
     if (rows[i] == VAC_SHOP) {  // sin huevos: a la tienda
-      gfx->fillRoundRect(VAC_X + 40, y + 6, VAC_W - 80, h, 12, UI_BAR_OK);
+      gfx->fillRoundRect(VAC_X, y, VAC_W, h, 12, UI_BAR_OK);
       gfx->setTextColor(UI_WHITE);
       setSize(2);
-      setCur(VAC_X + 40 + (VAC_W - 80 - textW(T(S_GO_SHOP), 2)) / 2, y + 6 + h / 2 - 8);
+      setCur(VAC_X + (VAC_W - textW(T(S_GO_SHOP), 2)) / 2, y + h / 2 - 8);
       printT(T(S_GO_SHOP));
       continue;
     }
@@ -493,7 +494,7 @@ void vacantTap(int16_t x, int16_t y) {
   int n = vacRows(rows), step = vacStep(n);
   if (y < vacY0(n)) return;
   int i = (y - vacY0(n)) / step;
-  if (i >= n) return;
+  if (i >= n || (y - vacY0(n)) % step >= VAC_ROW_H) return;
   if (rows[i] == VAC_SHOP) openShop(0);
   else if (rows[i] == VAC_REGION) pet.hatchRegionEgg();
   else if (!pet.hatchEgg(rows[i])) toast(T(S_NONE_LEFT));
