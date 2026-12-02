@@ -22,3 +22,10 @@ case/
 # datos personales: nunca se suben (ver config.h y tools/privacy_check.py)
 config_private.h
 .privacy_denylist
+
+# simulador de PC: capturas, saves y SD escrita de las ejecuciones
+sim/shots/
+sim/sim-sd*/
+sim/tamapoke_save.bin
+sim-sd*/
+tamapoke_save.bin
