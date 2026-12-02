@@ -69,7 +69,7 @@ static void startGymBattle() {
     rivals[i] = gyLeague ? menuCupRival(foe().team[i]) : menuGymLeader(foe().team[i], difficulty, avgTr, avg);
   // la Copa cura al equipo entero antes de cada lucha (Q-D21): sin startHp
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
-                esp_random(), foeLv, rivals);
+                esp_random(), foeLv, rivals, nullptr, battleWxLive());
   if (!gyPractice) {  // (la practica de la consola ni toma ni gasta la comida)
     const Meal m = mealTake(gyMeal, gyRun, pet.mealKind, pet.mealPct, gyLeague && lgMember > 0);
     pet.markDirty();
@@ -267,6 +267,10 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_KO, a, b);
   } else if (event.type == BE_SUPPORT || event.type == BE_INTIMIDATE) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gymReplayEffect(event.value));
+  } else if (event.type == BE_BLOCK) {
+    gymReplayFormat(line, sizeof(line), S_REPLAY_BLOCK, a, b);
+  } else if (event.type == BE_WEATHER) {
+    gymReplayFormat(line, sizeof(line), S_REPLAY_WEATHER, T(static_cast<StrId>(S_BW_RAIN + (event.value ? event.value - 1 : 0))), "");
   } else if (event.type == BE_TIMER_END) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_EXPIRED, gymReplayEffect(event.value), "");
   } else if (event.type == BE_HEAL || event.type == BE_STAGE) {
@@ -368,12 +372,14 @@ static void renderGymReplay() {
   const unsigned progress = gyReplayElapsed - (uint32_t)(gyReplay.done - 1) * gyReplayActionMs;
   uiBg(UI_BG_DAY);
   gymReplayText(20, gyFoeTitle, UI_INK, 2);
-  char turn[32];
+  char turn[48];
   int tn = snprintf(turn, sizeof(turn), "T%u", (unsigned)event.turn);
   if (gyLeague) {  // Copa: que lucha de las cinco
     tn += snprintf(turn + tn, sizeof(turn) - tn, "  ");
     snprintf(turn + tn, sizeof(turn) - tn, T(S_CUP_FIGHT_FMT), (unsigned)lgMember + 1);
   }
+  if (gyReplay.view.wx)  // el clima de la lucha, junto al turno
+    snprintf(turn + strlen(turn), sizeof(turn) - strlen(turn), "  %s", T(static_cast<StrId>(S_BW_RAIN + gyReplay.view.wx - 1)));
   gymReplayText(47, turn, UI_HINT, 1);
   for (int slot = 0; slot < 6; ++slot) gymReplayMon(slot, actor, target, progress, color);
   gymReplaySide(1, 214);

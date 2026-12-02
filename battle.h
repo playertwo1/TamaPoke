@@ -1,6 +1,7 @@
 #pragma once
 #include "battle_data.h"
 #include "sport.h"
+#include "battle_wx.h"
 
 struct BattleMon {
   int16_t dex;
@@ -11,6 +12,7 @@ struct BattleMon {
   uint8_t cooldown, coaching[2];
   uint8_t supportPct = 100, helpPct = 100;
   bool helped, flinched;
+  uint8_t protectT, tauntT;  // Fase 6: Proteger (solo el turno de uso), Provocar (turnos que quedan)
 };
 
 struct BattleSide {
@@ -20,17 +22,33 @@ struct BattleSide {
 
 struct BattleState {
   BattleSide side[2];
-  uint8_t turn, trickRoomT, winner;
+  // Clima (Fase 6): el actual, el del mundo, turnos que quedan del temporal (0 = dura la lucha), el efecto que lo
+  // puso (para el fin) y quien lo invoco al inicio (slot + 1; 0 = nadie). Ordenados sin relleno: el test compara bytes.
+  uint8_t turn, trickRoomT, winner, wx;
   uint32_t rng;
+  uint8_t wxBase, wxT, wxSrc, wxBy;
 };
 
 // Las variantes de ataque y KO codifican eficacia en cuartos: 0, 1, 2, 4, 8, 16.
 enum BattleEventType : uint8_t {
   BE_START, BE_INTIMIDATE, BE_ATTACK = 2, BE_FAINT = 19, BE_HEAL = 36,
-  BE_SUPPORT, BE_STAGE, BE_TIMER_END, BE_END
+  BE_SUPPORT, BE_STAGE, BE_TIMER_END, BE_END,
+  BE_WEATHER,  // value = BW_*; actor = quien lo invoco, BATTLE_NO_SLOT = el del mundo
+  BE_BLOCK     // el ataque de actor (bajo) a target (alto) lo paro Proteger; value = EFF_PROTECT
 };
 struct BattleEvent { uint8_t turn, actor, type, value; };
 constexpr int BATTLE_LOG_MAX = 511;
+
+// Calibracion de la Fase 6 (test/sim_battle.cpp, FASE6-EFEITOS.md "Medidas")
+// el clima de suporte solo se usa si mejora el marcador al menos esto (calibrado en test/sim_battle.cpp)
+constexpr int BATTLE_WX_MARGIN = 1;
+// recarga tras usar el suporte (turnos, el de uso incluido): Proteger espera mas (calibrado en la simulacion)
+constexpr uint8_t BATTLE_COOLDOWN = 4, BATTLE_PROTECT_COOLDOWN = 4;
+// cura de Recuperar (% del HP max, antes del vinculo)
+constexpr int BATTLE_RECOVER_PCT = 50;
+// turnos del clima de golpe o de Invocador (el de uso incluido)
+constexpr uint8_t BATTLE_WX_TURNS = 5;
+
 constexpr uint8_t BATTLE_NO_SLOT = 15, BATTLE_ONGOING = 2;
 struct BattleLog { BattleEvent ev[BATTLE_LOG_MAX]; uint16_t n; bool overflow; };
 static_assert(sizeof(BattleEvent) == 4 && sizeof(BattleLog) <= 2048, "Tamano del log");
@@ -57,6 +75,19 @@ static inline int battleClamp(int value, int low, int high) {
 
 static inline BattleMon& battleSlot(BattleState& s, int slot) {
   return s.side[slot / 3].mon[slot % 3];
+}
+
+// ids de efecto validos por hueco (FASE6-EFEITOS.md 3.1): suporte 0..9 y 12..19; pasiva 9..11 y 20..23
+static inline bool battleIsSupportId(int id) { return (id >= 0 && id <= EFF_INTIMIDATE) || (id >= EFF_PROTECT && id <= EFF_CHARM); }
+static inline bool battleIsPassiveId(int id) {
+  return (id >= EFF_INTIMIDATE && id <= EFF_MOXIE) || (id >= EFF_WEATHER_ABILITY && id <= EFF_ARMOR);
+}
+
+// clima que invoca la pasiva Invocador de una especie: su tabla; si la eligio con el disco, por el tipo
+static inline uint8_t battleWxInvoked(uint16_t dex, uint8_t type1) {
+  const uint8_t k = battleWxAbilityOf(dex);
+  if (k) return k;
+  return type1 == TY_FIRE ? BW_SUN : type1 == TY_ICE ? BW_SNOW : BW_RAIN;
 }
 
 static inline void battleSetBoost(BattleState& s, int slot, bool on) {
@@ -88,8 +119,9 @@ static inline uint16_t battleStatsOf(const Athlete& a, int lv, uint16_t st[5]) {
 // siguiente). hp 0 = ya cayo: no actua ni aplica Intimidate. nullptr = todos con la vida llena.
 static inline void battleInit(BattleState& s, const Athlete team[2][3],
                               const uint8_t lv[2][3], uint32_t seed,
-                              const uint16_t* startHp = nullptr) {
+                              const uint16_t* startHp = nullptr, uint8_t wx = BW_NONE) {
   s = {};
+  s.wx = s.wxBase = wx < BW_COUNT ? wx : (uint8_t)BW_NONE;
   s.rng = seed ? seed : 0x9e3779b9u;
   s.winner = BATTLE_ONGOING;
   for (int side = 0; side < 2; ++side) {
@@ -105,10 +137,24 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.type2 = battleType2(a.dex);
       m.support = battleSupportOf(a.dex);
       m.passive = battlePassive(a.dex);
-      // escolha del jugador (ya validada por quien monto el Athlete): suporte 0..9, pasiva 9..11
-      if (a.supportSel >= 1 && a.supportSel <= EFF_INTIMIDATE + 1) m.support = a.supportSel - 1;
-      if (a.passiveSel >= EFF_INTIMIDATE + 1 && a.passiveSel <= EFF_MOXIE + 1) m.passive = a.passiveSel - 1;
+      // escolha del jugador (ya validada por quien monto el Athlete): suporte 0..9 y 12..19, pasiva 9..11 y 20..23
+      if (a.supportSel >= 1 && battleIsSupportId(a.supportSel - 1)) m.support = a.supportSel - 1;
+      if (a.passiveSel >= 1 && battleIsPassiveId(a.passiveSel - 1)) m.passive = a.passiveSel - 1;
       if (side == 0 && startHp && startHp[i] < m.maxHp) m.hp = startHp[i];
+    }
+  }
+  for (int slot = 0; slot < 6; ++slot) {  // Invocador: clima de 5 turnos (el ultimo slot gana); igual al del mundo = toda la lucha
+    const BattleMon& m = battleSlot(s, slot);
+    if (m.passive != EFF_WEATHER_ABILITY || !m.hp) continue;
+    const uint8_t kind = battleWxInvoked(m.dex, m.type1);
+    if (kind == s.wxBase) {
+      s.wx = kind;
+      s.wxT = s.wxBy = 0;
+    } else {
+      s.wx = kind;
+      s.wxT = BATTLE_WX_TURNS;
+      s.wxSrc = EFF_WEATHER_ABILITY;
+      s.wxBy = slot + 1;
     }
   }
   for (int slot = 0; slot < 6; ++slot) {
@@ -144,7 +190,15 @@ static inline int battleEffectiveness(const BattleMon& a, const BattleMon& d) {
          quarters[d.type2 == BATTLE_TYPE_NONE ? 2 : battleTypeEffectiveness(a.type1, d.type2)];
 }
 
-static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barrier, int roll) {
+// Factor de dano de clima y pasivas (Fuerza x11/10, Coraza x9/10) como fraccion num/den (1/1 sin nada: mismo redondeo de siempre).
+static inline void battleFx(const BattleState& s, const BattleMon& a, const BattleMon& d, int& num, int& den) {
+  battleWxMul(s.wx, a.type1, num, den);
+  if (a.passive == EFF_POWER) { num *= 11; den *= 10; }
+  if (d.passive == EFF_ARMOR) { num *= 9; den *= 10; }
+}
+
+static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barrier, int roll,
+                               int fxNum = 1, int fxDen = 1) {
   int effectiveness = battleEffectiveness(a, d);
   if (!effectiveness) return 0;
   int attack = a.st[0] >= a.st[2] ? 0 : 2;
@@ -157,7 +211,7 @@ static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barr
   uint32_t base = numerator / denominator + 2;
   // Mantiene el mismo redondeo cuando el apoyo no tiene bonificacion.
   int help = a.helped ? 3 * a.helpPct / 2 : 100;
-  int damage = uint64_t(base) * 3 * effectiveness * help * roll / (80000 * (barrier ? 2 : 1));
+  int damage = uint64_t(base) * 3 * effectiveness * help * roll * fxNum / (uint64_t(80000) * (barrier ? 2 : 1) * fxDen);
   return damage ? damage : 1;
 }
 
@@ -183,7 +237,9 @@ static inline int battleAttackTarget(BattleState& s, int actor) {
   for (int i = 0; i < 3; ++i) {
     const BattleMon& d = enemies.mon[i];
     if (!d.hp) continue;
-    int damage = battleDamage(a, d, enemies.reflectT != 0, 85);
+    int fxn, fxd;
+    battleFx(s, a, d, fxn, fxd);
+    int damage = battleDamage(a, d, enemies.reflectT != 0, 85, fxn, fxd);
     bool ko = damage >= d.hp;
     if ((ko && !bestKo) || (ko == bestKo && damage > bestDamage)) {
       best = enemySide * 3 + i;
@@ -194,13 +250,34 @@ static inline int battleAttackTarget(BattleState& s, int actor) {
   return best;
 }
 
+// Quien gana o pierde con un clima: +1 por tipo favorecido, -1 por penalizado, aliados menos rivales.
+static inline int battleWxScore(const BattleState& s, int side, uint8_t wx) {
+  int score = 0;
+  for (int sd = 0; sd < 2; ++sd) {
+    for (const BattleMon& m : s.side[sd].mon) {
+      if (!m.hp) continue;
+      int num, den;
+      battleWxMul(wx, m.type1, num, den);
+      score += (sd == side ? 1 : -1) * (num > den ? 1 : den > num ? -1 : 0);
+    }
+  }
+  return score;
+}
+
+static inline uint8_t battleWxOfEffect(int effect) {
+  return effect == EFF_RAIN ? BW_RAIN : effect == EFF_SUN ? BW_SUN : BW_SNOW;
+}
+
+// el ataque que usa m: 0 (Atq) o 2 (AtqEsp), la misma regla de battleDamage
+static inline int battleAtkStat(const BattleMon& m) { return m.st[0] >= m.st[2] ? 0 : 2; }
+
 static inline BattleAction battleChoose(BattleState& s, int actor) {
   int side = actor / 3, own = side * 3, enemy = (1 - side) * 3;
   const BattleSide& allies = s.side[side];
   const BattleMon& a = battleSlot(s, actor);
   BattleAction action = {actor, -1, EFF_NONE, 0,
                          a.st[4] * (allies.tailwindT ? 2 : 1), battleRandom(s.rng)};
-  if (a.cooldown) return action;
+  if (a.cooldown || a.tauntT) return action;
   int weakest = -1, lowest = 1001, strongest = -1;
   for (int i = own; i < own + 3; ++i) {
     const BattleMon& m = battleSlot(s, i);
@@ -250,11 +327,55 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
     case EFF_REDIRECT:
       if (lowest < 500 && weakest != actor) action.target = actor;
       break;
+    case EFF_PROTECT:  // si algun ataque rival lo derribaria (estimacion al 85%)
+      for (int i = enemy; i < enemy + 3 && action.target < 0; ++i) {
+        const BattleMon& e = battleSlot(s, i);
+        if (!e.hp) continue;
+        int fxn, fxd;
+        battleFx(s, e, a, fxn, fxd);
+        if (battleDamage(e, a, allies.reflectT != 0, 85, fxn, fxd) >= a.hp) action.target = actor;
+      }
+      break;
+    case EFF_RAIN:
+    case EFF_SUN:
+    case EFF_SNOW: {
+      const uint8_t want = battleWxOfEffect(a.support);
+      if (s.turn <= 2 && s.wx != want && battleWxScore(s, side, want) >= battleWxScore(s, side, s.wx) + BATTLE_WX_MARGIN)
+        action.target = actor;
+      break;
+    }
+    case EFF_SHARPEN:
+      if (s.turn <= 4 && a.stage[battleAtkStat(a)] < 2 && 100 * a.hp > 60 * a.maxHp) action.target = actor;
+      break;
+    case EFF_RECOVER:
+      if (2 * a.hp < a.maxHp) action.target = actor;
+      break;
+    case EFF_TAUNT:
+      if (s.turn <= 3) {
+        for (int i = enemy; i < enemy + 3 && action.target < 0; ++i) {
+          const BattleMon& m = battleSlot(s, i);
+          if (m.hp && m.support != EFF_NONE && !m.cooldown && !m.tauntT) action.target = i;
+        }
+      }
+      break;
+    case EFF_CHARM: {
+      int best = -1;
+      for (int i = enemy; i < enemy + 3; ++i) {
+        const BattleMon& m = battleSlot(s, i);
+        const int power = m.st[battleAtkStat(m)];
+        if (m.hp && m.stage[battleAtkStat(m)] > -2 && power > best) {
+          best = power;
+          action.target = i;
+        }
+      }
+      break;
+    }
   }
   if (action.target >= 0) {
     action.effect = a.support;
     if (a.support == EFF_HELPING_HAND) action.priority = 5;
     if (a.support == EFF_FAKE_OUT) action.priority = 3;
+    if (a.support == EFF_PROTECT) action.priority = 4;
   }
   return action;
 }
@@ -271,13 +392,29 @@ static inline void battleHeal(BattleState& s, BattleLog& log, int actor, int tar
   battleEmit(s, log, actor, target, BE_HEAL, battleHpValue(m));
 }
 
+// cura una cantidad fija (Regenerar: 1/16); mismo evento que battleHeal
+static inline void battleHealAbs(BattleState& s, BattleLog& log, int slot, int amount) {
+  BattleMon& m = battleSlot(s, slot);
+  const int hp = battleClamp(m.hp + amount, 0, m.maxHp);
+  if (hp == m.hp) return;
+  m.hp = hp;
+  battleEmit(s, log, slot, slot, BE_HEAL, battleHpValue(m));
+}
+
 static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
   int target = battleAttackTarget(s, actor);
   if (target < 0) return;
   BattleMon& a = battleSlot(s, actor);
   BattleMon& d = battleSlot(s, target);
+  if (d.protectT) {  // Proteger: el golpe no entra (no gasta rng)
+    a.helped = false;
+    battleEmit(s, log, actor, target, BE_BLOCK, EFF_PROTECT);
+    return;
+  }
   int roll = 85 + battleRandom(s.rng) % 16;
-  int damage = battleDamage(a, d, s.side[target / 3].reflectT != 0, roll);
+  int fxn, fxd;
+  battleFx(s, a, d, fxn, fxd);
+  int damage = battleDamage(a, d, s.side[target / 3].reflectT != 0, roll, fxn, fxd);
   a.helped = false;
   if (damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp) damage = d.hp - 1;
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
@@ -299,12 +436,16 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
   }
   BattleMon& m = battleSlot(s, target);
   if ((effect == EFF_HELPING_HAND && m.helped) ||
-      (effect == EFF_INTIMIDATE && m.stage[0] == -2)) {
+      (effect == EFF_INTIMIDATE && m.stage[0] == -2) ||
+      ((effect == EFF_RAIN || effect == EFF_SUN || effect == EFF_SNOW) && s.wx == battleWxOfEffect(effect)) ||
+      (effect == EFF_SHARPEN && m.stage[battleAtkStat(m)] >= 2) ||
+      (effect == EFF_CHARM && m.stage[battleAtkStat(m)] <= -2) ||
+      (effect == EFF_TAUNT && m.tauntT)) {
     battleAttack(s, log, actor);
     return;
   }
 
-  a.cooldown = 4;
+  a.cooldown = effect == EFF_PROTECT ? BATTLE_PROTECT_COOLDOWN : BATTLE_COOLDOWN;
   battleEmit(s, log, actor, target, BE_SUPPORT, effect);
   switch (effect) {
     case EFF_HELPING_HAND: m.helped = true; m.helpPct = a.supportPct; break;
@@ -334,6 +475,29 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
       --m.stage[0];
       battleLogStage(s, log, actor, target, 0);
       break;
+    case EFF_PROTECT: a.protectT = 1; break;
+    case EFF_RAIN:
+    case EFF_SUN:
+    case EFF_SNOW:
+      s.wx = battleWxOfEffect(effect);
+      s.wxT = BATTLE_WX_TURNS;
+      s.wxSrc = effect;
+      battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_WEATHER, s.wx);
+      break;
+    case EFF_SHARPEN: {
+      const int stat = battleAtkStat(a);
+      ++a.stage[stat];
+      battleLogStage(s, log, actor, actor, stat);
+      break;
+    }
+    case EFF_RECOVER: battleHeal(s, log, actor, actor, BATTLE_RECOVER_PCT * a.supportPct / 100); break;
+    case EFF_TAUNT: m.tauntT = 4; break;  // 3 turnos de bloqueo: el tick de este turno resta 1
+    case EFF_CHARM: {
+      const int stat = battleAtkStat(m);
+      --m.stage[stat];
+      battleLogStage(s, log, actor, target, stat);
+      break;
+    }
   }
 }
 
@@ -366,6 +530,8 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
   if (s.winner != BATTLE_ONGOING) return false;
   if (!s.turn) {
     battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_START, 0);
+    if (s.wxBase != BW_NONE) battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_WEATHER, s.wxBase);
+    if (s.wxBy) battleEmit(s, log, s.wxBy - 1, BATTLE_NO_SLOT, BE_WEATHER, s.wx);
     for (int slot = 0; slot < 6; ++slot) {
       if (battleSlot(s, slot).passive == EFF_INTIMIDATE && battleSlot(s, slot).hp)
         battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_INTIMIDATE, EFF_INTIMIDATE);
@@ -400,6 +566,9 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       BattleMon& m = team.mon[i];
       if (m.cooldown) --m.cooldown;
       m.helped = m.flinched = false;
+      m.protectT = 0;
+      battleTick(s, log, m.tauntT, side * 3 + i, EFF_TAUNT);
+      if (m.hp && m.passive == EFF_REGEN) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       bool expired = false;
       for (uint8_t& timer : m.coaching) {
         if (timer && !--timer) expired = true;
@@ -412,6 +581,10 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
     }
   }
   battleTick(s, log, s.trickRoomT, BATTLE_NO_SLOT, EFF_TRICK_ROOM);
+  if (s.wxT && !--s.wxT) {  // acaba el clima temporal: vuelve el del mundo
+    s.wx = s.wxBase;
+    battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_TIMER_END, s.wxSrc);
+  }
   battleFinish(s, log);
   return true;
 }

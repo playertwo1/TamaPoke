@@ -131,3 +131,7 @@ Saída do gerador (`python tools/gen_battle.py`, PokeAPI, 1025 espécies; confer
 Modelos: o coordenador (Claude Sonnet 5.5) fez `skills.h`, o motor, `Pet`/`PetRec`/`farm.cpp`, as telas e o simulador; a revisão do plano foi de um subagente `general-purpose` novo, sem histórico (modelo padrão do host). Delegados ao **haiku**: o gerador (`tools/gen_battle.py`), os textos EN/PT-BR (`i18n.h/.cpp`) e `test/test_skills.cpp`. Conferido pelo coordenador: o diff do gerador e do `battle_data.h` (só entram o bloco novo e 2 accessors; rodou de novo e deu os mesmos números), os testes (rodados, e a mutação de `skillSelOf` do agente derruba 7), e os textos. Correção do coordenador sobre o que o agente de textos fez: ele abriu uma exceção nos testes de i18n para textos com `%` literal; revertida e os 3 textos reescritos sem `%`.
 
 Desvios do plano: o botão "Cuidar" da fazenda abre o detalhe de antes; a página 1 da ficha perdeu as barras de aguante/vitalidade/resistência com a linha de efeito (as chaves `S_FX_*_FMT` e `S_BATTLE` ficam sem uso na tela, mas seguem nas 9 tabelas); peso e passos foram para a página de perfil. Flash do firmware: +7480 B (2 202 239 → 2 209 719).
+
+## Fase 6, passo 1 (efeitos e clima)
+
+12 efeitos novos (ids 12..23) e clima real nas lutas 3v3. Plano, medidas (10 mil lutas por cenário) e registro em [FASE6-EFEITOS.md](FASE6-EFEITOS.md); capturas em `img/fase6/`.

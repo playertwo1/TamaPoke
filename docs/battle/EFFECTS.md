@@ -41,6 +41,10 @@ Para as passivas: Intimidar > Resistente > Embalo.
 
 Isso dá identidade aos especialistas: Clefairy fica com Isca, Bronzong com Sala inversa.
 
+## Efeitos da Fase 6 (ids 12..23)
+
+Proteger, Chuva, Sol, Neve, Afiar, Recuperar, Provocar, Encanto (suportes); Invocador, Força, Regenerar, Couça (passivas). São apenas opções da tela de habilidades (e do disco); padrões por espécie e rivais não mudam. Detalhes em [FASE6-EFEITOS.md](FASE6-EFEITOS.md).
+
 ## Banco de ideias (Fase 6+)
 
 **Reforço**

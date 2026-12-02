@@ -170,6 +170,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Intimidate",  // S_REPLAY_INTIMIDATE
     "Sturdy",  // S_REPLAY_STURDY
     "Moxie",  // S_REPLAY_MOXIE
+    "Protect",  // S_REPLAY_PROTECT
+    "Rain Dance",  // S_REPLAY_RAIN
+    "Sunny Day",  // S_REPLAY_SUN
+    "Snowscape",  // S_REPLAY_SNOW
+    "Sharpen",  // S_REPLAY_SHARPEN
+    "Recover",  // S_REPLAY_RECOVER
+    "Taunt",  // S_REPLAY_TAUNT
+    "Charm",  // S_REPLAY_CHARM
+    "Weather Caller",  // S_REPLAY_WEATHER_CALLER
+    "Power",  // S_REPLAY_POWER
+    "Regenerator",  // S_REPLAY_REGEN
+    "Armor",  // S_REPLAY_ARMOR
     "Route report",  // S_IDLE_TITLE
     "Battles: %u  Wins: %u",  // S_IDLE_FIGHTS_FMT
     "+%u pts",  // S_IDLE_POINTS_FMT
@@ -208,6 +220,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Lowers foe Atk by 1",  // S_SK_FX9
     "Survives a KO at full HP",  // S_SK_FX10
     "+1 Atk after each KO",  // S_SK_FX11
+    "Blocks all attacks this turn",  // S_SK_FX12
+    "Rain for 5 turns",  // S_SK_FX13
+    "Sun for 5 turns",  // S_SK_FX14
+    "Snow for 5 turns",  // S_SK_FX15
+    "Raises own attack by 1",  // S_SK_FX16
+    "Heals half of its max HP",  // S_SK_FX17
+    "Foe can't use support, 3 turns",  // S_SK_FX18
+    "Lowers foe attack by 1",  // S_SK_FX19
+    "Sets the weather for 5 turns",  // S_SK_FX20
+    "Its attacks do 1.1x damage",  // S_SK_FX21
+    "Heals 1/16 HP each turn",  // S_SK_FX22
+    "Takes 0.9x damage",  // S_SK_FX23
     "HP",  // S_SK_HP
     "Atk",  // S_SK_ATK
     "Def",  // S_SK_DEF
@@ -223,6 +247,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Care",  // S_SK_CARE
     "Tap a row to change",  // S_SK_TAP
     "Disc used!",  // S_SK_DISC_USED
+    "Rain",  // S_BW_RAIN
+    "Sun",  // S_BW_SUN
+    "Snow",  // S_BW_SNOW
+    "Storm",  // S_BW_STORM
+    "{2} blocked {1}'s attack",  // S_REPLAY_BLOCK
+    "Weather: {1}",  // S_REPLAY_WEATHER
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Kitchen",  // S_FUN_COOK
@@ -468,6 +498,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_INTIMIDATE
     nullptr,  // S_REPLAY_STURDY
     nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_REPLAY_PROTECT
+    nullptr,  // S_REPLAY_RAIN
+    nullptr,  // S_REPLAY_SUN
+    nullptr,  // S_REPLAY_SNOW
+    nullptr,  // S_REPLAY_SHARPEN
+    nullptr,  // S_REPLAY_RECOVER
+    nullptr,  // S_REPLAY_TAUNT
+    nullptr,  // S_REPLAY_CHARM
+    nullptr,  // S_REPLAY_WEATHER_CALLER
+    nullptr,  // S_REPLAY_POWER
+    nullptr,  // S_REPLAY_REGEN
+    nullptr,  // S_REPLAY_ARMOR
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -506,6 +548,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX9
     nullptr,  // S_SK_FX10
     nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_FX12
+    nullptr,  // S_SK_FX13
+    nullptr,  // S_SK_FX14
+    nullptr,  // S_SK_FX15
+    nullptr,  // S_SK_FX16
+    nullptr,  // S_SK_FX17
+    nullptr,  // S_SK_FX18
+    nullptr,  // S_SK_FX19
+    nullptr,  // S_SK_FX20
+    nullptr,  // S_SK_FX21
+    nullptr,  // S_SK_FX22
+    nullptr,  // S_SK_FX23
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -521,6 +575,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_BW_RAIN
+    nullptr,  // S_BW_SUN
+    nullptr,  // S_BW_SNOW
+    nullptr,  // S_BW_STORM
+    nullptr,  // S_REPLAY_BLOCK
+    nullptr,  // S_REPLAY_WEATHER
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -1023,6 +1083,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_INTIMIDATE
     nullptr,  // S_REPLAY_STURDY
     nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_REPLAY_PROTECT
+    nullptr,  // S_REPLAY_RAIN
+    nullptr,  // S_REPLAY_SUN
+    nullptr,  // S_REPLAY_SNOW
+    nullptr,  // S_REPLAY_SHARPEN
+    nullptr,  // S_REPLAY_RECOVER
+    nullptr,  // S_REPLAY_TAUNT
+    nullptr,  // S_REPLAY_CHARM
+    nullptr,  // S_REPLAY_WEATHER_CALLER
+    nullptr,  // S_REPLAY_POWER
+    nullptr,  // S_REPLAY_REGEN
+    nullptr,  // S_REPLAY_ARMOR
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -1061,6 +1133,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX9
     nullptr,  // S_SK_FX10
     nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_FX12
+    nullptr,  // S_SK_FX13
+    nullptr,  // S_SK_FX14
+    nullptr,  // S_SK_FX15
+    nullptr,  // S_SK_FX16
+    nullptr,  // S_SK_FX17
+    nullptr,  // S_SK_FX18
+    nullptr,  // S_SK_FX19
+    nullptr,  // S_SK_FX20
+    nullptr,  // S_SK_FX21
+    nullptr,  // S_SK_FX22
+    nullptr,  // S_SK_FX23
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -1076,6 +1160,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_BW_RAIN
+    nullptr,  // S_BW_SUN
+    nullptr,  // S_BW_SNOW
+    nullptr,  // S_BW_STORM
+    nullptr,  // S_REPLAY_BLOCK
+    nullptr,  // S_REPLAY_WEATHER
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -1575,6 +1665,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_INTIMIDATE
     nullptr,  // S_REPLAY_STURDY
     nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_REPLAY_PROTECT
+    nullptr,  // S_REPLAY_RAIN
+    nullptr,  // S_REPLAY_SUN
+    nullptr,  // S_REPLAY_SNOW
+    nullptr,  // S_REPLAY_SHARPEN
+    nullptr,  // S_REPLAY_RECOVER
+    nullptr,  // S_REPLAY_TAUNT
+    nullptr,  // S_REPLAY_CHARM
+    nullptr,  // S_REPLAY_WEATHER_CALLER
+    nullptr,  // S_REPLAY_POWER
+    nullptr,  // S_REPLAY_REGEN
+    nullptr,  // S_REPLAY_ARMOR
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -1613,6 +1715,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX9
     nullptr,  // S_SK_FX10
     nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_FX12
+    nullptr,  // S_SK_FX13
+    nullptr,  // S_SK_FX14
+    nullptr,  // S_SK_FX15
+    nullptr,  // S_SK_FX16
+    nullptr,  // S_SK_FX17
+    nullptr,  // S_SK_FX18
+    nullptr,  // S_SK_FX19
+    nullptr,  // S_SK_FX20
+    nullptr,  // S_SK_FX21
+    nullptr,  // S_SK_FX22
+    nullptr,  // S_SK_FX23
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -1628,6 +1742,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_BW_RAIN
+    nullptr,  // S_BW_SUN
+    nullptr,  // S_BW_SNOW
+    nullptr,  // S_BW_STORM
+    nullptr,  // S_REPLAY_BLOCK
+    nullptr,  // S_REPLAY_WEATHER
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -2127,6 +2247,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_INTIMIDATE
     nullptr,  // S_REPLAY_STURDY
     nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_REPLAY_PROTECT
+    nullptr,  // S_REPLAY_RAIN
+    nullptr,  // S_REPLAY_SUN
+    nullptr,  // S_REPLAY_SNOW
+    nullptr,  // S_REPLAY_SHARPEN
+    nullptr,  // S_REPLAY_RECOVER
+    nullptr,  // S_REPLAY_TAUNT
+    nullptr,  // S_REPLAY_CHARM
+    nullptr,  // S_REPLAY_WEATHER_CALLER
+    nullptr,  // S_REPLAY_POWER
+    nullptr,  // S_REPLAY_REGEN
+    nullptr,  // S_REPLAY_ARMOR
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -2165,6 +2297,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX9
     nullptr,  // S_SK_FX10
     nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_FX12
+    nullptr,  // S_SK_FX13
+    nullptr,  // S_SK_FX14
+    nullptr,  // S_SK_FX15
+    nullptr,  // S_SK_FX16
+    nullptr,  // S_SK_FX17
+    nullptr,  // S_SK_FX18
+    nullptr,  // S_SK_FX19
+    nullptr,  // S_SK_FX20
+    nullptr,  // S_SK_FX21
+    nullptr,  // S_SK_FX22
+    nullptr,  // S_SK_FX23
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -2180,6 +2324,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_BW_RAIN
+    nullptr,  // S_BW_SUN
+    nullptr,  // S_BW_SNOW
+    nullptr,  // S_BW_STORM
+    nullptr,  // S_REPLAY_BLOCK
+    nullptr,  // S_REPLAY_WEATHER
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -2679,6 +2829,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_INTIMIDATE
     nullptr,  // S_REPLAY_STURDY
     nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_REPLAY_PROTECT
+    nullptr,  // S_REPLAY_RAIN
+    nullptr,  // S_REPLAY_SUN
+    nullptr,  // S_REPLAY_SNOW
+    nullptr,  // S_REPLAY_SHARPEN
+    nullptr,  // S_REPLAY_RECOVER
+    nullptr,  // S_REPLAY_TAUNT
+    nullptr,  // S_REPLAY_CHARM
+    nullptr,  // S_REPLAY_WEATHER_CALLER
+    nullptr,  // S_REPLAY_POWER
+    nullptr,  // S_REPLAY_REGEN
+    nullptr,  // S_REPLAY_ARMOR
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -2717,6 +2879,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX9
     nullptr,  // S_SK_FX10
     nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_FX12
+    nullptr,  // S_SK_FX13
+    nullptr,  // S_SK_FX14
+    nullptr,  // S_SK_FX15
+    nullptr,  // S_SK_FX16
+    nullptr,  // S_SK_FX17
+    nullptr,  // S_SK_FX18
+    nullptr,  // S_SK_FX19
+    nullptr,  // S_SK_FX20
+    nullptr,  // S_SK_FX21
+    nullptr,  // S_SK_FX22
+    nullptr,  // S_SK_FX23
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -2732,6 +2906,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_BW_RAIN
+    nullptr,  // S_BW_SUN
+    nullptr,  // S_BW_SNOW
+    nullptr,  // S_BW_STORM
+    nullptr,  // S_REPLAY_BLOCK
+    nullptr,  // S_REPLAY_WEATHER
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -3231,6 +3411,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Intimidar",  // S_REPLAY_INTIMIDATE
     "Resistente",  // S_REPLAY_STURDY
     "Embalo",  // S_REPLAY_MOXIE
+    "Proteger",  // S_REPLAY_PROTECT
+    "Dan\207a da Chuva",  // S_REPLAY_RAIN
+    "Dia de Sol",  // S_REPLAY_SUN
+    "Nevasca",  // S_REPLAY_SNOW
+    "Afiar",  // S_REPLAY_SHARPEN
+    "Recuperar",  // S_REPLAY_RECOVER
+    "Provocar",  // S_REPLAY_TAUNT
+    "Encanto",  // S_REPLAY_CHARM
+    "Invocador",  // S_REPLAY_WEATHER_CALLER
+    "For\207a",  // S_REPLAY_POWER
+    "Regenerar",  // S_REPLAY_REGEN
+    "Coura\207a",  // S_REPLAY_ARMOR
     "Relat\242rio da rota",  // S_IDLE_TITLE
     "Lutas: %u  Vit\242rias: %u",  // S_IDLE_FIGHTS_FMT
     "+%u pts",  // S_IDLE_POINTS_FMT
@@ -3269,6 +3461,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Reduz 1 de Atq do inimigo",  // S_SK_FX9
     "Sobrevive a um KO com HP cheio",  // S_SK_FX10
     "+1 Atq a cada KO",  // S_SK_FX11
+    "Bloqueia ataques neste turno",  // S_SK_FX12
+    "Chuva por 5 turnos",  // S_SK_FX13
+    "Sol por 5 turnos",  // S_SK_FX14
+    "Neve por 5 turnos",  // S_SK_FX15
+    "Sobe 1 o pr\242prio ataque",  // S_SK_FX16
+    "Cura metade do HP total",  // S_SK_FX17
+    "Inimigo sem suporte, 3 turnos",  // S_SK_FX18
+    "Reduz 1 o ataque do inimigo",  // S_SK_FX19
+    "Muda o clima por 5 turnos",  // S_SK_FX20
+    "Ataques causam x1,1 de dano",  // S_SK_FX21
+    "Cura 1/16 do HP por turno",  // S_SK_FX22
+    "Recebe x0,9 de dano",  // S_SK_FX23
     "HP",  // S_SK_HP
     "Atq",  // S_SK_ATK
     "Def",  // S_SK_DEF
@@ -3284,6 +3488,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Cuidar",  // S_SK_CARE
     "Toque numa linha para trocar",  // S_SK_TAP
     "Disco usado!",  // S_SK_DISC_USED
+    "Chuva",  // S_BW_RAIN
+    "Sol",  // S_BW_SUN
+    "Neve",  // S_BW_SNOW
+    "Tempestade",  // S_BW_STORM
+    "{2} bloqueou o ataque de {1}",  // S_REPLAY_BLOCK
+    "Clima: {1}",  // S_REPLAY_WEATHER
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Cozinha",  // S_FUN_COOK
@@ -3783,6 +3993,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_INTIMIDATE
     nullptr,  // S_REPLAY_STURDY
     nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_REPLAY_PROTECT
+    nullptr,  // S_REPLAY_RAIN
+    nullptr,  // S_REPLAY_SUN
+    nullptr,  // S_REPLAY_SNOW
+    nullptr,  // S_REPLAY_SHARPEN
+    nullptr,  // S_REPLAY_RECOVER
+    nullptr,  // S_REPLAY_TAUNT
+    nullptr,  // S_REPLAY_CHARM
+    nullptr,  // S_REPLAY_WEATHER_CALLER
+    nullptr,  // S_REPLAY_POWER
+    nullptr,  // S_REPLAY_REGEN
+    nullptr,  // S_REPLAY_ARMOR
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -3821,6 +4043,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX9
     nullptr,  // S_SK_FX10
     nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_FX12
+    nullptr,  // S_SK_FX13
+    nullptr,  // S_SK_FX14
+    nullptr,  // S_SK_FX15
+    nullptr,  // S_SK_FX16
+    nullptr,  // S_SK_FX17
+    nullptr,  // S_SK_FX18
+    nullptr,  // S_SK_FX19
+    nullptr,  // S_SK_FX20
+    nullptr,  // S_SK_FX21
+    nullptr,  // S_SK_FX22
+    nullptr,  // S_SK_FX23
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -3836,6 +4070,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_BW_RAIN
+    nullptr,  // S_BW_SUN
+    nullptr,  // S_BW_SNOW
+    nullptr,  // S_BW_STORM
+    nullptr,  // S_REPLAY_BLOCK
+    nullptr,  // S_REPLAY_WEATHER
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
@@ -4335,6 +4575,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_INTIMIDATE
     nullptr,  // S_REPLAY_STURDY
     nullptr,  // S_REPLAY_MOXIE
+    nullptr,  // S_REPLAY_PROTECT
+    nullptr,  // S_REPLAY_RAIN
+    nullptr,  // S_REPLAY_SUN
+    nullptr,  // S_REPLAY_SNOW
+    nullptr,  // S_REPLAY_SHARPEN
+    nullptr,  // S_REPLAY_RECOVER
+    nullptr,  // S_REPLAY_TAUNT
+    nullptr,  // S_REPLAY_CHARM
+    nullptr,  // S_REPLAY_WEATHER_CALLER
+    nullptr,  // S_REPLAY_POWER
+    nullptr,  // S_REPLAY_REGEN
+    nullptr,  // S_REPLAY_ARMOR
     nullptr,  // S_IDLE_TITLE
     nullptr,  // S_IDLE_FIGHTS_FMT
     nullptr,  // S_IDLE_POINTS_FMT
@@ -4373,6 +4625,18 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_FX9
     nullptr,  // S_SK_FX10
     nullptr,  // S_SK_FX11
+    nullptr,  // S_SK_FX12
+    nullptr,  // S_SK_FX13
+    nullptr,  // S_SK_FX14
+    nullptr,  // S_SK_FX15
+    nullptr,  // S_SK_FX16
+    nullptr,  // S_SK_FX17
+    nullptr,  // S_SK_FX18
+    nullptr,  // S_SK_FX19
+    nullptr,  // S_SK_FX20
+    nullptr,  // S_SK_FX21
+    nullptr,  // S_SK_FX22
+    nullptr,  // S_SK_FX23
     nullptr,  // S_SK_HP
     nullptr,  // S_SK_ATK
     nullptr,  // S_SK_DEF
@@ -4388,6 +4652,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_SK_CARE
     nullptr,  // S_SK_TAP
     nullptr,  // S_SK_DISC_USED
+    nullptr,  // S_BW_RAIN
+    nullptr,  // S_BW_SUN
+    nullptr,  // S_BW_SNOW
+    nullptr,  // S_BW_STORM
+    nullptr,  // S_REPLAY_BLOCK
+    nullptr,  // S_REPLAY_WEATHER
     nullptr,  // S_FUN_DOJO
     nullptr,  // S_FUN_QUIZ
     nullptr,  // S_FUN_COOK
