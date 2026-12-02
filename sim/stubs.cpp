@@ -7,8 +7,6 @@
 #include <time.h>
 #include "audio.h"
 #include "backup.h"
-#include "link.h"
-#include "mailbox.h"
 #include "phonesteps.h"
 #include "rtcbat.h"
 #include "wifisync.h"
@@ -109,62 +107,3 @@ bool backupSave(uint32_t) { return false; }
 bool backupInfo(uint32_t &) { return false; }
 bool backupRestore() { return false; }
 bool backupPetRec(PetRec &, uint32_t) { return false; }
-
-// ---- "见面" (ESP-NOW): ninguna otra placa cerca ----
-static LinkPeer sNoPeer = {};
-static LinkFriend sNoFriend = {};
-static LinkPair sNoPair;
-bool linkStart(uint32_t) { return false; }
-void linkStop() {}
-bool linkActive() { return false; }
-void linkLoop(uint32_t) {}
-void linkSetSelf(int16_t, bool, uint16_t) {}
-void linkTouch() {}
-uint64_t linkSelfId() { return 1; }
-uint8_t linkNearbyCount() { return 0; }
-const LinkPeer &linkNearby(uint8_t) { return sNoPeer; }
-bool linkPeerSameMajor(const LinkPeer &) { return false; }
-uint8_t linkFriendCount() { return 0; }
-void linkFriendsLoad() {}
-const LinkFriend &linkFriendAt(uint8_t) { return sNoFriend; }
-bool linkFriendRam(uint8_t) { return false; }
-bool linkForget(uint8_t) { return false; }
-uint8_t linkPairAsk(uint64_t) { return LINK_ASK_GONE; }
-void linkPairAnswer(bool) {}
-const LinkPair &linkPairing() { return sNoPair; }
-int linkPairNearby() { return -1; }
-const char *linkPairName() { return ""; }
-void linkPairClear() {}
-void linkSetGameHandler(LinkGameFn) {}
-bool linkSendGame(uint8_t, uint8_t, const uint8_t *, uint16_t, bool) { return false; }
-int linkFriendNearby(uint8_t) { return -1; }
-bool linkFriendTakeDay(uint8_t, uint8_t) { return false; }
-void linkInfo() { Serial.println("sim: sin radio"); }
-bool linkPairTest() { return false; }
-bool linkPingTest(uint16_t, uint16_t) { return false; }
-void linkSetVersion(uint8_t, uint8_t) {}
-
-// ---- correo con amigos ----
-void mailBegin() {}
-void mailTick(uint32_t) {}
-void mailRefreshFriends() {}
-void mailMyBox(MailBox &b) { memset(&b, 0, sizeof b); }
-bool mailBoxFromWire(const uint8_t *, size_t, MailBox &) { return false; }
-size_t mailBoxToWire(const MailBox &, uint8_t *, size_t) { return 0; }
-void mailSetFriendBox(uint64_t, const MailBox &) {}
-bool mailFriendReady(uint64_t) { return false; }
-bool mailSend(uint64_t, MailMsg) { return false; }
-uint8_t mailOutCount(uint64_t) { return 0; }
-bool mailPeekArrival(MailMsg &) { return false; }
-void mailPopArrival() {}
-bool mailFakeArrival(const MailMsg &) { return false; }
-bool mailTakeRefund(uint8_t &) { return false; }
-void mailSyncSoon() {}
-void mailSyncCancel() {}
-bool mailSyncDue(bool) { return false; }
-bool mailSyncWanted() { return false; }
-void mailNetSync() {}
-uint64_t mailSelf() { return 1; }
-void mailInfo() { Serial.println("sim: sin red"); }
-void mailLock() {}
-void mailUnlock() {}
