@@ -300,7 +300,7 @@ void onTap(int16_t x, int16_t y) {
   if (pet.awaitingStarter()) {  // primera partida: elegir inicial
     for (int i = 0; i < 3; i++) {
       int ry = STARTER_ROW_Y + i * (STARTER_ROW_H + STARTER_ROW_GAP);
-      if (x >= 70 && x <= 396 && y >= ry && y <= ry + STARTER_ROW_H) {
+      if (x >= STARTER_ROW_X && x < STARTER_ROW_X + STARTER_ROW_W && y >= ry && y <= ry + STARTER_ROW_H) {
         pet.chooseStarter(STARTER_DEX[i]);
         sfxPlay(SFX_TAP);
         break;
@@ -427,7 +427,7 @@ void onTap(int16_t x, int16_t y) {
     return;
   }
   if (mailVisitorTap(x, y)) return;  // el mensajero de un amigo lejos (mail_ui.ino)
-  if (y < 48 && x >= gPtsX0 - 12 && x <= gPtsX1 + 12) {  // contador de puntos: abre la tienda
+  if (y < STATUS_HIT_H && x >= min(gPtsX0, (int16_t)(gPtsX1 - 48)) && x <= gPtsX1 + UI_M - 1) {  // contador de puntos: abre la tienda
     openShop(0);
     return;
   }

@@ -267,7 +267,7 @@ void behNext() {
       break;
     case ACT_SEEK:  // va hacia el boton de la comida y la echa de menos
       beh.mode = 1;
-      beh.targetX = 120 + random(30);
+      beh.targetX = constrain(buttons[0].cx, PET_X_MIN, PET_X_MAX);
       beh.until = now + 15000;
       showEmote(EMO_QUESTION, 1500);
       break;
@@ -612,7 +612,9 @@ void drawButtons() {
     int bx = buttons[i].cx - BTN_HALF, by = buttons[i].cy - BTN_HALF;
     if (!pet.sleeping) gfx->fillRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, UI_WHITE);
     gfx->drawRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, inkColor());
-    if (!off) drawMap(buttons[i].icon, 16, buttons[i].cx - 16, buttons[i].cy - 16, 2, false);
+    const int iconScale = 3;
+    const int iconHalf = 16 * iconScale / 2;
+    if (!off) drawMap(buttons[i].icon, 16, buttons[i].cx - iconHalf, buttons[i].cy - iconHalf, iconScale, false);
   }
 }
 

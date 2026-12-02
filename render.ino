@@ -83,7 +83,7 @@ bool render() {
   gPhase = gPhaseForce >= 0 ? (uint8_t)gPhaseForce : dayPhase(mod, gWxView.sunriseMin, gWxView.sunsetMin);
   gNight = pet.sleeping || gPhase == PH_NIGHT;
   gHoliday = todayHoliday();
-  // drawScene cubre los 466x466 completos: sin fillScreen(NEGRO) previo para
+  // drawScene cubre toda la pantalla: sin fillScreen(NEGRO) previo para
   // que un flush DMA solapado nunca capture negro a medias (anti-parpadeo)
   drawBackground();
   drawWeather(millis());
@@ -122,7 +122,7 @@ bool render() {
     }
     char reg[24];
     snprintf(reg, sizeof(reg), T(S_POKEDEX_FMT), pet.registeredCount());
-    gfx->fillRect(0, 312, SCR_W, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
+    gfx->fillRect(0, 312, SCR_W, SCR_H - 312, gNight ? UI_BG_NIGHT : UI_BG_DAY);
     gfx->setTextColor(inkColor());
     setSize(2);
     setCur(centerX(reg, 2), 348);
@@ -140,7 +140,7 @@ bool render() {
     drawBath();
     drawPoops();
     // panel inferior: base limpia para barras y botones sobre el paisaje
-    gfx->fillRect(0, 312, SCR_W, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
+    gfx->fillRect(0, 312, SCR_W, SCR_H - 312, gNight ? UI_BG_NIGHT : UI_BG_DAY);
     drawBars();
     drawButtons();
     drawCelebration();
@@ -211,8 +211,8 @@ bool render() {
     if (!timeLeft(actionUntil)) {
       actionUntil = 0;
     } else {
-      gfx->fillRoundRect(CX - 139, 168, 278, 152, 16, UI_WHITE);
-      gfx->drawRoundRect(CX - 139, 168, 278, 152, 16, UI_INK);
+      gfx->fillRoundRect(UI_M, 168, UI_TEXT_W, 152, 16, UI_WHITE);
+      gfx->drawRoundRect(UI_M, 168, UI_TEXT_W, 152, 16, UI_INK);
       const char *nm = pet.nick[0] ? pet.nick : dexName(pet.speciesId);
       gfx->setTextColor(UI_INK);
       setSize(2);
@@ -234,8 +234,8 @@ bool render() {
     if (!timeLeft(confirmUntil)) {
       confirmUntil = 0;
     } else {
-      gfx->fillRoundRect(CX - 139, 168, 278, 152, 16, UI_WHITE);
-      gfx->drawRoundRect(CX - 139, 168, 278, 152, 16, UI_INK);
+      gfx->fillRoundRect(UI_M, 168, UI_TEXT_W, 152, 16, UI_WHITE);
+      gfx->drawRoundRect(UI_M, 168, UI_TEXT_W, 152, 16, UI_INK);
       // 48 y no 28: el buffer se dimensiono cuando toda cadena era de un byte
       // por caracter. Con una fila UTF-8, "%s 놓아줄까요?" mas el nombre pasa
       // de 28 y snprintf corta a mitad de una secuencia de 3 bytes, que la
@@ -347,9 +347,8 @@ static void drawClover(int cx, int cy, bool won) {
   gfx->fillCircle(cx, cy, 2, won ? UI_BAR_WARN : C565(0x3c, 0x8a, 0x4c));
 }
 
-// fila de arriba: racha (llama), temperatura, bateria y puntos, centrados todos juntos. Arriba
-// la pantalla redonda es estrecha: con la llama aparte (en la 2a fila) se montaba sobre el nombre
-static void drawStatusRow() {
+// racha y temperatura a la izquierda, bateria y puntos a la derecha
+static int drawStatusRow() {
   char rs[6] = "", ts[8] = "", ps[12];
   if (pet.streak >= 1 && !pet.isEgg()) snprintf(rs, sizeof(rs), "%u", pet.streak);
   Weather w = weatherNow();
@@ -357,9 +356,8 @@ static void drawStatusRow() {
   snprintf(ps, sizeof(ps), "%ld", (long)pet.points);
   setSize(2);
   int wr = rs[0] ? 18 + textW(rs, 2) : 0, wt = ts[0] ? textW(ts, 2) + 8 : 0;
-  int wb = batPercent() >= 0 ? 27 : 0, wp = 18 + textW(ps, 2), gap = 10;
-  int total = wp + (wr ? wr + gap : 0) + (wt ? wt + gap : 0) + (wb ? wb + gap : 0);
-  int x = CX - total / 2, y = STATUS_Y;
+  int wb = batPercent() >= 0 ? 27 : 0, wp = 18 + textW(ps, 2), gap = STATUS_GAP;
+  int x = UI_M, y = STATUS_Y;
   if (wr) {
     gfx->fillTriangle(x + 8, y - 2, x + 1, y + 15, x + 15, y + 15, UI_BAR_BAD);
     gfx->fillTriangle(x + 8, y + 5, x + 4, y + 15, x + 12, y + 15, UI_BAR_WARN);
@@ -370,15 +368,15 @@ static void drawStatusRow() {
   }
   if (wt) {
     drawTemp(x, y);
-    x += wt + gap;
   }
-  if (wb) {
-    drawBattery(x, y + 2);
-    x += wb + gap;
-  }
+  int leftEnd = x + wt + (wt ? gap : 0);
+  x = SCR_W - UI_M - wp;
+  int rightStart = x - (wb ? wb + gap : 0);
+  if (wb) drawBattery(rightStart, y + 2);
   drawPointsBadge(x, y);
   gPtsX0 = x;
   gPtsX1 = x + wp;
+  return 2 * min(CX - leftEnd, rightStart - gap - CX);
 }
 
 // texto con un borde alrededor (para leerse encima del paisaje: luna, nubes, hojas que caen)
@@ -396,12 +394,10 @@ static void printOutlined(const char *s, int x, int y, uint16_t col, uint16_t bo
 }
 
 void drawHeader(const char *name, uint16_t nameColor, const char *msg) {
-  drawStatusRow();
-  // arriba la pantalla redonda solo deja ~290 px: un nombre largo (MEGA ..., apodos) baja a 2.
-  // Con borde: un nombre ingles largo pasaba por encima de la luna y no se leia
+  int nameWidth = drawStatusRow();
   uint16_t borde = gNight ? UI_BG_NIGHT : UI_WHITE;
   setSize(3);
-  int ts = textW(name, 3) <= 290 ? 3 : 2;
+  int ts = textW(name, 3) + 4 <= nameWidth ? 3 : 2;
   setSize(ts);
   printOutlined(name, centerX(name, ts), ts == 3 ? 52 : 58, nameColor, borde, 2);
   setSize(2);
@@ -424,8 +420,8 @@ void drawCeremony() {
     // final triste: penumbra azulada + lluvia
     for (int i = 0; i < 46; i++) {
       int rx = (i * 47 + now / 3) % SCR_W;
-      int ry = (i * 91 + now / 2) % 470;
-      gfx->drawLine(rx, ry, rx - 3, ry + 12, C565(0x6a, 0x84, 0xb0));
+      int ry = (i * 91 + now / 2) % (SCR_H - 12);
+      gfx->drawLine(rx, ry, max(0, rx - 3), ry + 12, C565(0x6a, 0x84, 0xb0));
     }
     bool fade = false;
     if (t < 0.30f) {                       // cabizbajo, temblando
@@ -481,8 +477,8 @@ void drawChoiceDialog() {
     q = T(S_FAR_Q); o1 = T(S_FAR_GO); o2 = T(S_FAR_STAY);
     c1 = UI_BAR_WARN; t1 = UI_INK; c2 = UI_BAR_OK; t2 = UI_WHITE;
   }
-  gfx->fillRoundRect(CHOICE_BOX_X, 156, CHOICE_BOX_W, 188, 16, UI_WHITE);
-  gfx->drawRoundRect(CHOICE_BOX_X, 156, CHOICE_BOX_W, 188, 16, UI_INK);
+  gfx->fillRoundRect(UI_M, 156, UI_TEXT_W, 188, 16, UI_WHITE);
+  gfx->drawRoundRect(UI_M, 156, UI_TEXT_W, 188, 16, UI_INK);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(q, 2), 176);
@@ -493,7 +489,7 @@ void drawChoiceDialog() {
   printT(o1);
   gfx->fillRoundRect(CHOICE_X, CHOICE_Y2, CHOICE_W, CHOICE_H, 12, c2);  // boton mantener/quedaros
   gfx->setTextColor(t2);
-  setCur(centerX(o2, 2), 286);
+  setCur(centerX(o2, 2), CHOICE_Y2 + 18);
   printT(o2);
 }
 
