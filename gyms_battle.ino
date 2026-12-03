@@ -317,6 +317,8 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
   } else if (event.type == BE_STATUS_DMG) {  // el status sigue en la vista aunque el golpe lo derribe
     gymReplayFormat(line, sizeof(line), gyReplay.view.status[actor < 6 ? actor : 0] == BS_BURN ? S_REPLAY_DMG_BURN
                     : S_REPLAY_DMG_POISON, a, "");
+  } else if (event.type == BE_PASSIVE) {
+    gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gymReplayEffect(event.value));
   } else if (event.type == BE_BLOCK) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_BLOCK, a, b);
   } else if (event.type == BE_WEATHER) {
@@ -409,6 +411,20 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
       printT(eff);
     }
     setSize(1);
+  }
+  const uint16_t actionEnd = replayActionEnd(gyBattleLog, gyReplayHead);
+  for (uint16_t i = gyReplayHead; i < actionEnd; ++i) {  // pasiva de este puesto que actuo en la accion: cinta con su nombre
+    const BattleEvent &pe = gyBattleLog.ev[i];
+    if (pe.type != BE_PASSIVE || (pe.actor & 15) != slot) continue;
+    char tag[40];
+    snprintf(tag, sizeof(tag), "%s!", gymReplayEffect(pe.value));
+    const int w = textW(tag, 1) + 14;
+    setSize(1);
+    gfx->fillRoundRect(x - w / 2, y + 90, w, 17, 6, UI_INK);
+    gfx->setTextColor(UI_BAR_WARN);
+    setCur(x - textW(tag, 1) / 2, y + 95);
+    printT(tag);
+    break;
   }
   const uint8_t status = gyReplay.view.status[slot];
   if (status >= BS_POISON && status <= BS_FREEZE && animated > 0) {  // marcador del status en la esquina de la miniatura

@@ -41,7 +41,8 @@ enum BattleEventType : uint8_t {
   BE_STATUS,       // actor (bajo) dio el status value (BS_*) a target (alto)
   BE_STATUS_SKIP,  // actor pierde la accion por el status value
   BE_STATUS_END,   // se acabo el status value de actor (desperto, descongelo)
-  BE_STATUS_DMG    // actor perdio vida por veneno o quemadura; value = battleHpValue (0 = cayo)
+  BE_STATUS_DMG,   // actor perdio vida por veneno o quemadura; value = battleHpValue (0 = cayo)
+  BE_PASSIVE       // la pasiva value (EFF_*) de actor actuo; solo informa, sigue al evento de la accion (replay)
 };
 struct BattleEvent { uint8_t turn, actor, type, value; };
 constexpr int BATTLE_LOG_MAX = 511;
@@ -477,6 +478,15 @@ static inline void battleLogStage(BattleState& s, BattleLog& log, int actor, int
   battleEmit(s, log, actor, target, BE_STAGE, stat * 8 + battleStage(battleSlot(s, target), stat) + 2);
 }
 
+// Avisa de que la pasiva de slot actuo. Las constantes (Potencia, Armadura) se avisan una vez por lucha y puesto,
+// para no llenar el log; no gasta rng ni cambia el resultado.
+static inline void battlePassiveNote(BattleState& s, BattleLog& log, int slot, int id, bool once = false) {
+  if (once)
+    for (uint16_t i = 0; i < log.n; ++i)
+      if (log.ev[i].type == BE_PASSIVE && (log.ev[i].actor & 15) == slot && log.ev[i].value == id) return;
+  battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_PASSIVE, id);
+}
+
 static inline void battleHeal(BattleState& s, BattleLog& log, int actor, int target, int percent) {
   BattleMon& m = battleSlot(s, target);
   int hp = battleClamp(m.hp + m.maxHp * percent / 100, 0, m.maxHp);
@@ -509,11 +519,16 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
   battleFx(s, a, d, fxn, fxd);
   int damage = battleDamage(a, d, s.side[target / 3].reflectT != 0, roll, fxn, fxd);
   a.helped = false;
-  if (damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp) damage = d.hp - 1;
+  const bool sturdy = damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
+  if (sturdy) damage = d.hp - 1;
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
   int effectiveness = battleEffectiveness(a, d);
   battleEmit(s, log, actor, target, (d.hp ? BE_ATTACK : BE_FAINT) + effectiveness, battleHpValue(d));
+  if (sturdy) battlePassiveNote(s, log, target, EFF_STURDY);
+  if (a.passive == EFF_POWER) battlePassiveNote(s, log, actor, EFF_POWER, true);
+  if (d.passive == EFF_ARMOR) battlePassiveNote(s, log, target, EFF_ARMOR, true);
   if (!d.hp && a.passive == EFF_MOXIE && a.stage[0] < 2) {
+    battlePassiveNote(s, log, actor, EFF_MOXIE);
     ++a.stage[0];
     battleLogStage(s, log, actor, actor, 0);
   }
@@ -521,7 +536,10 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
     if (d.status == BS_FREEZE && a.type1 == TY_FIRE) battleStatusEnd(s, log, target);  // el fuego descongela
     if (d.passive == EFF_CONTACT) {  // Contagio: el atacante puede recibir un status segun los tipos del dueno
       const uint8_t status = battleContactStatus(d.type1, d.type2);
-      if (battleCanInflict(a, status) && battleRandom(s.rng) % 100 < BATTLE_CONTACT_PCT) battleInflict(s, log, target, actor, status);
+      if (battleCanInflict(a, status) && battleRandom(s.rng) % 100 < BATTLE_CONTACT_PCT) {
+        battlePassiveNote(s, log, target, EFF_CONTACT);
+        battleInflict(s, log, target, actor, status);
+      }
     }
   }
 }
@@ -672,6 +690,7 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       m.helped = m.flinched = false;
       m.protectT = 0;
       battleTick(s, log, m.tauntT, side * 3 + i, EFF_TAUNT);
+      if (m.hp && m.passive == EFF_REGEN && m.hp < m.maxHp) battlePassiveNote(s, log, side * 3 + i, EFF_REGEN);
       if (m.hp && m.passive == EFF_REGEN) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       battleStatusTick(s, log, side * 3 + i);
       bool expired = false;

@@ -104,10 +104,35 @@ TEST(battle, resistente_solo_con_hp_lleno) {
   battleAttack(s, log, 0);
   CHECK_EQ(rock.hp, 1);
   CHECK_EQ(log.ev[0].value, 2);
+  CHECK_EQ(log.ev[1].type, BE_PASSIVE);  // la pasiva avisa tras el golpe
+  CHECK_EQ(log.ev[1].value, EFF_STURDY);
+  CHECK_EQ(log.ev[1].actor & 15, 3);
+  const uint16_t antes = log.n;
   battleAttack(s, log, 0);
   CHECK_EQ(rock.hp, 0);
-  CHECK_EQ(log.ev[1].type, BE_FAINT + 16);
-  CHECK_EQ(log.ev[1].value, 0);
+  CHECK_EQ(log.ev[antes].type, BE_FAINT + 16);
+  CHECK_EQ(log.ev[antes].value, 0);
+  CHECK_EQ(log.n, antes + 1);  // con la vida ya baja no avisa de nuevo
+}
+
+TEST(battle, potencia_y_armadura_avisan_una_vez_por_puesto) {
+  BattleState s = duelo(9, 74);
+  BattleMon& a = battleSlot(s, 0);
+  BattleMon& d = battleSlot(s, 3);
+  a.passive = EFF_POWER;
+  d.passive = EFF_ARMOR;
+  a.st[2] = 5;
+  d.hp = d.maxHp = 500;
+  BattleLog log = {};
+  for (int k = 0; k < 4; ++k) battleAttack(s, log, 0);
+  int power = 0, armor = 0;
+  for (unsigned i = 0; i < log.n; ++i) {
+    if (log.ev[i].type != BE_PASSIVE) continue;
+    power += log.ev[i].value == EFF_POWER;
+    armor += log.ev[i].value == EFF_ARMOR;
+  }
+  CHECK_EQ(power, 1);
+  CHECK_EQ(armor, 1);
 }
 
 TEST(battle, isca_desvia_todos_los_golpes_mientras_dura) {

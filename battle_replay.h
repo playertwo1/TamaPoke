@@ -20,7 +20,7 @@ static inline uint16_t replayActionEnd(const BattleLog& log, uint16_t head) {
   uint16_t pos = head + 1;
   while (pos < log.n && log.ev[pos].turn == log.ev[head].turn &&
          (log.ev[pos].type == BE_HEAL || log.ev[pos].type == BE_STAGE || log.ev[pos].type == BE_WEATHER ||
-          log.ev[pos].type == BE_STATUS)) ++pos;
+          log.ev[pos].type == BE_STATUS || log.ev[pos].type == BE_PASSIVE)) ++pos;
   return pos;
 }
 
