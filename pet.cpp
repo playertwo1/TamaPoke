@@ -37,6 +37,19 @@ static int freeTargets(const Pet &p, int16_t dex, int16_t *out) {
   return n;
 }
 
+// a que evoluciona uno de la granja: un destino que no este ya en ella (prefiere el que falte en la
+// pokedex); 0 si no hay. Con ramas (Eevee, Gloom...) sortea entre las candidatas.
+int16_t evoPickTarget(const Pet &p, int16_t dex) {
+  int16_t all[MAX_EVO_TARGETS];
+  const int nAll = freeTargets(p, dex, all);
+  if (nAll == 0) return 0;
+  int16_t opts[MAX_EVO_TARGETS];
+  int n = 0;
+  for (int i = 0; i < nAll; i++)
+    if (!p.isRegistered(all[i])) opts[n++] = all[i];
+  return n > 0 ? opts[random(n)] : all[random(nAll)];
+}
+
 void Pet::begin() {
   prefs.begin("tamapoke", false);
   if (!prefs.getBool("init", false)) {

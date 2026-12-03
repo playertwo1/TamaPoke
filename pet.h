@@ -676,6 +676,9 @@ private:
   static uint8_t clamp100(int v) { return v < 0 ? 0 : (v > 100 ? 100 : v); }
 };
 
+// a que evoluciona uno de la granja (XP.md): un destino libre, prefiriendo el que falte en la pokedex; 0 = ninguno
+int16_t evoPickTarget(const Pet &p, int16_t dex);
+
 // listas de elegir (gimnasios, ocio): el candidato i es de la especie dex[i]. Deja en
 // order[0..n-1] los indices de los candidatos, los favoritos primero y cada grupo en su
 // orden; devuelve n

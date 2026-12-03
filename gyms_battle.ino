@@ -108,6 +108,8 @@ static void beginGymBattle() {
   gyRewardPts = 0;
   gyRewardEgg = false;
   gyXpEach = 0;
+  gyEvoFrom = gyEvoTo = 0;
+  for (int i = 0; i < 2; ++i) gyFarmDex[i] = farmAt(farmPick[i]).speciesId;
   startGymBattle();
 }
 
@@ -116,7 +118,7 @@ static void beginGymBattle() {
 static void gymGiveXp(bool won) {
   const uint32_t each = xpShare(xpFightPool(battleFoeLevel(foeDifficulty()), won, gyLeague ? XPK_CUP : XPK_GYM));
   gyXpEach += each;
-  for (int i = 0; i < 2; ++i) idleFarmXp(farmAt(farmPick[i]).speciesId, each);
+  for (int i = 0; i < 2; ++i) idleFarmXp(gyFarmDex[i], each);
   pet.addXp(each);
 }
 
@@ -166,6 +168,7 @@ static void renderGymBattleResult() {
   if (gyMode == GM_ROUTES) {
     renderGymBattleRewards();  // la Rota ya cobro: puntos y entrenamiento
     renderXpBars();            // y el XP: barra al siguiente nivel bajo cada uno de los 3
+    renderFarmEvoNote(396);
   }
   gfx->setTextColor(UI_HINT);
   gymBattleLabel(372, T(S_TAP_NEXT));
@@ -174,6 +177,7 @@ static void renderGymBattleResult() {
 static void gymBattleResultTap() {
   if (millis() - gyEndAt < 1500) return;
   if (gyMode == GM_ROUTES) {  // una Rota: de vuelta a la lista (el premio ya se cobro)
+    if (gymOfferEvolve()) return;
     gyStage = GY_ROUTES;
     return;
   }
@@ -194,6 +198,15 @@ static void gymBattleResultTap() {
     return;
   }
   finishGym(won);
+}
+
+// aviso de que uno de la granja evoluciono en esta lucha (XP.md)
+static void renderFarmEvoNote(int y) {
+  if (!gyEvoTo) return;
+  char t[64];
+  snprintf(t, sizeof(t), T(S_FARM_EVOLVED_FMT), dexName(gyEvoFrom), dexName(gyEvoTo));
+  gfx->setTextColor(UI_BAR_OK);
+  gymBattleLabel(y, t);
 }
 
 // XP de la lucha (XP.md): bajo cada miniatura propia, "Nv" y la barra al siguiente nivel; quien subio, en dorado
@@ -269,6 +282,7 @@ static void renderGymBattleRewards() {
     snprintf(t, sizeof(t), T(S_XP_EACH_FMT), (unsigned)gyXpEach);
     gymBattleLabel(300, t);
   }
+  renderFarmEvoNote(396);
   if (!gyRewardPts) return;
   snprintf(t, sizeof(t), T(S_BATTLE_POINTS_FMT), (unsigned)gyRewardPts);
   gymBattleLabel(324, t);

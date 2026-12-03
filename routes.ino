@@ -147,6 +147,7 @@ static void routeFight(uint8_t region) {
     gyXpLvAfter[i] = lvBefore[i] ? (uint8_t)p.levels[i] : 0;
     gyXpPct[i] = span ? (uint8_t)(100 * into / span) : 100;
   }
+  gyEvoFrom = gyEvoTo = 0;
   idleApply(p, f.points);      // energia, entrenamiento, puntos y XP al pet y a la granja
   pet.flushSave();             // ...y por ultimo el pet
   gyMode = GM_ROUTES;

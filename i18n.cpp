@@ -326,6 +326,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Evolves at Lv.%u",  // S_EVO_AT_LV_FMT
     "+%u XP each",  // S_XP_EACH_FMT
     "Lv.%u > Lv.%u!",  // S_LEVEL_UP_FMT
+    "%s evolved into %s!",  // S_FARM_EVOLVED_FMT
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -688,6 +689,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_EVO_AT_LV_FMT
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
+    nullptr,  // S_FARM_EVOLVED_FMT
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1307,6 +1309,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_EVO_AT_LV_FMT
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
+    nullptr,  // S_FARM_EVOLVED_FMT
   },
   // ---------------- FR ----------------
   {
@@ -1923,6 +1926,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_EVO_AT_LV_FMT
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
+    nullptr,  // S_FARM_EVOLVED_FMT
   },
   // ---------------- DE ----------------
   {
@@ -2539,6 +2543,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_EVO_AT_LV_FMT
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
+    nullptr,  // S_FARM_EVOLVED_FMT
   },
   // ---------------- IT ----------------
   {
@@ -3155,6 +3160,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_EVO_AT_LV_FMT
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
+    nullptr,  // S_FARM_EVOLVED_FMT
   },
   // ---------------- PT ----------------
   {
@@ -3771,6 +3777,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Evolui no nv.%u",  // S_EVO_AT_LV_FMT
     "+%u XP cada",  // S_XP_EACH_FMT
     "Nv.%u > Nv.%u!",  // S_LEVEL_UP_FMT
+    "%s evoluiu para %s!",  // S_FARM_EVOLVED_FMT
   },
   // ---------------- JA ----------------
   {
@@ -4387,6 +4394,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_EVO_AT_LV_FMT
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
+    nullptr,  // S_FARM_EVOLVED_FMT
   },
   // ---------------- KO ----------------
   {
@@ -5003,6 +5011,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_EVO_AT_LV_FMT
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
+    nullptr,  // S_FARM_EVOLVED_FMT
   },
 };
 

@@ -11,6 +11,8 @@ static uint8_t gyStage = GY_LIST, gyMode = GM_GYMS, gyRegion = 0, gySel = 0;  //
 static bool gyLeague = false;            // la lucha de ahora es del Torneo (liga)
 static uint8_t lgMember = 0;             // liga: 0..3 alto mando, 4 campeon
 static Athlete teamA[3];                 // 0 = el compañero, 1 y 2 de la granja
+static int16_t gyFarmDex[2];  // los 2 de la granja de este intento (por especie: los indices cambian al evolucionar)
+static int16_t gyEvoFrom, gyEvoTo;  // uno de la granja evoluciono en esta lucha (0 = nadie)
 static int16_t farmPick[2] = { -1, -1 };  // indices en la granja (pasan de 127)
 static uint8_t gyPage = 0;
 static int *gyOrder = nullptr;           // la granja al elegir: indices, los favoritos primero (PSRAM)
@@ -68,6 +70,16 @@ void openCup() {
 static void closeGyms() { gymsOpen = false; }
 
 // a donde se vuelve desde la ficha, el equipo o el final
+// el XP de la lucha puede haber subido al companero a su nivel de evolucion (XP.md): en la hora, sale a la
+// pantalla principal con la misma pregunta que el boton rojo (el usuario ve la transformacion). false = nada
+static bool gymOfferEvolve() {
+  if (gyPractice || !pet.canEvolveNow() || !pet.wantEvolveButton()) return false;
+  gymsOpen = false;
+  choiceKind = 1;
+  choiceUntil = millis() + 12000;
+  return true;
+}
+
 static uint8_t gyHome() { return gyMode == GM_CUP ? GY_CUP : GY_LIST; }
 
 // ---------- medallas ----------
@@ -425,7 +437,10 @@ static void finishGym(bool won) {
     if (gyLeague) pet.winLeague(gyRegion, esp_random(), gyItem);  // cada Copa ganada da un premio
     else gyNewBadge = pet.winGym(gyRegion, gySel, gyItem);
   }
-  if (!gyPractice) pet.sportsDone(gyWon);  // lo que cansa y alegra luchar
+  if (!gyPractice) {
+    for (int i = 0; i < 2; ++i) idleFarmEvolve(gyFarmDex[i]);  // los de la granja que llegaron a su nivel (XP.md)
+    pet.sportsDone(gyWon);
+  }  // lo que cansa y alegra luchar
   sfxPlay(gyWon ? SFX_MEDAL : SFX_TAP);
   gyEndAt = millis();
   gyStage = GY_END;
@@ -520,6 +535,7 @@ void gymsTap(int16_t x, int16_t y) {
     case GY_CUP: cupTap(x, y); break;
     default:
       if (millis() - gyEndAt < 1500) break;  // no con un toque que aun llega
+      if (gymOfferEvolve()) break;
       gyStage = gyHome();
   }
 }
