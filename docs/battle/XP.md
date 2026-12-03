@@ -39,6 +39,7 @@ Decisões: [questionário da apresentação da batalha](../questionario/2026-12-
 - A Copa e o auto-jogo precisam entregar o XP aos 3 mesmo quando o relatório é gravado offline.
 
 ## 6. Estado (2026-12-03)
-- Feito e testado: fase 1 (lógica pura `xp.h`), 2 (save v7, granja, backup, migração por nível), 3 (nível e evolução por XP), 4 (XP nas lutas de rota automática e "Lutar agora", gimnásio e Copa; o pet vai para a NVS e os 2 da granja para a ficha na SD), 5 (resultado da Rota: "+N XP cada", nível e barra de cada um dos 3, nível em verde quando sobe; gimnásio/Copa: "+N XP cada" na tela final).
-- Calibração (`make econ`, `sim_battle.sh`): ginásios 37–50 % (alvo 30–60), economia 44/67/99 pts/dia (alvo 30–103), rota 56–82 %.
-- Não feito: confete/sprite saltando e delta de atributos na comemoração; evolução na hora no resultado (a evolução do parceiro segue o fluxo EVO existente; os da granja não evoluem sozinhos); XP sem rota automática/RTC; despedida ainda por idade; crítico/erro no motor.
+- Feito e testado: fases 1 a 5 (lógica de XP, save v7→v8 com migração, nível e evolução por XP, XP nas lutas, resultado com XP/nível/barra/atributos), mais: despedida por nível 50 (`FAREWELL_LEVEL`, saiu a idade de 7 dias), evolução dos Pokémon da granja na ficha da SD ao chegar no nível (`idleFarmEvolve`; só ao fim das lutas, porque a granja é ordenada por espécie), pergunta de evoluir do parceiro ao sair do resultado (`gymOfferEvolve`), crítico (8 %, ×1,5) e erro (4 %) no motor sem gastar rng.
+- Calibração (`make econ`, `sim_battle.sh`): ginásios 39–50 % (alvo 30–60), economia 44/67/99 pts/dia (alvo 30–103), rota 56–82 %.
+- Camadas de dados: ver `docs/battle/DADOS.md`.
+- Não feito: confete/sprite saltando (arte: vai para o Codex, prompt em `docs/arte/xp/`); XP sem rota automática/RTC; XP por Pokémon da granja que não estava no time; golpes por espécie (última camada de D5).
