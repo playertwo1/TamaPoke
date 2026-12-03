@@ -13,12 +13,15 @@
 
 #define RT_MARK_STEP 31  // paso entre las 10 marcas de la trilla (FASE6-MAPA.md)
 
+static uint8_t routeHave = 1;   // cuantos del equipo hay (el tamaño de la lucha de la trilla depende de ello)
 static uint8_t routeFoeLv = 1;  // nivel de los rivales de ahora (leer el equipo toca la SD: solo al abrir y tras luchar)
 
 static void routesRefresh() {
   IdlePet p;
   idleBuildPet(p);
   routeFoeLv = idleFoeLevel(p, gIdle);
+  routeHave = 0;
+  for (int i = 0; i < 3; ++i) routeHave += p.team[i].dex >= 1;
 }
 
 void openRoutes() {
@@ -82,6 +85,8 @@ static void renderRoutes() {
     gfx->drawRoundRect(UI_M, y, wFight, RT_H, 12, UI_TRACK);
     char t[48];
     snprintf(t, sizeof(t), T(S_ROUTE_ROW_FMT), T((StrId)(S_REGION_1 + r)), (unsigned)routeFoeLv);
+    const unsigned sz = idleTrailSize((uint8_t)r, trailLap(gIdle, (uint8_t)r), routeHave);
+    if (sz && sz < 3) snprintf(t + strlen(t), sizeof(t) - strlen(t), " %uv%u", sz, sz);  // la trilla de inicio: 1v1, 2v2
     gfx->setTextColor(bloqueado ? UI_HINT : UI_INK);
     const int ts = textW(t, 2) <= wFight - 24 ? 2 : 1;
     setSize(ts);
@@ -146,6 +151,8 @@ static void routeFight(uint8_t region) {
     uint32_t into = 0, span = 0;
     xpProgress(p.curve[i], p.xp[i], into, span);
     gyXpLvBefore[i] = lvBefore[i];
+    const bool in = f.mask >> i & 1;  // solo los que lucharon (1v1 / 2v2)
+    if (!in) lvBefore[i] = 0;
     gyXpLvAfter[i] = lvBefore[i] ? (uint8_t)p.levels[i] : 0;
     gyXpPct[i] = span ? (uint8_t)(100 * into / span) : 100;
     gyXpDexOf[i] = p.team[i].dex;
@@ -168,6 +175,10 @@ static void routeFight(uint8_t region) {
   gyRouteRecruit = f.recruit;
   gyRouteItem = f.itemKind >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind] : -1;
   gyRouteItem2 = f.itemKind2 >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind2] : -1;
+  if (f.egg) {  // el ovo garantido de la trilla de inicio se anota como un objeto mas
+    if (gyRouteItem >= 0) gyRouteItem2 = gyRouteItem;
+    gyRouteItem = ITEM_EGG_COMMON;
+  }
   gyRouteNote = f.node == NODE_LEADER && f.won ? 1 : f.won ? 0 : 2;  // lider vencido / volta ao nodo 1
   snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s - %s", T((StrId)(S_REGION_1 + region)),
            T((StrId)(S_TRAIL_NODE_TRAINER + f.node)));

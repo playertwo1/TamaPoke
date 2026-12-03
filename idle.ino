@@ -132,6 +132,8 @@ static void idleApply(IdlePet &p, uint32_t points) {
     if (p.itemGain[k]) pet.bag[it] = (uint16_t)min<int>(999, pet.bag[it] + p.itemGain[k]);
     p.itemGain[k] = 0;
   }
+  if (p.eggGain) pet.bag[ITEM_EGG_COMMON] = (uint16_t)min<int>(999, pet.bag[ITEM_EGG_COMMON] + p.eggGain);
+  p.eggGain = 0;
   pet.trAtk = p.team[0].trAtk;
   pet.trDef = p.team[0].trDef;
   pet.trSpe = p.team[0].trSpe;

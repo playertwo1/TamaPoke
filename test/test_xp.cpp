@@ -120,6 +120,7 @@ TEST(xp, a_luta_automatica_da_um_terco_a_cada_um_dos_tres) {
   IdleState s;
   idleDefaults(s);
   idleEnable(s, 0, 40000u * 86400);
+  trailSet(s, 0, 0, 2);  // volta 3 de Kanto: 3v3 (as duas primeiras sao 1v1 e 2v2)
   IdlePet p = xpEquipo(20);
   const IdleFight f = idleFightRun(s, p, 0, 40000u * 86400, true, 0, st, lg);
   CHECK(f.fought);

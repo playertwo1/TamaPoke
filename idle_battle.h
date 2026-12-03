@@ -64,6 +64,7 @@ struct IdlePet {              // o que a logica precisa do pet
   TeamRec rec[TEAM_PEND_MAX];
   uint8_t nRec;
   uint8_t mealKind, mealPct;  // comida de la cocina (LAZER.md): la aplica idleFightRun; 0 = ninguna. La ruta automatica la deja en 0
+  uint8_t eggGain = 0;        // ovos comuns garantidos (lider das voltas 1 e 2 de Kanto) desde o ultimo idleApply
   uint8_t itemGain[IDLE_ITEM_KINDS];  // itens ganhos desde o ultimo idleApply (idle.ino os poe na mochila)
   WxSnap wx;                  // lo que se sabe del tiempo (FASE6-EFEITOS.md 3.5): idleFightRun saca el clima de la lucha en t
   uint8_t wxFixed = 0xFF;     // != 0xFF: clima BW_* ya decidido ("Luchar ya", en vivo); manda sobre wx
@@ -83,6 +84,8 @@ struct IdleFight {
   int8_t itemKind2;  // o item anterior se houve 2 (item do no + premio do lider), -1 = nenhum
   int16_t recruit;   // dex do recruta do no selvagem, 0 = nenhum
   uint32_t xp;       // XP que cada um dos 3 ganhou na luta (1/3 da reserva), 0 = nao lutou
+  uint8_t mask;      // bit i = team[i] lutou (a trilha de Kanto comeca 1v1 e depois 2v2)
+  bool egg;          // o lider das duas primeiras voltas de Kanto da um ovo comum garantido
 };
 
 static inline void idleSat8(uint8_t& v) { if (v < 255) ++v; }
@@ -206,12 +209,31 @@ static inline void idleGiveItem(IdleState& s, IdlePet& p, IdleFight& f, uint32_t
   f.itemKind = (int8_t)k;
 }
 
+// Quantos lutam de cada lado na trilha (a regiao 0, Kanto, ensina: volta 1 = 1v1, volta 2 = 2v2, depois 3v3; as outras
+// regioes sempre 3v3), limitado pelos que o jogador tem. Devolve pelo menos 1 se ha alguem.
+static inline uint8_t idleTrailSize(uint8_t region, uint8_t lap, int have) {
+  const int want = region == 0 ? (lap >= 2 ? 3 : lap + 1) : 3;
+  return (uint8_t)(have < want ? have : want);
+}
+
+// Os `size` primeiros do equipo (dex >= 1): bit i = team[i] luta.
+static inline uint8_t idleFightMask(const IdlePet& p, int size) {
+  uint8_t m = 0;
+  int n = 0;
+  for (int i = 0; i < 3 && n < size; ++i)
+    if (p.team[i].dex >= 1) {
+      m |= (uint8_t)(1u << i);
+      ++n;
+    }
+  return m;
+}
+
 // O XP da luta (XP.md): 1/3 da reserva (pelo nivel do rival; ganhar paga mais que perder) para cada um dos
 // 3 do equipo, mesmo quem caiu; o nivel de cada um sobe na hora (a proxima luta ja o ve).
 static inline void idleGiveXp(IdlePet& p, IdleFight& f, uint32_t foeLevel, uint8_t xpKind) {
   f.xp = xpShare(xpFightPool(foeLevel, f.won, xpKind));
   for (int i = 0; i < 3; ++i) {
-    if (p.team[i].dex < 1) continue;
+    if (p.team[i].dex < 1 || (f.mask && !(f.mask >> i & 1))) continue;  // so quem lutou (mask 0 = todos)
     const uint32_t atLevel = xpForLevel(p.curve[i], p.levels[i]);  // nunca abaixo do nivel que ja tinha
     p.xp[i] = xpAdd(p.curve[i], p.xp[i] < atLevel ? atLevel : p.xp[i], f.xp);
     p.xpGain[i] += f.xp;
@@ -229,7 +251,7 @@ static inline void idleGiveXp(IdlePet& p, IdleFight& f, uint32_t foeLevel, uint8
 static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, uint32_t t,
                                      bool offline, uint32_t salt, BattleState& state,
                                      BattleLog& log) {
-  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0, 0};
+  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0, 0, 0, false};
   if (region >= REGION_COUNT || p.team[0].dex < 1) return f;
   if (!offline) {
     if (p.energy < IDLE_ENERGY) return f;
@@ -252,6 +274,11 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
   const uint32_t seed = idleHash(base ^ (uint32_t(node + 1) << 24));
   int16_t foes[3];
   idleTrainer(region, kind == NODE_WILD ? seed ^ 0x57174Du : seed, foes);
+  int have = 0;
+  for (int i = 0; i < 3; ++i) have += p.team[i].dex >= 1;
+  const uint8_t size = idleTrailSize(region, lap, have);
+  f.mask = idleFightMask(p, size);
+  for (int i = size; i < 3; ++i) foes[i] = 0;  // 1v1 / 2v2: os rivais sobrando nao entram
   const uint8_t diff = idleDifficultyFor(region, s.routeLv);
   int foeLv = idleFoeLevel(p, s);
   Athlete rivals[3];  // treinadores comuns: genes 100 e el entrenamiento medio del equipo
@@ -261,7 +288,16 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
     rivals[i].geneAtk = rivals[i].geneDef = rivals[i].geneSpe = 100;
     rivals[i].trAtk = rivals[i].trDef = rivals[i].trSpe = foeTr;
   }
-  battleGymInit(state, p.team, p.levels, p.bonds, foes, diff, idleHash(seed + 1), (uint8_t)foeLv, rivals, nullptr,
+  Athlete side[3] = {};  // quem nao luta fica como vaga vazia (dex 0)
+  uint16_t sideLv[3] = {1, 1, 1};
+  uint8_t sideBond[3] = {};
+  for (int i = 0; i < 3; ++i)
+    if (f.mask >> i & 1) {
+      side[i] = p.team[i];
+      sideLv[i] = p.levels[i];
+      sideBond[i] = p.bonds[i];
+    }
+  battleGymInit(state, side, sideLv, sideBond, foes, diff, idleHash(seed + 1), (uint8_t)foeLv, rivals, nullptr,
                 p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t), true);  // true: los rivales usan status
   battleApplyMeal(state, p.mealKind, p.mealPct);
   log.n = 0;
@@ -286,6 +322,10 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
     s.repPoints = s.repPoints > 65535 - f.points ? 65535 : s.repPoints + f.points;
     if (kind == NODE_LEADER) {  // la trilla vuelve al nodo 1, con rivales +1 nivel (D7)
       node = 0;
+      if (region == 0 && lap < 2) {  // as duas primeiras voltas de Kanto: um ovo comum garantido
+        f.egg = true;
+        if (p.eggGain < 255) ++p.eggGain;
+      }
       lap = (lap + 1) & 15;
       trailItemMark(s, region, false);
       if (s.routeLv < IDLE_ROUTE_MAX) ++s.routeLv;

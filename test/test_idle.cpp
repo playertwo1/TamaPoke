@@ -368,3 +368,40 @@ TEST(idle, simulacao_7_dias_kanto_taxa_e_pontos) {
   CHECK(taxa >= 20.0 && taxa <= 95.0);
   CHECK(porDia <= 170.0);
 }
+
+// A trilha de Kanto ensina: volta 1 = 1v1, volta 2 = 2v2, depois 3v3 (as outras regioes sempre 3v3), com um ovo
+// comum garantido ao vencer o lider das duas primeiras voltas.
+TEST(idle, trilha_de_kanto_comeca_1v1_depois_2v2_e_da_um_ovo_por_volta) {
+  CHECK_EQ(idleTrailSize(0, 0, 3), 1);
+  CHECK_EQ(idleTrailSize(0, 1, 3), 2);
+  CHECK_EQ(idleTrailSize(0, 2, 3), 3);
+  CHECK_EQ(idleTrailSize(1, 0, 3), 3);
+  CHECK_EQ(idleTrailSize(0, 1, 1), 1);  // sem ninguem mais, nao inventa gente
+  IdlePet forte = {};
+  forte.eligible = true;
+  forte.energy = 100;
+  forte.team[0] = athleteOf(150);  // so um: Mewtwo no nivel 100
+  forte.team[0].geneAtk = forte.team[0].geneDef = forte.team[0].geneSpe = 110;
+  forte.team[0].trAtk = forte.team[0].trDef = forte.team[0].trSpe = 100;
+  forte.levels[0] = 100;
+  IdleState s = rotaLigada(T0);
+  uint8_t ovos = 0;
+  BattleState st;
+  BattleLog lg;
+  for (int volta = 0; volta < 3; ++volta) {
+    for (int k = 0; k < 80 && trailLap(s, 0) == volta; ++k) {  // perder volta ao no 1: algumas tentativas
+      forte.energy = 100;
+      const IdleFight f = idleFightRun(s, forte, 0, T0 + (volta * 80 + k) * HORA, true, 0, st, lg);
+      CHECK(f.fought);
+      CHECK_EQ(f.mask, 1);  // so o Mewtwo
+      CHECK(st.side[0].mon[0].maxHp > 0);
+      CHECK_EQ(st.side[0].mon[1].maxHp, 0);
+      CHECK_EQ(st.side[1].mon[1].maxHp, 0);  // 1v1: um rival so
+      CHECK(st.side[1].mon[0].maxHp > 0);
+      if (f.egg) ++ovos;
+    }
+    CHECK_EQ(trailLap(s, 0), (uint8_t)(volta + 1));  // vence (forte) e a trilha avanca
+  }
+  CHECK_EQ(ovos, 2);  // volta 1 e 2; a 3 ja nao
+  CHECK_EQ(forte.eggGain, 2);
+}
