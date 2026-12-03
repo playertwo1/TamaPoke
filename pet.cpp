@@ -284,7 +284,7 @@ void Pet::tick() {
     neglectTicks = 0;  // un solo cuidado la salva
   }
 
-  // ciclo completo (forma final + 7 dias): la despedida NO salta sola; queda
+  // ciclo completo (forma final + nivel 50): la despedida NO salta sola; queda
   // lista (canFarewellNow) y la dispara el usuario con el boton, para que la vea
 
   // autoguardado periodico: NO escribir a flash aqui (corre dentro del loop,
@@ -683,7 +683,7 @@ uint16_t Pet::registeredCount() const {
 // despedida la dispara el usuario con el boton (no salta sola, para que la vea)
 bool Pet::canFarewellNow() const {
   return !isEgg() && !sleeping && ceremony == CER_NONE &&
-         DEX_TBL[speciesId].evolvesTo == 0 && ageMinutes >= FAREWELL_AGE_MIN;
+         DEX_TBL[speciesId].evolvesTo == 0 && level() >= FAREWELL_LEVEL;
 }
 
 // abandono total durante 1h: lista para escaparse. La dispara el usuario con el

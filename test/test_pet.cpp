@@ -2075,24 +2075,24 @@ TEST(medals, el_total_acumula_entre_crianzas) {
 }
 
 // ---------------------------------------------------------------- ceremonias
-TEST(ceremony, despedida_solo_en_forma_final_y_a_los_3_dias) {
+TEST(ceremony, despedida_solo_en_forma_final_y_a_nivel_50) {
   Pet p;
   makePet(p, 6);  // CHARIZARD, forma final
-  p.ageMinutes = FAREWELL_AGE_MIN - 1;
+  p.xp = xpForLevel(xpCurveOfDex(p.speciesId), FAREWELL_LEVEL) - 1;
   CHECK(!p.canFarewellNow());
-  p.ageMinutes = FAREWELL_AGE_MIN;
+  p.xp = xpForLevel(xpCurveOfDex(p.speciesId), FAREWELL_LEVEL);
   CHECK(p.canFarewellNow());
 
   Pet q;
   makePet(q, 4);  // CHARMANDER no es forma final
-  q.ageMinutes = FAREWELL_AGE_MIN * 3;
+  q.xp = xpForLevel(xpCurveOfDex(q.speciesId), 100);
   CHECK(!q.canFarewellNow());
 }
 
 TEST(ceremony, la_despedida_deja_el_hueco_sin_huevo) {
   Pet p;
   makePet(p, 6);
-  p.ageMinutes = FAREWELL_AGE_MIN;
+  p.xp = xpForLevel(xpCurveOfDex(p.speciesId), FAREWELL_LEVEL);
   p.startFarewell();
   CHECK_EQ(p.ceremony, (uint8_t)CER_FAREWELL);
   CHECK_RANGE(p.ceremonyT(), 0.0f, 1.0f);

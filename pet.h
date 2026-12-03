@@ -19,7 +19,8 @@
 #define HEART_MS 1500UL
 #define EVOLVE_ANIM_MS 5200UL              // animacion de evolucion (mas larga = mas epica)
 #define CEREMONY_MS 10000UL                // duracion de la despedida en pantalla
-#define FAREWELL_AGE_MIN (7UL * 24 * 60)   // se despide a los 7 dias de juego (en forma final)
+#define FAREWELL_AGE_MIN (7UL * 24 * 60)   // LEGADO: solo para convertir niveles de saves viejos (levelOf)
+#define FAREWELL_LEVEL 50                  // se despide al llegar al nivel 50 (por XP), en forma final
 // evolucion por edad, igual para todos: la 1a a los 3 dias, la 2a a los 5 (una
 // 3a, que no existe en ninguna linea, a los 7). Cada descuido la retrasa
 // EVO_MISTAKE_MIN. Ademas hay que estar bien cuidado (todo >= 40).
@@ -550,7 +551,7 @@ public:
   bool canEvolveNow() const;  // condiciones de evolucion cumplidas (lista)
   uint8_t evoBlock() const;   // EVO_OK o por que no puede evolucionar ahora (la ficha lo dice)
   void evolve();              // dispara la transformacion (la llama un toque del usuario)
-  bool canFarewellNow() const;  // forma final + 7 dias: lista para despedirse (boton)
+  bool canFarewellNow() const;  // forma final + nivel 50: lista para despedirse (boton)
   bool canRunawayNow() const;   // abandono total 1h: lista para escaparse (boton triste)
   // el usuario decide en un dialogo; "mantener/quedaros" pospone y re-ofrece luego
   bool wantEvolveButton() const { return canEvolveNow() && level() > evoDeclinedLv; }
