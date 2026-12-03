@@ -42,6 +42,7 @@ Athlete petAthlete() {
   a.trSpe = pet.trSpe;
   a.trHp = pet.trHp; a.trSpA = pet.trSpA; a.trSpD = pet.trSpD;
   a.nat = pet.natReal;
+  a.held = pet.heldItem;
   a.mega = pet.isMega();
   a.supportSel = skillAthleteSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
   a.passiveSel = skillAthleteSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);
@@ -102,6 +103,7 @@ static void beginGymBattle() {
   if (!gymStartAttempt()) return;
   ++gyRun;  // intento nuevo: la comida que sobro de otro no vale
   teamA[0] = petAthlete();
+  teamA[0].kit = pet.takeBattleKit();  // bayas y ataque X: solo en el gimnasio / "Luchar ya" (D11); sirven a todo el intento
   gyBattleLevels[0] = pet.level();
   gyBattleBonds[0] = pet.bond;
   for (int i = 0; i < 2; ++i) {

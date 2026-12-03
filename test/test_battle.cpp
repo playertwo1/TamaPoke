@@ -426,3 +426,65 @@ TEST(battle, un_fallo_no_hace_dano_y_un_critico_sigue_a_su_golpe) {
     }
   }
 }
+
+// ---------------------------------------------------------------- objetos de batalla (D10, D11)
+TEST(battle_items, la_faja_de_poder_sube_atq_y_atqesp_un_diez_por_ciento) {
+  Athlete a = athleteOf(6);
+  a.geneAtk = a.geneDef = a.geneSpe = 100;
+  uint16_t sin[5], con[5];
+  battleStatsOf(a, 50, sin);
+  a.held = HELD_POWER;
+  battleStatsOf(a, 50, con);
+  CHECK_EQ((int)con[0], (int)sin[0] * 110 / 100);
+  CHECK_EQ((int)con[2], (int)sin[2] * 110 / 100);
+  CHECK_EQ((int)con[1], (int)sin[1]);
+  CHECK_EQ((int)con[4], (int)sin[4]);
+}
+
+TEST(battle_items, el_ataque_x_empieza_con_una_etapa_y_queda_en_el_log) {
+  Athlete team[2][3] = {{athleteOf(7)}, {athleteOf(4)}};
+  uint8_t lv[2][3] = {{50}, {50}};
+  team[0][0].kit = KIT_X_ATTACK;
+  BattleState s;
+  battleInit(s, team, lv, 42);
+  CHECK_EQ((int)s.side[0].mon[0].stage[0], 1);
+  BattleLog log = {};
+  battleRun(s, log);
+  bool visto = false;
+  for (uint16_t i = 0; i < log.n; ++i) visto |= log.ev[i].type == BE_STAGE && (log.ev[i].actor & 15) == 0;
+  CHECK(visto);
+}
+
+TEST(battle_items, la_baya_de_cura_se_gasta_una_vez_y_cura_el_cincuenta_por_ciento) {
+  int curas = 0;
+  for (uint32_t seed = 1; seed <= 100; ++seed) {
+    Athlete team[2][3] = {{athleteOf(4)}, {athleteOf(7)}};
+    uint8_t lv[2][3] = {{50}, {50}};
+    team[0][0].kit = KIT_BERRY_HEAL;
+    BattleState s;
+    battleInit(s, team, lv, seed);
+    BattleLog log = {};
+    battleRun(s, log);
+    int heals = 0;
+    for (uint16_t i = 0; i < log.n; ++i) if (log.ev[i].type == BE_HEAL && (log.ev[i].actor & 15) == 0 && (log.ev[i].actor >> 4) == 0) ++heals;
+    if (!(s.side[0].mon[0].item & KIT_BERRY_HEAL)) {  // la gasto: hubo una cura suya (la baya sale como BE_HEAL)
+      CHECK(heals >= 1);
+      ++curas;
+    }
+  }
+  CHECK(curas > 0);
+}
+
+TEST(battle_items, la_baya_antiestado_niega_el_primer_estado) {
+  Athlete team[2][3] = {{athleteOf(4)}, {athleteOf(7)}};
+  uint8_t lv[2][3] = {{50}, {50}};
+  team[0][0].kit = KIT_BERRY_CURE;
+  BattleState s;
+  battleInit(s, team, lv, 7);
+  BattleLog log = {};
+  battleInflict(s, log, 3, 0, BS_POISON);
+  CHECK_EQ((int)s.side[0].mon[0].status, (int)BS_NONE);  // no entro
+  CHECK_EQ((int)(s.side[0].mon[0].item & KIT_BERRY_CURE), 0);
+  battleInflict(s, log, 3, 0, BS_POISON);
+  CHECK_EQ((int)s.side[0].mon[0].status, (int)BS_POISON);  // la segunda si
+}

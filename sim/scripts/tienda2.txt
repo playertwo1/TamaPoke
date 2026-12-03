@@ -1,0 +1,19 @@
+# Segunda tienda y mochila 2 (D4, D10): piedras, vitaminas y objetos de batalla
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 6
+WAIT 500
+PTS 500
+BAG 24 2
+BAG 29 1
+BAG 32 3
+SHOPPG 5
+WAIT 600
+SHOT t2-01-tienda2
+SHOPPG 6
+WAIT 600
+SHOT t2-02-mochila2
+CLICK 330 330
+WAIT 400
+SHOT t2-03-baya-marcada

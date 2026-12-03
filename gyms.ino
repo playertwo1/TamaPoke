@@ -389,6 +389,7 @@ static Athlete farmAthlete(int idx, uint8_t *bond) {
     a.geneHp = r.geneHp; a.geneSpA = r.geneSpA; a.geneSpD = r.geneSpD;
     a.trHp = r.trHp; a.trSpA = r.trSpA; a.trSpD = r.trSpD;
     a.nat = r.natReal;
+    a.held = r.heldItem;
     a.mega = recIsMega(r, pet.lastSeenEpoch);
     if (r.ver >= 6) {  // habilidades elegidas (STATUS.md C6)
       a.supportSel = skillAthleteSel(r.speciesId, r.supportSel, r.skillDisc, false);

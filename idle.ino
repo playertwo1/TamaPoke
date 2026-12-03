@@ -100,7 +100,7 @@ static bool idleFarmEvolve(int16_t dex) {
   PetRec r;
   if (dex < 1 || dex > DEX_COUNT || !DEX_TBL[dex].evolvesTo || !farmPeek(dex, r)) return false;
   if (xpLevelOf(xpCurveOfDex(dex), r.xp) < DEX_TBL[dex].evolveLevel) return false;
-  const int16_t to = evoPickTarget(pet, dex);
+  const int16_t to = evoPickTarget(pet, dex, r.bond);
   if (!to || !farmTake(pet, dex, r)) return false;
   r.speciesId = to;
   if (r.evoCount < 255) ++r.evoCount;

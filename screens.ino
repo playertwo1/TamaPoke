@@ -684,6 +684,12 @@ void renderCardProgress() {
   char ms[24];
   snprintf(ms, sizeof(ms), T(S_MISTAKES_FMT), pet.careMistakes);
   gfx->setTextColor(pet.careMistakes > 0 ? UI_BAR_BAD : UI_INK);
+  } else if (eb == EVO_STONE) {  // D7/D8: solo con piedra
+    evo = T(S_EVO_STONE_ONLY); evoCol = UI_HINT;
+  } else if (eb == EVO_COND) {   // le falta la hora del dia o el vinculo
+    const uint8_t w = pet.evoWhy();
+    evo = T(w == EW_DAY ? S_EVO_NEED_DAY : w == EW_NIGHT ? S_EVO_NEED_NIGHT : w == EW_BOND ? S_EVO_NEED_BOND : S_EVO_NEED_CLOCK);
+    evoCol = UI_BAR_BAD;
   setCur(centerX(ms, 2), 278);
   printT(ms);
 

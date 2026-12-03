@@ -6,6 +6,7 @@
 #include "luck.h"
 #include "xp.h"
 #include "nature.h"
+#include "evo_cond.h"
 
 // 1 tick = 1 minuto de juego. Baja este valor para probar mas rapido
 // (p. ej. 5000UL = las estadisticas caen 12x mas rapido).
@@ -61,7 +62,9 @@ static inline uint32_t timeLeft(uint32_t deadline) {
 enum : uint8_t { CER_NONE = 0, CER_FAREWELL, CER_RUNAWAY, CER_RELEASE, CER_COLLECT };
 // por que no puede evolucionar ahora (Pet::evoBlock): huevo o en una ceremonia, forma final,
 // aun no tiene la edad, alguna necesidad bajo 40, sus formas estan en la granja, dormido
-enum : uint8_t { EVO_OK = 0, EVO_BUSY, EVO_FINAL, EVO_WAIT, EVO_NEEDS, EVO_FARM, EVO_ASLEEP };
+enum : uint8_t { EVO_OK = 0, EVO_BUSY, EVO_FINAL, EVO_WAIT, EVO_NEEDS, EVO_FARM, EVO_ASLEEP,
+                 EVO_STONE,  // solo evoluciona con una piedra
+                 EVO_COND }; // le falta la hora del dia o el vinculo (evoWhy dice cual)
 
 // Tienda y mochila (del jugador: duran entre compañeros). Los puntos se ganan
 // luchando y andando; la comida basica, el baño y dormir son gratis.
@@ -81,6 +84,14 @@ enum : uint8_t {
   ITEM_SHINY_CANDY, // caramelo shiny: el compañero sale shiny ya. Se vende; al final por la mochila guardada
   ITEM_ABILITY_DISC,  // premio de la Copa (MENU.md): hasta la etapa 2 solo se guarda. No se vende
   ITEM_EGG_SHINY,     // premio de la Copa: huevo que siempre sale shiny. No se vende
+  // docs/questionario/2026-12-02-moedas-e-dados-pokemon.md D4, D10: piedras de evolucion, vitaminas de entrenamiento y
+  // objetos de batalla. Al final: la mochila guardada antes sigue cuadrando. Se venden en la segunda tienda.
+  ITEM_STONE_FIRE, ITEM_STONE_WATER, ITEM_STONE_THUNDER, ITEM_STONE_LEAF, ITEM_STONE_MOON,  // en el orden de STONE_*
+  ITEM_VIT_HP, ITEM_VIT_SPA, ITEM_VIT_SPD,  // +VIT_GAIN al entrenamiento de HP, AtqEsp o DefEsp
+  ITEM_BERRY_HEAL,  // baya: cura el 50 % una vez cuando baja de la mitad (solo "Luchar ya" y gimnasio)
+  ITEM_BERRY_CURE,  // baya: quita el primer estado alterado que reciba (idem)
+  ITEM_X_ATTACK,    // +1 etapa de ataque al empezar (idem)
+  ITEM_HELD_POWER,  // objeto que lleva: +10 % de AtqEsp y Atq. No se gasta; se quita poniendo otro
   ITEM_COUNT
 };
 // lo que se vende, en el orden de la tienda y de la pagina de la mochila (6 filas de 2)
@@ -88,6 +99,11 @@ static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR,
                                      ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_EVO,
                                      ITEM_MEGA_STONE, ITEM_MINT, ITEM_SHINY_CANDY };
 #define SHOP_COUNT ((int)(sizeof(SHOP_LIST) / sizeof(SHOP_LIST[0])))
+// la segunda tienda (paginas 5 y 6 del libro de la mochila): piedras, vitaminas y objetos de batalla (D4, D10)
+static const uint8_t SHOP2_LIST[] = { ITEM_STONE_FIRE, ITEM_STONE_WATER, ITEM_STONE_THUNDER, ITEM_STONE_LEAF, ITEM_STONE_MOON,
+                                      ITEM_VIT_HP, ITEM_VIT_SPA, ITEM_VIT_SPD, ITEM_BERRY_HEAL, ITEM_BERRY_CURE,
+                                      ITEM_X_ATTACK, ITEM_HELD_POWER };
+#define SHOP2_COUNT ((int)(sizeof(SHOP2_LIST) / sizeof(SHOP2_LIST[0])))
 // la pagina "cosecha" de la mochila: lo del ocio (frutas ... pocion de resistencia) y los premios de la Copa
 #define FUN_ITEMS (ITEM_POTION_END + 1 - ITEM_FRUIT_STA + 2)  // la menta y el caramelo shiny no: van con la tienda
 static inline uint8_t funItem(int k) {
@@ -95,10 +111,15 @@ static inline uint8_t funItem(int k) {
          : k == ITEM_POTION_END + 1 - ITEM_FRUIT_STA ? (uint8_t)ITEM_ABILITY_DISC : (uint8_t)ITEM_EGG_SHINY;
 }
 // un precio por objeto (0: no se vende); los que no son 0, los de SHOP_LIST
-static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 50, 10, 30, 100, 100, 150,  // los de la tienda
+// D2/D3: lo grande cuesta cerca de 1 semana de juego (44 a 99 pts/dia medidos): amuleto shiny, ovo lendario, pocion de
+// evolucion, piedra mega y doce shiny
+static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 400, 10, 30, 350, 300, 450,  // los de la tienda
                                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,            // del ocio y la hierba
-                                       50, 500,                                // la menta y el caramelo shiny
-                                       0, 0 };                                 // disco de habilidad y huevo shiny (Copa)
+                                       50, 700,                                // la menta y el caramelo shiny
+                                       0, 0,                                   // disco de habilidad y huevo shiny (Copa)
+                                       120, 120, 120, 120, 120,                // piedras de evolucion
+                                       60, 60, 60,                             // vitaminas
+                                       15, 15, 25, 250 };                      // bayas, X de ataque, objeto de poder
 static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
 // premios escondidos en la hierba de la principal: uno al dia (poco), uno a la semana (de lunes
 // a domingo, algo mejor) y uno al mes (bueno). Sale el de mas valor que quede; no dan puntos
@@ -108,6 +129,7 @@ struct GrassPrize {
   uint8_t item2;  // un segundo objeto (0xFF = no hay)
 };
 // megaevolucion (mega.h): una piedra la da durante un dia y luego vuelve a su forma
+#define VITAMIN_GAIN 10  // puntos de entrenamiento por vitamina (como una pocion)
 #define LEAGUE_NEW_BIT (1u << 14)    // en leagueWon: ya hubo una Copa con el firmware nuevo (lo anterior es de saves antiguos)
 #define LEAGUE_CHARM_BIT (1u << 15)  // en leagueWon: el amuleto shiny de la Copa ya se dio (una sola vez)
 #define MEGA_SECONDS (24UL * 3600)
@@ -416,6 +438,12 @@ public:
   void feedCandy();
   void giveMedicine();  // cura la enfermedad con una de la mochila (sana: no gasta)
   bool buy(uint8_t item);      // paga y lo mete en la mochila
+  uint8_t battleKit = 0;         // KIT_*: lo que lleva a la proxima lucha manual (Luchar ya / gimnasio); se gasta al empezarla
+  bool useVitamin(uint8_t item);   // ITEM_VIT_*: +VITAMIN_GAIN al entrenamiento de HP/AtqEsp/DefEsp
+  bool toggleHeld(uint8_t item);   // ITEM_HELD_*: se pone (la gasta de la mochila) o se quita (vuelve a ella)
+  bool toggleKit(uint8_t item);    // ITEM_BERRY_* / ITEM_X_ATTACK: va (o no) a la proxima lucha manual
+  void returnBattleKit(uint8_t kit);  // la lucha no llego a hacerse: vuelve a la mochila y a la marca
+  uint8_t takeBattleKit();         // los KIT_* que llevaba y hay en la mochila: los gasta y apaga la marca
   bool usePotion(uint8_t item);  // ITEM_POTION_STR / _SPD / _END: +POTION_GAIN
   bool useMint();                // otro caracter al azar, nunca el mismo (dormido tambien vale)
   bool useShinyCandy();          // sale shiny ya (y en la pokedex shiny); no si ya lo es
@@ -562,7 +590,12 @@ public:
     return 1.0f - (float)timeLeft(evolveUntil) / (float)EVOLVE_ANIM_MS;
   }
   bool canEvolveNow() const;  // condiciones de evolucion cumplidas (lista)
+  uint8_t evoWhy() const;     // con EVO_COND: EW_CLOCK / EW_DAY / EW_NIGHT / EW_BOND (evo_cond.h)
+  int evoHour() const { return lastSeenEpoch ? (int)((lastSeenEpoch / 3600) % 24) : -1; }  // hora local; -1 = sin RTC
+  // piedra (STONE_*) sobre el companero: evoluciona al momento. 0 = hecho; 1 no hace nada / 2 su forma esta en la granja / 3 ahora no
+  uint8_t useStone(uint8_t stone);
   uint8_t evoBlock() const;   // EVO_OK o por que no puede evolucionar ahora (la ficha lo dice)
+  void evolveTo(int16_t to);  // la transformacion, sea por nivel o por piedra
   void evolve();              // dispara la transformacion (la llama un toque del usuario)
   bool canFarewellNow() const;  // forma final + nivel 50: lista para despedirse (boton)
   bool canRunawayNow() const;   // abandono total 1h: lista para escaparse (boton triste)
@@ -690,7 +723,7 @@ private:
 };
 
 // a que evoluciona uno de la granja (XP.md): un destino libre, prefiriendo el que falte en la pokedex; 0 = ninguno
-int16_t evoPickTarget(const Pet &p, int16_t dex);
+int16_t evoPickTarget(const Pet &p, int16_t dex, uint8_t bond);
 
 // listas de elegir (gimnasios, ocio): el candidato i es de la especie dex[i]. Deja en
 // order[0..n-1] los indices de los candidatos, los favoritos primero y cada grupo en su

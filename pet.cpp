@@ -39,9 +39,11 @@ static int freeTargets(const Pet &p, int16_t dex, int16_t *out) {
 
 // a que evoluciona uno de la granja: un destino que no este ya en ella (prefiere el que falte en la
 // pokedex); 0 si no hay. Con ramas (Eevee, Gloom...) sortea entre las candidatas.
-int16_t evoPickTarget(const Pet &p, int16_t dex) {
-  int16_t all[MAX_EVO_TARGETS];
-  const int nAll = freeTargets(p, dex, all);
+int16_t evoPickTarget(const Pet &p, int16_t dex, uint8_t bond) {
+  int16_t libres[MAX_EVO_TARGETS], all[MAX_EVO_TARGETS];
+  const int nLibres = freeTargets(p, dex, libres);
+  if (nLibres == 0) return 0;
+  const int nAll = evoLevelTargets(dex, libres, nLibres, p.evoHour(), bond, all, nullptr, nullptr);  // piedra, hora, vinculo
   if (nAll == 0) return 0;
   int16_t opts[MAX_EVO_TARGETS];
   int n = 0;
@@ -1110,12 +1112,29 @@ bool Pet::canEvolveNow() const { return evoBlock() == EVO_OK; }
 uint8_t Pet::evoBlock() const {
   if (isEgg() || ceremony != CER_NONE) return EVO_BUSY;
   if (DEX_TBL[speciesId].evolvesTo == 0) return EVO_FINAL;
+  int16_t libres[MAX_EVO_TARGETS], ok[MAX_EVO_TARGETS], all[MAX_EVO_TARGETS];
+  const int nLibres = freeTargets(*this, speciesId, libres);
+  bool soloPiedra = false;
+  const int nAllTargets = evoTargets(speciesId, all, MAX_EVO_TARGETS);
+  evoLevelTargets(speciesId, all, nAllTargets, -1, 0, ok, nullptr, &soloPiedra);
+  if (soloPiedra) return nLibres == 0 ? EVO_FARM : EVO_STONE;  // D8: solo con piedra, sin nivel
   if (!evoBoost && level() < evoLevelNeeded()) return EVO_WAIT;  // XP.md: solo el nivel por XP
   if (lowestStat() < 40) return EVO_NEEDS;
-  int16_t libres[MAX_EVO_TARGETS];
-  if (freeTargets(*this, speciesId, libres) == 0) return EVO_FARM;  // ya estan en la granja
+  if (nLibres == 0) return EVO_FARM;  // ya estan en la granja
+  uint8_t why = EW_OK;
+  if (evoLevelTargets(speciesId, libres, nLibres, evoHour(), bond, ok, &why, nullptr) == 0)
+    return why == EW_OK ? EVO_STONE : EVO_COND;  // sin salida por nivel libre: piedra; o le falta hora/vinculo (D7)
   if (sleeping) return EVO_ASLEEP;
   return EVO_OK;
+}
+
+// que le falta a quien esta en EVO_COND: la hora (sin RTC, de dia o de noche) o el vinculo
+uint8_t Pet::evoWhy() const {
+  int16_t libres[MAX_EVO_TARGETS], ok[MAX_EVO_TARGETS];
+  uint8_t why = EW_OK;
+  const int nLibres = freeTargets(*this, speciesId, libres);
+  evoLevelTargets(speciesId, libres, nLibres, evoHour(), bond, ok, &why, nullptr);
+  return why;
 }
 
 uint16_t Pet::evoLevelNeeded() const {
@@ -1136,16 +1155,28 @@ bool Pet::useEvoPotion() {
 
 void Pet::evolve() {
   if (!canEvolveNow()) return;
+  // destinos que cumplen sus condiciones y no estan en la granja (canEvolveNow garantiza al menos uno).
+  // Con ramas (Eevee, Gloom...) manda la condicion cumplida; si no, la de siempre; prefiere la que falte en la pokedex.
+  const int16_t to = evoPickTarget(*this, speciesId, bond);
+  if (to) evolveTo(to);
+}
+
+// la piedra evoluciona al momento (D7/D8: sin nivel); 0 = hecho, 1 = no hace nada ahi, 2 = su forma esta en la granja,
+// 3 = ahora no (huevo, ceremonia, dormido)
+uint8_t Pet::useStone(uint8_t stone) {
+  if (stone >= STONE_COUNT || bag[ITEM_STONE_FIRE + stone] == 0) return 1;
+  if (isEgg() || vacant || ceremony != CER_NONE || sleeping) return 3;
+  const uint16_t to = evoStoneTarget(speciesId, stone);
+  if (!to) return 1;
+  if (inFarm(to)) return 2;
+  bag[ITEM_STONE_FIRE + stone]--;
+  evolveTo(to);
+  return 0;
+}
+
+void Pet::evolveTo(int16_t to) {
   prevSpeciesId = speciesId;
-  // destinos que no estan en la granja (canEvolveNow garantiza al menos uno).
-  // Con ramas (Eevee, Gloom...) prefiere la que falte en la pokedex.
-  int16_t all[MAX_EVO_TARGETS];
-  int nAll = freeTargets(*this, speciesId, all);
-  int16_t opts[MAX_EVO_TARGETS];
-  int n = 0;
-  for (int i = 0; i < nAll; i++)
-    if (!isRegistered(all[i])) opts[n++] = all[i];
-  speciesId = n > 0 ? opts[random(n)] : all[random(nAll)];
+  speciesId = to;
   megaUntil = 0;  // la nueva forma no es mega
   evoCount++;
   evoBoost = false;
@@ -1287,6 +1318,61 @@ bool Pet::usePotion(uint8_t item) {
   return true;
 }
 
+bool Pet::useVitamin(uint8_t item) {
+  if (item < ITEM_VIT_HP || item > ITEM_VIT_SPD || bag[item] == 0 || isEgg() || vacant || ceremony != CER_NONE) return false;
+  uint8_t &tr = item == ITEM_VIT_HP ? trHp : item == ITEM_VIT_SPA ? trSpA : trSpD;
+  if (tr >= 100) return false;
+  bag[item]--;
+  tr = tr + VITAMIN_GAIN > 100 ? 100 : tr + VITAMIN_GAIN;
+  save();
+  return true;
+}
+
+bool Pet::toggleHeld(uint8_t item) {
+  if (item != ITEM_HELD_POWER || isEgg() || vacant || ceremony != CER_NONE) return false;
+  if (heldItem == HELD_POWER) {  // se la quita: vuelve a la mochila
+    heldItem = HELD_NONE;
+    bag[ITEM_HELD_POWER]++;
+  } else if (bag[ITEM_HELD_POWER] > 0) {
+    bag[ITEM_HELD_POWER]--;
+    heldItem = HELD_POWER;
+  } else {
+    return false;
+  }
+  save();
+  return true;
+}
+
+static inline uint8_t kitBitOf(uint8_t item) {
+  return item == ITEM_BERRY_HEAL ? KIT_BERRY_HEAL : item == ITEM_BERRY_CURE ? KIT_BERRY_CURE : item == ITEM_X_ATTACK ? KIT_X_ATTACK : 0;
+}
+
+bool Pet::toggleKit(uint8_t item) {
+  const uint8_t bit = kitBitOf(item);
+  if (!bit || (bag[item] == 0 && !(battleKit & bit))) return false;
+  battleKit ^= bit;
+  save();
+  return true;
+}
+
+uint8_t Pet::takeBattleKit() {
+  uint8_t out = 0;
+  for (uint8_t item : { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK }) {
+    const uint8_t bit = kitBitOf(item);
+    if (!(battleKit & bit)) continue;
+    if (bag[item] > 0) { bag[item]--; out |= bit; }
+  }
+  if (battleKit) { battleKit = 0; save(); }
+  return out;
+}
+
+void Pet::returnBattleKit(uint8_t kit) {
+  if (!kit) return;
+  for (uint8_t item : { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK })
+    if (kit & kitBitOf(item)) { bag[item]++; battleKit |= kitBitOf(item); }
+  save();
+}
+
 bool Pet::useMint() {
   if (bag[ITEM_MINT] == 0 || isEgg() || vacant || ceremony != CER_NONE) return false;
   bag[ITEM_MINT]--;
@@ -1413,6 +1499,8 @@ void Pet::addPoints(int32_t n) {
 
 // tras un final: sin compañero (ni bicho ni huevo) hasta abrir un huevo
 void Pet::becomeVacant() {
+  if (heldItem == HELD_POWER && lastEnd != CER_COLLECT) bag[ITEM_HELD_POWER]++;  // el objeto vuelve a la mochila (a la granja se lo lleva)
+  heldItem = HELD_NONE;
   ceremony = CER_NONE;
   neglectTicks = 0;
   speciesId = -1;
@@ -1671,6 +1759,7 @@ void Pet::save() {
   prefs.putUChar("ghp", geneHp); prefs.putUChar("gsa", geneSpA); prefs.putUChar("gsd", geneSpD);
   prefs.putUChar("thp", trHp); prefs.putUChar("tsa", trSpA); prefs.putUChar("tsd", trSpD);
   prefs.putUChar("held", heldItem);
+  prefs.putUChar("kit", battleKit);
   prefs.putUInt("hday", harvestDay);
   prefs.putUChar("evoc", evoCount);
   prefs.putBool("evob", evoBoost);
@@ -1870,4 +1959,5 @@ void Pet::load() {
   geneHp = prefs.getUChar("ghp", 0); geneSpA = prefs.getUChar("gsa", 0); geneSpD = prefs.getUChar("gsd", 0);
   trHp = prefs.getUChar("thp", 0); trSpA = prefs.getUChar("tsa", 0); trSpD = prefs.getUChar("tsd", 0);
   heldItem = prefs.getUChar("held", 0);
+  battleKit = prefs.getUChar("kit", 0) & 7;
 }

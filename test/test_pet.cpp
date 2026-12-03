@@ -458,7 +458,7 @@ TEST(evolve, la_segunda_al_nivel_de_la_forma_siguiente) {
 
 TEST(evolve, el_que_nace_ya_evolucionado_evoluciona_al_nivel_de_su_especie) {
   Pet p;
-  makePet(p, 25);  // PIKACHU salido del huevo: su 1a evolucion, a los 3 dias
+  makePet(p, 5);  // CHARMELEON salido del huevo: su 1a evolucion
   evoReady(p);
   CHECK(p.canEvolveNow());
 }
@@ -557,19 +557,64 @@ TEST(evolve, forma_final_no_evoluciona) {
   CHECK_EQ(p.speciesId, (int16_t)6);
 }
 
-TEST(evolve, eevee_se_ramifica_en_sus_ocho_evoluciones) {
-  std::set<int> vistas;
-  for (int seed = 1; seed <= 80; seed++) {
-    randomSeed(seed);
-    Pet p;
-    makePet(p, 133);  // EEVEE
-    evoReady(p);
-    CHECK(p.canEvolveNow());
-    p.evolve();
-    vistas.insert(p.speciesId);
-    CHECK(p.isRegistered(p.speciesId));
+// D7/D8: Eevee va a la forma que pide el gatilho (piedra, hora + vinculo); sin gatilho, a la de siempre (Vaporeon)
+TEST(evolve, eevee_va_a_la_forma_del_gatillo_y_sin_gatillo_a_la_de_siempre) {
+  { Pet p; makePet(p, 133); evoReady(p);  // sin vinculo y sin hora: la de siempre
+    p.bond = 0; p.lastSeenEpoch = 0;
+    CHECK(p.canEvolveNow()); p.evolve(); CHECK_EQ(p.speciesId, (int16_t)134); }
+  const uint32_t dia = 12 * 3600, noche = 23 * 3600;
+  { Pet p; makePet(p, 133); evoReady(p); p.bond = 90; p.lastSeenEpoch = 5 * 86400 + dia;
+    p.evolve(); CHECK(p.speciesId == 196 || p.speciesId == 700); }   // de dia con vinculo: Espeon (o Sylveon, que pide solo vinculo)
+  { Pet p; makePet(p, 133); evoReady(p); p.bond = 90; p.lastSeenEpoch = 5 * 86400 + noche;
+    p.evolve(); CHECK(p.speciesId == 197 || p.speciesId == 700); }
+  const struct { uint8_t stone; int16_t to; } piedras[] = { { STONE_FIRE, 136 }, { STONE_THUNDER, 135 }, { STONE_LEAF, 470 }, { STONE_MOON, 471 } };
+  for (auto &c : piedras) {
+    Pet p; makePet(p, 133);
+    p.bag[ITEM_STONE_FIRE + c.stone] = 1;
+    CHECK_EQ((int)p.useStone(c.stone), 0);
+    CHECK_EQ(p.speciesId, c.to);
+    CHECK_EQ((int)p.bag[ITEM_STONE_FIRE + c.stone], 0);
+    CHECK(p.isRegistered(c.to));
   }
-  CHECK(vistas == (std::set<int>{ 134, 135, 136, 196, 197, 470, 471, 700 }));
+}
+
+TEST(evolve, la_piedra_es_el_unico_camino_de_pikachu_y_no_hace_nada_en_otros) {
+  Pet p; makePet(p, 25); evoReady(p);
+  CHECK_EQ((int)p.evoBlock(), (int)EVO_STONE);
+  CHECK(!p.canEvolveNow());
+  p.bag[ITEM_STONE_WATER] = 1;
+  CHECK_EQ((int)p.useStone(STONE_WATER), 1);  // el agua no le dice nada: no se gasta
+  CHECK_EQ((int)p.bag[ITEM_STONE_WATER], 1);
+  p.bag[ITEM_STONE_THUNDER] = 1;
+  CHECK_EQ((int)p.useStone(STONE_THUNDER), 0);
+  CHECK_EQ(p.speciesId, (int16_t)26);  // Raichu
+  Pet q; makePet(q, 4);                // Charmander no usa piedras
+  q.bag[ITEM_STONE_FIRE] = 1;
+  CHECK_EQ((int)q.useStone(STONE_FIRE), 1);
+}
+
+TEST(evolve, hora_y_vinculo_bloquean_y_dicen_que_falta) {
+  Pet p; makePet(p, 447); evoReady(p);  // RIOLU -> LUCARIO: de dia y con vinculo
+  p.bond = 90; p.lastSeenEpoch = 0;
+  CHECK_EQ((int)p.evoBlock(), (int)EVO_COND);
+  CHECK_EQ((int)p.evoWhy(), (int)EW_CLOCK);
+  p.lastSeenEpoch = 5 * 86400 + 23 * 3600;
+  CHECK_EQ((int)p.evoWhy(), (int)EW_DAY);
+  p.lastSeenEpoch = 5 * 86400 + 12 * 3600;
+  p.bond = 10;
+  CHECK_EQ((int)p.evoWhy(), (int)EW_BOND);
+  p.bond = 90;
+  CHECK_EQ((int)p.evoBlock(), (int)EVO_OK);
+}
+
+TEST(evo_cond, toda_arista_de_la_tabla_existe_en_la_dex) {
+  for (int i = 0; i < EVO_RULE_COUNT; ++i) {
+    const EvoCond &c = EVO_RULES[i];
+    bool existe = DEX_TBL[c.from].evolvesTo == c.to;
+    for (int b = 0; b < NUM_DEX_BRANCHES; ++b) existe |= DEX_BRANCHES[b].from == c.from && DEX_BRANCHES[b].to == c.to;
+    CHECK_MSG(existe, std::to_string(c.from) + "->" + std::to_string(c.to));
+    if (c.kind == EC_STONE) CHECK(c.arg < STONE_COUNT);
+  }
 }
 
 TEST(evolve, la_rama_prefiere_la_que_falta_en_la_pokedex) {
@@ -1182,10 +1227,13 @@ TEST(farm, la_rama_evita_la_de_la_granja_aunque_falte_en_la_pokedex) {
   for (int seed = 1; seed <= 12; seed++) {
     randomSeed(seed);
     Pet p;
-    makePet(p, 44);  // GLOOM -> VILEPLUME (45) / BELLOSSOM (182)
+    makePet(p, 44);  // GLOOM -> VILEPLUME (45, piedra hoja) / BELLOSSOM (182, por nivel)
     aLaGranja(p, 182);
     evoReady(p);
-    p.evolve();
+    CHECK(!p.canEvolveNow());  // la de nivel ya esta en la granja: solo queda la de piedra
+    CHECK_EQ((int)p.evoBlock(), (int)EVO_STONE);
+    p.bag[ITEM_STONE_LEAF] = 1;
+    CHECK_EQ((int)p.useStone(STONE_LEAF), 0);
     CHECK_EQ(p.speciesId, (int16_t)45);
   }
 }
@@ -1294,23 +1342,25 @@ TEST(shop, los_precios_son_los_acordados) {
   CHECK_EQ(ITEM_PRICE[ITEM_MEDICINE], (uint16_t)3);
   CHECK_EQ(ITEM_PRICE[ITEM_POTION_STR], (uint16_t)5);
   CHECK_EQ(ITEM_PRICE[ITEM_POTION_SPD], (uint16_t)5);
-  CHECK_EQ(ITEM_PRICE[ITEM_SHINY_CHARM], (uint16_t)50);
+  CHECK_EQ(ITEM_PRICE[ITEM_SHINY_CHARM], (uint16_t)400);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_COMMON], (uint16_t)10);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_RARE], (uint16_t)30);
-  CHECK_EQ(ITEM_PRICE[ITEM_EGG_LEGEND], (uint16_t)100);
-  CHECK_EQ(ITEM_PRICE[ITEM_POTION_EVO], (uint16_t)100);
+  CHECK_EQ(ITEM_PRICE[ITEM_EGG_LEGEND], (uint16_t)350);
+  CHECK_EQ(ITEM_PRICE[ITEM_POTION_EVO], (uint16_t)300);
   CHECK_EQ(ITEM_PRICE[ITEM_MINT], (uint16_t)50);
-  CHECK_EQ(ITEM_PRICE[ITEM_SHINY_CANDY], (uint16_t)500);
+  CHECK_EQ(ITEM_PRICE[ITEM_SHINY_CANDY], (uint16_t)700);
 }
 
 // la tienda vende lo de SHOP_LIST (10 de siempre, la menta y el caramelo shiny), y solo eso tiene precio
 TEST(shop, solo_lo_de_la_lista_tiene_precio) {
   CHECK_EQ(SHOP_COUNT, 12);
+  CHECK_EQ(SHOP2_COUNT, 12);  // la segunda tienda llena sus 6 filas de 2
   CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 2], (int)ITEM_MINT);
   CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 1], (int)ITEM_SHINY_CANDY);
   for (int i = 0; i < ITEM_COUNT; i++) {
     bool enLista = false;
     for (int k = 0; k < SHOP_COUNT; k++) enLista |= SHOP_LIST[k] == i;
+    for (int k = 0; k < SHOP2_COUNT; k++) enLista |= SHOP2_LIST[k] == i;
     CHECK_MSG(enLista == (ITEM_PRICE[i] > 0), std::to_string(i));
   }
   Pet p;
@@ -1342,10 +1392,11 @@ TEST(shop, la_menta_no_esta_en_la_cosecha) {
   CHECK_EQ((int)funItem(FUN_ITEMS - 2), (int)ITEM_ABILITY_DISC);
   CHECK_EQ((int)funItem(FUN_ITEMS - 1), (int)ITEM_EGG_SHINY);
   CHECK(FUN_ITEMS <= 12);  // caben en las 6 filas de 2
-  CHECK_EQ((int)ITEM_MINT, (int)ITEM_COUNT - 4);         // al final: la mochila guardada sigue cuadrando
-  CHECK_EQ((int)ITEM_SHINY_CANDY, (int)ITEM_COUNT - 3);
-  CHECK_EQ((int)ITEM_ABILITY_DISC, (int)ITEM_COUNT - 2);  // premios de la Copa: ultimos, no se venden
-  CHECK_EQ((int)ITEM_EGG_SHINY, (int)ITEM_COUNT - 1);
+  CHECK_EQ((int)ITEM_SHINY_CANDY, (int)ITEM_MINT + 1);  // sin moverse: la mochila guardada sigue cuadrando
+  CHECK_EQ((int)ITEM_ABILITY_DISC, (int)ITEM_MINT + 2);
+  CHECK_EQ((int)ITEM_EGG_SHINY, (int)ITEM_MINT + 3);   // premios de la Copa: no se venden
+  CHECK_EQ((int)ITEM_STONE_FIRE, (int)ITEM_EGG_SHINY + 1);  // lo nuevo, detras de todo
+  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_HELD_POWER + 1);
   CHECK_EQ(ITEM_PRICE[ITEM_ABILITY_DISC], (uint16_t)0);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_SHINY], (uint16_t)0);
 }
@@ -2706,7 +2757,7 @@ TEST(mega, la_piedra_de_las_pruebas_es_una_al_dia_y_se_guarda) {
   CHECK(!b.grantSportsStone());  // el dia de la piedra tambien se guarda
   b.lastSeenEpoch += 86400;
   CHECK(b.grantSportsStone());
-  CHECK_EQ(ITEM_PRICE[ITEM_MEGA_STONE], (uint16_t)150);
+  CHECK_EQ(ITEM_PRICE[ITEM_MEGA_STONE], (uint16_t)450);
 }
 
 TEST(mega, una_prueba_deportiva_cansa_y_alegra) {
@@ -3898,13 +3949,13 @@ TEST(stats, cuentan_los_nacidos_y_los_pasos_de_siempre) {
 
 // ---------- caramelo shiny: el compañero sale shiny ya ----------
 
-TEST(shinycandy, cuesta_500) {
+TEST(shinycandy, cuesta_700) {
   Pet p;
   makePet(p, 4);
-  p.points = 499;
-  CHECK_MSG(!p.buy(ITEM_SHINY_CANDY), "con 499 no llega");
+  p.points = 699;
+  CHECK_MSG(!p.buy(ITEM_SHINY_CANDY), "con 699 no llega");
   CHECK_EQ(p.bag[ITEM_SHINY_CANDY], (uint16_t)0);
-  p.points = 500;
+  p.points = 700;
   CHECK(p.buy(ITEM_SHINY_CANDY));
   CHECK_EQ(p.points, (int32_t)0);
   CHECK_EQ(p.bag[ITEM_SHINY_CANDY], (uint16_t)1);

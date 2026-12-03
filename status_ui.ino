@@ -154,6 +154,7 @@ static StatusView statusOfPet() {
   v.a.geneHp = pet.geneHp; v.a.geneSpA = pet.geneSpA; v.a.geneSpD = pet.geneSpD;
   v.a.trHp = pet.trHp; v.a.trSpA = pet.trSpA; v.a.trSpD = pet.trSpD;
   v.a.nat = pet.natReal;
+  v.a.held = pet.heldItem;
   v.a.mega = pet.isMega();
   v.level = pet.level();
   v.bond = pet.bond;
@@ -208,6 +209,7 @@ static StatusView statusOfFarm() {
     v.a.geneHp = farmRec.geneHp; v.a.geneSpA = farmRec.geneSpA; v.a.geneSpD = farmRec.geneSpD;
     v.a.trHp = farmRec.trHp; v.a.trSpA = farmRec.trSpA; v.a.trSpD = farmRec.trSpD;
     v.a.nat = farmRec.natReal;
+    v.a.held = farmRec.heldItem;
     v.a.mega = farmRecMega();
     v.bond = farmRec.bond;
     v.supportSel = farmRec.supportSel;

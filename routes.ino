@@ -121,10 +121,12 @@ static void routeFight(uint8_t region) {
   p.mealPct = pet.mealPct;
   idleRollDay(gIdle, now);  // el tope de treino del dia es el mismo que el de la automatica
   IdleState s = gIdle;
+  const uint8_t kit = pet.takeBattleKit();  // bayas y ataque X: solo en "Luchar ya" (D11)
+  p.team[0].kit = kit;
   uint8_t lvBefore[3];
   for (int i = 0; i < 3; ++i) lvBefore[i] = p.team[i].dex >= 1 ? (uint8_t)p.levels[i] : 0;
   const IdleFight f = idleFightRun(s, p, region, now, false, esp_random(), gyBattleState, gyBattleLog);
-  if (!f.fought) { toast(T(S_TOO_TIRED)); return; }
+  if (!f.fought) { pet.returnBattleKit(kit); toast(T(S_TOO_TIRED)); return; }
   if (pet.mealKind) {  // se gasto en esta lucha
     pet.mealKind = pet.mealPct = 0;
     pet.markDirty();

@@ -330,6 +330,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Critical hit!",  // S_REPLAY_CRIT
     "{1} missed {2}!",  // S_REPLAY_MISS
     "Miss!",  // S_MISS_TAG
+    "Fire Stone",  // S_ITEM_STONE_FIRE
+    "Water Stone",  // S_ITEM_STONE_WATER
+    "Thunder Stone",  // S_ITEM_STONE_THUNDER
+    "Leaf Stone",  // S_ITEM_STONE_LEAF
+    "Moon Stone",  // S_ITEM_STONE_MOON
+    "HP Vitamin",  // S_ITEM_VIT_HP
+    "Sp.Atk Vitamin",  // S_ITEM_VIT_SPA
+    "Sp.Def Vitamin",  // S_ITEM_VIT_SPD
+    "Heal Berry",  // S_ITEM_BERRY_HEAL
+    "Cure Berry",  // S_ITEM_BERRY_CURE
+    "X Attack",  // S_ITEM_X_ATTACK
+    "Power Band",  // S_ITEM_HELD_POWER
+    "Needs an evolution stone",  // S_EVO_STONE_ONLY
+    "Evolves in the daytime",  // S_EVO_NEED_DAY
+    "Evolves at night",  // S_EVO_NEED_NIGHT
+    "Needs a strong bond",  // S_EVO_NEED_BOND
+    "Needs the clock set",  // S_EVO_NEED_CLOCK
+    "It has no effect",  // S_STONE_NOTHING
+    "Its next form is on the farm",  // S_STONE_FARM
+    "Holding it now",  // S_HELD_ON
+    "Put away",  // S_HELD_OFF
+    "Ready for the next fight",  // S_KIT_ON
+    "Not for the next fight",  // S_KIT_OFF
+    "Battle & Evolution",  // S_SHOP2_TITLE
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -696,6 +720,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_CRIT
     nullptr,  // S_REPLAY_MISS
     nullptr,  // S_MISS_TAG
+    nullptr,  // S_ITEM_STONE_FIRE
+    nullptr,  // S_ITEM_STONE_WATER
+    nullptr,  // S_ITEM_STONE_THUNDER
+    nullptr,  // S_ITEM_STONE_LEAF
+    nullptr,  // S_ITEM_STONE_MOON
+    nullptr,  // S_ITEM_VIT_HP
+    nullptr,  // S_ITEM_VIT_SPA
+    nullptr,  // S_ITEM_VIT_SPD
+    nullptr,  // S_ITEM_BERRY_HEAL
+    nullptr,  // S_ITEM_BERRY_CURE
+    nullptr,  // S_ITEM_X_ATTACK
+    nullptr,  // S_ITEM_HELD_POWER
+    nullptr,  // S_EVO_STONE_ONLY
+    nullptr,  // S_EVO_NEED_DAY
+    nullptr,  // S_EVO_NEED_NIGHT
+    nullptr,  // S_EVO_NEED_BOND
+    nullptr,  // S_EVO_NEED_CLOCK
+    nullptr,  // S_STONE_NOTHING
+    nullptr,  // S_STONE_FARM
+    nullptr,  // S_HELD_ON
+    nullptr,  // S_HELD_OFF
+    nullptr,  // S_KIT_ON
+    nullptr,  // S_KIT_OFF
+    nullptr,  // S_SHOP2_TITLE
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1319,6 +1367,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_CRIT
     nullptr,  // S_REPLAY_MISS
     nullptr,  // S_MISS_TAG
+    nullptr,  // S_ITEM_STONE_FIRE
+    nullptr,  // S_ITEM_STONE_WATER
+    nullptr,  // S_ITEM_STONE_THUNDER
+    nullptr,  // S_ITEM_STONE_LEAF
+    nullptr,  // S_ITEM_STONE_MOON
+    nullptr,  // S_ITEM_VIT_HP
+    nullptr,  // S_ITEM_VIT_SPA
+    nullptr,  // S_ITEM_VIT_SPD
+    nullptr,  // S_ITEM_BERRY_HEAL
+    nullptr,  // S_ITEM_BERRY_CURE
+    nullptr,  // S_ITEM_X_ATTACK
+    nullptr,  // S_ITEM_HELD_POWER
+    nullptr,  // S_EVO_STONE_ONLY
+    nullptr,  // S_EVO_NEED_DAY
+    nullptr,  // S_EVO_NEED_NIGHT
+    nullptr,  // S_EVO_NEED_BOND
+    nullptr,  // S_EVO_NEED_CLOCK
+    nullptr,  // S_STONE_NOTHING
+    nullptr,  // S_STONE_FARM
+    nullptr,  // S_HELD_ON
+    nullptr,  // S_HELD_OFF
+    nullptr,  // S_KIT_ON
+    nullptr,  // S_KIT_OFF
+    nullptr,  // S_SHOP2_TITLE
   },
   // ---------------- FR ----------------
   {
@@ -1939,6 +2011,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_CRIT
     nullptr,  // S_REPLAY_MISS
     nullptr,  // S_MISS_TAG
+    nullptr,  // S_ITEM_STONE_FIRE
+    nullptr,  // S_ITEM_STONE_WATER
+    nullptr,  // S_ITEM_STONE_THUNDER
+    nullptr,  // S_ITEM_STONE_LEAF
+    nullptr,  // S_ITEM_STONE_MOON
+    nullptr,  // S_ITEM_VIT_HP
+    nullptr,  // S_ITEM_VIT_SPA
+    nullptr,  // S_ITEM_VIT_SPD
+    nullptr,  // S_ITEM_BERRY_HEAL
+    nullptr,  // S_ITEM_BERRY_CURE
+    nullptr,  // S_ITEM_X_ATTACK
+    nullptr,  // S_ITEM_HELD_POWER
+    nullptr,  // S_EVO_STONE_ONLY
+    nullptr,  // S_EVO_NEED_DAY
+    nullptr,  // S_EVO_NEED_NIGHT
+    nullptr,  // S_EVO_NEED_BOND
+    nullptr,  // S_EVO_NEED_CLOCK
+    nullptr,  // S_STONE_NOTHING
+    nullptr,  // S_STONE_FARM
+    nullptr,  // S_HELD_ON
+    nullptr,  // S_HELD_OFF
+    nullptr,  // S_KIT_ON
+    nullptr,  // S_KIT_OFF
+    nullptr,  // S_SHOP2_TITLE
   },
   // ---------------- DE ----------------
   {
@@ -2559,6 +2655,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_CRIT
     nullptr,  // S_REPLAY_MISS
     nullptr,  // S_MISS_TAG
+    nullptr,  // S_ITEM_STONE_FIRE
+    nullptr,  // S_ITEM_STONE_WATER
+    nullptr,  // S_ITEM_STONE_THUNDER
+    nullptr,  // S_ITEM_STONE_LEAF
+    nullptr,  // S_ITEM_STONE_MOON
+    nullptr,  // S_ITEM_VIT_HP
+    nullptr,  // S_ITEM_VIT_SPA
+    nullptr,  // S_ITEM_VIT_SPD
+    nullptr,  // S_ITEM_BERRY_HEAL
+    nullptr,  // S_ITEM_BERRY_CURE
+    nullptr,  // S_ITEM_X_ATTACK
+    nullptr,  // S_ITEM_HELD_POWER
+    nullptr,  // S_EVO_STONE_ONLY
+    nullptr,  // S_EVO_NEED_DAY
+    nullptr,  // S_EVO_NEED_NIGHT
+    nullptr,  // S_EVO_NEED_BOND
+    nullptr,  // S_EVO_NEED_CLOCK
+    nullptr,  // S_STONE_NOTHING
+    nullptr,  // S_STONE_FARM
+    nullptr,  // S_HELD_ON
+    nullptr,  // S_HELD_OFF
+    nullptr,  // S_KIT_ON
+    nullptr,  // S_KIT_OFF
+    nullptr,  // S_SHOP2_TITLE
   },
   // ---------------- IT ----------------
   {
@@ -3179,6 +3299,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_CRIT
     nullptr,  // S_REPLAY_MISS
     nullptr,  // S_MISS_TAG
+    nullptr,  // S_ITEM_STONE_FIRE
+    nullptr,  // S_ITEM_STONE_WATER
+    nullptr,  // S_ITEM_STONE_THUNDER
+    nullptr,  // S_ITEM_STONE_LEAF
+    nullptr,  // S_ITEM_STONE_MOON
+    nullptr,  // S_ITEM_VIT_HP
+    nullptr,  // S_ITEM_VIT_SPA
+    nullptr,  // S_ITEM_VIT_SPD
+    nullptr,  // S_ITEM_BERRY_HEAL
+    nullptr,  // S_ITEM_BERRY_CURE
+    nullptr,  // S_ITEM_X_ATTACK
+    nullptr,  // S_ITEM_HELD_POWER
+    nullptr,  // S_EVO_STONE_ONLY
+    nullptr,  // S_EVO_NEED_DAY
+    nullptr,  // S_EVO_NEED_NIGHT
+    nullptr,  // S_EVO_NEED_BOND
+    nullptr,  // S_EVO_NEED_CLOCK
+    nullptr,  // S_STONE_NOTHING
+    nullptr,  // S_STONE_FARM
+    nullptr,  // S_HELD_ON
+    nullptr,  // S_HELD_OFF
+    nullptr,  // S_KIT_ON
+    nullptr,  // S_KIT_OFF
+    nullptr,  // S_SHOP2_TITLE
   },
   // ---------------- PT ----------------
   {
@@ -3799,6 +3943,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Critico!",  // S_REPLAY_CRIT
     "{1} errou {2}!",  // S_REPLAY_MISS
     "Errou!",  // S_MISS_TAG
+    "Pedra de Fogo",  // S_ITEM_STONE_FIRE
+    "Pedra da Agua",  // S_ITEM_STONE_WATER
+    "Pedra do Trovao",  // S_ITEM_STONE_THUNDER
+    "Pedra da Folha",  // S_ITEM_STONE_LEAF
+    "Pedra da Lua",  // S_ITEM_STONE_MOON
+    "Vitamina de HP",  // S_ITEM_VIT_HP
+    "Vitamina AtqE",  // S_ITEM_VIT_SPA
+    "Vitamina DefE",  // S_ITEM_VIT_SPD
+    "Baga de Cura",  // S_ITEM_BERRY_HEAL
+    "Baga Antiestado",  // S_ITEM_BERRY_CURE
+    "Ataque X",  // S_ITEM_X_ATTACK
+    "Faixa de Poder",  // S_ITEM_HELD_POWER
+    "Precisa de uma pedra",  // S_EVO_STONE_ONLY
+    "Evolui de dia",  // S_EVO_NEED_DAY
+    "Evolui de noite",  // S_EVO_NEED_NIGHT
+    "Precisa de vinculo alto",  // S_EVO_NEED_BOND
+    "Precisa do relogio",  // S_EVO_NEED_CLOCK
+    "Nao faz efeito",  // S_STONE_NOTHING
+    "A proxima forma esta na fazenda",  // S_STONE_FARM
+    "Agora ele leva",  // S_HELD_ON
+    "Guardada",  // S_HELD_OFF
+    "Pronto para a proxima luta",  // S_KIT_ON
+    "Fora da proxima luta",  // S_KIT_OFF
+    "Batalha e Evolucao",  // S_SHOP2_TITLE
   },
   // ---------------- JA ----------------
   {
@@ -4419,6 +4587,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_CRIT
     nullptr,  // S_REPLAY_MISS
     nullptr,  // S_MISS_TAG
+    nullptr,  // S_ITEM_STONE_FIRE
+    nullptr,  // S_ITEM_STONE_WATER
+    nullptr,  // S_ITEM_STONE_THUNDER
+    nullptr,  // S_ITEM_STONE_LEAF
+    nullptr,  // S_ITEM_STONE_MOON
+    nullptr,  // S_ITEM_VIT_HP
+    nullptr,  // S_ITEM_VIT_SPA
+    nullptr,  // S_ITEM_VIT_SPD
+    nullptr,  // S_ITEM_BERRY_HEAL
+    nullptr,  // S_ITEM_BERRY_CURE
+    nullptr,  // S_ITEM_X_ATTACK
+    nullptr,  // S_ITEM_HELD_POWER
+    nullptr,  // S_EVO_STONE_ONLY
+    nullptr,  // S_EVO_NEED_DAY
+    nullptr,  // S_EVO_NEED_NIGHT
+    nullptr,  // S_EVO_NEED_BOND
+    nullptr,  // S_EVO_NEED_CLOCK
+    nullptr,  // S_STONE_NOTHING
+    nullptr,  // S_STONE_FARM
+    nullptr,  // S_HELD_ON
+    nullptr,  // S_HELD_OFF
+    nullptr,  // S_KIT_ON
+    nullptr,  // S_KIT_OFF
+    nullptr,  // S_SHOP2_TITLE
   },
   // ---------------- KO ----------------
   {
@@ -5039,6 +5231,30 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_REPLAY_CRIT
     nullptr,  // S_REPLAY_MISS
     nullptr,  // S_MISS_TAG
+    nullptr,  // S_ITEM_STONE_FIRE
+    nullptr,  // S_ITEM_STONE_WATER
+    nullptr,  // S_ITEM_STONE_THUNDER
+    nullptr,  // S_ITEM_STONE_LEAF
+    nullptr,  // S_ITEM_STONE_MOON
+    nullptr,  // S_ITEM_VIT_HP
+    nullptr,  // S_ITEM_VIT_SPA
+    nullptr,  // S_ITEM_VIT_SPD
+    nullptr,  // S_ITEM_BERRY_HEAL
+    nullptr,  // S_ITEM_BERRY_CURE
+    nullptr,  // S_ITEM_X_ATTACK
+    nullptr,  // S_ITEM_HELD_POWER
+    nullptr,  // S_EVO_STONE_ONLY
+    nullptr,  // S_EVO_NEED_DAY
+    nullptr,  // S_EVO_NEED_NIGHT
+    nullptr,  // S_EVO_NEED_BOND
+    nullptr,  // S_EVO_NEED_CLOCK
+    nullptr,  // S_STONE_NOTHING
+    nullptr,  // S_STONE_FARM
+    nullptr,  // S_HELD_ON
+    nullptr,  // S_HELD_OFF
+    nullptr,  // S_KIT_ON
+    nullptr,  // S_KIT_OFF
+    nullptr,  // S_SHOP2_TITLE
   },
 };
 

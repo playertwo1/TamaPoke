@@ -16,6 +16,7 @@ struct BattleMon {
   bool helped, flinched;
   uint8_t protectT, tauntT;  // Fase 6: Proteger (solo el turno de uso), Provocar (turnos que quedan)
   uint8_t status, statusT;   // Fase 6 paso 2: BS_* (battle_status.h) y acciones que aun pierde (sueno, congelacion)
+  uint8_t item;              // bayas de esta lucha (KIT_BERRY_*): se gastan al actuar
 };
 
 struct BattleSide {
@@ -128,6 +129,7 @@ static inline uint16_t battleStatsOf(const Athlete& a, int lv, uint16_t st[5]) {
     int base = 2 * battleBase(a.dex, BATTLE_ATK + stat) * battleClamp(genes[stat], 90, 110) / 100;
     int trained = (base * lv / 100 + 5) * (200 + battleClamp(training[stat], 0, 100)) / 200;
     trained = trained * natureMulPct(a.nat, stat) / 100;  // naturaleza real: +10 % / -10 % (D9)
+    if (a.held == HELD_POWER && (stat == 0 || stat == 2)) trained = trained * 110 / 100;  // faja de poder
     st[stat] = a.mega ? trained * 115 / 100 : trained;
   }
   const int geneHp = a.geneHp ? a.geneHp : a.geneDef;
@@ -150,6 +152,8 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.dex = a.dex;
       m.lv = battleClamp(lv[side][i], 1, 100);
       m.support = m.passive = EFF_NONE;
+      m.item = a.kit & (KIT_BERRY_HEAL | KIT_BERRY_CURE);
+      if (a.kit & KIT_X_ATTACK) m.stage[0] = 1;  // ataque X: +1 etapa al empezar
       if (a.dex < 1 || a.dex > BATTLE_COUNT) continue;
       m.hp = m.maxHp = battleStatsOf(a, m.lv, m.st);
       m.type1 = battleType1(a.dex);
@@ -304,6 +308,10 @@ static inline bool battleCanInflict(const BattleMon& m, uint8_t status) {
 // da el status a target (ya comprobado con battleCanInflict); el sueno gasta una rolagem del rng
 static inline void battleInflict(BattleState& s, BattleLog& log, int source, int target, uint8_t status) {
   BattleMon& m = battleSlot(s, target);
+  if (m.item & KIT_BERRY_CURE) {  // la baya antiestado: el estado no entra y se gasta
+    m.item &= ~KIT_BERRY_CURE;
+    return;
+  }
   m.status = status;
   m.statusT = status == BS_SLEEP ? 1 + (battleRandom(s.rng) % 100 < BATTLE_SLEEP_LONG_PCT) : status == BS_FREEZE ? BATTLE_FREEZE_MAX : 0;
   battleEmit(s, log, source, target, BE_STATUS, status);
@@ -551,6 +559,10 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
     ++a.stage[0];
     battleLogStage(s, log, actor, actor, 0);
   }
+  if (d.hp && (d.item & KIT_BERRY_HEAL) && d.hp * 2 <= d.maxHp) {  // baya de cura: el 50 % una vez
+    d.item &= ~KIT_BERRY_HEAL;
+    battleHeal(s, log, target, target, BATTLE_RECOVER_PCT);
+  }
   if (d.hp) {
     if (d.status == BS_FREEZE && a.type1 == TY_FIRE) battleStatusEnd(s, log, target);  // el fuego descongela
     if (d.passive == EFF_CONTACT) {  // Contagio: el atacante puede recibir un status segun los tipos del dueno
@@ -673,6 +685,8 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
     battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_START, 0);
     if (s.wxBase != BW_NONE) battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_WEATHER, s.wxBase);
     if (s.wxBy) battleEmit(s, log, s.wxBy - 1, BATTLE_NO_SLOT, BE_WEATHER, s.wx);
+    for (int slot = 0; slot < 6; ++slot)  // ataque X: la etapa inicial tambien se ve (flechas en el replay)
+      if (battleSlot(s, slot).stage[0] && battleSlot(s, slot).hp) battleLogStage(s, log, slot, slot, 0);
     for (int slot = 0; slot < 6; ++slot) {
       if (battleSlot(s, slot).passive == EFF_INTIMIDATE && battleSlot(s, slot).hp)
         battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_INTIMIDATE, EFF_INTIMIDATE);
