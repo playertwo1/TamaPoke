@@ -41,6 +41,7 @@
 #include "i18n.h"
 #include "audio.h"
 #include "blit.h"
+#include "xp_art.h"   // arte del XP y la comemoracion de nivel (tools/gen_xp_art.py)
 #include "power.h"
 #include "farm.h"
 #include "regions.h"

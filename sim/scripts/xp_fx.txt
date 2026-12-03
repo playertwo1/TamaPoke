@@ -1,0 +1,19 @@
+# comemoracion en la pantalla principal y evolucion (docs/arte/xp)
+WAIT 1500
+DEMO
+WAIT 2500
+FXTEST 1
+WAIT 300
+SHOT fx_lv1
+WAIT 400
+SHOT fx_lv2
+WAIT 600
+SHOT fx_lv3
+WAIT 3000
+FXTEST 3
+WAIT 1500
+SHOT fx_evo1
+WAIT 1500
+SHOT fx_evo2
+WAIT 1200
+SHOT fx_evo3

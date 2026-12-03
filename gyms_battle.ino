@@ -161,7 +161,12 @@ static void renderGymBattleResult() {
   gymBattleLabel(76, t);
   int16_t mine[3];
   for (int i = 0; i < 3; ++i) mine[i] = battleSlot(gyBattleState, i).dex;
-  drawTeamThumbs(mine, 112);
+  for (int i = 0; i < 3; ++i) {  // quien subio de nivel salta (tabla de docs/arte/xp/LEIAME.md)
+    const uint8_t *th = mine[i] >= 1 ? thumbs.get(mine[i]) : nullptr;
+    if (!th) continue;
+    const bool hop = gyMode == GM_ROUTES && gyXpEach && gyXpLvAfter[i] > gyXpLvBefore[i] && gyXpLvBefore[i];
+    drawThumb(th, GY_THUMB_X(i), 112 + (hop ? artJumpDy(millis() - gyEndAt) : 0), 2, false);
+  }
   gfx->setTextColor(UI_INK);
   gymBattleLabel(205, gyFoeTitle);
   drawTeamThumbs(gyFoeTeam, 232);
@@ -176,6 +181,7 @@ static void renderGymBattleResult() {
     renderGymBattleRewards();  // la Rota ya cobro: puntos y entrenamiento
     renderXpBars();            // y el XP: barra al siguiente nivel bajo cada uno de los 3
     renderFarmEvoNote(396);
+    renderLevelUpFx();
   }
   gfx->setTextColor(UI_HINT);
   gymBattleLabel(372, T(S_TAP_NEXT));
@@ -230,8 +236,7 @@ static void renderXpBars() {
     setSize(1);
     setCur(x + (64 - textW(t, 1)) / 2, y);
     printT(t);
-    gfx->fillRect(x, y + 12, 64, 5, UI_TRACK);
-    gfx->fillRect(x, y + 12, 64 * gyXpPct[i] / 100, 5, up ? UI_BAR_OK : UI_BAR_WARN);
+    artXpBar(x, y + 11, gyXpPct[i], up);
   }
   if (gyXpEach) {
     char t[40];
@@ -239,19 +244,65 @@ static void renderXpBars() {
     gfx->setTextColor(UI_INK);
     gymBattleLabel(93, t);
   }
-  // lo que cambia en los atributos de quien subio (comemoracion): hasta 3 lineas bajo el aviso de la granja
-  int ly = 414;
-  for (int i = 0; i < 3 && ly <= 438; ++i) {
+  // lo que cambia en los atributos de quien subio (comemoracion): hasta 3 lineas, icono + cambio de cada atributo
+  int ly = 412;
+  for (int i = 0; i < 3 && ly <= 440; ++i) {
     if (gyXpLvAfter[i] <= gyXpLvBefore[i] || !gyXpLvBefore[i] || !gyXpDexOf[i]) continue;
-    char t[96];
-    snprintf(t, sizeof(t), "%s %u>%u: HP%+d A%+d D%+d EA%+d ED%+d V%+d", dexName(gyXpDexOf[i]), (unsigned)gyXpLvBefore[i],
-             (unsigned)gyXpLvAfter[i], gyXpDelta[i][0], gyXpDelta[i][1], gyXpDelta[i][2], gyXpDelta[i][3], gyXpDelta[i][4],
-             gyXpDelta[i][5]);
-    gfx->setTextColor(UI_BAR_OK);
+    char head[48], num[6][8];
+    snprintf(head, sizeof(head), "%s %u>%u", dexName(gyXpDexOf[i]), (unsigned)gyXpLvBefore[i], (unsigned)gyXpLvAfter[i]);
     setSize(1);
-    setCur(centerX(t, 1), ly);
-    printT(t);
-    ly += 12;
+    int w = textW(head, 1) + 6;
+    for (int k = 0; k < 6; ++k) {
+      snprintf(num[k], sizeof(num[k]), "%+d", gyXpDelta[i][k]);
+      w += 14 + textW(num[k], 1) + 6;
+    }
+    int cx = (SCR_W - w) / 2;
+    gfx->setTextColor(UI_INK);
+    setCur(cx, ly + 2);
+    printT(head);
+    cx += textW(head, 1) + 6;
+    for (int k = 0; k < 6; ++k) {
+      artDraw(ART_ATTR[k], cx, ly, 1);
+      gfx->setTextColor(gyXpDelta[i][k] > 0 ? UI_BAR_OK : UI_HINT);
+      setCur(cx + 14, ly + 2);
+      printT(num[k]);
+      cx += 14 + textW(num[k], 1) + 6;
+    }
+    ly += 14;
+  }
+}
+
+// comemoracion de nivel (docs/arte/xp): faja arriba, estrella con brillo, medalla de hito y confeti sobre quien subio
+static bool gyLeveled(int i) { return gyXpLvAfter[i] > gyXpLvBefore[i] && gyXpLvBefore[i]; }
+
+static void renderLevelUpFx() {
+  if (gyMode != GM_ROUTES || !gyXpEach) return;
+  const uint32_t ms = millis() - gyEndAt;
+  int top = 0, topFrom = 0;
+  bool round10 = false;
+  for (int i = 0; i < 3; ++i) {
+    if (!gyLeveled(i)) continue;
+    if (gyXpLvAfter[i] > top) { top = gyXpLvAfter[i]; topFrom = gyXpLvBefore[i]; }
+    if (gyXpLvAfter[i] % 10 == 0) round10 = true;
+  }
+  if (!top) return;
+  artDraw(ART_BANNER[gyEvoTo ? 2 : round10 ? 1 : 0], (SCR_W - 240) / 2, 36, 1);
+  char t[40];
+  snprintf(t, sizeof(t), T(S_LEVEL_UP_FMT), (unsigned)topFrom, (unsigned)top);
+  gfx->setTextColor(UI_INK);
+  setSize(2);
+  setCur(centerX(t, 2), 44);
+  printT(t);
+  for (int i = 0; i < 3; ++i) {
+    if (!gyLeveled(i)) continue;
+    const int x = GY_THUMB_X(i), y = 112;
+    artDraw(ART_STAR[1], x + 44, y - 12, 1);
+    artDraw(artFrame(ART_SPARK, 4, ms, 120, true), x + 44, y - 12, 1);
+    const int lv = gyXpLvAfter[i];
+    const int cross = lv >= 100 ? 2 : lv >= 50 ? 1 : lv >= 25 ? 0 : -1;
+    if (cross >= 0 && gyXpLvBefore[i] < (cross == 2 ? 100 : cross == 1 ? 50 : 25)) artDraw(ART_MEDAL[cross], x - 8, y - 12, 1);
+    const uint32_t cyc = ms % 3000;  // el confeti se repite cada 3 s
+    if (cyc < 896) artDraw(artFrame(ART_CONFETTI, 8, cyc, 112, false), x - 40, y - 40, 3);
   }
 }
 

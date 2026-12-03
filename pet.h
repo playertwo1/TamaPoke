@@ -586,6 +586,7 @@ public:
   bool eating() const { return timeLeft(eatUntil) > 0; }
   bool showHeart() const { return timeLeft(heartUntil) > 0; }
   bool evolving() const { return timeLeft(evolveUntil) > 0; }
+  void previewEvolveFx(uint32_t nowMs) { evolveUntil = nowMs + EVOLVE_ANIM_MS; }  // solo para ver la animacion (consola FXTEST 3)
   float evolveT() const {     // progreso de la animacion de evolucion 0..1
     return 1.0f - (float)timeLeft(evolveUntil) / (float)EVOLVE_ANIM_MS;
   }

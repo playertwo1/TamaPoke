@@ -169,6 +169,10 @@ void handleSerial() {
     long lv = line.substring(4).toInt();
     if (lv >= 1 && lv <= XP_LEVEL_MAX && !pet.isEgg()) pet.xp = xpForLevel(xpCurveOfDex(pet.speciesId), (uint32_t)lv);  // el XP justo de ese nivel
     Serial.println("DONE");
+  } else if (line.startsWith("LVLNEAR ")) {  // LVLNEAR n: el nivel n con un punto de XP para el siguiente (ver la subida en la lucha)
+    long lv = line.substring(8).toInt();
+    if (lv >= 1 && lv < XP_LEVEL_MAX && !pet.isEgg()) pet.xp = xpForLevel(xpCurveOfDex(pet.speciesId), (uint32_t)lv + 1) - 1;
+    Serial.println("DONE");
   } else if (line.startsWith("TIME ")) {
     uint32_t e = (uint32_t)line.substring(5).toInt();
     rtcSetEpoch(e);
@@ -472,6 +476,8 @@ void handleSerial() {
     if (n == 1) {  // subir de nivel
       levelUpShow = pet.level() + 1;
       levelUpUntil = millis() + 3000;
+    } else if (n == 3) {  // animacion de evolucion (sin evolucionar de verdad)
+      pet.previewEvolveFx(millis());
     } else if (n == 2) {  // cosecha
       char p1[16];
       snprintf(p1, sizeof(p1), T(S_HARVEST_PTS_FMT), 1);

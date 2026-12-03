@@ -389,6 +389,11 @@ void drawLevelUp(int cx, int topY, uint32_t now) {
   gfx->setTextColor(C_GOLD);
   setCur(cx - textW(lv, 3) / 2, y);
   printT(lv);
+  // arte del XP (docs/arte/xp): estrella con brillo sobre el nivel y confeti en el primer segundo
+  const uint32_t ms = (uint32_t)(t * 3000);
+  artDraw(ART_STAR[1], cx - 12, y - 30, 1);
+  artDraw(artFrame(ART_SPARK, 4, ms, 120, true), cx - 12, y - 30, 1);
+  if (ms < 896) artDraw(artFrame(ART_CONFETTI, 8, ms, 112, false), cx - 96, cy - 96, 4);
 }
 
 void endVisit() {

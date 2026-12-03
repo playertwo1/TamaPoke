@@ -536,8 +536,12 @@ void drawEvolveFX(uint32_t now) {
     int sx = cx + (int)(cosf(a) * d), sy = cy + (int)(sinf(a) * d);
     gfx->fillRect(sx - 2, sy - 2, 5, 5, (i & 1) ? C565(0xff, 0xe0, 0x70) : UI_WHITE);
   }
+  // anillo de particulas (docs/arte/xp): cuadros 1..5 en bucle hasta el fogonazo
+  if (t < 0.9f) artDraw(ART_RING[1 + (now / 140) % 5], cx - 144, cy - 144, 3);
   // fogonazo final antes de revelar la forma nueva
   if (t > 0.9f) gfx->fillCircle(cx, cy, (int)(300 * (t - 0.9f) / 0.1f), UI_WHITE);
+  // claro creciente del arte (6 cuadros) sobre el fogonazo
+  if (t > 0.78f) artDraw(ART_FLASH[min(5, (int)((t - 0.78f) / 0.22f * 6))], cx - 128, cy - 128, 4);
 }
 
 void drawPet() {
