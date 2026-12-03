@@ -43,6 +43,7 @@ O cuidado com o pet vira força na luta, e montar o time (atacante + tanque + su
 | 4. Tela | Replay na tela quadrada (usando `layout.h`) | ~10 fps (limite do flush) sem estourar a RAM | 2 sem |
 | 5. Idle | Lutas automáticas em rotas | 24 h parado dá progresso coerente | 1–2 sem |
 | 6. Profundidade | Mais efeitos, mapa de rotas, status | Contínuo | — |
+| 7. Profundidade da luta | Golpes por Pokémon, golpes de status, posição, itens e times dos líderes | Ver [ROADMAP-FASE7.md](ROADMAP-FASE7.md) | Sem data |
 
 As estimativas consideram ritmo de hobby (algumas horas por semana).
 

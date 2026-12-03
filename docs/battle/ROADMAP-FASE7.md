@@ -1,0 +1,69 @@
+# Roadmap: Fase 7, profundidade da luta
+
+Atualizado em 2026-12-03 · Horizonte: sem data (Now / Next / Later) · Público: interno (o próprio dono do jogo)
+
+Base: [questionário de pendências gerais](../questionario/2026-12-03-pendencias-gerais.md), decisões D1 a D23. Continua a [Fase 6](ROADMAP.md) e usa o motor de [SPEC.md](SPEC.md).
+
+**Por que sem datas:** não há medida de capacidade (horas por semana) nem data fixa; qualquer data seria inventada. A ordem vem das dependências (D22: motor primeiro). Cada fatia tem "pronto quando" observável.
+
+**Visão (D1 a D14):** escolher golpes, passiva e item muda a luta; os Pokémon decidem com inteligência (golpe pela eficácia, alvo certo, preparo na hora certa, golpes de apoio e debuff); o tipo importa; ginásios e torneios pedem estratégia; itens pesam.
+
+## Now
+
+| Fatia | Resultado (o que o jogador sente) | Pronto quando | Depende de |
+|---|---|---|---|
+| 7.0 Teste na placa do que já foi enviado | Confiança de que XP, arte, naturezas, pedras, loja 2 e a trilha 1v1/2v2 funcionam no aparelho | Gravado na placa e jogado: uma Rota, uma luta de ginásio, uma evolução, a loja 2; achados anotados | Placa e cabo (usuário) |
+| 7.1 Dados de golpes | Existe uma lista de ~150 golpes (tipo, categoria, poder, precisão, efeito) e o que cada espécie aprende por nível | `tools/gen_moves.py` gera `battle_moves.h` a partir do PokeAPI; amostras batem (ex.: Charizard aprende Lança-chamas por nível); flash do arquivo medida e dentro do orçamento | — |
+| 7.2 Dano por golpe | A luta usa o tipo do golpe contra os dois tipos do defensor, com STAB, categoria e precisão | Testes: super/pouco efetivo/sem efeito, STAB e dupla fraqueza; as lutas antigas continuam determinísticas com o golpe padrão | 7.1 |
+| 7.3 Golpes de status | Curar, subir atributo, baixar atributo do rival, status, clima e proteger viram golpes; o suporte separado some | Os 12+ efeitos atuais (`EFF_*`) existem como golpes; migração de saves (`supportSel` vira golpes) testada com saves antigos; `make asan` limpo | 7.2 |
+| 7.4 IA de golpe e alvo | Os Pokémon escolhem o melhor golpe, o alvo certo e usam apoio na hora certa | Cenários de teste (derrubar o fraco, curar o aliado, debuff no mais perigoso) passam; simulação de 10 mil lutas sem golpe nunca usado nem sempre usado | 7.3 |
+| 7.5 Montar os 4 golpes | Na ficha o jogador monta 4 golpes entre os já aprendidos; o padrão automático monta um bom conjunto | Tela vista no simulador (capturas), trocar golpe vale em Rota, ginásio e Copa; golpes aprendidos ao subir de nível aparecem | 7.3 |
+| 7.6 Efetividade na tela | "Super efetivo!" / "pouco efetivo" no replay; dica de vantagem no time contra o rival | Capturas do replay e da tela do time; dica correta em 10 combinações de tipo | 7.2 |
+| 7.7 Equilíbrio do motor novo | Ginásios, Copa e Rotas continuam justos | Metas de antes mantidas: ginásios 39 a 50% de vitória, economia 44 a 99 pontos/dia, Rotas 56 a 82% (`sim/scripts` e simulações) | 7.4, 7.5 |
+| 7.8 Evoluções de reserva 20/36 | As 110 evoluções sem nível real usam 20 (1ª) e 36 (2ª) | `tools/audit_evo_levels.py` mostra os 110 casos com o nível novo; testes de evolução atualizados; independente do resto | — |
+
+## Next
+
+| Fatia | Resultado | Pronto quando | Depende de |
+|---|---|---|---|
+| 7.9 Posição frente e trás | 2 na frente e 1 atrás; quem está atrás recebe menos golpes físicos | Motor, tela do time e replay mostram a posição; testes de alvo e dano; sim de equilíbrio refeita | 7.7 |
+| 7.10 Itens segurados | Cada Pokémon leva 1 item com efeito claro (sobreviver com 1 de HP, reforçar um tipo, curar sozinho, reduzir um tipo de dano) | Catálogo de ~8 itens no motor, na loja e na ficha, com testes; faixa de poder atual migrada | 7.2 |
+| 7.11 Bagas de uso único | Bagas de cura, de tirar status e de reduzir golpe super efetivo | ~5 bagas no motor e no kit de luta; testes e captura | 7.10 |
+| 7.12 Times dos líderes por regra | Os 117 líderes têm time completo (4 golpes, passiva, item, posição) com plano reconhecível | `tools/gen_gyms.py` monta os times pelo tema; relatório mostra um plano por líder; simulação de vitória por ginásio no alvo | 7.4, 7.9, 7.10 |
+| 7.13 Retoque da elite e dos campeões | Os 45 times mais importantes ganham personalidade | Os 45 revisados à mão com o usuário; capturas e simulação | 7.12 |
+| 7.14 Prêmio de líder | Cada ginásio, elite e campeão dá um item raro único na primeira vitória | Itens únicos na primeira vitória, não repetem; entram na ficha de medalhas | 7.10, 7.12 |
+| 7.15 Criação na fazenda | Escolher 2 Pokémon da fazenda, esperar ~12 h e receber 1 ovo que herda natureza e 3 genes | Tela de criação; limite de 1 ovo por dia por par; testes de herança; save migrado | 7.0 |
+
+## Later
+
+- Golpe forte com recarga e decisão de quando gastar — fica fora da primeira versão (D6).
+- Itens de campo e clima — fora da primeira versão (D14).
+- Chefes com fases e golpes únicos — descartado agora (D10); reabrir se o resto ficar fácil.
+- Fundos das lutas e comemoração de evolução da arte do Codex ligados ao jogo — depende da arte chegar.
+
+## Fora do roadmap
+
+- Fila de um por vez — troca o 3v3 simultâneo (D9).
+- Todos os ~900 golpes dos jogos — são ~150 curados (D5).
+- PvP — as batalhas são só contra a CPU (regra fixa).
+
+## Premissas e riscos
+
+- **Flash:** o firmware ocupa 73% (2,32 MB de 3,14 MB). Os golpes por espécie e os nomes novos precisam caber; é um chute de dezenas de KB, a medir em 7.1. Se não couber, reduzir a lista ou comprimir.
+- **Migração de saves:** `PetRec` e os arquivos da granja mudam de formato em 7.3 e 7.9; erro aqui perde Pokémon. Mitigar com migração por tamanho de arquivo (como a v8) e testes com saves reais.
+- **Equilíbrio:** trocar o motor muda taxas de vitória. A simulação de 10 mil lutas (7.7) é o freio.
+- **Teste na placa:** quase tudo só foi visto em testes no PC e no simulador (7.0).
+- **Nomes dos golpes em 8 idiomas:** ver Decisões em aberto.
+
+## Decisões em aberto
+
+- Lista exata dos ~150 golpes e quais efeitos entram — afeta 7.1, 7.3.
+- Nomes dos golpes: só em inglês ou nos 8 idiomas do jogo — afeta flash e i18n em 7.1, 7.5.
+- Quantos itens segurados (~8) e bagas (~5) e quais — afeta 7.10, 7.11, 7.14.
+- Como a IA dos líderes se comporta (mais esperta que a dos Pokémon da Rota?) — afeta 7.4, 7.12.
+- O que acontece com os Pokémon que já têm "suporte" escolhido ao migrar para golpes — afeta 7.3.
+- Quem retoca a elite e os campeões e como o usuário revisa 45 times — afeta 7.13.
+
+## Revisão
+
+Ao fechar cada fatia 7.x e ao terminar 7.0 (o que a placa mostrar). Revisão antecipada se: a flash passar de 85%, a migração de saves falhar com um save real, ou a simulação de equilíbrio sair do alvo duas vezes seguidas.
