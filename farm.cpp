@@ -17,7 +17,22 @@ static void setBit(Pet &p, int16_t dex, bool on) {
   b = on ? (b | m) : (b & ~m);
 }
 
-// De v1 a v6, el largo identifica la version. Lo que falta queda en 0.
+// Una ficha de antes del XP (v<7) pasa a la actual al leerla, sea quien sea el que la lea: el XP es el del
+// nivel que tenia por la edad (con lo crecido en la granja hasta migNow, la hora de farmLoad) y la version
+// queda en la actual para que nadie la vuelva a convertir. farmLoad la reescribe (fRecMigrada).
+static uint32_t migNow = 0;
+static bool fRecMigrada = false;
+static void migrateRec(PetRec &r) {
+  fRecMigrada = false;
+  if (r.ver >= 7) return;
+  if (r.ver < 3) r.farmEpoch = migNow;  // de antes de crecer en la granja: crece desde ahora
+  const uint8_t evo = r.ver >= 4 ? r.evoCount : 0;
+  r.xp = xpFromLegacyLevel(xpCurveOfDex(r.speciesId), levelOf(r.speciesId, evo, farmAge(r.ageMinutes, r.farmEpoch, migNow)));
+  r.ver = PET_REC_VER;
+  fRecMigrada = true;
+}
+
+// De v1 a v7, el largo identifica la version. Lo que falta queda en 0.
 static bool readRec(const char *path, PetRec &r) {
   File f = SD_MMC.open(path, FILE_READ);
   if (!f) return false;
@@ -26,6 +41,7 @@ static bool readRec(const char *path, PetRec &r) {
   static uint8_t buf[sizeof(PetRec)];  // los ficheros mayores que una ficha no son de ninguna version
   bool ok = n <= sizeof(buf) && f.read(buf, n) == (int)n && petRecFromBytes(buf, n, r);
   f.close();
+  if (ok) migrateRec(r);
   return ok;
 }
 
@@ -75,6 +91,7 @@ static FarmEntry entryOf(const PetRec &r) {
   e.ageMinutes = r.ageMinutes;
   e.farmEpoch = r.farmEpoch;
   e.evoCount = r.ver >= 4 ? r.evoCount : 0;  // como importRec
+  e.xp = r.xp;  // las fichas de antes (v<7) ya traen el XP puesto por farmLoad
   memcpy(e.nick, r.nick, sizeof(e.nick));
   e.nick[sizeof(e.nick) - 1] = 0;
   return e;
@@ -117,6 +134,7 @@ bool farmLoad(Pet &p) {
   if (!entries) entries = (FarmEntry *)ps_malloc(PET_DEX_MAX * sizeof(FarmEntry));
   if (!entries) return false;
   SD_MMC.mkdir("/farm");
+  migNow = p.savedEpoch();
   farmRecoverTmp();  // antes de leer /farm: una ficha que se quedo a medio cambiar
   File dir = SD_MMC.open("/farm");
   if (!dir) return false;
@@ -128,10 +146,7 @@ bool farmLoad(Pet &p) {
     f.close();
     PetRec r;
     if (!readRec(path, r)) continue;
-    if (r.ver < 5) {  // ficha vieja: se pasa a la actual. Las v5 se dejan: suben a v6 al guardarlas (writeRec)
-      if (r.ver < 3) r.farmEpoch = p.savedEpoch();  // de antes de crecer en la granja: crece desde ahora
-      writeRec(path, r);
-    }
+    if (fRecMigrada) writeRec(path, r);  // ficha de antes del XP: se reescribe ya con el XP (si falla, se vuelve a migrar)
     indexPut(entryOf(r));
     setBit(p, r.speciesId, true);
     if (r.shiny) shiny[(r.speciesId - 1) >> 3] |= (uint8_t)(1 << ((r.speciesId - 1) & 7));

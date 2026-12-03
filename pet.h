@@ -4,6 +4,7 @@
 #include <stddef.h>  // offsetof
 #include <string.h>
 #include "luck.h"
+#include "xp.h"
 
 // 1 tick = 1 minuto de juego. Baja este valor para probar mas rapido
 // (p. ej. 5000UL = las estadisticas caen 12x mas rapido).
@@ -191,7 +192,7 @@ static const uint16_t ACC_PRICE[ACC_COUNT] = { 15, 15, 25, 30, 40, 80 };
 // estado, edad...). Lo del jugador (racha, pokedex, records) no va aqui.
 // Se escribe tal cual en la SD (/farm/fNNNN.bin); PET_REC_VER cambia si cambia
 // la estructura.
-#define PET_REC_VER 6  // 2: + bornEpoch, 3: + farmEpoch, 4: + evoluciones, 5: + megaUntil, 6: + habilidades
+#define PET_REC_VER 7  // 2: + bornEpoch, 3: + farmEpoch, 4: + evoluciones, 5: + megaUntil, 6: + habilidades, 7: + xp
 struct PetRec {
   uint8_t ver;
   uint8_t shiny, fullness, joy, energy, hygiene, poops, weight;
@@ -209,17 +210,20 @@ struct PetRec {
   uint8_t supportSel, passiveSel;  // v6: habilidad elegida (STATUS.md C1: 0 = la de la especie, n = efecto n-1)
   uint8_t skillDisc;               // v6: 1 = ya uso el disco de habilidad en el (vale cualquier habilidad)
   uint8_t skillRsv;                // v6: reservado (0); sin relleno sin nombre al final
+  uint32_t xp;                     // v7: XP del individuo (docs/battle/XP.md); antes el nivel salia de la edad
 };
 #define PET_REC_V1_SIZE offsetof(PetRec, bornEpoch)
 #define PET_REC_V2_SIZE offsetof(PetRec, farmEpoch)
 #define PET_REC_V3_SIZE offsetof(PetRec, evoCount)
 #define PET_REC_V4_SIZE offsetof(PetRec, megaUntil)
 #define PET_REC_V5_SIZE offsetof(PetRec, supportSel)
-static_assert(sizeof(PetRec) == PET_REC_V5_SIZE + 4, "PetRec v6: 4 bytes mas que la v5");
+#define PET_REC_V6_SIZE offsetof(PetRec, xp)
+static_assert(PET_REC_V6_SIZE == PET_REC_V5_SIZE + 4, "PetRec v6: 4 bytes mas que la v5");
+static_assert(sizeof(PetRec) == PET_REC_V6_SIZE + 4, "PetRec v7: 4 bytes mas que la v6");
 
 // Version de una ficha por el largo de su fichero (0 = largo que no es de ninguna).
 static inline uint8_t petRecVersionOfSize(size_t n) {
-  return n == sizeof(PetRec) ? PET_REC_VER : n == PET_REC_V5_SIZE ? 5 : n == PET_REC_V4_SIZE ? 4
+  return n == sizeof(PetRec) ? PET_REC_VER : n == PET_REC_V6_SIZE ? 6 : n == PET_REC_V5_SIZE ? 5 : n == PET_REC_V4_SIZE ? 4
        : n == PET_REC_V3_SIZE ? 3 : n == PET_REC_V2_SIZE ? 2 : n == PET_REC_V1_SIZE ? 1 : 0;
 }
 // La ficha tal como se graba: siempre con la version actual (una leida como v5 y reescrita saldria
@@ -254,7 +258,9 @@ static inline uint32_t farmAge(uint32_t ageMinutes, uint32_t farmEpoch, uint32_t
 uint16_t levelOf(int16_t dex, uint8_t evoCount, uint32_t ageMinutes);
 // forma anterior de una especie (0 si es la primera): por evolvesTo o por una rama
 int16_t prevForm(int16_t dex);
-// primera edad con ese nivel (UINT32_MAX si no llega en 60 dias)
+// curva de XP (XPC_*) de la linea de una especie: por la rareza de su forma basica
+uint8_t xpCurveOfDex(int16_t dex);
+// primera edad con ese nivel (UINT32_MAX si no llega en 60 dias). Solo lo usa la migracion de la edad al XP
 uint32_t ageForLevel(int16_t dex, uint8_t evoCount, uint16_t level);
 
 // una pagina del album de recuerdos: como acabo cada compañero (SD /memoir.bin)
@@ -404,7 +410,7 @@ public:
   // pocion de evolucion: si aun le falta tiempo para evolucionar, ya puede. No
   // se gasta si no sirve (no evoluciona, ya puede, o ya la tomo)
   bool useEvoPotion();
-  uint32_t evoAgeNeeded() const;  // edad (min) para la siguiente evolucion, con los descuidos
+  uint16_t evoLevelNeeded() const;  // nivel (por XP) para la siguiente evolucion; 0 si es forma final
   bool showRegionDone() const { return timeLeft(regionUntil) > 0; }
   void dbgRegionBanner(int r) { regionJustDone = r + 1; regionUntil = millis() + 6000; }  // consola REGTEST
   void checkRegionOf(int16_t dex);  // ¿completa su region? (al registrar; la consola REGTEST)
@@ -570,13 +576,16 @@ public:
     fullness = clamp100(f); joy = clamp100(j); energy = clamp100(e); hygiene = clamp100(h);
     save();
   }
-  // el de su especie y edad, pero nunca por debajo del que tenia al evolucionar (lvFloor:
-  // evolucionar tarde a una etapa lenta, como Caterpie -> Metapod, lo bajaria)
-  uint16_t level() const {
+  // el nivel sale del XP (docs/battle/XP.md), en la curva de su linea; un huevo es nivel 1
+  uint16_t level() const { return isEgg() ? 1 : xpLevelOf(xpCurveOfDex(speciesId), xp); }
+  // el nivel que tendria por la regla de antes (edad): solo para pasar un guardado viejo al XP
+  uint16_t legacyLevel() const {
     uint16_t lv = levelOf(speciesId, evoCount, ageMinutes);
     return lv < lvFloor ? lvFloor : lv;
   }
-  void levelSpan(uint32_t &into, uint32_t &span) const;  // minutos dentro del nivel y lo que dura
+  uint32_t xp = 0;  // XP total del individuo (se guarda)
+  void addXp(uint32_t gain) { if (!isEgg()) xp = xpAdd(xpCurveOfDex(speciesId), xp, gain); }
+  void levelSpan(uint32_t &into, uint32_t &span) const;  // XP ya ganado dentro del nivel y lo que cuesta el nivel (0, 0 en el maximo)
   bool isRegistered(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (dexReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
   }

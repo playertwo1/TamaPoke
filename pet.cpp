@@ -51,6 +51,7 @@ void Pet::begin() {
 void Pet::newEgg(uint8_t kind) {
   if (kind >= EGG_KINDS) kind = EGG_COMMON;
   lvFloor = 0;
+  xp = 0;  // individuo nuevo: nivel 1
   vacant = false;
   ceremony = CER_NONE;
   neglectTicks = 0;
@@ -622,6 +623,24 @@ uint16_t levelOf(int16_t dex, uint8_t evoCount, uint32_t age) {
   return lv > LEVEL_MAX ? LEVEL_MAX : (uint16_t)lv;
 }
 
+// curva de XP de la linea: por la rareza de su forma basica. En cache (level() se llama a cada dibujo)
+// y en una palabra (la leen la tarea de red y el loop): especie | curva << 16
+static volatile uint32_t gCurva = 0;
+uint8_t xpCurveOfDex(int16_t dex) {
+  if (dex < 1 || dex > DEX_COUNT) return XPC_MEDIUM;
+  const uint32_t c = gCurva;
+  if ((int16_t)(c & 0xFFFF) == dex && c) return (uint8_t)(c >> 16);
+  int16_t base = dex;
+  for (int i = 0; i < 4; ++i) {
+    const int16_t p = prevForm(base);
+    if (!p) break;
+    base = p;
+  }
+  const uint8_t curve = xpCurveOf(DEX_TBL[base].rarity);
+  gCurva = (uint32_t)dex | (uint32_t)curve << 16;
+  return curve;
+}
+
 uint32_t ageForLevel(int16_t dex, uint8_t evoCount, uint16_t level) {
   uint32_t lo = 0, hi = 60u * 24 * 60;
   if (levelOf(dex, evoCount, hi) < level) return UINT32_MAX;
@@ -635,13 +654,8 @@ uint32_t ageForLevel(int16_t dex, uint8_t evoCount, uint16_t level) {
 
 void Pet::levelSpan(uint32_t &into, uint32_t &span) const {
   into = span = 0;
-  uint16_t lv = level();
-  if (isEgg() || lv >= LEVEL_MAX) return;
-  uint32_t a0 = ageForLevel(speciesId, evoCount, lv), a1 = ageForLevel(speciesId, evoCount, lv + 1);
-  if (a1 == UINT32_MAX || a1 <= ageMinutes) return;
-  if (a0 > ageMinutes) a0 = ageMinutes;  // sujeto por lvFloor: la barra empieza ahora
-  into = ageMinutes - a0;
-  span = a1 - a0;
+  if (isEgg()) return;
+  xpProgress(xpCurveOfDex(speciesId), xp, into, span);
 }
 
 static uint16_t calcStat(uint8_t base, uint8_t gene, uint16_t lvl, uint8_t tr) {
@@ -952,6 +966,7 @@ void Pet::exportRec(PetRec &r) const {
   r.megaUntil = isMega() ? megaUntil : 0;
   r.supportSel = supportSel; r.passiveSel = passiveSel;
   r.skillDisc = skillDisc;
+  r.xp = xp;
 }
 
 // vuelve como lo dejaste, pero crecido (despacio) y sano: ver farmAge
@@ -981,6 +996,8 @@ void Pet::importRec(const PetRec &r) {
   // hora, vuelve sano: alli le cuidan
   uint32_t desde = r.ver >= 3 ? r.farmEpoch : 0;
   ageMinutes = farmAge(r.ageMinutes, desde, lastSeenEpoch);
+  // una ficha de antes del XP (v<7): su nivel de hoy, por la edad (la granja ya no hace crecer a nadie)
+  xp = r.ver >= 7 ? r.xp : xpFromLegacyLevel(xpCurveOfDex(r.speciesId), levelOf(r.speciesId, evoCount, ageMinutes));
   if (desde && lastSeenEpoch >= desde + 3600) {
     sick = false;
     sickMinutes = 0;
@@ -1068,7 +1085,7 @@ bool Pet::canEvolveNow() const { return evoBlock() == EVO_OK; }
 uint8_t Pet::evoBlock() const {
   if (isEgg() || ceremony != CER_NONE) return EVO_BUSY;
   if (DEX_TBL[speciesId].evolvesTo == 0) return EVO_FINAL;
-  if (!evoBoost && ageMinutes < evoAgeNeeded()) return EVO_WAIT;
+  if (!evoBoost && level() < evoLevelNeeded()) return EVO_WAIT;  // XP.md: solo el nivel por XP
   if (lowestStat() < 40) return EVO_NEEDS;
   int16_t libres[MAX_EVO_TARGETS];
   if (freeTargets(*this, speciesId, libres) == 0) return EVO_FARM;  // ya estan en la granja
@@ -1076,14 +1093,13 @@ uint8_t Pet::evoBlock() const {
   return EVO_OK;
 }
 
-uint32_t Pet::evoAgeNeeded() const {
-  uint32_t base = evoCount == 0 ? EVO1_AGE_MIN : evoCount == 1 ? EVO2_AGE_MIN : EVO3_AGE_MIN;
-  return base + (uint32_t)careMistakes * EVO_MISTAKE_MIN;
+uint16_t Pet::evoLevelNeeded() const {
+  return speciesId >= 1 && speciesId <= DEX_COUNT && DEX_TBL[speciesId].evolvesTo ? DEX_TBL[speciesId].evolveLevel : 0;
 }
 
 bool Pet::useEvoPotion() {
   if (bag[ITEM_POTION_EVO] == 0 || isEgg() || ceremony != CER_NONE || evoBoost) return false;
-  if (DEX_TBL[speciesId].evolvesTo == 0 || ageMinutes >= evoAgeNeeded()) return false;
+  if (DEX_TBL[speciesId].evolvesTo == 0 || level() >= evoLevelNeeded()) return false;
   int16_t libres[MAX_EVO_TARGETS];
   if (freeTargets(*this, speciesId, libres) == 0) return false;
   bag[ITEM_POTION_EVO]--;
@@ -1104,7 +1120,6 @@ void Pet::evolve() {
   int n = 0;
   for (int i = 0; i < nAll; i++)
     if (!isRegistered(all[i])) opts[n++] = all[i];
-  lvFloor = level();  // la forma nueva no baja de nivel (si evoluciono tarde a una etapa lenta)
   speciesId = n > 0 ? opts[random(n)] : all[random(nAll)];
   megaUntil = 0;  // la nueva forma no es mega
   evoCount++;
@@ -1623,6 +1638,7 @@ void Pet::save() {
   prefs.putBool("nap", napping);  // si no, tras un reinicio no despertaria al encender
   prefs.putUShort("gtk", goodTicks);  // la racha de la resistencia: un reinicio no la tira
   prefs.putUShort("lvf", lvFloor);
+  prefs.putUInt("xp", xp);
   prefs.putUInt("hday", harvestDay);
   prefs.putUChar("evoc", evoCount);
   prefs.putBool("evob", evoBoost);
@@ -1806,4 +1822,11 @@ void Pet::load() {
   prefs.getString("nick", nick, sizeof(nick));
   // siembra: la mascota actual cuenta como criada (guardados antiguos)
   if (speciesId >= 1) registerSpecies(speciesId);
+  // XP (docs/battle/XP.md): un guardado de antes no la tiene; se le da la de su nivel de hoy, por la edad
+  if (prefs.isKey("xp")) {
+    xp = prefs.getUInt("xp", 0);
+  } else {
+    xp = isEgg() ? 0 : xpFromLegacyLevel(xpCurveOfDex(speciesId), legacyLevel());
+    prefs.putUInt("xp", xp);
+  }
 }

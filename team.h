@@ -201,6 +201,7 @@ static inline void teamMakeRec(PetRec& r, int16_t dex, uint16_t level, uint32_t 
   if (level < 1) level = 1;
   uint32_t age = ageForLevel(dex, 0, level);
   r.ageMinutes = age == UINT32_MAX ? TEAM_MAX_AGE_MIN : age;
+  r.xp = xpForLevel(xpCurveOfDex(dex), level);  // el nivel del recluta, ya por XP (docs/battle/XP.md)
   r.bornEpoch = now;
   r.farmEpoch = now;  // desde ahora crece alli (a 1/FARM_GROWTH_DIV)
   r.evoCount = 0;

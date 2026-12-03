@@ -323,6 +323,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Trail %u/10  Items %u  Leaders %u",  // S_IDLE_TRAIL_FMT
     "Leader beaten!",  // S_TRAIL_LEADER_WON
     "Back to node 1",  // S_TRAIL_BACK
+    "Evolves at Lv.%u",  // S_EVO_AT_LV_FMT
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -682,6 +683,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_TRAIL_FMT
     nullptr,  // S_TRAIL_LEADER_WON
     nullptr,  // S_TRAIL_BACK
+    nullptr,  // S_EVO_AT_LV_FMT
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1298,6 +1300,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_TRAIL_FMT
     nullptr,  // S_TRAIL_LEADER_WON
     nullptr,  // S_TRAIL_BACK
+    nullptr,  // S_EVO_AT_LV_FMT
   },
   // ---------------- FR ----------------
   {
@@ -1911,6 +1914,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_TRAIL_FMT
     nullptr,  // S_TRAIL_LEADER_WON
     nullptr,  // S_TRAIL_BACK
+    nullptr,  // S_EVO_AT_LV_FMT
   },
   // ---------------- DE ----------------
   {
@@ -2524,6 +2528,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_TRAIL_FMT
     nullptr,  // S_TRAIL_LEADER_WON
     nullptr,  // S_TRAIL_BACK
+    nullptr,  // S_EVO_AT_LV_FMT
   },
   // ---------------- IT ----------------
   {
@@ -3137,6 +3142,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_TRAIL_FMT
     nullptr,  // S_TRAIL_LEADER_WON
     nullptr,  // S_TRAIL_BACK
+    nullptr,  // S_EVO_AT_LV_FMT
   },
   // ---------------- PT ----------------
   {
@@ -3750,6 +3756,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Trilha %u/10  Itens %u  L\241deres %u",  // S_IDLE_TRAIL_FMT
     "L\241der vencido!",  // S_TRAIL_LEADER_WON
     "Volta ao n\242 1",  // S_TRAIL_BACK
+    "Evolui no nv.%u",  // S_EVO_AT_LV_FMT
   },
   // ---------------- JA ----------------
   {
@@ -4363,6 +4370,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_TRAIL_FMT
     nullptr,  // S_TRAIL_LEADER_WON
     nullptr,  // S_TRAIL_BACK
+    nullptr,  // S_EVO_AT_LV_FMT
   },
   // ---------------- KO ----------------
   {
@@ -4976,6 +4984,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_IDLE_TRAIL_FMT
     nullptr,  // S_TRAIL_LEADER_WON
     nullptr,  // S_TRAIL_BACK
+    nullptr,  // S_EVO_AT_LV_FMT
   },
 };
 

@@ -13,11 +13,12 @@ struct FarmEntry {
   bool shiny;
   uint32_t ageMinutes, farmEpoch;  // edad al entrar y cuando entro (crece alli, ver farmAge)
   char nick[12];
-  uint8_t evoCount;  // veces que ha evolucionado (para su nivel)
+  uint8_t evoCount;  // veces que ha evolucionado
+  uint32_t xp;       // XP total (el nivel sale de aqui, en la curva de su linea; docs/battle/XP.md)
 };
-// nivel de hoy (a la hora local `now`): en la granja tambien sube, mas despacio
-static inline uint16_t farmLevel(const FarmEntry &e, uint32_t now) {
-  return levelOf(e.speciesId, e.evoCount, farmAge(e.ageMinutes, e.farmEpoch, now));
+// nivel de uno de la granja: el de su XP (en la granja ya no sube solo: gana XP luchando en el equipo)
+static inline uint16_t farmLevel(const FarmEntry &e, uint32_t /*now*/ = 0) {
+  return xpLevelOf(xpCurveOfDex(e.speciesId), e.xp);
 }
 
 bool farmLoad(Pet &p);                 // lee el indice de la SD y rellena p.farmReg

@@ -21,6 +21,7 @@ static void farmAddMon(int16_t dex, uint16_t level, uint8_t evo) {
   r.bond = 40;
   r.evoCount = evo;
   r.ageMinutes = ageForLevel(dex, evo, level);
+  r.xp = xpForLevel(xpCurveOfDex(dex), level);
   r.bornEpoch = rtcEpoch();
   r.farmEpoch = rtcEpoch();
   farmPut(pet, r);
@@ -30,8 +31,7 @@ void simDemo() {
   if (pet.awaitingStarter()) pet.chooseStarter(4);
   for (int i = 0; i < 3 && pet.isEgg(); i++) pet.eggTap();
   if (!pet.isEgg()) {
-    uint32_t a = ageForLevel(pet.speciesId, pet.evoCount, 25);
-    if (a != UINT32_MAX) pet.ageMinutes = a;
+    pet.xp = xpForLevel(xpCurveOfDex(pet.speciesId), 25);
     pet.bond = 60;
   }
   if (farmCount() < 4) {

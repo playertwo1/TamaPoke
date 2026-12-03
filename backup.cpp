@@ -165,6 +165,8 @@ bool backupPetRec(PetRec &r, uint32_t now) {
   r.speciesId = -1;
   static uint8_t buf[1024];
   bool ok = true;
+  bool sawXp = false;  // una copia de antes del XP no la trae
+  uint16_t lvFloor = 0;  // su "lvf": el piso del nivel de antes de evolucionar tarde
   for (uint16_t i = 0; i < count && ok; i++) {
     uint8_t ns, type, kl;
     char key[16];
@@ -189,11 +191,18 @@ bool backupPetRec(PetRec &r, uint32_t now) {
     else if (!strcmp(key, "sickm")) r.sickMinutes = u16;
     else if (!strcmp(key, "medal")) r.medals = u16 & ~MED_RETIRED;
     else if (!strcmp(key, "age")) r.ageMinutes = u32;
+    else if (!strcmp(key, "xp")) { r.xp = u32; sawXp = true; }
+    else if (!strcmp(key, "lvf")) lvFloor = u16;
     else if (!strcmp(key, "born")) r.bornEpoch = u32;
     else if (!strcmp(key, "mega")) r.megaUntil = u32;
     else if (!strcmp(key, "nick")) strncpy(r.nick, (const char *)buf, sizeof(r.nick) - 1);
   }
   f.close();
+  if (!sawXp && r.speciesId >= 1) {  // copia de antes del XP: el nivel que tenia por la edad (con el piso de Pet::legacyLevel)
+    uint16_t lv = levelOf(r.speciesId, r.evoCount, r.ageMinutes);
+    if (lv < lvFloor) lv = lvFloor;
+    r.xp = xpFromLegacyLevel(xpCurveOfDex(r.speciesId), lv);
+  }
   r.farmEpoch = now;                       // desde ahora crece en la granja
   r.farDeclinedAge = r.ageMinutes + 1440;  // como si dijera "quedate": no vuelve a pedirlo en un dia
   return ok && r.speciesId >= 1;

@@ -665,10 +665,7 @@ void renderCardProgress() {
   if (eb == EVO_FINAL) {
     evo = T(S_FINAL_FORM);
   } else if (eb == EVO_WAIT) {
-    uint32_t falta = pet.evoAgeNeeded() - pet.ageMinutes;  // 3 dias la 1a, 5 la 2a (+ descuidos)
-    unsigned dias = falta / 1440, horas = (falta % 1440 + 59) / 60;
-    if (horas == 24) { dias++; horas = 0; }
-    snprintf(evoBuf, sizeof(evoBuf), T(S_EVO_IN_FMT), dias, horas);
+    snprintf(evoBuf, sizeof(evoBuf), T(S_EVO_AT_LV_FMT), (unsigned)pet.evoLevelNeeded());  // por nivel (XP.md)
     evo = evoBuf;
   } else if (eb == EVO_NEEDS) {
     evo = T(S_EVO_BLOCKED); evoCol = UI_BAR_BAD;

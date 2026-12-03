@@ -321,6 +321,12 @@ TEST(tick, la_racha_de_resistencia_sobrevive_a_un_reinicio) {
   CHECK_EQ(q.trDef, (uint8_t)1);
 }
 
+// XP de un nivel de la linea de p (docs/battle/XP.md): los tests de antes fijaban la edad para llegar a un nivel o
+// a la evolucion; ahora fijan el XP
+static uint32_t xpAt(const Pet& p, uint32_t lv) { return xpForLevel(xpCurveOfDex(p.speciesId), lv); }
+static void evoReady(Pet& p) { p.xp = xpAt(p, p.evoLevelNeeded()); }
+static void evoNotYet(Pet& p) { p.xp = xpAt(p, p.evoLevelNeeded()) - 1; }
+
 // ---------------------------------------------------------------- niveles
 // El nivel va con la evolucion (issue #8: un Bulbasaur de nivel 70 sin evolucionar no tenia
 // sentido): en cada etapa sube hasta el nivel de evolucion de la especie (el de los juegos)
@@ -379,51 +385,53 @@ TEST(level, nunca_baja_con_la_edad_ni_al_evolucionar_a_su_hora) {
   CHECK_EQ(levelOf(25, 1, EVO1_AGE_MIN), (uint16_t)DEX_TBL[172].evolveLevel);
 }
 
-// evolucionar tarde (Caterpie al 7 y Metapod al 10: una etapa lenta) o con la pocion: el
-// nivel no baja nunca, y el suelo se guarda
-TEST(level, al_evolucionar_tarde_o_con_pocion_no_baja) {
+// evolucionar (a su hora o con la pocion): el XP no cambia, asi que el nivel tampoco baja ni salta
+TEST(level, al_evolucionar_el_nivel_se_conserva) {
   Pet p;
   makePet(p, 10);  // Caterpie
-  p.ageMinutes = EVO1_AGE_MIN + 24 * 60;  // un dia tarde
+  evoReady(p);
   setStats(p, 100, 100, 100, 100);
-  uint16_t antes = p.level();
-  CHECK_EQ(antes, (uint16_t)13);
+  const uint16_t antes = p.level();
+  CHECK_EQ(antes, (uint16_t)DEX_TBL[10].evolveLevel);
   CHECK(p.canEvolveNow());
   p.evolve();
   CHECK_EQ(p.speciesId, (int16_t)11);
-  CHECK(p.level() >= antes);
+  CHECK_EQ(p.level(), antes);
   Pet q;
   q.begin();
-  CHECK_EQ(q.level(), p.level());
+  CHECK_EQ(q.level(), p.level());  // el guardado conserva el XP
   Pet r;
-  makePet(r, 1);  // Bulbasaur, con un dia y la pocion de evolucion
-  r.ageMinutes = 24 * 60;
+  makePet(r, 1);  // Bulbasaur, con la pocion de evolucion
+  r.xp = xpAt(r, 5);
   r.bag[ITEM_POTION_EVO] = 1;
   CHECK(r.useEvoPotion());
   setStats(r, 100, 100, 100, 100);
   r.evolve();
   CHECK_EQ(r.speciesId, (int16_t)2);
-  CHECK_EQ(r.level(), (uint16_t)16);  // salta al nivel con el que Bulbasaur evoluciona
+  CHECK_EQ(r.level(), (uint16_t)5);  // la pocion adelanta la evolucion, no el nivel
 }
 
-// la barra de la ficha: minutos dentro del nivel y cuanto dura
+// la barra de la ficha: XP dentro del nivel y lo que cuesta el nivel
 TEST(level, la_barra_del_siguiente_nivel) {
   Pet p;
   makePet(p, 150);
-  p.ageMinutes = 60;
+  p.xp = xpAt(p, 5) + 30;
   uint32_t dentro = 0, tramo = 0;
   p.levelSpan(dentro, tramo);
-  CHECK_EQ(dentro, (uint32_t)60);
-  CHECK_EQ(tramo, (uint32_t)LEVEL_SLOW_MIN);
+  CHECK_EQ(dentro, (uint32_t)30);
+  CHECK_EQ(tramo, xpAt(p, 6) - xpAt(p, 5));
+  p.xp = xpAt(p, 100);
+  p.levelSpan(dentro, tramo);
+  CHECK_EQ(tramo, (uint32_t)0);  // nivel maximo: sin barra
 }
 
 // ---------------------------------------------------------------- evolucion
-TEST(evolve, la_primera_a_los_3_dias_y_con_buen_cuidado) {
+TEST(evolve, la_primera_al_nivel_de_la_especie_y_con_buen_cuidado) {
   Pet p;
   makePet(p, 4);  // CHARMANDER
-  p.ageMinutes = EVO1_AGE_MIN - 1;
+  evoNotYet(p);
   CHECK(!p.canEvolveNow());
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   CHECK(p.canEvolveNow());
   p.fullness = 39;  // una barra por debajo de 40 lo bloquea
   CHECK(!p.canEvolveNow());
@@ -431,52 +439,46 @@ TEST(evolve, la_primera_a_los_3_dias_y_con_buen_cuidado) {
   CHECK(p.canEvolveNow());
 }
 
-TEST(evolve, la_segunda_a_los_5_dias) {
+TEST(evolve, la_segunda_al_nivel_de_la_forma_siguiente) {
   Pet p;
   makePet(p, 4);
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   p.evolve();
   CHECK_EQ(p.speciesId, (int16_t)5);
   CHECK_EQ(p.evoCount, (uint8_t)1);
   mockAdvanceMillis(EVOLVE_ANIM_MS + 1);
-  p.ageMinutes = EVO2_AGE_MIN - 1;
+  evoNotYet(p);
   CHECK(!p.canEvolveNow());
-  p.ageMinutes = EVO2_AGE_MIN;
+  evoReady(p);
   CHECK(p.canEvolveNow());
   p.evolve();
   CHECK_EQ(p.speciesId, (int16_t)6);
   CHECK_EQ(p.evoCount, (uint8_t)2);
 }
 
-TEST(evolve, el_que_nace_ya_evolucionado_cuenta_desde_su_primera) {
+TEST(evolve, el_que_nace_ya_evolucionado_evoluciona_al_nivel_de_su_especie) {
   Pet p;
   makePet(p, 25);  // PIKACHU salido del huevo: su 1a evolucion, a los 3 dias
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   CHECK(p.canEvolveNow());
 }
 
-TEST(evolve, cada_descuido_retrasa_dos_horas) {
+TEST(evolve, los_descuidos_ya_no_retrasan_la_evolucion) {
   Pet p;
   makePet(p, 4);
-  p.ageMinutes = EVO1_AGE_MIN;
   p.careMistakes = 1;
-  CHECK(!p.canEvolveNow());
-  p.ageMinutes = EVO1_AGE_MIN + EVO_MISTAKE_MIN;
-  CHECK(p.canEvolveNow());
-}
-
-TEST(evolve, muchos_descuidos_no_adelantan_la_evolucion) {
-  Pet p;
-  makePet(p, 4);
+  evoReady(p);
+  CHECK(p.canEvolveNow());  // antes cada descuido pedia 2 h mas de edad (XP.md D12: solo cuenta el nivel)
   p.careMistakes = 250;
-  p.ageMinutes = EVO1_AGE_MIN;
-  CHECK_MSG(!p.canEvolveNow(), "con 250 descuidos aun le falta");
+  CHECK(p.canEvolveNow());
+  evoNotYet(p);
+  CHECK(!p.canEvolveNow());
 }
 
 TEST(evolve, la_pocion_deja_evolucionar_ya_y_no_se_gasta_si_no_sirve) {
   Pet p;
   makePet(p, 4);
-  p.ageMinutes = 60;
+  p.xp = 0;
   p.bag[ITEM_POTION_EVO] = 1;
   CHECK(!p.canEvolveNow());
   CHECK(p.useEvoPotion());
@@ -486,12 +488,12 @@ TEST(evolve, la_pocion_deja_evolucionar_ya_y_no_se_gasta_si_no_sirve) {
   p.evolve();
   CHECK_EQ(p.speciesId, (int16_t)5);
   CHECK(!p.evoBoost);  // gastada en esta evolucion
-  // la siguiente vuelve a esperar sus 5 dias
+  // la siguiente vuelve a esperar su nivel
   mockAdvanceMillis(EVOLVE_ANIM_MS + 1);
   CHECK(!p.canEvolveNow());
 
   p.bag[ITEM_POTION_EVO] = 1;
-  p.ageMinutes = EVO2_AGE_MIN;  // ya puede: no hace falta
+  evoReady(p);  // ya puede: no hace falta
   CHECK(!p.useEvoPotion());
   CHECK_EQ(p.bag[ITEM_POTION_EVO], (uint16_t)1);
   Pet f;
@@ -518,7 +520,7 @@ TEST(evolve, la_cuenta_viaja_con_la_granja) {
 TEST(evolve, no_evoluciona_dormido_ni_de_huevo_ni_en_ceremonia) {
   Pet p;
   makePet(p, 4);
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   CHECK(p.canEvolveNow());
   p.toggleLight();
   CHECK(!p.canEvolveNow());
@@ -535,7 +537,7 @@ TEST(evolve, no_evoluciona_dormido_ni_de_huevo_ni_en_ceremonia) {
 TEST(evolve, transforma_registra_y_anima) {
   Pet p;
   makePet(p, 4);
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   p.evolve();
   CHECK_EQ(p.speciesId, (int16_t)5);
   CHECK_EQ(p.prevSpeciesId, (int16_t)4);
@@ -549,7 +551,7 @@ TEST(evolve, transforma_registra_y_anima) {
 TEST(evolve, forma_final_no_evoluciona) {
   Pet p;
   makePet(p, 6);  // CHARIZARD
-  p.ageMinutes = 200 * 60;
+  p.xp = xpAt(p, 80);
   CHECK(!p.canEvolveNow());
   p.evolve();
   CHECK_EQ(p.speciesId, (int16_t)6);
@@ -561,7 +563,7 @@ TEST(evolve, eevee_se_ramifica_en_sus_ocho_evoluciones) {
     randomSeed(seed);
     Pet p;
     makePet(p, 133);  // EEVEE
-    p.ageMinutes = EVO1_AGE_MIN;
+    evoReady(p);
     CHECK(p.canEvolveNow());
     p.evolve();
     vistas.insert(p.speciesId);
@@ -576,7 +578,7 @@ TEST(evolve, la_rama_prefiere_la_que_falta_en_la_pokedex) {
     Pet p;
     makePet(p, 44);  // GLOOM -> VILEPLUME (45) / BELLOSSOM (182)
     p.dexReg[(45 - 1) >> 3] |= (uint8_t)(1 << ((45 - 1) & 7));
-    p.ageMinutes = EVO1_AGE_MIN;
+    evoReady(p);
     CHECK(p.canEvolveNow());
     p.evolve();
     CHECK_EQ(p.speciesId, (int16_t)182);
@@ -586,12 +588,12 @@ TEST(evolve, la_rama_prefiere_la_que_falta_en_la_pokedex) {
 TEST(evolve, boton_de_evolucion_se_pospone_al_declinar) {
   Pet p;
   makePet(p, 4);
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   CHECK(p.wantEvolveButton());
   p.declineEvolve();
   CHECK_MSG(!p.wantEvolveButton(), "'mantener forma' quita el boton");
   CHECK_MSG(p.canEvolveNow(), "pero la evolucion sigue disponible");
-  p.ageMinutes = EVO1_AGE_MIN + LEVEL_SLOW_MIN;  // sube de nivel: se re-ofrece
+  p.xp = xpAt(p, p.evoLevelNeeded() + 1);  // sube de nivel: se re-ofrece
   CHECK(p.wantEvolveButton());
 }
 
@@ -601,11 +603,11 @@ TEST(stats, formula_base_por_genes_mas_nivel_y_entreno) {
   makePet(p, 4);  // CHARMANDER: atk 52, def 43, spe 65
   p.geneAtk = p.geneDef = p.geneSpe = 100;
   p.trAtk = p.trDef = p.trSpe = 0;
-  p.ageMinutes = 0;  // nivel 1
+  p.xp = 0;  // nivel 1
   CHECK_EQ(p.atkStat(), (uint16_t)(52 + 1));
   CHECK_EQ(p.defStat(), (uint16_t)(43 + 1));
   CHECK_EQ(p.speStat(), (uint16_t)(65 + 1));
-  p.ageMinutes = ageForLevel(4, 0, 10);  // nivel 10
+  p.xp = xpAt(p, 10);  // nivel 10
   p.trAtk = 20;
   CHECK_EQ(p.atkStat(), (uint16_t)(52 + 10 + 20));
   p.geneAtk = 110;
@@ -1132,7 +1134,7 @@ TEST(farm, el_primer_huevo_es_clasico_aunque_la_granja_este_llena) {
 TEST(farm, no_evoluciona_a_una_especie_de_la_granja) {
   Pet p;
   makePet(p, 4);  // CHARMANDER -> CHARMELEON (5)
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   CHECK(p.canEvolveNow());
   aLaGranja(p, 5);
   CHECK_MSG(!p.canEvolveNow(), "Charmeleon esta en la granja");
@@ -1145,9 +1147,9 @@ TEST(farm, no_evoluciona_a_una_especie_de_la_granja) {
 TEST(evolve, la_ficha_sabe_por_que_no_evoluciona) {
   Pet p;
   makePet(p, 4);  // CHARMANDER -> CHARMELEON (5)
-  p.ageMinutes = EVO1_AGE_MIN - 1;
+  evoNotYet(p);
   CHECK_EQ((int)p.evoBlock(), (int)EVO_WAIT);
-  p.ageMinutes = EVO1_AGE_MIN;
+  evoReady(p);
   CHECK_EQ((int)p.evoBlock(), (int)EVO_OK);
   p.joy = 39;
   CHECK_EQ((int)p.evoBlock(), (int)EVO_NEEDS);
@@ -1161,14 +1163,14 @@ TEST(evolve, la_ficha_sabe_por_que_no_evoluciona) {
   CHECK(!p.canEvolveNow());
   Pet f;
   makePet(f, 6);  // CHARIZARD: forma final
-  f.ageMinutes = EVO2_AGE_MIN;
+  evoReady(f);
   CHECK_EQ((int)f.evoBlock(), (int)EVO_FINAL);
 }
 
 TEST(evolve, con_la_pocion_no_espera_pero_si_pide_las_necesidades) {
   Pet p;
   makePet(p, 4);
-  p.ageMinutes = 10;
+  p.xp = 0;
   p.bag[ITEM_POTION_EVO] = 1;
   CHECK(p.useEvoPotion());
   CHECK_EQ((int)p.evoBlock(), (int)EVO_OK);
@@ -1182,7 +1184,7 @@ TEST(farm, la_rama_evita_la_de_la_granja_aunque_falte_en_la_pokedex) {
     Pet p;
     makePet(p, 44);  // GLOOM -> VILEPLUME (45) / BELLOSSOM (182)
     aLaGranja(p, 182);
-    p.ageMinutes = EVO1_AGE_MIN;
+    evoReady(p);
     p.evolve();
     CHECK_EQ(p.speciesId, (int16_t)45);
   }
@@ -1193,7 +1195,7 @@ TEST(farm, con_todas_las_ramas_en_la_granja_no_evoluciona) {
   makePet(p, 44);
   aLaGranja(p, 45);
   aLaGranja(p, 182);
-  p.ageMinutes = 40 * 60;
+  evoReady(p);
   CHECK(!p.canEvolveNow());
 }
 
@@ -1925,7 +1927,7 @@ TEST(medals, nivel_10_da_medalla) {
   Pet p;
   makePet(p, 4);
   CHECK(!p.hasMedal(MED_LV10));
-  p.ageMinutes = ageForLevel(4, 0, 10) - 1;
+  p.xp = xpAt(p, 10);
   advance(p, 1);
   CHECK(p.hasMedal(MED_LV10));
   CHECK(p.showMedal());
@@ -1936,11 +1938,11 @@ TEST(medals, nivel_20_y_30_dan_medalla) {
   Pet p;
   makePet(p, 4);
   setStats(p, 100, 100, 100, 100);
-  p.ageMinutes = ageForLevel(4, 0, 20) - 1;
+  p.xp = xpAt(p, 20);
   advance(p, 1);
   CHECK(p.hasMedal(MED_LV20));
   CHECK(!p.hasMedal(MED_LV30));
-  p.ageMinutes = ageForLevel(4, 0, 30) - 1;
+  p.xp = xpAt(p, 30);
   setStats(p, 100, 100, 100, 100);
   advance(p, 1);
   CHECK(p.hasMedal(MED_LV30));
@@ -1951,7 +1953,7 @@ TEST(medals, en_forma_llega_al_nivel_5) {
   Pet p;
   makePet(p, 4);
   p.weight = 0;
-  p.ageMinutes = ageForLevel(4, 0, 5) - 1;
+  p.xp = xpAt(p, 5);
   advance(p, 1);
   CHECK(p.hasMedal(MED_FIT));
   CHECK_EQ(p.totalMedals, (uint16_t)1);
@@ -1959,7 +1961,7 @@ TEST(medals, en_forma_llega_al_nivel_5) {
   Pet q;
   makePet(q, 4);
   q.careMistakes = 1;   // un descuido la deja fuera
-  q.ageMinutes = ageForLevel(4, 0, 5) - 1;
+  q.xp = xpAt(q, 5);
   advance(q, 1);
   CHECK(!q.hasMedal(MED_FIT));
 }
@@ -1968,7 +1970,7 @@ TEST(medals, cada_medalla_nueva_suma_al_total) {
   Pet p;
   makePet(p, 4);
   p.weight = 0;
-  p.ageMinutes = ageForLevel(4, 0, 10) - 1;
+  p.xp = xpAt(p, 10);
   advance(p, 1);  // cruza nivel 10: MED_LV10 + MED_FIT de golpe
   CHECK(p.hasMedal(MED_LV10));
   CHECK(p.hasMedal(MED_FIT));
@@ -3434,17 +3436,67 @@ TEST(farm, en_la_granja_crece_a_un_decimo_y_vuelve_sano) {
   a.exportRec(r);
   CHECK_EQ(r.farmEpoch, (uint32_t)(1000u * 86400));
   CHECK_EQ(r.ver, (uint8_t)PET_REC_VER);
-  // 3 dias despues: 72 h / 10 = 7,2 h mas de edad
+  // 3 dias despues: 72 h / 10 = 7,2 h mas de edad (la edad crece; el nivel no: sale del XP y en la granja no se gana)
+  const uint32_t xpAntes = a.xp;
   Pet b;
   makePet(b, 7);
   b.lastSeenEpoch = 1000u * 86400 + 3 * 86400;
   b.importRec(r);
   CHECK_EQ(b.ageMinutes, (uint32_t)(7 * 60 + 3 * 24 * 60 / FARM_GROWTH_DIV));
-  CHECK_EQ(b.level(), levelOf(4, 0, 7 * 60 + 3 * 24 * 60 / FARM_GROWTH_DIV));  // Charmander: Lv.3
+  CHECK_EQ(b.xp, xpAntes);
+  CHECK_EQ(b.level(), a.level());
   CHECK(!b.sick);
   CHECK(b.fullness >= 80);
   CHECK_EQ(b.poops, (uint8_t)0);
   CHECK_EQ(b.speciesId, (int16_t)4);  // sin evolucionar (CHARMANDER evoluciona al 16)
+}
+
+// una ficha de antes del XP (v6): importRec le da el XP del nivel que tenia por la edad (con lo crecido en la granja)
+TEST(farm, una_ficha_v6_pasa_a_xp_con_su_nivel_de_antes) {
+  Pet a;
+  makePet(a, 4);
+  PetRec r;
+  a.exportRec(r);
+  r.ver = 6;
+  r.xp = 0;  // las v6 no la traen
+  r.ageMinutes = ageForLevel(4, 0, 12);
+  r.farmEpoch = 1000u * 86400;
+  Pet b;
+  makePet(b, 7);
+  b.lastSeenEpoch = 1000u * 86400;  // sin tiempo en la granja
+  b.importRec(r);
+  CHECK_EQ(b.level(), (uint16_t)12);
+  CHECK_EQ(b.xp, xpForLevel(xpCurveOfDex(4), 12));
+  // una v7 conserva el suyo aunque la edad diga otra cosa
+  r.ver = 7;
+  r.xp = xpForLevel(xpCurveOfDex(4), 30);
+  b.importRec(r);
+  CHECK_EQ(b.level(), (uint16_t)30);
+}
+
+// un guardado de antes (sin la clave xp) migra su nivel de la edad una sola vez y lo conserva
+TEST(level, el_guardado_sin_xp_migra_y_despues_lo_conserva) {
+  mockNvsReset();
+  Pet a;
+  makePet(a, 4);
+  a.ageMinutes = ageForLevel(4, 0, 9);
+  a.markDirty();
+  a.flushSave();
+  {  // como un guardado de antes del XP
+    Preferences pr;
+    pr.begin("tamapoke", false);
+    CHECK(pr.remove("xp"));
+    pr.end();
+  }
+  Pet b;
+  b.begin();
+  CHECK_EQ(b.level(), (uint16_t)9);
+  b.xp += 1;
+  b.markDirty();
+  b.flushSave();
+  Pet c;
+  c.begin();
+  CHECK_EQ(c.xp, b.xp);  // ya no se recalcula de la edad
 }
 
 TEST(farm, el_nivel_de_la_granja_se_calcula_con_la_hora) {
