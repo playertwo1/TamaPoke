@@ -42,7 +42,9 @@ enum BattleEventType : uint8_t {
   BE_STATUS_SKIP,  // actor pierde la accion por el status value
   BE_STATUS_END,   // se acabo el status value de actor (desperto, descongelo)
   BE_STATUS_DMG,   // actor perdio vida por veneno o quemadura; value = battleHpValue (0 = cayo)
-  BE_PASSIVE       // la pasiva value (EFF_*) de actor actuo; solo informa, sigue al evento de la accion (replay)
+  BE_PASSIVE,      // la pasiva value (EFF_*) de actor actuo; solo informa, sigue al evento de la accion (replay)
+  BE_CRIT,         // el golpe de actor (bajo) a target (alto) fue critico (x1.5); sigue al evento del golpe
+  BE_MISS          // el golpe de actor (bajo) a target (alto) fallo: no hace dano; es la cabeza de su accion
 };
 struct BattleEvent { uint8_t turn, actor, type, value; };
 constexpr int BATTLE_LOG_MAX = 511;
@@ -56,6 +58,10 @@ constexpr uint8_t BATTLE_COOLDOWN = 4, BATTLE_PROTECT_COOLDOWN = 4;
 constexpr int BATTLE_RECOVER_PCT = 50;
 // turnos del clima de golpe o de Invocador (el de uso incluido)
 constexpr uint8_t BATTLE_WX_TURNS = 5;
+
+// critico y fallo salen de la MISMA tirada del dano (no gastan rng: las demas luchas no cambian de camino):
+// 8 % de critico (x1.5) y 4 % de fallo, que se compensan (+4 % y -4 % de dano medio)
+constexpr int BATTLE_CRIT_PCT = 8, BATTLE_MISS_PCT = 4;
 
 constexpr uint8_t BATTLE_NO_SLOT = 15, BATTLE_ONGOING = 2;
 struct BattleLog { BattleEvent ev[BATTLE_LOG_MAX]; uint16_t n; bool overflow; };
@@ -514,16 +520,26 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
     battleEmit(s, log, actor, target, BE_BLOCK, EFF_PROTECT);
     return;
   }
-  int roll = 85 + battleRandom(s.rng) % 16;
+  const uint32_t draw = battleRandom(s.rng);
+  int roll = 85 + draw % 16;
+  const int luck = draw / 16 % 100;
+  if (luck >= BATTLE_CRIT_PCT && luck < BATTLE_CRIT_PCT + BATTLE_MISS_PCT) {  // fallo: no entra
+    a.helped = false;
+    battleEmit(s, log, actor, target, BE_MISS, 0);
+    return;
+  }
+  const bool crit = luck < BATTLE_CRIT_PCT;
   int fxn, fxd;
   battleFx(s, a, d, fxn, fxd);
   int damage = battleDamage(a, d, s.side[target / 3].reflectT != 0, roll, fxn, fxd);
+  if (crit) damage = damage * 3 / 2;
   a.helped = false;
   const bool sturdy = damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
   if (sturdy) damage = d.hp - 1;
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
   int effectiveness = battleEffectiveness(a, d);
   battleEmit(s, log, actor, target, (d.hp ? BE_ATTACK : BE_FAINT) + effectiveness, battleHpValue(d));
+  if (crit && effectiveness) battleEmit(s, log, actor, target, BE_CRIT, 0);  // sin efecto no hay golpe que sea critico
   if (sturdy) battlePassiveNote(s, log, target, EFF_STURDY);
   if (a.passive == EFF_POWER) battlePassiveNote(s, log, actor, EFF_POWER, true);
   if (d.passive == EFF_ARMOR) battlePassiveNote(s, log, target, EFF_ARMOR, true);

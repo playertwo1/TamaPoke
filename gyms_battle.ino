@@ -353,6 +353,14 @@ static void gymReplayFormat(char *line, size_t size, StrId id, const char *first
   line[used] = 0;
 }
 
+// el golpe de esta accion fue critico (el BE_CRIT va tras el evento del golpe)
+static bool gymReplayCrit() {
+  const uint16_t end = replayActionEnd(gyBattleLog, gyReplayHead);
+  for (uint16_t i = gyReplayHead; i < end; ++i)
+    if (gyBattleLog.ev[i].type == BE_CRIT) return true;
+  return false;
+}
+
 static void gymReplayActionText(int actor, int target, uint16_t color) {
   const BattleEvent &event = gyBattleLog.ev[gyReplayHead];
   char line[160];
@@ -366,6 +374,12 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
       const char *suffix = T(!quarters ? S_REPLAY_IMMUNE : quarters < 4 ? S_REPLAY_WEAK : S_REPLAY_SUPER);
       snprintf(line + len, sizeof(line) - len, "%s", suffix);
     }
+    if (gymReplayCrit()) {
+      const size_t used = strlen(line);
+      snprintf(line + used, sizeof(line) - used, " %s", T(S_REPLAY_CRIT));
+    }
+  } else if (event.type == BE_MISS) {
+    gymReplayFormat(line, sizeof(line), S_REPLAY_MISS, a, b);
   } else if (event.type >= BE_FAINT && event.type < BE_HEAL) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_KO, a, b);
   } else if (event.type == BE_SUPPORT || event.type == BE_INTIMIDATE) {
@@ -423,7 +437,7 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
   drawBattlePlatform(x, y);
   const uint8_t *thumb = thumbs.get(dex);
   const BattleEvent &hit = gyBattleLog.ev[gyReplayHead];
-  const bool strike = hit.type >= BE_ATTACK && hit.type < BE_HEAL && progress * 10 < gyReplayActionMs * 7u;
+  const bool strike = ((hit.type >= BE_ATTACK && hit.type < BE_HEAL) || hit.type == BE_MISS) && progress * 10 < gyReplayActionMs * 7u;
   const uint8_t act = !strike ? PMD_IDLE : slot == actor ? PMD_ATTACK : slot == target ? PMD_HURT : PMD_IDLE;
   if (!gymSpriteDraw(slot, act, x, y + 95, progress, gyReplayActionMs * 7u / 10, animated <= 0) && thumb)
     drawThumbIn(thumb, x - GY_REPLAY_CELL / 2, y, 3, animated <= 0, GY_REPLAY_CELL);
@@ -476,6 +490,15 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
       printT(eff);
     }
     setSize(1);
+  }
+  if (slot == target && (ev.type == BE_MISS || gymReplayCrit())) {  // "Errou!" o "Critico!" sobre el objetivo
+    const char *tag = ev.type == BE_MISS ? T(S_MISS_TAG) : T(S_REPLAY_CRIT);
+    const int w = textW(tag, 1) + 14;
+    setSize(1);
+    gfx->fillRoundRect(x - w / 2, y + 62, w, 17, 6, UI_INK);
+    gfx->setTextColor(ev.type == BE_MISS ? UI_HINT : UI_BAR_BAD);
+    setCur(x - textW(tag, 1) / 2, y + 67);
+    printT(tag);
   }
   const uint16_t actionEnd = replayActionEnd(gyBattleLog, gyReplayHead);
   for (uint16_t i = gyReplayHead; i < actionEnd; ++i) {  // pasiva de este puesto que actuo en la accion: cinta con su nombre

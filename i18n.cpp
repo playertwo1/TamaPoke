@@ -327,6 +327,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "+%u XP each",  // S_XP_EACH_FMT
     "Lv.%u > Lv.%u!",  // S_LEVEL_UP_FMT
     "%s evolved into %s!",  // S_FARM_EVOLVED_FMT
+    "Critical hit!",  // S_REPLAY_CRIT
+    "{1} missed {2}!",  // S_REPLAY_MISS
+    "Miss!",  // S_MISS_TAG
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -690,6 +693,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
     nullptr,  // S_FARM_EVOLVED_FMT
+    nullptr,  // S_REPLAY_CRIT
+    nullptr,  // S_REPLAY_MISS
+    nullptr,  // S_MISS_TAG
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1310,6 +1316,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
     nullptr,  // S_FARM_EVOLVED_FMT
+    nullptr,  // S_REPLAY_CRIT
+    nullptr,  // S_REPLAY_MISS
+    nullptr,  // S_MISS_TAG
   },
   // ---------------- FR ----------------
   {
@@ -1927,6 +1936,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
     nullptr,  // S_FARM_EVOLVED_FMT
+    nullptr,  // S_REPLAY_CRIT
+    nullptr,  // S_REPLAY_MISS
+    nullptr,  // S_MISS_TAG
   },
   // ---------------- DE ----------------
   {
@@ -2544,6 +2556,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
     nullptr,  // S_FARM_EVOLVED_FMT
+    nullptr,  // S_REPLAY_CRIT
+    nullptr,  // S_REPLAY_MISS
+    nullptr,  // S_MISS_TAG
   },
   // ---------------- IT ----------------
   {
@@ -3161,6 +3176,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
     nullptr,  // S_FARM_EVOLVED_FMT
+    nullptr,  // S_REPLAY_CRIT
+    nullptr,  // S_REPLAY_MISS
+    nullptr,  // S_MISS_TAG
   },
   // ---------------- PT ----------------
   {
@@ -3778,6 +3796,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "+%u XP cada",  // S_XP_EACH_FMT
     "Nv.%u > Nv.%u!",  // S_LEVEL_UP_FMT
     "%s evoluiu para %s!",  // S_FARM_EVOLVED_FMT
+    "Critico!",  // S_REPLAY_CRIT
+    "{1} errou {2}!",  // S_REPLAY_MISS
+    "Errou!",  // S_MISS_TAG
   },
   // ---------------- JA ----------------
   {
@@ -4395,6 +4416,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
     nullptr,  // S_FARM_EVOLVED_FMT
+    nullptr,  // S_REPLAY_CRIT
+    nullptr,  // S_REPLAY_MISS
+    nullptr,  // S_MISS_TAG
   },
   // ---------------- KO ----------------
   {
@@ -5012,6 +5036,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_XP_EACH_FMT
     nullptr,  // S_LEVEL_UP_FMT
     nullptr,  // S_FARM_EVOLVED_FMT
+    nullptr,  // S_REPLAY_CRIT
+    nullptr,  // S_REPLAY_MISS
+    nullptr,  // S_MISS_TAG
   },
 };
 

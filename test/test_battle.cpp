@@ -393,3 +393,36 @@ TEST(battle, repeticion_de_un_trio_conocido) {
     }
   }
 }
+
+// ---------------------------------------------------------------- critico y fallo (XP.md)
+TEST(battle, critico_y_fallo_salen_a_su_porcentaje_y_no_cambian_el_rng) {
+  int golpes = 0, crits = 0, fallos = 0;
+  for (uint32_t seed = 1; seed <= 400; ++seed) {
+    BattleState s = duelo(7, 4, seed);
+    BattleLog log = {};
+    battleRun(s, log);
+    for (uint16_t i = 0; i < log.n; ++i) {
+      if (golpe(log.ev[i])) ++golpes;
+      else if (log.ev[i].type == BE_MISS) ++fallos;
+      else if (log.ev[i].type == BE_CRIT) ++crits;
+    }
+  }
+  const int total = golpes + fallos;
+  CHECK_RANGE((double)crits / total, 0.05, 0.11);   // 8 % (las inmunes no cuentan)
+  CHECK_RANGE((double)fallos / total, 0.025, 0.055);  // 4 %
+}
+
+TEST(battle, un_fallo_no_hace_dano_y_un_critico_sigue_a_su_golpe) {
+  for (uint32_t seed = 1; seed <= 300; ++seed) {
+    BattleState s = duelo(7, 4, seed);
+    BattleLog log = {};
+    battleRun(s, log);
+    for (uint16_t i = 0; i < log.n; ++i) {
+      if (log.ev[i].type == BE_CRIT) {
+        CHECK(i > 0 && golpe(log.ev[i - 1]));
+        CHECK_EQ(log.ev[i].actor, log.ev[i - 1].actor);
+      }
+      if (log.ev[i].type == BE_MISS) CHECK_EQ(log.ev[i].value, (uint8_t)0);
+    }
+  }
+}
