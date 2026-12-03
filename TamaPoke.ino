@@ -14,8 +14,6 @@
 #include "Arduino_GFX_Library.h"
 #include "TouchDrvCSTXXX.hpp"
 #include <ImuDrv.hpp>  // acelerometro QMI8658 (sacudidas)
-#include <U8g2lib.h>  // formato de fuente U8g2 (la china es la recortada de zhfont.h)
-#include "zhfont.h"   // fuente china recortada (tools/make_zh_font.py)
 #include <esp_sleep.h>
 #include <nvs.h>  // nvs_get_stats (HEALTH)
 #ifdef ARDUINO_ARCH_ESP32
@@ -74,9 +72,6 @@ Arduino_CO5300 *panel = new Arduino_CO5300(
 Arduino_Canvas *gfx = new Arduino_Canvas(LCD_WIDTH, LCD_HEIGHT, panel);
 
 TouchDrvCST92xx touch;
-// fuente CJK activa: de momento siempre false, la carga llegara con el
-// soporte de japones/coreano/chino (ver PR #13)
-bool gCjkFont = false;
 #define TOUCH_ADDR 0x5A  // CST9217
 Pet pet;
 
@@ -196,7 +191,7 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define EVO_BTN_H 64
 #define EVO_BTN_X (CX - EVO_BTN_W / 2)
 #define EVO_BTN_Y 172
-// el mismo boton en la ficha "成长" (ultima pagina): apagado si aun no puede evolucionar
+// el mismo boton en la ficha "Growth" (ultima pagina): apagado si aun no puede evolucionar
 #define CEVO_BTN_W 200
 #define CEVO_BTN_H 44
 #define CEVO_BTN_X (CX - CEVO_BTN_W / 2)
@@ -377,11 +372,6 @@ static int feedExtras(uint8_t out[5]) {
 #define C_RED C565(0xe0, 0x22, 0x22)
 bool gNight = false;  // noche real (por hora) o durmiendo: lo fija render()
 uint8_t gTextSize = 1;
-int gFontAscent = 0;  // px del borde superior a la linea base, 0 = fuente clasica
-#define CJK_FONT_ZH u8g2_font_tp_zh16
-#define CJK_FONT_ZH_S u8g2_font_tp_zh12
-int gAsc16 = 0, gAsc12 = 0;  // ascenso medido de cada fuente china
-uint8_t gReqSize = 1;        // ultimo tamano pedido (textW lo restaura)
 bool screenKeyValid = false;  // (el renderer del host lo invalida entre escenas)
 uint32_t lastScreenKey = 0;
 
@@ -419,7 +409,7 @@ void setup() {
     p.end();
   }
   panel->setBrightness((uint8_t)(180 * userBrightPct(userDim) / 100));
-  applyLangFont();  // fuente del idioma guardado (clasica salvo CJK)
+  applyLangFont();  // fuente clasica (CP437)
 
   touch.setPins(TP_RESET, TP_INT);
   bool touchOk = false;
@@ -908,7 +898,7 @@ void updateBrightness(uint32_t now) {
 // no perder el puerto serie de la tarjeta SD: se mira sin cache, por si se acaba de enchufar.
 void idleWait(PowerCtx c) {
   // no se duerme justo tras dibujar (el volcado DMA del frame sigue en marcha) ni con un aviso sonando
-  // con "见面" abierto tampoco: la radio tiene que oir a la otra placa
+  // con "Meet" abierto tampoco: la radio tiene que oir a la otra placa
   // ni con la radio aun encendida: la tarea de red la apaga en cuanto la placa puede dormir, y un
   // light sleep en medio cortaria la conexion (tambien la sincronizacion de cada 3 h con bateria)
   if (lightSleepAllowed(c) && millis() - lastRender >= 100 && !audioBusy() && !netRadioOn()) {

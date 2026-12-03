@@ -41,7 +41,7 @@ void stackchanService() {
   StackchanCtx ctx;
   ctx.name = pet.isEgg() ? "" : (pet.nick[0] ? pet.nick : dexName(pet.speciesId));
   ctx.bath = startBathClean;
-  if (c.tool == MCP_FARM && farmReady()) {  // "皮卡丘 Lv.3、异色伊布 Lv.12 ..." (como mucho 25)
+  if (c.tool == MCP_FARM && farmReady()) {  // "Pikachu Lv.3, shiny Eevee Lv.12 ..." (como mucho 25)
     size_t n = 0;
     granja[0] = 0;
     for (int i = 0; i < farmCount() && i < 25 && n < sizeof(granja) - 60; i++) {

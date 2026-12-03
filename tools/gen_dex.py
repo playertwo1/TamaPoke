@@ -9,10 +9,6 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from dex_data import DEX, TYPE_ACCENTS, CLASSIC, RARE, LEGENDARY, BRANCHES, SIN_SPRITE
 from dex_stats import BASE_STATS
-from dex_names import LOCAL_NAMES
-
-# idiomas con tabla de nombres propia, en el orden de Lang (i18n.h)
-NAME_LANGS = ('zh', 'es', 'fr', 'de', 'it', 'ja', 'ko')
 
 
 def rgb565(hexcol):
@@ -76,35 +72,11 @@ def main():
         out.append(f'  {{ "{display}", {evo}, {lvl}, {rar}, 0x{acc:04X}, {hp}, {atk}, {df}, {spe}, {bio} }},  // {num} {typ}\n')
     out.append("};\n\n")
 
-    # El ingles es el de DEX_TBL (y el del portugues); los demas van aparte.
+    # Ingles y portugues usan el mismo nombre (DEX_TBL); los otros idiomas se quitaron (2026-12).
     out.append(
-        "// Nombres oficiales por idioma: zh, ja y ko en UTF-8 (se pintan con la\n"
-        "// fuente U8g2), es, fr, de e it en mayusculas ASCII como DEX_TBL.\n"
-        "// nullptr = sin nombre propio (o igual que el ingles): sale el de DEX_TBL.\n")
-    for lg in NAME_LANGS:
-        out.append(f"static const char *const DEX_NAME_{lg.upper()}[DEX_COUNT + 1] = {{\n")
-        fila = []
-        for num in range(0, len(DEX) + 1):
-            nm = LOCAL_NAMES.get(num, {}).get(lg)
-            fila.append(f'"{nm}"' if nm else 'nullptr')
-            if len(fila) == 4:
-                out.append("  " + ", ".join(fila) + ",\n")
-                fila = []
-        if fila:
-            out.append("  " + ", ".join(fila) + ",\n")
-        out.append("};\n\n")
-    out.append(
-        "// Nombre de la especie en el idioma activo (cae al de DEX_TBL si ese\n"
-        "// idioma no tiene nombre propio para ella).\n"
+        "// Nombre de la especie: el mismo en ingles y portugues (el de DEX_TBL).\n"
         "static inline const char *dexName(int16_t dex) {\n"
-        "  if (dex < 1 || dex > DEX_COUNT) return DEX_TBL[0].name;\n"
-        "  const char *const *t = nullptr;\n"
-        "  switch (gLang) {\n"
-        + "".join(f"    case LANG_{lg.upper()}: t = DEX_NAME_{lg.upper()}; break;\n" for lg in NAME_LANGS) +
-        "    default: break;  // ingles y portugues: el de DEX_TBL\n"
-        "  }\n"
-        "  const char *n = t ? t[dex] : nullptr;\n"
-        "  return n ? n : DEX_TBL[dex].name;\n"
+        "  return DEX_TBL[dex < 1 || dex > DEX_COUNT ? 0 : dex].name;\n"
         "}\n\n")
 
     out.append("// destinos extra de las especies que se ramifican (ademas de evolvesTo);\n"

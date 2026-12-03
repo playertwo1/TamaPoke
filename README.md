@@ -10,11 +10,9 @@ Care for it, send it on routes, climb the gyms and the Cup, and spend your point
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
 [![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#whats-different-from-upstream)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%202.16-E7352C?logo=espressif&logoColor=white)](#hardware)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-English%20%7C%20Portugu%C3%AAs-4C9BE8)](#how-to-play)
 
 **[Why this fork](#why-this-fork)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
-
-**English** · [简体中文](README.zh-CN.md)
 
 <a href="https://mu-muu.github.io/TamaPoke/#build"><img src="docs/demo.gif" alt="The real board in its case: turned in the hand, then a tap wakes it and the pet walks around" width="360"></a>
 
@@ -29,7 +27,7 @@ A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-2.16** (square
 only on the 2.16; the screenshots and the web installer below are still from
 the round **AMOLED-1.75** build it comes from. This is a fork of
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
-into a slower, gentler life sim: all **1025** species, a UI in **nine
+into a slower, gentler life sim: all **1025** species, a UI in **two
 languages**, 3-on-3 auto-battles, idle routes and a starter team (no PvP, losing only costs energy), and a pet that grows up over days.
 
 > **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
@@ -617,10 +615,6 @@ python3 tools/test_i18n_formats.py
   On Windows with MSYS2 UCRT64: `cmake -S sim -B sim/build -G Ninja` then `cmake --build sim/build`.
   The screenshots of the current game in [`docs/sim/`](docs/sim) come from it.
 
-- Chinese, Japanese and Korean font: `tools/make_zh_font.py` builds `zhfont.h`
-  from the WenQuanYi BDF files in the U8g2 repository (`tools/font/bdf`), with
-  only the characters that are actually drawn. Run it again after adding Chinese,
-  Japanese or Korean text.
 - Region pictures: `tools/make_regions.py` builds `regions.h` and the `bgN.bin`
   backgrounds from `tools/assets/regions_source.png`.
 - Pokédex data: generated from PokéAPI (`tools/gen_dex*.py`).

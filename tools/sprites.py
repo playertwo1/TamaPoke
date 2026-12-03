@@ -672,7 +672,7 @@ ICON_GYM = [
     "................",
 ]
 
-# 见面: dos corazones que se hablan (dos placas que se hacen amigas)
+# Meet: dos corazones que se hablan (dos placas que se hacen amigas)
 ICON_LINK = [
     "................",
     "................",

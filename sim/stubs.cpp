@@ -1,5 +1,5 @@
 // Las piezas de la placa que el simulador deja siempre apagadas: audio, Wi-Fi, correo,
-// "见面" (ESP-NOW), pasos del movil, copia de seguridad y bateria. Cada funcion cumple el
+// "Meet" (ESP-NOW), pasos del movil, copia de seguridad y bateria. Cada funcion cumple el
 // contrato de su cabecera (audio.h, wifisync.h, link.h, mailbox.h, phonesteps.h, backup.h,
 // rtcbat.h) con "no hay": las pantallas ven una placa sin radio, sin bateria y sin sonido.
 // El RTC (rtcEpoch) no es un stub: sigue el reloj del PC y se puede adelantar (simClockSkip).

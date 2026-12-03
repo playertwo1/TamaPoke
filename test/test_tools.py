@@ -151,10 +151,9 @@ class TestDexData(unittest.TestCase):
     def setUpClass(cls):
         from dex_data import DEX, TYPE_ACCENTS, CLASSIC, RARE, LEGENDARY, SLUGS
         from dex_stats import BASE_STATS
-        from dex_names import LOCAL_NAMES
         cls.DEX, cls.ACCENTS, cls.CLASSIC = DEX, TYPE_ACCENTS, CLASSIC
         cls.RARE, cls.LEGENDARY, cls.SLUGS = RARE, LEGENDARY, SLUGS
-        cls.STATS, cls.NAMES = BASE_STATS, LOCAL_NAMES
+        cls.STATS = BASE_STATS
         cls.byNum = {row[0]: row for row in DEX}
 
     def test_estan_las_1025_especies_sin_huecos_ni_repetidos(self):
@@ -224,29 +223,6 @@ class TestDexData(unittest.TestCase):
             for v in (hp, atk, dfn, spe):
                 self.assertTrue(0 < v <= 255, f'stat fuera de rango en {self.byNum[num][2]}: {v}')
 
-    def test_los_nombres_traducidos_cuadran_con_su_fuente(self):
-        # zh, ja y ko van en UTF-8 con una fuente U8g2, asi que el limite util son
-        # CARACTERES, no bytes (cada hanzi, kana o hangul ocupa 3). es, fr, de e it
-        # van con la fuente GFX como los ingleses: ASCII en mayusculas, y solo si
-        # no son como el ingles (los iguales caen al de DEX_TBL).
-        for num, langs in self.NAMES.items():
-            self.assertIn(num, self.byNum, f'nombre traducido de una especie inexistente: {num}')
-            for lang, name in langs.items():
-                self.assertIn(lang, ('zh', 'es', 'fr', 'de', 'it', 'ja', 'ko'), f'idioma inesperado: {lang}')
-                self.assertTrue(name, f'{num} {lang} vacio')
-                if lang in ('zh', 'ja', 'ko'):
-                    self.assertLessEqual(len(name), 8, f'{num} {lang} no cabe en pantalla: {name}')
-                    self.assertFalse(name.isascii(), f'{num} {lang} sin caracteres propios: {name}')
-                    continue
-                self.assertTrue(name.isascii(), f'{num} {lang} no es ASCII: {name}')
-                self.assertEqual(name, name.upper(), f'{num} {lang} lleva minusculas: {name}')
-                self.assertLessEqual(len(name), 12, f'{num} {lang} no cabe en pantalla: {name}')
-                self.assertNotEqual(name, self.byNum[num][2], f'{num} {lang} es como el ingles: sobra')
-        # los japoneses y coreanos estan todos; frances y aleman casi
-        for lang, minimo in (('zh', 1025), ('ja', 1025), ('ko', 1025), ('fr', 800), ('de', 800)):
-            self.assertGreaterEqual(sum(lang in v for v in self.NAMES.values()), minimo, lang)
-
-
 class TestGeneratedFiles(unittest.TestCase):
     """dex.h esta generado: si no coincide con su generador, alguien lo edito a mano."""
 
@@ -297,30 +273,8 @@ class TestGeneratedFiles(unittest.TestCase):
                 self.assertEqual(a.read(), b.read(), 'gyms.h no coincide con lo que genera tools/gen_gyms.py '
                                  '(vuelve a generarlo en vez de editarlo a mano)')
 
-    def test_los_nombres_de_gyms_van_como_los_pinta_su_fuente(self):
-        # latino: la 5x7 (CP437, un byte por letra, acentos en octal); chino, japones y
-        # coreano: U8g2 en UTF-8
-        import test_i18n_formats as fmt
-        for lang, partes in nombres_gyms().items():
-            for parte, lits in partes.items():
-                for lit in lits:
-                    if lit is None:
-                        continue
-                    data = fmt.literal_bytes(lit)
-                    with self.subTest(idioma=lang, parte=parte, nombre=lit):
-                        if lang in fmt.CJK:
-                            try:
-                                data.decode('utf-8')
-                            except UnicodeDecodeError as e:
-                                self.fail(f'{lang} {lit}: no es UTF-8 ({e})')
-                        else:
-                            self.assertTrue(lit.isascii(), f'{lang} {lit}: los acentos van en octal (CP437)')
-                            self.assertFalse(fmt.utf8_multibyte(data), f'{lang} {lit}: parece UTF-8')
-                            self.assertTrue(all(b <= 0xA5 for b in data),  # 0x80-0xA5: las letras con acento
-                                            f'{lang} {lit}: lleva bytes que no son letras de CP437')
-
     def test_los_ficheros_generados_avisan_de_que_lo_son(self):
-        for name in ('dex.h', 'species.h', 'zhfont.h', 'website/lib/megas.ts', 'battle_data.h'):
+        for name in ('dex.h', 'species.h', 'website/lib/megas.ts', 'battle_data.h'):
             with open(os.path.join(ROOT, name), encoding='utf-8') as fh:
                 head = fh.read(400)
             self.assertIn('GENERADO', head, f'{name} deberia decir que esta generado')
@@ -458,209 +412,56 @@ class TestSketchSanity(unittest.TestCase):
 
 
 
-class TestChinoEnLaFuente(unittest.TestCase):
-    """Todo el chino, japones y coreano que se pinta esta en la fuente recortada (zhfont.h).
-
-    Arduino_GFX no dibuja nada si falta el glifo (ni avanza el cursor), asi que
-    un caracter que no este en la fuente desapareceria sin avisar. La fuente
-    lleva solo lo que se usa: al cambiar un texto o un nombre hay que
-    regenerarla con tools/make_zh_font.py, y este test avisa si se olvida.
-    """
-
-    def test_textos_y_nombres_chinos_estan_en_la_fuente(self):
-        import make_zh_font
-
-        with open(os.path.join(ROOT, 'tools', 'zh_font_chars.txt'), encoding='utf-8') as fh:
-            en_fuente = set(fh.read().strip())
-        usados = {chr(c) for c in make_zh_font.used_chars()}
-        self.assertTrue(usados)
-        faltan = ''.join(sorted(usados - en_fuente))
-        self.assertFalse(faltan, f'faltan en la fuente (python3 tools/make_zh_font.py <bdf>): {faltan}')
-        self.assertIn('椪', en_fuente)  # el de Ogerpon, que GB2312 no tenia
-        for c in 'ピカチュウ피카츄♀':  # kana, hangul y el de Nidoran
-            self.assertIn(c, en_fuente)
-
-    def test_el_codificador_de_fuentes_lee_lo_que_escribe(self):
-        import make_zh_font as m
-
-        # glifos de mentira: un cuadrado, una cruz, uno vacio (espacio) y uno unicode
-        cuadro = [[1] * 6 for _ in range(6)]
-        cruz = [[1 if r == 3 or c == 3 else 0 for c in range(7)] for r in range(7)]
-        glifos = {32: (0, 0, 0, 0, 4, []), 65: (6, 6, 1, 0, 8, cuadro), 103: (7, 7, 0, -2, 8, cruz),
-                  0x4E2D: (7, 7, 0, -1, 9, cruz), 0x692A: (6, 6, 2, 1, 10, cuadro)}
-        fuente = m.build_font(glifos)
-        for c, g in glifos.items():
-            self.assertEqual(m.decode_font(fuente, c), g, chr(c))
-        self.assertIsNone(m.decode_font(fuente, 0x4E00))
-
-
-class TestBuffersDeTexto(unittest.TestCase):
-    """Cada snprintf(buf, sizeof(buf), T(S_x), ...) cabe en su buffer en TODOS los idiomas.
-
-    Los buffers se dimensionaron cuando toda cadena era de un byte por
-    caracter. En UTF-8 un kana o una silaba hangul ocupan 3, y snprintf corta
-    en silencio: a veces se pierden cifras ("きろく 2" por "きろく 219") y a
-    veces corta a mitad de un caracter, que la fuente ya no sabe dibujar. No lo
-    avisa ni el compilador ni la pantalla, asi que se comprueba aqui con el
-    peor caso de cada argumento segun su tipo:
-
-      %u / %d  -> 5 cifras (todos los argumentos son de 16 bits o menos)
-      %lu      -> 10 cifras
-      %s       -> lo que declare ARGS_S; un %s sin declarar hace fallar el
-                  test, para que quien lo anada piense cuanto puede ocupar
-    """
-
-    ARGS_S = {  # que puede llegar por cada %s, en orden
-        'S_NAME_FMT': ('estrella', 'nombre_o_apodo'),
-        'S_ROUTE_ROW_FMT': ('region',),
-        'S_CUP_TITLE_FMT': ('region',),
-        'S_RELEASE_FMT': ('nombre',),
-        'S_FAREWELL_BTN': ('nombre_o_apodo',),
-        'S_RUNAWAY_BTN': ('nombre_o_apodo',),
-        'S_REGION_DONE_FMT': ('region',),
-        'S_VISIT_FMT': ('nombre_o_apodo',),
-        'S_HOL_BIRTHDAY': ('dueño',),
-        'S_SAY_LOVE': ('dueño',),
-        'S_VS_FMT': ('nombre', 'nombre'),  # los dos rivales del sports day
-        'S_GYMS_TITLE_FMT': ('region',),
-        'S_ROUND_FMT': ('lider',),        # lider de gimnasio o de la liga (gyms.h)
-        'S_GOT_BADGE_FMT': ('medalla_gym',),
-        'S_ALSO_GOT_FMT': ('objeto',),
-        'S_GOOD_AT_FMT': ('prueba', 'prueba'),  # las dos pruebas del torneo en que destaca
-        'S_SHINY_NOW_FMT': ('nombre_o_apodo',),      # caramelo shiny (shop.ino)
-        'S_MEGA_NAME_FMT': ('nombre_o_apodo', 'mega_tag'),  # la ficha de la granja (farm_ui.ino)
-        'S_IDLE_ROUTE_FMT': ('region',),          # relatorio idle (idle_ui.ino)
-        'S_IDLE_ROUTE_ELSE_FMT': ('region',),     # boton ruta en otra region (gyms.ino)
-        'S_TEAM_JOINED_FMT': ('nombre',),         # celebracion de recluta/trio (team_ui.ino)
-        'S_DOJO_UP_FMT': ('atributo',),           # Lazer (lazer_ui.ino): FOR/RES/VEL
-        'S_QUIZ_WAS_FMT': ('nombre',),
-        'S_COOK_DONE_FMT': ('comida',),           # MEAL_NAME (fun.ino)
-        'S_SAFARI_WON_FMT': ('nombre',),
-    }
-    CIFRAS = {'u': 5, 'd': 5, 'lu': 10}
-    ESPEC = re.compile(r'%0?\d*(lu|u|d|s)')
+class TestFondosDeLucha(unittest.TestCase):
+    """docs/arte/fundos/*.png -> tools/sdcard/mons/fightN.bin (tools/make_fightbg.py)."""
 
     @classmethod
     def setUpClass(cls):
-        import test_i18n_formats as fmt
-        from dex_data import DEX
-        from dex_names import LOCAL_NAMES
+        import struct
+        from PIL import Image
+        import make_fightbg
+        cls.mk, cls.struct, cls.Image = make_fightbg, struct, Image
 
-        def leer(nombre):
-            with open(os.path.join(ROOT, nombre), encoding='utf-8') as fh:
-                return fh.read()
+    def png(self, name):
+        return os.path.join(ROOT, 'docs', 'arte', 'fundos', f'fundo_{name}.png')
 
-        cls.LANGS = fmt.LANGS
-        cuerpo = re.search(r'enum\s+StrId[^{]*\{(.*?)\}', leer('i18n.h'), re.S).group(1)
-        ids = re.findall(r'\b(S_[A-Z0-9_]+)\b', cuerpo)
-        filas = fmt.extract_table(leer('i18n.cpp'), 'STRINGS', len(cls.LANGS))
-        # nullptr (sin traducir) es el ingles, que es lo que pinta T()
-        en = filas[cls.LANGS.index('EN')]
-        cls.LIT = {sid: [fila[k] if fila[k] is not None else en[k] for fila in filas]
-                   for k, sid in enumerate(ids)}
-        cls.ino = {f: leer(f).splitlines() for f in sorted(os.listdir(ROOT)) if f.endswith('.ino')}
-        cls.APODO = int(re.search(r'char\s+nick\[(\d+)\]', leer('pet.h')).group(1)) - 1
-        cls.DUENO = int(re.search(r'sizeof\(OWNER_NAME\)\s*<=\s*(\d+)', leer('config.h')).group(1)) - 1
-        # gyms.h: nombres de lideres (y de la liga) y de medallas en cada idioma; el que
-        # falta sale en ingles (gymLeaderName...)
-        gym = nombres_gyms()
+    def bin(self, i):
+        with open(os.path.join(ROOT, 'tools', 'sdcard', 'mons', f'fight{i}.bin'), 'rb') as fh:
+            return fh.read()
 
-        def mas_largo(lang, *partes):
-            return max(len(fmt.literal_bytes(loc or en)) for p in partes
-                       for loc, en in zip(gym[lang][p], gym['EN'][p]))
+    def test_son_los_ocho_y_en_el_orden_de_battle_bg_h(self):
+        with open(os.path.join(ROOT, 'battle_bg.h'), encoding='utf-8') as fh:
+            enum = re.search(r'enum : uint8_t \{(.*?)\};', fh.read(), re.S).group(1)
+        ids = re.findall(r'BBG_([A-Z]+)', enum.split('BBG_COUNT')[0])
+        # BBG_GIMNASIO / BBG_COPA en el codigo; ginasio / copa en los ficheros de arte
+        esperado = ['PRADERA', 'PLAYA', 'BOSQUE', 'VOLCAN', 'MONTANA', 'NIEVE', 'GIMNASIO', 'COPA']
+        self.assertEqual(ids, esperado)
+        self.assertEqual([n.upper().replace('GINASIO', 'GIMNASIO') for n in self.mk.NAMES], esperado)
 
-        cls.GYM = {}
-        for lang in cls.LANGS:
-            cls.GYM[('lider', lang)] = mas_largo(lang, 'leader', 'league')
-            cls.GYM[('medalla_gym', lang)] = mas_largo(lang, 'badge')
-        cuerpo_items = re.search(r'StrId\s+ITEM_NAME\[\w+\]\s*=\s*\{(.*?)\}', leer('TamaPoke.ino'), re.S).group(1)
-        cls.ITEMS = re.findall(r'\b(S_[A-Z0-9_]+)\b', cuerpo_items)
-        base = max(len(row[2].encode()) for row in DEX)
-        cls.NOMBRE = {}
-        for lang in cls.LANGS:
-            propios = [n[lang.lower()] for n in LOCAL_NAMES.values() if lang.lower() in n]
-            cls.NOMBRE[lang] = max([base] + [len(n.encode('utf-8')) for n in propios])
+    def test_los_png_aprobados_son_240_indexados_opacos_de_16_colores(self):
+        for n in self.mk.NAMES:
+            im = self.Image.open(self.png(n))
+            self.assertEqual((im.mode, im.size), ('P', (240, 240)), n)
+            self.assertNotIn('transparency', im.info, n)
+            self.assertLessEqual(max(im.tobytes()) + 1, 16, n)
 
-    @staticmethod
-    def bytes_literal(literal):
-        """Bytes que ocupa en memoria un literal C escrito como en el fuente."""
-        cuerpo = literal[1:-1].encode('utf-8')
-        n = i = 0
-        while i < len(cuerpo):
-            if cuerpo[i] == 0x5C:  # barra invertida: \ooo octal, o \n \" \\ ...
-                j = i + 1
-                while j < len(cuerpo) and j < i + 4 and 0x30 <= cuerpo[j] <= 0x37:
-                    j += 1
-                i = j if j > i + 1 else i + 2
-            else:
-                i += 1
-            n += 1
-        return n
+    def test_los_bin_coinciden_con_los_png_pixel_a_pixel_en_rgb565(self):
+        for i, n in enumerate(self.mk.NAMES):
+            data = self.bin(i)
+            self.assertEqual(len(data), 42 + 240 * 240, n)
+            self.assertEqual(data, self.mk.encode(self.png(n)), f'fight{i}.bin no es lo que genera make_fightbg.py ({n})')
+            magic, w, h, ncol, pad = self.struct.unpack('<4sHHBB', data[:10])
+            self.assertEqual((magic, w, h, pad), (b'TPFB', 240, 240, 0), n)
+            pal = self.struct.unpack('<16H', data[10:42])
+            im = self.Image.open(self.png(n)).convert('RGB')
+            idx = data[42:]
+            for k, (r, g, b) in enumerate(zip(*[iter(im.tobytes())] * 3)):  # sin dithering: truncado de 8 a 5/6/5 bits
+                self.assertEqual(pal[idx[k]], (r >> 3) << 11 | (g >> 2) << 5 | (b >> 3), f'{n} pixel {k}')
 
-    def peor_caso(self, sid, li):
-        lang, lit = self.LANGS[li], self.LIT[sid][li]
-        total = self.bytes_literal(lit) + 1  # + terminador
-        pendientes = list(self.ARGS_S.get(sid, ()))
-        for m in self.ESPEC.finditer(lit):
-            total -= len(m.group(0))
-            if m.group(1) != 's':
-                total += self.CIFRAS[m.group(1)]
-                continue
-            self.assertTrue(pendientes, f'{sid}: tiene un %s sin declarar en ARGS_S')
-            arg = pendientes.pop(0)
-            if arg == 'estrella':
-                total += 1
-            elif arg == 'nombre':
-                total += self.NOMBRE[lang]
-            elif arg == 'nombre_o_apodo':
-                total += max(self.NOMBRE[lang], self.APODO)
-            elif arg == 'dueño':  # OWNER_NAME (config.h, con su tope)
-                total += self.DUENO
-            elif arg == 'nombre_o_dueño':
-                total += max(self.NOMBRE[lang], self.DUENO)
-            elif arg == 'prueba_o_lider':
-                total += max(max(self.bytes_literal(v[li]) for k, v in self.LIT.items() if k.startswith('S_EV_')),
-                             self.GYM[('lider', lang)])
-            elif arg == 'region':
-                total += max(self.bytes_literal(self.LIT[f'S_REGION_{k}'][li]) for k in range(1, 10))
-            elif arg in ('lider', 'medalla_gym'):
-                total += self.GYM[(arg, lang)]
-            elif arg == 'prueba':
-                total += max(self.bytes_literal(v[li]) for k, v in self.LIT.items() if k.startswith('S_EV_'))
-            elif arg == 'objeto':
-                total += max(self.bytes_literal(self.LIT[s][li]) for s in self.ITEMS)
-            elif arg == 'atributo':
-                total += max(self.bytes_literal(self.LIT[s][li]) for s in ('S_STAT_ATK', 'S_STAT_DEF', 'S_STAT_SPE'))
-            elif arg == 'comida':
-                total += max(self.bytes_literal(self.LIT[s][li]) for s in ('S_MEAL_ATK', 'S_MEAL_DEF', 'S_MEAL_SPE', 'S_MEAL_ALL'))
-            elif arg == 'mega_tag':  # " X" / " Y" (tag[4])
-                total += 3
-        return total
-
-    def test_cada_texto_formateado_cabe_en_su_buffer_en_todos_los_idiomas(self):
-        llamada = re.compile(r'snprintf\((\w+),\s*sizeof\(\1\),\s*T\((S_[A-Z0-9_]+)\)')
-        revisadas = 0
-        for fichero, lineas in self.ino.items():
-            for n, linea in enumerate(lineas, 1):
-                m = llamada.search(linea.split('//')[0])
-                if not m:
-                    continue
-                var, sid = m.groups()
-                tam = next((int(d.group(1)) for k in range(n - 2, -1, -1)
-                            for d in [re.search(r'\bchar\s+(?:\w+\s*\[\d+\]\s*,\s*)*' + var + r'\s*\[(\d+)\]', lineas[k])]
-                            if d), None)
-                if tam is None:  # buffer global: esta en el principal, que va delante
-                    tam = next((int(d.group(1)) for l in self.ino['TamaPoke.ino']
-                                for d in [re.match(r'char\s+' + var + r'\s*\[(\d+)\]', l)] if d), None)
-                self.assertIsNotNone(tam, f'{fichero}:{n}: no encuentro la declaracion de {var}')
-                revisadas += 1
-                for li, lang in enumerate(self.LANGS):
-                    with self.subTest(fichero=fichero, linea=n, id=sid, idioma=lang):
-                        peor = self.peor_caso(sid, li)
-                        self.assertLessEqual(
-                            peor, tam,
-                            f'{fichero}:{n}: {var}[{tam}] con {sid} en {lang} necesita {peor} bytes')
-        self.assertGreater(revisadas, 10, 'el patron de snprintf ya no encuentra las llamadas')
+    def test_no_se_tocan_los_fondos_regionales(self):
+        for i in range(1, 10):
+            with open(os.path.join(ROOT, 'tools', 'sdcard', 'mons', f'bg{i}.bin'), 'rb') as fh:
+                self.assertEqual(fh.read(4), b'TPBG')
 
 
 class TestBootMode(unittest.TestCase):

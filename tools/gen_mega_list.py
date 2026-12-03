@@ -4,8 +4,6 @@ import json
 import re
 from pathlib import Path
 
-from dex_names import LOCAL_NAMES
-
 
 def main():
     root = Path(__file__).resolve().parent.parent
@@ -17,7 +15,7 @@ def main():
     lines = [
         "// GENERADO por tools/gen_mega_list.py desde mega.h - no editar a mano.",
         "// Las megaevoluciones del juego: solo las que tienen sprites PMD en SpriteCollab.",
-        "export type Mega = { dex: number; en: string; zh: string; tag: string };",
+        "export type Mega = { dex: number; en: string; tag: string };",
         "export const MEGAS: Mega[] = [",
     ]
     entry = r'\s*\{\s*(\d+)\s*,\s*"[^"]+"\s*,\s*"([^"]*)"\s*\}\s*,?\s*//(.*)'
@@ -30,8 +28,7 @@ def main():
         number, tag, comment = match.groups()
         dex = int(number)
         en = json.dumps(comment.partition("(")[0].strip(), ensure_ascii=False)
-        zh = json.dumps(LOCAL_NAMES[dex]["zh"], ensure_ascii=False)
-        lines.append(f"  {{ dex: {dex}, en: {en}, zh: {zh}, tag: {json.dumps(tag)} }},")
+        lines.append(f"  {{ dex: {dex}, en: {en}, tag: {json.dumps(tag)} }},")
     lines.append("];")
 
     output = root / "website" / "lib" / "megas.ts"

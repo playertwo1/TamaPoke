@@ -134,8 +134,8 @@ TEST(weather, url_encode_de_la_ciudad) {
   char out[64];
   urlEncode("Lyon, France", out, sizeof(out));
   CHECK_EQ(std::string(out), std::string("Lyon%2C%20France"));
-  urlEncode("北京", out, sizeof(out));
-  CHECK_EQ(std::string(out), std::string("%E5%8C%97%E4%BA%AC"));
+  urlEncode("São Paulo", out, sizeof(out));
+  CHECK_EQ(std::string(out), std::string("S%C3%A3o%20Paulo"));
   urlEncode("a~b-c_d.e", out, sizeof(out));
   CHECK_EQ(std::string(out), std::string("a~b-c_d.e"));
   urlEncode("ab,c", out, 5);  // "ab" + "%2C" no cabe en 5: se corta antes del %

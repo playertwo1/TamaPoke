@@ -1,24 +1,20 @@
 #pragma once
 #include <Arduino.h>
 
-// Idiomas soportados. Los latinos usan la fuente 5x7 de Arduino_GFX, una tabla
+// Idiomas soportados: ingles y portugues. Los dos usan la fuente 5x7 de Arduino_GFX, una tabla
 // CP437 completa (256 glifos), asi que SI hay acentos, dieresis y enes: van como
-// byte suelto en octal (\240 a, \244 n~, \202 e, \204 a"...), nunca en UTF-8,
+// byte suelto en octal (barra invertida + 240 para a con tilde, etc.), nunca en UTF-8,
 // porque la UI centra con strlen(t)*6 y un caracter de dos bytes descuadraria.
-// No estan en CP437: las mayusculas acentuadas salvo E (\220), ni a~/o~ del portugues.
-// Chino, japones y coreano van en UTF-8 con una fuente U8g2 (zhfont.h).
-// EN = 0 y ZH = 1 no se mueven: es lo que ya hay guardado en la NVS ("lang2").
-enum Lang : uint8_t { LANG_EN = 0, LANG_ZH = 1, LANG_ES, LANG_FR, LANG_DE, LANG_IT,
-                      LANG_PT, LANG_JA, LANG_KO, LANG_COUNT };
-// idiomas que necesitan una fuente U8g2 y texto UTF-8 en vez de la tabla CP437
-#define LANG_IS_CJK(l) ((l) == LANG_ZH || (l) == LANG_JA || (l) == LANG_KO)
-// idioma por defecto (placa nueva o NVS borrada): ingles. El instalador web lo
-// usa gente de fuera; una placa que ya eligio idioma lo tiene en la NVS ("lang2").
+// No estan en CP437: las mayusculas acentuadas salvo E, ni a~/o~ del portugues.
+// (Los otros siete idiomas se quitaron en 2026-12: estan en el historial de git.)
+enum Lang : uint8_t { LANG_EN = 0, LANG_PT = 1, LANG_COUNT };
+// idioma por defecto (placa nueva o NVS borrada): ingles. El idioma se guarda en la NVS ("lang3";
+// "lang2" era la numeracion de los 9 idiomas: loadLang() la migra).
 #define LANG_DEFAULT LANG_EN
 
 extern Lang gLang;  // idioma activo (definido en i18n.cpp)
-// fechas cortas: los europeos ponen el dia delante (3/12 = 3 de diciembre); EN, ZH, JA y KO el mes
-static inline bool langDayFirst() { return gLang >= LANG_ES && gLang <= LANG_PT; }
+// fechas cortas: el portugues pone el dia delante (3/12 = 3 de diciembre); el ingles, el mes
+static inline bool langDayFirst() { return gLang == LANG_PT; }
 
 // IDs de cadena. El orden debe coincidir con la tabla STRINGS de i18n.cpp.
 enum StrId : uint16_t {  // mas de 256 textos
@@ -177,7 +173,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_HOCKEY_BANNER, S_HOCKEY_FMT, S_HOCKEY_MAX_FMT,  // practica de hockey desde el movil
   S_BACKUP, S_BK_SAVE, S_BK_SAVE_Q, S_BK_SAVED, S_BK_FAIL,
   S_REWARD_BANNER, S_REWARD_FMT, S_BOOK_EXTRA_FMT,
-  // ficha "成长": por que el boton de evolucionar esta apagado
+  // ficha "Growth": por que el boton de evolucionar esta apagado
   S_EVO_ASLEEP, S_EVO_FARM,
   // la ciudad del portal Wi-Fi, al buscarla
   S_PLACE_OK, S_PLACE_BAD,

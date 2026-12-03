@@ -1188,7 +1188,7 @@ TEST(farm, no_evoluciona_a_una_especie_de_la_granja) {
   CHECK_EQ(p.speciesId, (int16_t)4);
 }
 
-// la ficha "成长" dice por que el boton de evolucionar esta apagado
+// la ficha "Growth" dice por que el boton de evolucionar esta apagado
 TEST(evolve, la_ficha_sabe_por_que_no_evoluciona) {
   Pet p;
   makePet(p, 4);  // CHARMANDER -> CHARMELEON (5)

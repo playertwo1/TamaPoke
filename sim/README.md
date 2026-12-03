@@ -13,7 +13,7 @@ y la consola serie es stdin/stdout con los mismos comandos de `console.ino`.
 | NVS (`Preferences`) | archivo (`tamapoke_save.bin`): la partida persiste; `--reset` la borra |
 | Tarjeta SD | `tools/sdcard` (solo lectura) + carpeta `sim-sd/` para lo que escribe el juego (granja...) |
 | RTC | reloj del PC; `ADVANCE 2h` lo adelanta |
-| Wi-Fi, HTTP, "见面" (ESP-NOW), correo, audio, IMU, bateria/PMU | apagados (`stubs.cpp`, `shim/`) |
+| Wi-Fi, HTTP, "Meet" (ESP-NOW), correo, audio, IMU, bateria/PMU | apagados (`stubs.cpp`, `shim/`) |
 
 ## Compilar
 
@@ -27,7 +27,7 @@ cmake --build sim/build          # genera sim/build/tamapoke_sim.exe
 
 Linux / WSL: igual, con `g++`, `cmake`, `ninja-build`, `libsdl2-dev`, `zlib1g-dev` y `python3`.
 
-El primer build tarda unos minutos (`dex.h`, `regions.h` y `zhfont.h` son enormes). `sim/gen_sketch.py` genera
+El primer build tarda unos minutos (`dex.h` y `regions.h` son enormes). `sim/gen_sketch.py` genera
 `sim/build/sketch.cpp` a cada cambio de un `.ino`: `TamaPoke.ino` primero, el resto por orden alfabetico, con los
 prototipos de las funciones puestos antes de la primera funcion (como arduino-cli; las que llevan valores por
 defecto no se prototipan).
@@ -90,7 +90,7 @@ resultado), medalla, lista de gimnasios, ruta activada y el informe de la ruta. 
 
 - Las capturas se parecen a las de la placa pero no son identicas: la fuente y los colores salen del mismo
   `Arduino_Canvas`, sin el CO5300 por medio.
-- Sin sonido, red, correo, "见面", acelerometro ni bateria: esas pantallas se ven como en una placa sin radio.
+- Sin sonido, red, correo, "Meet", acelerometro ni bateria: esas pantallas se ven como en una placa sin radio.
 - `DEMO` no fuerza el guardado: el nivel 25 se guarda cuando el juego guarda (tarda); lo que no es NVS
   de la granja si queda en `sim-sd/`.
 - Cada `.cpp` del juego que usa hardware (`audio`, `link`, `mailbox`, `wifisync`, `phonesteps`, `rtcbat`,

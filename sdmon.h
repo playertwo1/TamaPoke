@@ -74,6 +74,19 @@ struct SdBg {
 };
 extern SdBg bg;
 
+// fondo de las luchas (/mons/fightN.bin, TPFB de battle_fb.h; N = BBG_* de battle_bg.h): indexado, 57,6 KB
+// en PSRAM, se amplia 2x al dibujar. Solo se relee de la SD al cambiar de fondo; si falta o esta
+// corrupto, load() da false y la lucha usa el fondo dibujado en codigo (sin reintentar cada cuadro).
+struct SdFight {
+  uint8_t *idx = nullptr;  // FB_W*FB_H indices
+  uint16_t pal[16] = { 0 };
+  int8_t cur = -1;     // fondo cargado, -1 = ninguno
+  int8_t failId = -1;  // el ultimo que no se pudo leer
+  uint32_t failAt = 0;
+  bool load(uint8_t id);  // true si queda listo para dibujar
+};
+extern SdFight fightBg;
+
 bool sdBegin();                 // monta la SD (SDMMC 1-bit), true si hay tarjeta
 bool sdSerialCommand(const String &line);  // PUT/LS por USB; true si la maneja
 extern bool sdReady;

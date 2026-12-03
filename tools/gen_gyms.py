@@ -8,7 +8,7 @@ El JSON: {"regions": [{"region", "gyms": [8 x {leader_en, city_en, type, badge_e
 team: [3 numeros de pokedex]}], "elite_four": [4 x {name_en, type, team}], "champion":
 {name_en, type, team}}]} en el orden de las regiones del juego (Kanto ... Paldea). Los
 equipos salen del anime (o, si no, del juego). Los nombres en los demas idiomas van al
-lado (leader_zh, city_fr, badge_ja, name_ko...): solo los oficiales de los juegos de ese
+lado (leader_pt, city_pt, badge_pt): solo los oficiales de los juegos de ese
 idioma; el que falta (o es como el ingles) sale en ingles.
 """
 import json
@@ -20,17 +20,14 @@ ROOT = os.path.dirname(HERE)
 TYPES = ['normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground',
          'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy']
 ORDER = ['kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola', 'galar', 'paldea']
-LANGS = ['zh', 'es', 'fr', 'de', 'it', 'pt', 'ja', 'ko']  # los de enum Lang (i18n.h) menos el ingles
-CJK = {'zh', 'ja', 'ko'}
+LANGS = ["pt"]  # los de enum Lang (i18n.h) menos el ingles
 
 
 def lit(s, lang='en'):
     """Literal C. El latino va para la fuente 5x7 (CP437, un byte por letra): las letras
     con acento que tiene, en octal; las que no (mayusculas con acento salvo la E, a y o con
-    tilde...), sin acento. Chino, japones y coreano, en UTF-8 (fuente U8g2)."""
+    tilde...), sin acento."""
     s = s.replace('\\', '\\\\').replace('"', '\\"')
-    if lang in CJK:
-        return '"' + s + '"'
     out = ''
     for c in s:
         b = c.encode('cp437', 'ignore')

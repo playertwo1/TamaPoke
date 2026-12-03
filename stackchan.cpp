@@ -18,18 +18,19 @@ enum { T_STATUS, T_CARE, T_INFO, T_BUY, T_COUNT };
 static const char *const TOOL_NAME[T_COUNT] = { "tamapoke_status", "tamapoke_care", "tamapoke_info",
                                                 "tamapoke_buy" };
 static const char *const TOOL_DESC[T_COUNT] = {
-  "查看 " OWNER_NAME " 的电子宠物 TamaPoke（一只宝可梦，主人常直接叫它的名字，比如“小火龙”）现在怎么样："
-  "名字、等级、饱食、心情、精力、清洁（0-100）、是否在睡觉或生病、便便、积分、背包、今天走了多少步。"
-  "主人问宠物、宝可梦或它的名字怎么样时用。Check the virtual pet's current status.",
-  "照顾宠物，做完会告诉你它现在的状态。action：feed 喂一颗树果（免费，饱食 +25）、play 陪它玩（心情 +25，"
-  "精力 -10）、bath 洗澡（清掉便便）、pet 摸摸（心情 +5；还是蛋时摸三下会孵出来）、sleep 关灯睡觉、"
-  "wake 开灯叫醒、candy 喂背包里的糖果（心情 +12、饱食 +10，会变胖）、medicine 生病时喂背包里的药。"
-  "Take care of the pet.",
-  "查宠物游戏的其他信息。kind：pokedex 宝可梦图鉴进度（共 1025 只，各地区、异色）；farm 农场里收藏的宝可梦。"
-  "Pokedex progress or the farm.",
-  "用积分在商店买东西放进背包。只能买：candy 糖果(2分)、medicine 药(3分)、strength_potion 力量药剂(5分，"
-  "喝了精力掉得慢)、speed_potion 速度药剂(5分，喝了心情掉得慢)；蛋、异色护符和进化药水要在板子上买。"
-  "Buy cheap items with points.",
+  "Check how " OWNER_NAME "'s virtual pet TamaPoke (a Pokemon; the owner often calls it by its name, e.g. "
+  "Charmander) is doing right now: name, level, fullness, mood, energy, cleanliness (0-100), whether it is "
+  "asleep or sick, poop, points, bag, steps walked today. Use it when the owner asks about the pet, the "
+  "Pokemon or its name.",
+  "Take care of the pet; it tells you its state afterwards. action: feed gives a berry (free, fullness +25), "
+  "play plays with it (mood +25, energy -10), bath cleans the poop, pet strokes it (mood +5; an egg hatches "
+  "after three pets), sleep turns the light off, wake turns it on, candy feeds a candy from the bag "
+  "(mood +12, fullness +10, it gets fat), medicine gives a medicine from the bag when it is sick.",
+  "Other pet game info. kind: pokedex is the Pokedex progress (1025 Pokemon, by region, shiny); farm is the "
+  "Pokemon collected on the farm.",
+  "Buy things with points and put them in the bag. Only: candy (2 points), medicine (3), strength_potion "
+  "(5; energy drops slower), speed_potion (5; mood drops slower). Eggs, the shiny charm and the evolution "
+  "potion must be bought on the board.",
 };
 static const char *const CARE_ID[8] = { "feed", "play", "bath", "pet", "sleep", "wake", "candy", "medicine" };
 static const uint8_t CARE_ACT[8] = { MCP_FEED, MCP_PLAY,  MCP_BATH,  MCP_PET,
@@ -40,17 +41,17 @@ static const char *const BUY_ID[4] = { "candy", "medicine", "strength_potion", "
 static const uint8_t BUY_ITEM[4] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD };
 // un nombre por objeto, en el orden de ITEM_*: un hueco era un puntero nulo en el "%s" de la mochila
 // (la placa se reiniciaba en cuanto Stack-chan preguntaba con una megapiedra o una fruta en la mochila)
-static const char *const ITEM_ZH[] = { "糖果", "药", "力量药剂", "速度药剂", "异色护符",
-                                       "普通蛋", "稀有蛋", "传说蛋", "进化药水", "Mega石",
-                                       "力量果", "耐力果", "速度果", "金果", "鱼", "珍珠", "Mega石碎片",
-                                       "水属性蛋", "化石蛋", "耐力药剂", "薄荷", "闪光糖",
-                                       "特性圆盘", "闪光蛋",
-                                       "火之石", "水之石", "雷之石", "叶之石", "月之石", "HP维他命", "特攻维他命", "特防维他命",
-                                       "治愈树果", "解异树果", "力量X", "力量头带" };
-static_assert(sizeof(ITEM_ZH) / sizeof(ITEM_ZH[0]) == ITEM_COUNT, "falta el nombre de algun objeto");
-static const char *const NAT_ZH[NAT_COUNT] = { "乖巧", "贪吃", "爱玩", "爱干净", "懒洋洋" };
-static const char *const REGION_ZH[REGION_COUNT] = { "关都", "城都", "丰缘", "神奥", "合众",
-                                                     "卡洛斯", "阿罗拉", "伽勒尔", "帕底亚" };
+static const char *const ITEM_EN[] = { "candy", "medicine", "strength potion", "speed potion", "shiny charm",
+                                       "common egg", "rare egg", "legendary egg", "evolution potion", "mega stone",
+                                       "strength berry", "stamina berry", "speed berry", "gold berry", "fish", "pearl", "mega shard",
+                                       "water egg", "fossil egg", "stamina potion", "mint", "shiny candy",
+                                       "ability disc", "shiny egg",
+                                       "fire stone", "water stone", "thunder stone", "leaf stone", "moon stone", "HP vitamin", "Sp.Atk vitamin", "Sp.Def vitamin",
+                                       "heal berry", "cure berry", "X Attack", "power band" };
+static_assert(sizeof(ITEM_EN) / sizeof(ITEM_EN[0]) == ITEM_COUNT, "falta el nombre de algun objeto");
+static const char *const NAT_EN[NAT_COUNT] = { "easygoing", "glutton", "playful", "tidy", "lazy" };
+static const char *const REGION_EN[REGION_COUNT] = { "Kanto", "Johto", "Hoenn", "Sinnoh", "Unova",
+                                                     "Kalos", "Alola", "Galar", "Paldea" };
 
 // argumento obligatorio de texto con una lista cerrada de valores
 static void opciones(JsonObject sch, JsonObject props, const char *key, const char *const *ids, int n,
@@ -71,19 +72,19 @@ void stackchanToolList(JsonArray tools) {
     JsonObject sch = t["inputSchema"].to<JsonObject>();
     sch["type"] = "object";
     JsonObject props = sch["properties"].to<JsonObject>();
-    if (i == T_CARE) opciones(sch, props, "action", CARE_ID, 8, "要做什么");
-    if (i == T_INFO) opciones(sch, props, "kind", INFO_ID, 2, "要查什么");
+    if (i == T_CARE) opciones(sch, props, "action", CARE_ID, 8, "What to do");
+    if (i == T_INFO) opciones(sch, props, "kind", INFO_ID, 2, "What to look up");
     if (i == T_BUY) {
       JsonObject item = props["item"].to<JsonObject>();
       item["type"] = "string";
       JsonArray en = item["enum"].to<JsonArray>();
       for (const char *id : BUY_ID) en.add(id);
-      item["description"] = "要买的东西";
+      item["description"] = "What to buy";
       JsonObject n = props["count"].to<JsonObject>();
       n["type"] = "integer";
       n["minimum"] = 1;
       n["maximum"] = MCP_BUY_MAX;
-      n["description"] = "买几个，默认 1";
+      n["description"] = "How many, default 1";
       sch["required"].to<JsonArray>().add("item");
     }
   }
@@ -115,29 +116,29 @@ void stackchanArgs(uint8_t tool, JsonVariantConst args, uint8_t &a, uint8_t &b) 
   b = (uint8_t)(n < 1 ? 1 : n > MCP_BUY_MAX ? MCP_BUY_MAX : n);
 }
 
-// "糖果 2、药 1"; "空的" si no hay nada
+// "candy 2, medicine 1"; "empty" si no hay nada
 static void mochila(const Pet &pet, char *out, size_t cap) {
   out[0] = 0;
   size_t n = 0;
   for (int i = 0; i < ITEM_COUNT; i++) {
     if (!pet.bag[i]) continue;
     char e[40];
-    int k = snprintf(e, sizeof(e), "%s%s %u", n ? "、" : "", ITEM_ZH[i], pet.bag[i]);
+    int k = snprintf(e, sizeof(e), "%s%s %u", n ? ", " : "", ITEM_EN[i], pet.bag[i]);
     if (k <= 0 || n + (size_t)k >= cap) break;  // entero o nada: cortado a mitad de un caracter no es UTF-8
     memcpy(out + n, e, (size_t)k + 1);
     n += (size_t)k;
   }
-  if (!n) snprintf(out, cap, "空的");
+  if (!n) snprintf(out, cap, "empty");
 }
 
-// "PIKACHU Lv.6：饱食 75，心情 90，精力 40，清洁 100，醒着，积分 12。"
+// "PIKACHU Lv.6 (easygoing): fullness 75, mood 90, energy 40, cleanliness 100, awake. Points 12, bag: empty, steps today 0."
 static void resumen(const Pet &pet, const char *name, char *out, size_t cap) {
   char bolsa[400];  // con todo: 21 objetos, unos 330 bytes con 999 de cada
   mochila(pet, bolsa, sizeof(bolsa));
-  snprintf(out, cap, "%s%s Lv.%u（性格%s）：饱食 %u，心情 %u，精力 %u，清洁 %u%s%s%s。积分 %ld，背包：%s，今天走了 %lu 步。",
-           pet.shiny ? "异色" : "", name, pet.level(), NAT_ZH[pet.nature < NAT_COUNT ? pet.nature : 0],
+  snprintf(out, cap, "%s%s Lv.%u (%s): fullness %u, mood %u, energy %u, cleanliness %u%s%s%s. Points %ld, bag: %s, steps today %lu.",
+           pet.shiny ? "shiny " : "", name, pet.level(), NAT_EN[pet.nature < NAT_COUNT ? pet.nature : 0],
            pet.fullness, pet.joy, pet.energy, pet.hygiene,
-           pet.poops ? "，有便便" : "", pet.sleeping ? "，在睡觉" : "，醒着", pet.sick ? "，生病了" : "",
+           pet.poops ? ", has poop" : "", pet.sleeping ? ", asleep" : ", awake", pet.sick ? ", sick" : "",
            (long)pet.points, bolsa, (unsigned long)pet.stepsToday);
 }
 
@@ -145,23 +146,23 @@ static void pokedex(const Pet &pet, char *out, size_t cap) {
   unsigned shiny = 0;
   for (int d = 1; d <= PET_DEX_MAX; d++)
     if (pet.isShinyRegistered(d)) shiny++;
-  int n = snprintf(out, cap, "图鉴登记了 %u/%d 只，异色 %u 只。各地区：", pet.registeredCount(), PET_DEX_MAX, shiny);
+  int n = snprintf(out, cap, "Pokedex: %u/%d registered, %u shiny. By region: ", pet.registeredCount(), PET_DEX_MAX, shiny);
   for (int r = 0; r < REGION_COUNT && n > 0 && (size_t)n < cap; r++) {
     unsigned got = 0;
     for (int d = REGIONS[r].first; d <= REGIONS[r].last; d++)
       if (pet.isRegistered(d)) got++;
-    n += snprintf(out + n, cap - n, "%s%s %u/%d%s", r ? "，" : "", REGION_ZH[r], got,
-                  REGIONS[r].last - REGIONS[r].first + 1, (pet.regionDone & (1 << r)) ? "（集齐了）" : "");
+    n += snprintf(out + n, cap - n, "%s%s %u/%d%s", r ? ", " : "", REGION_EN[r], got,
+                  REGIONS[r].last - REGIONS[r].first + 1, (pet.regionDone & (1 << r)) ? " (complete)" : "");
   }
   uint8_t abiertas = pet.unlockedRegions();
   if (n > 0 && (size_t)n < cap)
-    snprintf(out + n, cap - n, "。蛋里现在能孵出：从关都到%s（下一个地区要先把%s蛋里能孵的都登记）。",
-             REGION_ZH[abiertas - 1], REGION_ZH[abiertas - 1]);
+    snprintf(out + n, cap - n, ". Eggs can now hatch Pokemon from Kanto to %s (to open the next region, register what hatches in %s first).",
+             REGION_EN[abiertas - 1], REGION_EN[abiertas - 1]);
 }
 
 static void comprar(Pet &pet, uint8_t item, uint8_t count, char *out, size_t cap) {
   if (item == 0xFF || item >= ITEM_COUNT) {
-    snprintf(out, cap, "语音只能买糖果、药、力量药剂和速度药剂；蛋和异色护符请在板子上的商店买。");
+    snprintf(out, cap, "By voice you can only buy candy, medicine, strength potions and speed potions; buy eggs and the shiny charm in the shop on the board.");
     return;
   }
   uint8_t ok = 0;
@@ -169,10 +170,10 @@ static void comprar(Pet &pet, uint8_t item, uint8_t count, char *out, size_t cap
   char bolsa[400];  // con todo: 21 objetos, unos 330 bytes con 999 de cada
   mochila(pet, bolsa, sizeof(bolsa));
   if (!ok)
-    snprintf(out, cap, "积分不够：%s要 %u 分，现在只有 %ld 分。", ITEM_ZH[item], ITEM_PRICE[item], (long)pet.points);
+    snprintf(out, cap, "Not enough points: %s costs %u, you have %ld.", ITEM_EN[item], ITEM_PRICE[item], (long)pet.points);
   else
-    snprintf(out, cap, "买了 %u 个%s，花了 %u 分%s。还剩 %ld 分，背包：%s。", ok, ITEM_ZH[item],
-             ok * ITEM_PRICE[item], ok < count ? "（积分只够买这么多）" : "", (long)pet.points, bolsa);
+    snprintf(out, cap, "Bought %u x %s for %u points%s. %ld points left, bag: %s.", ok, ITEM_EN[item],
+             ok * ITEM_PRICE[item], ok < count ? " (that is all the points allowed)" : "", (long)pet.points, bolsa);
 }
 
 static void herramienta(Pet &pet, uint8_t tool, uint8_t a, uint8_t b, const StackchanCtx &ctx, char *out,
@@ -181,62 +182,62 @@ static void herramienta(Pet &pet, uint8_t tool, uint8_t a, uint8_t b, const Stac
   if (tool == MCP_POKEDEX) { pokedex(pet, out, cap); return; }
   if (tool == MCP_BUY) { comprar(pet, a, b, out, cap); return; }
   if (tool == MCP_FARM) {
-    if (!ctx.farmList) snprintf(out, cap, "没有插 SD 卡，没有农场。");
-    else if (!ctx.farmList[0]) snprintf(out, cap, "农场里还没有宝可梦。");
-    else snprintf(out, cap, "农场里有：%s。", ctx.farmList);
+    if (!ctx.farmList) snprintf(out, cap, "No SD card, so no farm.");
+    else if (!ctx.farmList[0]) snprintf(out, cap, "There are no Pokemon on the farm yet.");
+    else snprintf(out, cap, "On the farm: %s.", ctx.farmList);
     return;
   }
 
-  if (pet.awaitingStarter()) { snprintf(out, cap, "还没有选初始宝可梦，要先在板子上选一只。"); return; }
-  if (pet.vacant) { snprintf(out, cap, "现在没有伙伴，要先在板子上打开一个蛋。积分 %ld。", (long)pet.points); return; }
-  if (pet.ceremony) { snprintf(out, cap, "宝可梦正在告别，现在不能操作。"); return; }
+  if (pet.awaitingStarter()) { snprintf(out, cap, "No starter chosen yet; pick one on the board first."); return; }
+  if (pet.vacant) { snprintf(out, cap, "No partner right now; open an egg on the board first. Points %ld.", (long)pet.points); return; }
+  if (pet.ceremony) { snprintf(out, cap, "The Pokemon is saying goodbye; nothing can be done now."); return; }
   if (pet.isEgg()) {
     if (tool == MCP_PET) {
       pet.eggTap();
       sfxPlay(SFX_TAP);
-      snprintf(out, cap, pet.isEgg() ? "摸了摸蛋，它动了一下。" : "摸了摸蛋，孵出来了！");
+      snprintf(out, cap, pet.isEgg() ? "Stroked the egg; it moved." : "Stroked the egg; it hatched!");
     } else {
-      snprintf(out, cap, "现在还是一颗蛋，摸三下（或者摇一摇）就会孵出来。");
+      snprintf(out, cap, "It is still an egg; three pets (or a shake) will hatch it.");
     }
     return;
   }
   const char *msg = "";
   switch (tool) {
     case MCP_FEED:
-      if (pet.sleeping) msg = "它在睡觉，吃不了。";
-      else { pet.feed(); sfxPlay(SFX_EAT); msg = "喂了一颗树果。"; }
+      if (pet.sleeping) msg = "It is asleep and cannot eat.";
+      else { pet.feed(); sfxPlay(SFX_EAT); msg = "Gave it a berry."; }
       break;
     case MCP_PLAY:
-      if (pet.sleeping) msg = "它在睡觉。";
-      else if (pet.sick) msg = "它生病了，先喂药吧。";
-      else { pet.play(); sfxPlay(SFX_HEART); msg = "陪它玩了一会儿。"; }
+      if (pet.sleeping) msg = "It is asleep.";
+      else if (pet.sick) msg = "It is sick; give it medicine first.";
+      else { pet.play(); sfxPlay(SFX_HEART); msg = "Played with it for a while."; }
       break;
     case MCP_BATH:
-      if (pet.sleeping) msg = "它在睡觉，醒了再洗。";
-      else { if (ctx.bath) ctx.bath(); msg = "开始洗澡了。"; }
+      if (pet.sleeping) msg = "It is asleep; bathe it when it wakes.";
+      else { if (ctx.bath) ctx.bath(); msg = "Bath time."; }
       break;
     case MCP_PET:
-      if (pet.sleeping) msg = "它睡得正香。";
-      else { pet.caress(); sfxPlay(SFX_HEART); msg = "摸了摸它，它很开心。"; }
+      if (pet.sleeping) msg = "It is sound asleep.";
+      else { pet.caress(); sfxPlay(SFX_HEART); msg = "Stroked it; it is happy."; }
       break;
     case MCP_SLEEP:
-      if (pet.sleeping) msg = "它已经在睡了。";
-      else { pet.toggleLight(); msg = "关灯了，它去睡觉了。"; }
+      if (pet.sleeping) msg = "It is already asleep.";
+      else { pet.toggleLight(); msg = "Lights off; it went to sleep."; }
       break;
     case MCP_WAKE:
-      if (!pet.sleeping) msg = "它本来就醒着。";
-      else { pet.toggleLight(); msg = "开灯了，它醒了。"; }
+      if (!pet.sleeping) msg = "It was already awake.";
+      else { pet.toggleLight(); msg = "Lights on; it woke up."; }
       break;
     case MCP_CANDY:
-      if (pet.sleeping) msg = "它在睡觉，吃不了。";
-      else if (!pet.bag[ITEM_CANDY]) msg = "背包里没有糖果了，可以用积分买（2 分一颗）。";
-      else { pet.feedCandy(); sfxPlay(SFX_EAT); msg = "喂了一颗糖果。"; }
+      if (pet.sleeping) msg = "It is asleep and cannot eat.";
+      else if (!pet.bag[ITEM_CANDY]) msg = "No candy in the bag; you can buy it with points (2 each).";
+      else { pet.feedCandy(); sfxPlay(SFX_EAT); msg = "Gave it a candy."; }
       break;
     case MCP_MEDICINE:
-      if (!pet.sick) msg = "它没有生病，不用吃药。";
-      else if (pet.sleeping) msg = "它在睡觉，醒了再吃药。";
-      else if (!pet.bag[ITEM_MEDICINE]) msg = "背包里没有药了，可以用积分买（3 分一颗）。";
-      else { pet.giveMedicine(); sfxPlay(SFX_EAT); msg = "喂了药，病好了。"; }
+      if (!pet.sick) msg = "It is not sick; no medicine needed.";
+      else if (pet.sleeping) msg = "It is asleep; give the medicine when it wakes.";
+      else if (!pet.bag[ITEM_MEDICINE]) msg = "No medicine in the bag; you can buy it with points (3 each).";
+      else { pet.giveMedicine(); sfxPlay(SFX_EAT); msg = "Gave it medicine; it is well again."; }
       break;
     default: break;  // MCP_STATUS: solo el estado
   }

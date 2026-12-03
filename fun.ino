@@ -258,7 +258,7 @@ static void costLabel(char *b, size_t n, StrId what, uint8_t act) {
   snprintf(b, n, "%s  %s", T(what), c);
 }
 
-// lo que falta ("还要 3 小时"); corto: sin el "falta", para debajo de las parcelas
+// lo que falta ("3 h left"); corto: sin el "falta", para debajo de las parcelas
 static void timeLeftText(char *b, size_t n, uint32_t secs, bool corto = false) {
   uint32_t real = secs * FUN_DIV;
   if (real >= 3600) snprintf(b, n, T(corto ? S_HOURS_FMT : S_HOURS_LEFT_FMT), (unsigned)((real + 3599) / 3600));

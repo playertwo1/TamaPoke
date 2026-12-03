@@ -9,8 +9,8 @@ import { useSite } from "@/lib/state";
 import type { Lang } from "@/lib/dict";
 
 const LABEL = {
-  tip: { en: "Tip", zh: "小提示" },
-  warn: { en: "Careful", zh: "注意" },
+  tip: { en: "Tip" },
+  warn: { en: "Careful" },
 };
 
 // **bold** is the only markup inside a text
@@ -193,8 +193,6 @@ export default function Guide() {
     if (bar && chip) bar.scrollTo({ left: chip.offsetLeft - (bar.clientWidth - chip.clientWidth) / 2 });
   }, [active]);
 
-  const q = lang === "zh" ? "?lang=zh" : "";
-
   return (
     <div id="top">
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-12 md:pt-16">
@@ -247,7 +245,7 @@ export default function Guide() {
               </li>
             ))}
           </ol>
-          <a href={asset("/") + q} className="mt-5 block px-3 text-sm font-semibold underline">
+          <a href={asset("/")} className="mt-5 block px-3 text-sm font-semibold underline">
             {GUIDE_UI.home[lang]}
           </a>
         </nav>
@@ -267,7 +265,7 @@ export default function Guide() {
             <a href="#top" className="btn btn-sm">
               {GUIDE_UI.top[lang]}
             </a>
-            <a href={asset("/") + q} className="btn btn-sm">
+            <a href={asset("/")} className="btn btn-sm">
               {GUIDE_UI.home[lang]}
             </a>
           </p>
