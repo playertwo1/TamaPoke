@@ -9,8 +9,10 @@ evoluciones nuevas de especies antiguas (Magneton -> Magnezone, Eevee ->
 Leafeon...) y preevoluciones nuevas (Budew -> Roselia...).
 
 Reglas, las mismas que ya usaba dex_data.py:
-- evoluciones por nivel: su nivel real; por piedra/objeto ~30; por
-  intercambio ~40; amistad, hora, movimiento y demas condiciones ~25.
+- evoluciones por nivel: su nivel real. Las que no son por nivel (piedra,
+  intercambio, amistad, objeto, lugar...) usan el nivel de su etapa: 20 si
+  la especie que evoluciona es la primera (nadie evoluciona a ella), 36 si
+  ya viene de una evolucion.
 - varias evoluciones desde la misma especie: la de numero mas bajo es la
   principal y el resto van a BRANCHES (el juego elige al azar).
 - tipo: el primario de la forma por defecto.
@@ -45,9 +47,10 @@ TIPOS = {
     'psychic': 'psiquico', 'bug': 'bicho', 'rock': 'roca', 'ghost': 'fantasma',
     'dragon': 'dragon', 'dark': 'siniestro', 'steel': 'acero', 'fairy': 'hada',
 }
-NIVEL_OBJETO = 30
-NIVEL_INTERCAMBIO = 40
-NIVEL_OTRO = 25
+# niveles de las evoluciones que no son por nivel, segun la etapa de la especie
+# que evoluciona: 1a evolucion (la especie no viene de otra) y 2a (ya viene)
+NIVEL_ETAPA_1 = 20
+NIVEL_ETAPA_2 = 36
 # una linea es rara si su forma final llega a esta suma de stats base
 UMBRAL_RARO = 510
 
@@ -69,17 +72,6 @@ def ascii_up(s):
     return s.upper()
 
 
-def nivel(fila, triggers):
-    t = triggers[fila['evolution_trigger_id']]
-    if t == 'level-up' and fila['minimum_level']:
-        return int(fila['minimum_level'])
-    if t == 'use-item':
-        return NIVEL_OBJETO
-    if t == 'trade':
-        return NIVEL_INTERCAMBIO
-    return NIVEL_OTRO
-
-
 def main():
     species = {int(r['id']): r for r in tabla('pokemon_species') if int(r['id']) <= LAST}
     langs = {r['id']: r['identifier'] for r in tabla('languages')}
@@ -91,35 +83,38 @@ def main():
     stats = {}
     for r in tabla('pokemon_stats'):
         stats.setdefault(int(r['pokemon_id']), {})[int(r['stat_id'])] = int(r['base_stat'])
-    triggers = {r['id']: r['identifier'] for r in tabla('evolution_triggers')}
-    evo_fila = {}  # especie -> primera fila de evolucion (la mas antigua)
+    # nivel real de cada especie: el mas bajo entre sus reglas con nivel minimo
+    # (igual que audit_evo_levels.py). Sin ninguna, no aparece en el dict.
+    nivel_real = {}
     for r in tabla('pokemon_evolution'):
-        n = int(r['evolved_species_id'])
-        if n not in evo_fila or int(r['id']) < int(evo_fila[n]['id']):
-            evo_fila[n] = r
+        if r['minimum_level']:
+            n = int(r['evolved_species_id'])
+            nivel_real[n] = min(nivel_real.get(n, 999), int(r['minimum_level']))
 
     def con_sprite(n):
         return n <= OLD_MAX or os.path.exists(os.path.join(MONS, f'p{n:03d}.bin'))
 
-    # aristas padre -> [(hijo, nivel)] de todo el arbol 1-1025. Los niveles
-    # aproximados (objeto, amistad...) quedan al menos 5 por encima del nivel
-    # al que se llega al padre: Magneton sale a 30, Magnezone no puede ser a 25.
+    # aristas padre -> [(hijo, nivel)] de todo el arbol 1-1025. Las que no son
+    # por nivel toman el nivel de su etapa (ver NIVEL_ETAPA_1/2).
+    def evolucionada(n):
+        """True si alguien evoluciona a n (n ya es una 2a o mas evolucion)."""
+        return bool(species[n]['evolves_from_species_id'])
+
     entrada_old = {d[4]: d[5] for d in DEX_OLD if d[4]}
     real = {}
     for n, r in species.items():
         if r['evolves_from_species_id']:
-            f = evo_fila.get(n)
-            real[n] = (nivel(f, triggers) if f else NIVEL_OTRO,
-                       bool(f and triggers[f['evolution_trigger_id']] == 'level-up' and f['minimum_level']))
+            real[n] = nivel_real.get(n)
 
-    def entrada(n, depth=0):
+    def entrada(n):
         if n <= OLD_MAX and n in entrada_old:
             return entrada_old[n]
-        if n not in real or depth > 8:
+        if n not in real:
             return 0
-        lvl, exacto = real[n]
+        if real[n] is not None:
+            return real[n]
         padre = int(species[n]['evolves_from_species_id'])
-        return lvl if exacto else max(lvl, entrada(padre, depth + 1) + 5)
+        return NIVEL_ETAPA_2 if evolucionada(padre) else NIVEL_ETAPA_1
 
     hijos = {}
     for n in real:

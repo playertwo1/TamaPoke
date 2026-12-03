@@ -91,12 +91,20 @@ TEST(dex, ninguna_cadena_evolutiva_hace_bucle) {
   }
 }
 
+// aristas (de, a) donde el nivel baja a proposito: por la regla de etapa (fatia
+// 7.8) la 2a evolucion sale a 36 aunque la 1a tenga nivel real mayor, o la 1a
+// sale a 20 y la siguiente tiene nivel real menor
+static const std::set<std::pair<int, int>> kNivelBajaPorEtapa = {
+    {111, 112}, {298, 183}, {355, 356}, {602, 603}, {607, 608}, {624, 625}};
+
 TEST(dex, los_niveles_de_evolucion_suben_a_lo_largo_de_la_cadena) {
   for (int d = 1; d <= N; d++) {
-    int cur = d, prev = 0, guard = 0;
+    int cur = d, prevNum = 0, prev = 0, guard = 0;
     while (DEX_TBL[cur].evolvesTo != 0 && guard++ < 6) {
-      CHECK_MSG(DEX_TBL[cur].evolveLevel > prev,
-                std::string("nivel de evolucion no creciente en ") + DEX_TBL[cur].name);
+      if (!kNivelBajaPorEtapa.count({prevNum, cur}))
+        CHECK_MSG(DEX_TBL[cur].evolveLevel > prev,
+                  std::string("nivel de evolucion no creciente en ") + DEX_TBL[cur].name);
+      prevNum = cur;
       prev = DEX_TBL[cur].evolveLevel;
       cur = DEX_TBL[cur].evolvesTo;
     }
