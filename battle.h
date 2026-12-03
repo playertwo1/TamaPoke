@@ -100,6 +100,13 @@ static inline BattleMon& battleSlot(BattleState& s, int slot) {
 }
 
 // ids de efecto validos por hueco (FASE6-EFEITOS.md 3.1): suporte 0..9 y 12..19; pasiva 9..11 y 20..23
+// Fase 7.3: los suportes son golpes (de estado; Fake Out es de dano con efecto). El golpe (indice de BMOVES) cuyo efecto es effect, o -1.
+static inline int battleStatusMoveOfEffect(int effect) {
+  for (int i = 0; i < BMOVE_COUNT; ++i)
+    if (BMOVES[i].eff == effect) return i;
+  return -1;
+}
+
 static inline bool battleIsSupportId(int id) {
   return (id >= 0 && id <= EFF_INTIMIDATE) || (id >= EFF_PROTECT && id <= EFF_CHARM) || (id >= EFF_POISON && id <= EFF_FREEZE);
 }
@@ -167,7 +174,14 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.support = battleSupportOf(a.dex);
       m.passive = battlePassive(a.dex);
       // escolha del jugador (ya validada por quien monto el Athlete): suporte 0..9 y 12..19, pasiva 9..11 y 20..23
-      if (a.supportSel >= 1 && battleIsSupportId(a.supportSel - 1)) m.support = a.supportSel - 1;
+      // un save viejo (supportSel = efecto + 1) vale como el golpe de estado de ese efecto (7.3: ya es un golpe)
+      uint8_t statusSel = a.statusSel;
+      if (!statusSel && a.supportSel >= 1 && battleIsSupportId(a.supportSel - 1))
+        statusSel = (uint8_t)(battleStatusMoveOfEffect(a.supportSel - 1) + 1);
+      if (statusSel >= 1 && statusSel <= BMOVE_COUNT && battleIsSupportId(BMOVES[statusSel - 1].eff))
+        m.support = BMOVES[statusSel - 1].eff;
+      else if (a.supportSel >= 1 && battleIsSupportId(a.supportSel - 1))  // sin golpe equivalente (congelar): como siempre
+        m.support = a.supportSel - 1;
       if (a.passiveSel >= 1 && battleIsPassiveId(a.passiveSel - 1)) m.passive = a.passiveSel - 1;
       // rival (battleGymInit): su suporte por tipo pasa a ser un status si la especie aprende alguno (FASE6-STATUS.md 4)
       if (rivalStatus && side == 1 && !a.supportSel && battleSupport(a.dex) == EFF_NONE) {
