@@ -7,7 +7,7 @@ with no Arduino and no drivers. It uses
 
 ## Contents
 
-- `index.html`: the page (English and 简体中文). Step 1 flashes the firmware;
+- `index.html`: the page (English). Step 1 flashes the firmware;
   step 2 links to `tamapoke-sd.zip` on the latest GitHub Release, which the
   user unzips onto the microSD; step 3 is the Wi-Fi setup.
 - `manifest.json`: ESP Web Tools config. It flashes four parts at their own

@@ -34,33 +34,33 @@ TEST(stackchan, dar_de_comer_y_contar_el_estado) {
   p.fullness = 50;
   std::string r = usar(p, MCP_FEED);
   CHECK_EQ(p.fullness, (uint8_t)75);
-  CHECK_MSG(empieza(r, "喂了一颗树果。"), r);
+  CHECK_MSG(empieza(r, "Gave it a berry."), r);
   CHECK_MSG(r.find("CHARMANDER Lv.1") != std::string::npos, r);
-  CHECK_MSG(r.find("饱食 75") != std::string::npos, r);
+  CHECK_MSG(r.find("fullness 75") != std::string::npos, r);
 }
 
 TEST(stackchan, dormido_no_come_y_se_le_puede_despertar) {
   Pet p;
   nacer(p, 4);
   p.fullness = 50;
-  CHECK(empieza(usar(p, MCP_SLEEP), "关灯了"));
+  CHECK(empieza(usar(p, MCP_SLEEP), "Lights off"));
   CHECK(p.sleeping);
-  CHECK(empieza(usar(p, MCP_FEED), "它在睡觉"));
+  CHECK(empieza(usar(p, MCP_FEED), "It is asleep"));
   CHECK_EQ(p.fullness, (uint8_t)50);
-  CHECK(empieza(usar(p, MCP_WAKE), "开灯了"));
+  CHECK(empieza(usar(p, MCP_WAKE), "Lights on"));
   CHECK(!p.sleeping);
 }
 
 TEST(stackchan, sin_chuches_ni_medicina_lo_dice) {
   Pet p;
   nacer(p, 4);
-  CHECK(empieza(usar(p, MCP_CANDY), "背包里没有糖果"));
+  CHECK(empieza(usar(p, MCP_CANDY), "No candy in the bag"));
   p.bag[ITEM_CANDY] = 1;
   usar(p, MCP_CANDY);
   CHECK_EQ(p.bag[ITEM_CANDY], (uint16_t)0);
-  CHECK(empieza(usar(p, MCP_MEDICINE), "它没有生病"));
+  CHECK(empieza(usar(p, MCP_MEDICINE), "It is not sick"));
   p.sick = true;
-  CHECK(empieza(usar(p, MCP_MEDICINE), "背包里没有药"));
+  CHECK(empieza(usar(p, MCP_MEDICINE), "No medicine in the bag"));
   p.bag[ITEM_MEDICINE] = 1;
   usar(p, MCP_MEDICINE);
   CHECK(!p.sick);
@@ -83,15 +83,15 @@ TEST(stackchan, huevo_y_sin_compañero) {
   Pet p;
   p.begin();
   p.chooseStarter(7);
-  CHECK(empieza(usar(p, MCP_FEED), "现在还是一颗蛋"));
+  CHECK(empieza(usar(p, MCP_FEED), "It is still an egg"));
   usar(p, MCP_PET);
   usar(p, MCP_PET);
-  CHECK(empieza(usar(p, MCP_PET), "摸了摸蛋，孵出来了"));
+  CHECK(empieza(usar(p, MCP_PET), "Stroked the egg; it hatched"));
   CHECK(!p.isEgg());
 
   p.vacant = true;
   p.speciesId = -1;
-  CHECK(empieza(usar(p, MCP_STATUS), "现在没有伙伴"));
+  CHECK(empieza(usar(p, MCP_STATUS), "No partner right now"));
 }
 
 TEST(stackchan, comprar_solo_lo_barato_y_con_puntos) {
@@ -107,24 +107,24 @@ TEST(stackchan, comprar_solo_lo_barato_y_con_puntos) {
   std::string r = usar(p, MCP_BUY, nullptr, a, b);
   CHECK_EQ(p.bag[ITEM_CANDY], (uint16_t)3);  // 7 puntos dan para 3
   CHECK_EQ(p.points, (int32_t)1);
-  CHECK_MSG(empieza(r, "买了 3 个糖果"), r);
-  CHECK_MSG(tiene(r, "积分只够"), r);
+  CHECK_MSG(empieza(r, "Bought 3 x candy"), r);
+  CHECK_MSG(tiene(r, "that is all the points"), r);
 
   deserializeJson(d, R"({"item":"legend_egg"})");
   stackchanArgs(MCP_BUY, d.as<JsonVariantConst>(), a, b);
-  CHECK(empieza(usar(p, MCP_BUY, nullptr, a, b), "语音只能买"));
-  CHECK(empieza(usar(p, MCP_BUY, nullptr, ITEM_POTION_STR, 1), "积分不够"));
+  CHECK(empieza(usar(p, MCP_BUY, nullptr, a, b), "By voice you can only buy"));
+  CHECK(empieza(usar(p, MCP_BUY, nullptr, ITEM_POTION_STR, 1), "Not enough points"));
 }
 
 TEST(stackchan, pokedex_y_granja) {
   Pet p;
   nacer(p, 4);
   std::string r = usar(p, MCP_POKEDEX);
-  CHECK_MSG(empieza(r, "图鉴登记了 1/1025 只"), r);
-  CHECK_MSG(tiene(r, "关都 1/151"), r);
-  CHECK(empieza(usar(p, MCP_FARM), "没有插 SD 卡"));
-  CHECK(empieza(usar(p, MCP_FARM, nullptr, 0, 0, ""), "农场里还没有"));
-  CHECK(empieza(usar(p, MCP_FARM, nullptr, 0, 0, "皮卡丘 Lv.3"), "农场里有：皮卡丘"));
+  CHECK_MSG(empieza(r, "Pokedex: 1/1025 registered"), r);
+  CHECK_MSG(tiene(r, "Kanto 1/151"), r);
+  CHECK(empieza(usar(p, MCP_FARM), "No SD card"));
+  CHECK(empieza(usar(p, MCP_FARM, nullptr, 0, 0, ""), "There are no Pokemon on the farm"));
+  CHECK(empieza(usar(p, MCP_FARM, nullptr, 0, 0, "Pikachu Lv.3"), "On the farm: Pikachu"));
 }
 
 TEST(stackchan, la_lista_de_herramientas) {
@@ -182,7 +182,7 @@ TEST(stackchan, con_la_mochila_llena_el_estado_sale_entero) {
   for (int i = 0; i < ITEM_COUNT; i++) p.bag[i] = 99;
   p.points = 12345;
   std::string r = usar(p, MCP_FEED);
-  CHECK_MSG(tiene(r, "今天走了"), r);  // el final: antes se cortaba a los 400 bytes
+  CHECK_MSG(tiene(r, "steps today"), r);  // el final: antes se cortaba a los 400 bytes
   CHECK_MSG(utf8Valido(r), r);
 }
 
@@ -204,7 +204,7 @@ TEST(stackchan, la_mochila_nombra_todos_los_objetos) {
   for (int i = 0; i < ITEM_COUNT; i++) p.bag[i] = 1;
   std::string r = usar(p, MCP_STATUS);
   CHECK_MSG(!tiene(r, "(null)"), r);
-  CHECK_MSG(tiene(r, "Mega石"), r);
-  CHECK_MSG(tiene(r, "金果"), r);
-  CHECK_MSG(tiene(r, "化石蛋"), r);
+  CHECK_MSG(tiene(r, "mega stone"), r);
+  CHECK_MSG(tiene(r, "gold berry"), r);
+  CHECK_MSG(tiene(r, "fossil egg"), r);
 }

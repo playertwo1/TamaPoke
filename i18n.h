@@ -173,7 +173,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_HOCKEY_BANNER, S_HOCKEY_FMT, S_HOCKEY_MAX_FMT,  // practica de hockey desde el movil
   S_BACKUP, S_BK_SAVE, S_BK_SAVE_Q, S_BK_SAVED, S_BK_FAIL,
   S_REWARD_BANNER, S_REWARD_FMT, S_BOOK_EXTRA_FMT,
-  // ficha "成长": por que el boton de evolucionar esta apagado
+  // ficha "Growth": por que el boton de evolucionar esta apagado
   S_EVO_ASLEEP, S_EVO_FARM,
   // la ciudad del portal Wi-Fi, al buscarla
   S_PLACE_OK, S_PLACE_BAD,

@@ -168,7 +168,6 @@ static void paginaGuardado() {
   String city = server->arg("city");
   String ptz = server->arg("ptz");
   mcp.trim();
-  city.replace("，", ",");  // la coma china: el geocodificador solo entiende la normal
   city.trim();
   // como quedan las redes: "-" la borra, un nombre la pone, vacio la deja como estaba;
   // tiene que quedar al menos una
@@ -692,7 +691,7 @@ static bool ejecutar(uint8_t tool, uint8_t a, uint8_t b, char *out, size_t cap) 
     }
   }
   xQueueReset(cmdQ);
-  strncpy(out, "TamaPoke 正忙，等一下再试。", cap - 1);
+  strncpy(out, "TamaPoke is busy, try again in a moment.", cap - 1);
   out[cap - 1] = 0;
   return false;
 }

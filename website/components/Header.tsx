@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { asset } from "@/lib/asset";
 import type { Key } from "@/lib/dict";
-import { useSite, useT } from "@/lib/state";
+import { useT } from "@/lib/state";
 
 // the sections, in page order
 const LINKS: [string, Key][] = [
@@ -17,12 +17,9 @@ const LINKS: [string, Key][] = [
 
 // `page`: the sections live on the home page, so from the guide their links go back there
 export default function Header({ page = "home" }: { page?: "home" | "guide" }) {
-  const { lang, setLang } = useSite();
   const t = useT();
-  // a language that came with ?lang= is not remembered: carry it to the other page
-  const q = lang === "zh" ? "?lang=zh" : "";
-  const to = (hash: string) => (page === "home" ? hash : asset("/") + q + hash);
-  const guide = asset("/guide/") + q;
+  const to = (hash: string) => (page === "home" ? hash : asset("/") + hash);
+  const guide = asset("/guide/");
   const [menu, setMenu] = useState(false); // the sections menu of narrow screens
 
   useEffect(() => {
@@ -56,19 +53,6 @@ export default function Header({ page = "home" }: { page?: "home" | "guide" }) {
         <a href={asset("/web/")} className="btn btn-green btn-sm ml-auto hidden shrink-0 whitespace-nowrap sm:inline-flex lg:ml-0">
           {t("nav_install")}
         </a>
-        <div className="ml-auto flex shrink-0 overflow-hidden whitespace-nowrap rounded-full border-2 border-ink text-xs font-semibold sm:ml-0" role="group" aria-label="Language">
-          {(["en", "zh"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={lang === l}
-              onClick={() => setLang(l)}
-              className={`px-3 py-1.5 ${lang === l ? "bg-ink text-cream" : ""}`}
-            >
-              {l === "en" ? "EN" : "中文"}
-            </button>
-          ))}
-        </div>
         <button
           type="button"
           aria-label={t("nav_menu")}

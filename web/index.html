@@ -7,13 +7,9 @@
 <style>
   :root { --bg:#f2efe1; --ink:#2a2a36; --muted:#6b6b76; --accent:#4f93c4; --ok:#58b868; --bad:#e8503a; --track:#d8d2bd; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  body { margin:0; font-family: system-ui, -apple-system, sans-serif;
          background:var(--bg); color:var(--ink); line-height:1.6; }
   .wrap { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
-  .lang { text-align:right; }
-  .lang button { font: inherit; font-size:.85rem; padding:.2rem .7rem; border-radius:8px; border:1px solid var(--track);
-                 background:#fff; color:var(--ink); cursor:pointer; }
-  .lang button[aria-pressed="true"] { border-color:var(--ink); font-weight:600; }
   h1 { font-size: 2rem; margin: .5rem 0 .25rem; }
   h2 { font-size: 1.2rem; margin: 2.25rem 0 .5rem; }
   .sub { color:var(--muted); margin: 0 0 1.25rem; }
@@ -30,96 +26,67 @@
   a { color:var(--accent); }
   .note { font-size:.9rem; color:var(--muted); }
   ol { padding-left:1.25rem; }
-  body[data-lang="en"] [data-l="zh"], body[data-lang="zh"] [data-l="en"] { display:none !important; }
 </style>
 </head>
-<body data-lang="en">
+<body>
 <div class="wrap">
-  <div class="lang">
-    <button type="button" data-set="en" aria-pressed="true">English</button>
-    <button type="button" data-set="zh" aria-pressed="false">中文</button>
-  </div>
-
   <h1>TamaPoke</h1>
-  <p class="sub" data-l="en">A gentle Pokémon life-sim pet for the <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>:
-     all 1025 species, nine languages, weather, a farm and an album. Install it from your browser,
+  <p class="sub">A gentle Pokémon life-sim pet for the <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>:
+     all 1025 species, English and Portuguese, weather, a farm and an album. Install it from your browser,
      with no Arduino and no drivers.</p>
-  <p class="sub" data-l="zh">运行在 <b>微雪 ESP32-S3-Touch-AMOLED-1.75</b> 圆屏开发板上的宝可梦养成小宠物：
-     全部 1025 种宝可梦，9 种语言界面，有天气、农场和相册。在浏览器里就能安装，不用装 Arduino，也不用装驱动。</p>
 
   <p class="unsupported" id="unsupported">
-    <span data-l="en">Your browser can't talk to USB devices. Use <b>Chrome</b> or <b>Edge</b> on a computer.</span>
-    <span data-l="zh">这个浏览器不支持连接 USB 设备。请在电脑上用 <b>Chrome</b> 或 <b>Edge</b> 打开本页。</span>
+    <span>Your browser can't talk to USB devices. Use <b>Chrome</b> or <b>Edge</b> on a computer.</span>
   </p>
 
-  <h2><span class="num">1</span><span data-l="en">Flash the firmware</span><span data-l="zh">刷入固件</span></h2>
+  <h2><span class="num">1</span><span>Flash the firmware</span></h2>
   <div class="step">
-    <p data-l="en">Plug the board into the computer with a USB-C cable, press the button and pick the board's port.
+    <p>Plug the board into the computer with a USB-C cable, press the button and pick the board's port.
        It takes about a minute.</p>
-    <p data-l="zh">用 USB-C 数据线把开发板接到电脑，点下面的按钮，选择开发板的端口。大约需要一分钟。</p>
     <esp-web-install-button manifest="manifest.json">
-      <button class="big" slot="activate"><span data-l="en">Install TamaPoke</span><span data-l="zh">安装 TamaPoke</span></button>
-      <span slot="unsupported"><span data-l="en">Browser not supported (use Chrome or Edge).</span><span data-l="zh">浏览器不支持（请用 Chrome 或 Edge）。</span></span>
-      <span slot="not-allowed"><span data-l="en">This page must be opened over HTTPS.</span><span data-l="zh">本页需要通过 HTTPS 打开。</span></span>
+      <button class="big" slot="activate"><span>Install TamaPoke</span></button>
+      <span slot="unsupported"><span>Browser not supported (use Chrome or Edge).</span></span>
+      <span slot="not-allowed"><span>This page must be opened over HTTPS.</span></span>
     </esp-web-install-button>
-    <p class="warn" data-l="en"><b>Updating?</b> Leave <b>"Erase device"</b> unticked. The installer only writes the
+    <p class="warn"><b>Updating?</b> Leave <b>"Erase device"</b> unticked. The installer only writes the
        program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it.
        Tick it only on a new board or one that ran other firmware.</p>
-    <p class="warn" data-l="zh"><b>升级时</b>不要勾选 <b>"Erase device"（擦除设备）</b>。安装只写入程序，宠物、积分和 Wi-Fi
-       设置都会保留；勾选会清空整块板子，宠物也会没了。只有新板子或之前刷过别的固件时才勾选。</p>
-    <p class="note" data-l="en">No port shows up? Try another cable (some only charge), or hold <b>BOOT</b> while plugging in.</p>
-    <p class="note" data-l="zh">找不到端口？换一根数据线试试（有的线只能充电），或者按住 <b>BOOT</b> 键再插上 USB。</p>
+    <p class="note">No port shows up? Try another cable (some only charge), or hold <b>BOOT</b> while plugging in.</p>
   </div>
 
-  <h2><span class="num">2</span><span data-l="en">Prepare the microSD card</span><span data-l="zh">准备 microSD 卡</span></h2>
+  <h2><span class="num">2</span><span>Prepare the microSD card</span></h2>
   <div class="step">
-    <p data-l="en">The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a
+    <p>The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a
        FAT32 microSD card.</p>
-    <p data-l="zh">宝可梦图片（普通、异色、图鉴小图和地区风景）放在一张 FAT32 格式的 microSD 卡里。</p>
-    <p><a class="big" href="https://github.com/Mu-Muu/TamaPoke/releases/latest/download/tamapoke-sd.zip"><span data-l="en">Download the SD files</span><span data-l="zh">下载 SD 卡文件</span></a>
+    <p><a class="big" href="https://github.com/Mu-Muu/TamaPoke/releases/latest/download/tamapoke-sd.zip"><span>Download the SD files</span></a>
        <span class="note">tamapoke-sd.zip</span></p>
-    <ol data-l="en">
+    <ol>
       <li>Unzip it and copy the <code>mons</code> folder to the <b>root</b> of the card (files end up in <code>/mons/</code>).</li>
       <li>Put the card in the board and restart it.</li>
     </ol>
-    <ol data-l="zh">
-      <li>解压后，把 <code>mons</code> 文件夹复制到卡的<b>根目录</b>（文件路径是 <code>/mons/</code>）。</li>
-      <li>把卡插进开发板，重启。</li>
-    </ol>
-    <p class="note" data-l="en">The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.</p>
-    <p class="note" data-l="zh">卡要是 FAT32 格式。板子读不了这张卡时，会不用卡继续运行，也不会动卡里的东西。请在电脑上把它格式化成 FAT32，再重新放入文件。</p>
+    <p class="note">The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.</p>
   </div>
 
-  <h2><span class="num">3</span><span data-l="en">Connect to Wi-Fi</span><span data-l="zh">连接 Wi-Fi</span></h2>
+  <h2><span class="num">3</span><span>Connect to Wi-Fi</span></h2>
   <div class="step">
-    <p data-l="en">Swipe down to the settings page and tap <b>Wi-Fi</b>. On your phone, join the network
+    <p>Swipe down to the settings page and tap <b>Wi-Fi</b>. On your phone, join the network
        <code>TamaPoke</code> and open <code>192.168.4.1</code> to enter your Wi-Fi. The board uses it for the
        clock and the weather.</p>
-    <p data-l="zh">下滑打开设置页，点 <b>Wi-Fi</b>。用手机连接名为 <code>TamaPoke</code> 的网络，打开
-       <code>192.168.4.1</code>，填入你家的 Wi-Fi。板子会用它校准时间和获取天气。</p>
   </div>
 
-  <h2 data-l="en">Good to know</h2>
-  <h2 data-l="zh">需要知道的</h2>
+  <h2>Good to know</h2>
   <div class="step">
-    <p data-l="en">The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once
+    <p>The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once
        online the board finds where it is from its internet connection for the weather. If the place is wrong, for
        example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (<code>Springfield, IL</code>). For
        chess.com points, enter your username on the same page.</p>
-    <p data-l="zh">时钟按你用来设置 Wi-Fi 的手机的时区走（含夏令时）；联网后，板子按网络自动定位，用来取天气。如果地点不对（比如开了 VPN），在 Wi-Fi 设置页填上城市；
-       有重名的城市，在逗号后面加上省、州或国家（<code>Springfield, IL</code>）。要 chess.com 下棋积分，在同一页填上用户名。</p>
-    <p data-l="en">How to play, gestures and everything else: <a href="https://github.com/Mu-Muu/TamaPoke">the repository</a>.</p>
-    <p data-l="zh">玩法、手势和其他说明见<a href="https://github.com/Mu-Muu/TamaPoke/blob/mods/README.zh-CN.md">仓库</a>。</p>
+    <p>How to play, gestures and everything else: <a href="https://github.com/Mu-Muu/TamaPoke">the repository</a>.</p>
   </div>
 
-  <p class="note" data-l="en">A fork of <a href="https://github.com/socquique/TamaPoke">socquique/TamaPoke</a>. Personal,
+  <p class="note">A fork of <a href="https://github.com/socquique/TamaPoke">socquique/TamaPoke</a>. Personal,
      non-commercial fan project. Sprites from <a href="https://github.com/PMDCollab/SpriteCollab">PMD SpriteCollab</a>
      (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.</p>
-  <p class="note" data-l="zh">基于 <a href="https://github.com/socquique/TamaPoke">socquique/TamaPoke</a> 修改。个人非商业粉丝项目。
-     图片来自 <a href="https://github.com/PMDCollab/SpriteCollab">PMD SpriteCollab</a>（CC BY-NC 4.0）。
-     宝可梦版权归任天堂 / Creatures / GAME FREAK / The Pokémon Company 所有，本项目与他们无关，也未获他们认可。</p>
-  <p class="note" data-l="en">Visits are counted anonymously with GoatCounter: no cookies, nothing personal.</p>
-  <p class="note" data-l="zh">访问次数用 GoatCounter 匿名统计：不用 cookie，也不收集任何个人信息。</p>
+  <p class="note">Visits are counted anonymously with GoatCounter: no cookies, nothing personal.</p>
 </div>
 
 <!-- version exacta con Subresource Integrity (ver la nota en web/README.md para recalcular el hash al subir de version) -->
@@ -132,17 +99,6 @@
         integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"
         src="https://gc.zgo.at/count.v4.js"></script>
 <script>
-function setLang(l) {
-  document.body.dataset.lang = l;
-  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
-  document.title = l === 'zh' ? 'TamaPoke · 网页安装' : 'TamaPoke · Web installer';
-  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
-  try { localStorage.setItem('lang', l); } catch (e) {}
-}
-document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
-let saved = null;
-try { saved = localStorage.getItem('lang'); } catch (e) {}
-setLang(saved || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'));
 if (!('serial' in navigator)) document.getElementById('unsupported').style.display = 'block';
 </script>
 </body>

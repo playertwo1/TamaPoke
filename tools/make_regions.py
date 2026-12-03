@@ -7,7 +7,7 @@ tools/sdcard/mons/bgN.bin (N = 1-9), que van a la SD.
 
 La imagen sale de tools/assets/regions_source.png (la lamina de los 9 paisajes,
 3x3, aportada por el usuario). La casilla del menu se recorta por debajo de la
-etiqueta "第N代". El fondo se recorta a la medida de la escena de la pantalla
+etiqueta "Gen N". El fondo se recorta a la medida de la escena de la pantalla
 (BG_W x BG_H, encima del panel inferior) evitando esa etiqueta, y su franja de
 arriba se aclara para que se lea la cabecera (nombre y estado) encima.
 
@@ -29,7 +29,7 @@ BG_DIR = os.path.join(HERE, 'sdcard', 'mons')
 # (primero, ultimo) numero de Pokedex de cada generacion
 RANGOS = [(1, 151), (152, 251), (252, 386), (387, 493), (494, 649),
           (650, 721), (722, 809), (810, 905), (906, 1025)]
-# escenas en la lamina: columnas x y filas y (sin la etiqueta "第N代" ni el pie)
+# escenas en la lamina: columnas x y filas y (sin la etiqueta "Gen N" ni el pie)
 COLS = [(14, 511), (524, 1021), (1030, 1525)]
 FILAS = [(156, 311), (430, 585), (706, 865)]
 # escena completa, con la franja de la etiqueta (para el fondo)

@@ -11,7 +11,7 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const metadata: Metadata = {
   title: "TamaPoke with Chess",
   description:
-    "A gentle Pokémon virtual pet for the ESP32-S3 round AMOLED board that lives on real chess.com games. 1,025 Pokémon, no battles, nine languages.",
+    "A gentle Pokémon virtual pet for the ESP32-S3 round AMOLED board that lives on real chess.com games. 1,025 Pokémon, no battles, two languages.",
   icons: { icon: `${base}/img/egg.png` },
   openGraph: {
     title: "TamaPoke with Chess",

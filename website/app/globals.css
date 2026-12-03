@@ -73,7 +73,6 @@ body {
 }
 
 .kicker { font-family: var(--font-pixel); font-size: .85rem; letter-spacing: .04em; }
-html[lang^="zh"] .kicker { font-family: var(--font-sans); font-weight: 700; letter-spacing: 0; }
 
 @keyframes egg-shake {
   0%, 100% { transform: rotate(0); }

@@ -191,7 +191,7 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define EVO_BTN_H 64
 #define EVO_BTN_X (CX - EVO_BTN_W / 2)
 #define EVO_BTN_Y 172
-// el mismo boton en la ficha "成长" (ultima pagina): apagado si aun no puede evolucionar
+// el mismo boton en la ficha "Growth" (ultima pagina): apagado si aun no puede evolucionar
 #define CEVO_BTN_W 200
 #define CEVO_BTN_H 44
 #define CEVO_BTN_X (CX - CEVO_BTN_W / 2)
@@ -898,7 +898,7 @@ void updateBrightness(uint32_t now) {
 // no perder el puerto serie de la tarjeta SD: se mira sin cache, por si se acaba de enchufar.
 void idleWait(PowerCtx c) {
   // no se duerme justo tras dibujar (el volcado DMA del frame sigue en marcha) ni con un aviso sonando
-  // con "见面" abierto tampoco: la radio tiene que oir a la otra placa
+  // con "Meet" abierto tampoco: la radio tiene que oir a la otra placa
   // ni con la radio aun encendida: la tarea de red la apaga en cuanto la placa puede dormir, y un
   // light sleep en medio cortaria la conexion (tambien la sincronizacion de cada 3 h con bateria)
   if (lightSleepAllowed(c) && millis() - lastRender >= 100 && !audioBusy() && !netRadioOn()) {

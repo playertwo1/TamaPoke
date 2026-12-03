@@ -27,7 +27,7 @@ bool wifiPortalEasy();  // tras guardar: como dejaron la casilla de las regiones
 void wifiPortalStop();
 
 void netBegin();            // arranca la tarea de red (al final de setup)
-void netRadioTake();        // la pagina "见面" se queda la radio (para Stack-chan y el movil)
+void netRadioTake();        // la pagina "Meet" se queda la radio (para Stack-chan y el movil)
 void netRadioGive();        // y la devuelve: la tarea de red vuelve a conectar
 void netSetUsb(bool usb);   // con USB se queda conectada para Stack-chan
 void netSetAwake(bool awake);  // con bateria, tambien mientras la placa esta despierta (power.h netStayOnline)

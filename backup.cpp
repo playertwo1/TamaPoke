@@ -12,7 +12,7 @@
 #define BK_PATH "/backup.bin"
 #define BK_TMP "/backup.tmp"
 #define BK_VER 1
-// "link": numero de jugador y amigos de "见面" (al final: las copias viejas siguen valiendo)
+// "link": numero de jugador y amigos de "Meet" (al final: las copias viejas siguen valiendo)
 // "tpteam": el trio inicial y los reclutas de la ruta (al final: las copias viejas siguen valiendo)
 // "tpidle": la ruta de las luchas idle (al final: las copias viejas siguen valiendo)
 static const char *const NS[] = { "tamapoke", "chess", "fest", "link", "mail", "tpidle", "tpteam" };  // link y mail: ya sin uso (los indices no se mueven)
