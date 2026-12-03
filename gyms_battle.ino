@@ -49,6 +49,7 @@ Athlete petAthlete() {
   a.mega = pet.isMega();
   a.supportSel = skillAthleteSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
   a.passiveSel = skillAthleteSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);
+  athleteApplyMoves(a, pet.level(), pet.moves);  // 7.5: los 4 golpes (el padrao si nunca los toco)
   return a;
 }
 

@@ -167,6 +167,8 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.lv = battleClamp(lv[side][i], 1, 100);
       m.support = m.passive = EFF_NONE;
       m.item = a.kit & (KIT_BERRY_HEAL | KIT_BERRY_CURE);
+      for (int k = 0; k < 4; ++k)
+        if (a.moves[k] >= 1 && a.moves[k] <= BMOVE_COUNT) m.moves[k] = a.moves[k] - 1;
       if (a.kit & KIT_X_ATTACK) m.stage[0] = 1;  // ataque X: +1 etapa al empezar
       if (a.dex < 1 || a.dex > BATTLE_COUNT) continue;
       m.hp = m.maxHp = battleStatsOf(a, m.lv, m.st);

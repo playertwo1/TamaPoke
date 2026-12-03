@@ -216,7 +216,9 @@ static const uint16_t ACC_PRICE[ACC_COUNT] = { 15, 15, 25, 30, 40, 80 };
 // estado, edad...). Lo del jugador (racha, pokedex, records) no va aqui.
 // Se escribe tal cual en la SD (/farm/fNNNN.bin); PET_REC_VER cambia si cambia
 // la estructura.
-#define PET_REC_VER 8  // 8: + naturaleza real, genes/entrenamiento de HP-AtqE-DefE, objeto; 7: + xp  // 2: + bornEpoch, 3: + farmEpoch, 4: + evoluciones, 5: + megaUntil, 6: + habilidades, 7: + xp
+// v2: nacimiento; v3: entrada en granja; v4: evoluciones; v5: mega; v6: habilidades;
+// v7: XP; v8: naturaleza real, genes/entrenamiento de HP-AtqE-DefE y objeto; v9: golpes.
+#define PET_REC_VER 9
 struct PetRec {
   uint8_t ver;
   uint8_t shiny, fullness, joy, energy, hygiene, poops, weight;
@@ -239,6 +241,7 @@ struct PetRec {
   uint8_t geneHp, geneSpA, geneSpD;  // v8: genes 90..110 de HP, AtqEsp y DefEsp; 0 = el del par de antes (Def, Atq, Def)
   uint8_t trHp, trSpA, trSpD;      // v8: entrenamiento 0..100 de HP (todo el HP) y extra de AtqEsp/DefEsp sobre trAtk/trDef
   uint8_t heldItem;                // v8: objeto que lleva (HELD_*, 0 = ninguno)
+  uint8_t moves[4];                // v9: indice de BMOVES + 1; 0 = hueco automatico
 };
 // la naturaleza real de quien no la tiene (ficha o guardado de antes de la v8): estable, sale de sus genes
 static inline uint8_t natRealLegacy(int16_t dex, uint8_t gAtk, uint8_t gDef, uint8_t gSpe, uint32_t born) {
@@ -251,17 +254,29 @@ static inline uint8_t natRealLegacy(int16_t dex, uint8_t gAtk, uint8_t gDef, uin
 #define PET_REC_V5_SIZE offsetof(PetRec, supportSel)
 #define PET_REC_V6_SIZE offsetof(PetRec, xp)
 #define PET_REC_V7_SIZE offsetof(PetRec, natReal)
+#define PET_REC_V8_SIZE offsetof(PetRec, moves)
 static_assert(PET_REC_V6_SIZE == PET_REC_V5_SIZE + 4, "PetRec v6: 4 bytes mas que la v5");
 static_assert(PET_REC_V7_SIZE == PET_REC_V6_SIZE + 4, "PetRec v7: 4 bytes mas que la v6");
-static_assert(sizeof(PetRec) == PET_REC_V7_SIZE + 8, "PetRec v8: 8 bytes mas que la v7");
+static_assert(PET_REC_V8_SIZE == PET_REC_V7_SIZE + 8, "PetRec v8: 8 bytes mas que la v7");
+static_assert(sizeof(PetRec) == PET_REC_V8_SIZE + 4, "PetRec v9: 4 bytes mas que la v8");
 
 // Version de una ficha por el largo de su fichero (0 = largo que no es de ninguna).
 static inline uint8_t petRecVersionOfSize(size_t n) {
-  return n == sizeof(PetRec) ? PET_REC_VER : n == PET_REC_V7_SIZE ? 7 : n == PET_REC_V6_SIZE ? 6 : n == PET_REC_V5_SIZE ? 5 : n == PET_REC_V4_SIZE ? 4
-       : n == PET_REC_V3_SIZE ? 3 : n == PET_REC_V2_SIZE ? 2 : n == PET_REC_V1_SIZE ? 1 : 0;
+  switch (n) {
+    case sizeof(PetRec): return PET_REC_VER;
+    case PET_REC_V8_SIZE: return 8;
+    case PET_REC_V7_SIZE: return 7;
+    case PET_REC_V6_SIZE: return 6;
+    case PET_REC_V5_SIZE: return 5;
+    case PET_REC_V4_SIZE: return 4;
+    case PET_REC_V3_SIZE: return 3;
+    case PET_REC_V2_SIZE: return 2;
+    case PET_REC_V1_SIZE: return 1;
+    default: return 0;
+  }
 }
 // La ficha tal como se graba: siempre con la version actual (una leida como v5 y reescrita saldria
-// con 68 B y ver 5, y la lectura la rechazaria: STATUS.md, revision A1).
+// con el largo actual y ver 5, y la lectura la rechazaria: STATUS.md, revision A1).
 static inline PetRec petRecForWrite(const PetRec &r) {
   PetRec cur = r;
   cur.ver = PET_REC_VER;
@@ -499,6 +514,7 @@ public:
   uint8_t collectGrass(GrassPrize &g);  // lo coge: a la mochila; devuelve cual era (GRASS_NONE: nada)
   uint32_t megaUntil = 0;         // epoch en que vuelve a su forma (0 = no es mega)
   uint8_t supportSel = 0, passiveSel = 0;  // habilidad elegida (STATUS.md C1: 0 = la de la especie)
+  uint8_t moves[4] = {0, 0, 0, 0};  // indice de BMOVES + 1; los cuatro a 0 dejan el conjunto automatico
   bool skillDisc = false;         // uso el disco de habilidad: vale cualquier habilidad (NVS sksup, skpas, skdsc)
   bool takeMemoir(MemRec &r);  // el ultimo final, una vez, para guardarlo en el album
   bool buyAccessory(uint8_t a);   // paga y lo guarda (ya comprado: false)

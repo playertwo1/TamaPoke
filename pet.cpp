@@ -981,6 +981,7 @@ void Pet::exportRec(PetRec &r) const {
   r.megaUntil = isMega() ? megaUntil : 0;
   r.supportSel = supportSel; r.passiveSel = passiveSel;
   r.skillDisc = skillDisc;
+  memcpy(r.moves, moves, sizeof(r.moves));
   r.xp = xp;
   r.natReal = natReal; r.geneHp = geneHp; r.geneSpA = geneSpA; r.geneSpD = geneSpD;
   r.trHp = trHp; r.trSpA = trSpA; r.trSpD = trSpD; r.heldItem = heldItem;
@@ -1009,6 +1010,8 @@ void Pet::importRec(const PetRec &r) {
   supportSel = r.ver >= 6 ? r.supportSel : 0;
   passiveSel = r.ver >= 6 ? r.passiveSel : 0;
   skillDisc = r.ver >= 6 && r.skillDisc;
+  if (r.ver >= 9) memcpy(moves, r.moves, sizeof(moves));
+  else memset(moves, 0, sizeof(moves));
   // lo que crecio en la granja (a 1/FARM_GROWTH_DIV) y, si estuvo al menos una
   // hora, vuelve sano: alli le cuidan
   uint32_t desde = r.ver >= 3 ? r.farmEpoch : 0;
@@ -1079,6 +1082,7 @@ void Pet::hatch() {
   evoBoost = false;
   supportSel = passiveSel = 0;  // individuo nuevo: sin habilidad elegida ni disco
   skillDisc = false;
+  memset(moves, 0, sizeof(moves));
   shiny = eggShiny;
   // genes del individuo: 90-110% por stat (cada crianza es unica)
   geneAtk = 90 + random(21);
@@ -1766,6 +1770,10 @@ void Pet::save() {
   prefs.putUChar("sksup", supportSel);
   prefs.putUChar("skpas", passiveSel);
   prefs.putBool("skdsc", skillDisc);
+  prefs.putUChar("mv0", moves[0]);
+  prefs.putUChar("mv1", moves[1]);
+  prefs.putUChar("mv2", moves[2]);
+  prefs.putUChar("mv3", moves[3]);
   prefs.putUShort("raised", raisedCount);
   prefs.putUInt("stpt", stepsTotal);
   prefs.putBytes("plot", plotAt, sizeof(plotAt));
@@ -1864,6 +1872,10 @@ void Pet::load() {
   supportSel = prefs.getUChar("sksup", 0);
   passiveSel = prefs.getUChar("skpas", 0);
   skillDisc = prefs.getBool("skdsc", false);
+  moves[0] = prefs.getUChar("mv0", 0);
+  moves[1] = prefs.getUChar("mv1", 0);
+  moves[2] = prefs.getUChar("mv2", 0);
+  moves[3] = prefs.getUChar("mv3", 0);
   raisedCount = prefs.getUShort("raised", 0);
   stepsTotal = prefs.getUInt("stpt", stepsToday);
   prefs.getBytes("plot", plotAt, sizeof(plotAt));

@@ -31,12 +31,13 @@ static void migrateRec(PetRec &r) {
     r.xp = xpFromLegacyLevel(xpCurveOfDex(r.speciesId), levelOf(r.speciesId, evo, farmAge(r.ageMinutes, r.farmEpoch, migNow)));
   }
   // v8: naturaleza real por sus genes; los genes/entrenamiento extra y el objeto quedan en 0 (= como antes)
-  r.natReal = natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.ver >= 2 ? r.bornEpoch : 0);
+  if (r.ver < 8)
+    r.natReal = natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.ver >= 2 ? r.bornEpoch : 0);
   r.ver = PET_REC_VER;
   fRecMigrada = true;
 }
 
-// De v1 a v8, el largo identifica la version. Lo que falta queda en 0.
+// De v1 a v9, el largo identifica la version. Lo que falta queda en 0.
 static bool readRec(const char *path, PetRec &r) {
   File f = SD_MMC.open(path, FILE_READ);
   if (!f) return false;

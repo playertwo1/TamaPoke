@@ -1,16 +1,19 @@
 // Pantalla de estado y habilidades (docs/battle/STATUS.md): nivel, tipos, los 6 atributos de lucha,
-// genes, entrenamiento, vinculo, y el apoyo y la pasiva en uso, que se cambian tocando su fila.
+// genes, entrenamiento, vinculo, los 4 golpes y la pasiva en uso, que se cambian tocando su casilla o su fila.
 // Es la pagina 1 de la ficha del compañero y lo primero que sale al tocar uno de la granja.
 // La logica (opciones, validacion, cuentas) esta en skills.h y se prueba en el PC.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
 #define ST_ROW_W UI_TEXT_W
-#define ST_ROW_H 54
-#define ST_SUP_Y 214
-#define ST_PAS_Y 272
-#define ST_DISC_Y 336
+#define ST_ROW_H 46
+#define ST_MV_Y 212      // 7.5: los 4 golpes, en 2 x 2
+#define ST_MV_H 36
+#define ST_MV_GAP 4
+#define ST_MV_W ((ST_ROW_W - ST_MV_GAP) / 2)
+#define ST_PAS_Y 292
+#define ST_DISC_Y 340
 #define ST_DISC_W 230
-#define ST_DISC_H 30
+#define ST_DISC_H 28
 
 static bool statusDiscReady(const StatusView &v) { return v.editable && !v.disc && pet.bag[ITEM_ABILITY_DISC] > 0; }
 
@@ -34,6 +37,37 @@ static void statusRow(int y, const char *label, uint8_t eff, uint8_t nOpt, bool 
     const int ax = UI_M + ST_ROW_W - 22, ay = y + 14;
     gfx->fillTriangle(ax, ay, ax, ay + 18, ax + 11, ay + 9, UI_BAR_OK);
   }
+}
+
+static const char *statusMoveName(uint8_t idx) { return gLang == LANG_PT ? BMOVE_NAME_PT[idx] : BMOVE_NAME_EN[idx]; }
+
+// una casilla de golpe: nombre, y debajo su tipo y poder (o solo el tipo si es de estado); vacia = guion
+static void statusMoveCell(int x, int y, uint8_t idx, bool editable) {
+  gfx->fillRoundRect(x, y, ST_MV_W, ST_MV_H, 8, UI_WHITE);
+  gfx->drawRoundRect(x, y, ST_MV_W, ST_MV_H, 8, UI_TRACK);
+  if (idx >= BMOVE_COUNT) {
+    setSize(2);
+    gfx->setTextColor(UI_HINT);
+    setCur(x + 10, y + 10);
+    printT("-");
+    if (editable) gfx->fillTriangle(x + ST_MV_W - 14, y + 11, x + ST_MV_W - 14, y + 23, x + ST_MV_W - 6, y + 17, UI_BAR_OK);
+    return;
+  }
+  const BMove &m = BMOVES[idx];
+  const char *name = statusMoveName(idx);
+  const int ns = textW(name, 2) <= ST_MV_W - 28 ? 2 : 1;
+  setSize(ns);
+  gfx->setTextColor(UI_INK);
+  setCur(x + 8, y + (ns == 2 ? 3 : 7));
+  printT(name);
+  char l[24];
+  if (m.power) snprintf(l, sizeof(l), "%s %u", T((StrId)(S_TY_NORMAL + m.type)), (unsigned)m.power);
+  else snprintf(l, sizeof(l), "%s", T((StrId)(S_TY_NORMAL + m.type)));
+  setSize(1);
+  gfx->setTextColor(TYPE_COL[m.type]);
+  setCur(x + 8, y + 24);
+  printT(l);
+  if (editable) gfx->fillTriangle(x + ST_MV_W - 14, y + 11, x + ST_MV_W - 14, y + 23, x + ST_MV_W - 6, y + 17, UI_BAR_OK);
 }
 
 // a la derecha de x0: etiqueta (hint) y valor
@@ -108,10 +142,10 @@ static void renderStatusView(const StatusView &v) {
   setCur(centerX(l, 2), 194);
   printT(l);
 
-  // apoyo y pasiva en uso
+  // los 4 golpes y la pasiva en uso
+  for (int k = 0; k < 4; ++k)
+    statusMoveCell(UI_M + (k % 2) * (ST_MV_W + ST_MV_GAP), ST_MV_Y + (k / 2) * (ST_MV_H + ST_MV_GAP), v.mv[k], v.editable);
   uint8_t opt[SKILL_OPT_MAX];
-  const uint8_t nSup = skillSupportOptions(dex, v.disc, opt);
-  statusRow(ST_SUP_Y, T(S_SK_SUPPORT), skillResolveSupport(dex, v.supportSel, v.disc), nSup, v.editable);
   const uint8_t nPas = skillPassiveOptions(dex, v.disc, opt);
   statusRow(ST_PAS_Y, T(S_SK_PASSIVE), skillResolvePassive(dex, v.passiveSel, v.disc), nPas, v.editable);
 
@@ -132,11 +166,14 @@ static void renderStatusView(const StatusView &v) {
   }
 }
 
-// 1 = fila del apoyo, 2 = de la pasiva, 3 = boton del disco, 0 = otro sitio
+// 4..7 = casilla del golpe 0..3, 2 = fila de la pasiva, 3 = boton del disco, 0 = otro sitio
 static int statusHit(const StatusView &v, int x, int y) {
   if (!v.editable) return 0;
   if (x >= UI_M && x < UI_M + ST_ROW_W) {
-    if (y >= ST_SUP_Y && y < ST_SUP_Y + ST_ROW_H) return 1;
+    for (int k = 0; k < 4; ++k) {
+      const int cx = UI_M + (k % 2) * (ST_MV_W + ST_MV_GAP), cy = ST_MV_Y + (k / 2) * (ST_MV_H + ST_MV_GAP);
+      if (x >= cx && x < cx + ST_MV_W && y >= cy && y < cy + ST_MV_H) return 4 + k;
+    }
     if (y >= ST_PAS_Y && y < ST_PAS_Y + ST_ROW_H) return 2;
   }
   if (statusDiscReady(v) && abs(x - CX) <= ST_DISC_W / 2 && y >= ST_DISC_Y && y < ST_DISC_Y + ST_DISC_H) return 3;
@@ -161,6 +198,8 @@ static StatusView statusOfPet() {
   v.supportSel = pet.supportSel;
   v.passiveSel = pet.passiveSel;
   v.disc = pet.skillDisc;
+  v.a.supportSel = skillAthleteSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
+  battleResolveMoves(pet.speciesId, v.level, pet.moves, v.a.supportSel, v.mv);
   v.shiny = pet.shiny;
   v.editable = true;
   v.name = petName(nb, sizeof(nb));
@@ -179,9 +218,14 @@ bool statusCardTap(int x, int y) {
     pet.bag[ITEM_ABILITY_DISC]--;
     toast(T(S_SK_DISC_USED));
     sfxPlay(SFX_MEDAL);
+  } else if (hit >= 4) {  // un golpe: el siguiente de los aprendidos (se guarda el conjunto ya resuelto)
+    uint8_t cur[4];
+    memcpy(cur, v.mv, 4);
+    cur[hit - 4] = battleNextMove(pet.speciesId, v.level, cur, hit - 4, v.a.supportSel);
+    battleEncodeMoves(cur, pet.moves);
+    sfxPlay(SFX_TAP);
   } else {
-    if (hit == 1) pet.supportSel = skillNextSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
-    else pet.passiveSel = skillNextSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);
+    pet.passiveSel = skillNextSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);
     sfxPlay(SFX_TAP);
   }
   pet.markDirty();
@@ -215,6 +259,10 @@ static StatusView statusOfFarm() {
     v.supportSel = farmRec.supportSel;
     v.passiveSel = farmRec.passiveSel;
     v.disc = farmRec.skillDisc;
+    v.a.supportSel = skillAthleteSel(e.speciesId, farmRec.supportSel, farmRec.skillDisc, false);
+    battleResolveMoves(e.speciesId, v.level, farmRec.moves, v.a.supportSel, v.mv);
+  } else {
+    memset(v.mv, BATTLE_MOVE_STD, sizeof(v.mv));
   }
   return v;
 }
@@ -251,8 +299,14 @@ bool statusFarmTap(int x, int y) {
     toast(T(S_SK_DISC_USED));
     sfxPlay(SFX_MEDAL);
   } else {
-    if (hit == 1) r.supportSel = skillNextSel(dex, r.supportSel, r.skillDisc, false);
-    else r.passiveSel = skillNextSel(dex, r.passiveSel, r.skillDisc, true);
+    if (hit >= 4) {
+      uint8_t cur[4];
+      memcpy(cur, v.mv, 4);
+      cur[hit - 4] = battleNextMove(dex, v.level, cur, hit - 4, v.a.supportSel);
+      battleEncodeMoves(cur, r.moves);
+    } else {
+      r.passiveSel = skillNextSel(dex, r.passiveSel, r.skillDisc, true);
+    }
     if (!farmPut(pet, r)) { toast(T(S_NEED_SD)); return true; }
     sfxPlay(SFX_TAP);
   }
