@@ -51,6 +51,7 @@ static void gymBattleBegin(const uint8_t *hp0) {
     present[slot] = battleSlot(gyBattleState, slot).maxHp > 0;
     if (slot >= 3) gyFoeTeam[slot - 3] = battleSlot(gyBattleState, slot).dex;
   }
+  gymSpritesLoad();
   replayInit(gyReplay, gyBattleLog, present, hp0);
   gyReplayActionMs = replayActionMs(gyReplay.actions);
   gyReplayStart = gyReplayClockAt = millis();
@@ -253,6 +254,7 @@ static void gymReplayTap() {
 }
 
 static void finishGymReplay() {
+  gymSpritesFree();
   while (replayNext(gyReplay, gyReplayHead)) {}
   gyEndAt = millis();
   gyStage = GY_BATTLE;
@@ -361,7 +363,11 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
   const int animated = before + (hp - before) * (int)progress / gyReplayActionMs;
   drawBattlePlatform(x, y);
   const uint8_t *thumb = thumbs.get(dex);
-  if (thumb) drawThumbIn(thumb, x - GY_REPLAY_CELL / 2, y, 3, animated <= 0, GY_REPLAY_CELL);
+  const BattleEvent &hit = gyBattleLog.ev[gyReplayHead];
+  const bool strike = hit.type >= BE_ATTACK && hit.type < BE_HEAL && progress * 10 < gyReplayActionMs * 7u;
+  const uint8_t act = !strike ? PMD_IDLE : slot == actor ? PMD_ATTACK : slot == target ? PMD_HURT : PMD_IDLE;
+  if (!gymSpriteDraw(slot, act, x, y + 95, progress, gyReplayActionMs * 7u / 10, animated <= 0) && thumb)
+    drawThumbIn(thumb, x - GY_REPLAY_CELL / 2, y, 3, animated <= 0, GY_REPLAY_CELL);
   if (slot == actor || slot == target) {
     const bool flash = slot == target && progress * 2 < gyReplayActionMs;
     const int half = GY_REPLAY_CELL / 2;
