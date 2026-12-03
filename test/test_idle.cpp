@@ -297,7 +297,7 @@ TEST(idle, mesmo_estado_e_mesmo_now_dao_o_mesmo_resultado) {
   CHECK_EQ(pa.energy, pb.energy);
 }
 
-TEST(idle, route_level_sobe_com_3_vitorias_e_desce_com_2_derrotas) {
+TEST(idle, route_level_sobe_com_6_vitorias_e_desce_com_1_derrota) {
   // time forte: Mewtwo x3 no nivel 100
   IdlePet forte = {};
   forte.eligible = true;
@@ -310,9 +310,9 @@ TEST(idle, route_level_sobe_com_3_vitorias_e_desce_com_2_derrotas) {
     forte.bonds[i] = 0;
   }
 
-  // sobe: 3 vitorias seguidas
+  // sobe: IDLE_WINS_UP vitorias seguidas (6 desde a trilha, FASE6-MAPA.md)
   IdleState s = rotaLigada(T0);
-  for (int k = 0; k < 3; ++k) {
+  for (int k = 0; k < (int)IDLE_WINS_UP; ++k) {
     const IdleFight f = idleFight(s, forte, T0 + k * HORA, true);
     CHECK(f.fought);
     CHECK(f.won);
@@ -325,10 +325,10 @@ TEST(idle, route_level_sobe_com_3_vitorias_e_desce_com_2_derrotas) {
   CHECK(idleFight(s, forte, T0 + 10 * HORA, true).won);
   CHECK_EQ(s.streak, 1);
 
-  // no teto: 3 vitorias nao passam de IDLE_ROUTE_MAX
+  // no teto: IDLE_WINS_UP vitorias nao passam de IDLE_ROUTE_MAX
   IdleState teto = rotaLigada(T0);
   teto.routeLv = IDLE_ROUTE_MAX;
-  for (int k = 0; k < 3; ++k) idleFight(teto, forte, T0 + k * HORA, true);
+  for (int k = 0; k < (int)IDLE_WINS_UP; ++k) idleFight(teto, forte, T0 + k * HORA, true);
   CHECK_EQ(teto.routeLv, IDLE_ROUTE_MAX);
   CHECK_EQ(teto.streak, 0);
 

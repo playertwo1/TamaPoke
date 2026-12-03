@@ -118,7 +118,7 @@ Plano, contratos e simulações: [MENU.md](MENU.md). Decisões: [questionário](
 - [x] Documentar spec da Fase 6 (passo 1: efeitos e clima em `FASE6-EFEITOS.md`; status e mapa de rotas ainda abertos).
 - [x] Mais efeitos do banco de ideias (12 novos, ids 12..23).
 - [x] Status: veneno, queimadura, paralisia, sono e congelamento (passo 2, [FASE6-STATUS.md](FASE6-STATUS.md)).
-- [x] Mapa de rotas com nós: treinador, item, encontro selvagem e líder (passo 3, [FASE6-MAPA.md](FASE6-MAPA.md)). Teste na placa pendente; a simulação mostra que, com D8, o líder leva ~140 a mais de 1000 lutas (seção 10 do plano).
+- [x] Mapa de rotas com nós: treinador, item, encontro selvagem e líder (passo 3, [FASE6-MAPA.md](FASE6-MAPA.md)). Teste na placa pendente. Com D8 e `IDLE_WINS_UP` 6 o líder leva ~34 a 63 lutas em média (seção 10 do plano).
 - [x] A luta herda o clima real; Drizzle, Drought e afins (Invocador).
 
 ## Riscos

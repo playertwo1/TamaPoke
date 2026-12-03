@@ -11,12 +11,13 @@ constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 2,  // v2: trilha de nos (FASE6-MA
                   IDLE_MAX_PER_DAY = 12, IDLE_ENERGY = 10,
                   IDLE_TRAIN_MAX_DAY = 6, IDLE_ROUTE_MAX = 23,
                   IDLE_ROUTE_START = 3,  // routeLv neutro: rival = media del equipo (TEAM.md)
-                  IDLE_WINS_UP = 3,      // victorias seguidas que suben routeLv
+                  IDLE_WINS_UP = 6,      // vitorias seguidas que sobem routeLv (era 3 antes da trilha: FASE6-MAPA.md 8)
+                  IDLE_WIN_BASE = 2,     // pontos de uma vitoria: IDLE_WIN_BASE + diff / 8 (era 3)
                   IDLE_LOSSES_DOWN = 1,  // derrotas seguidas que lo bajan (ruta facil, TEAM.md)
                   IDLE_FOE_OVER_MAX = 2,  // el rival nunca pasa de la media + 2
                   IDLE_STEP_DIV = 10,     // niveles por escalon de routeLv: 1 + media / 10
-                  IDLE_ITEM_EGG_PCT = 10,    // % de huevo raro en el nodo de item
-                  IDLE_LEADER_EGG_PCT = 50;  // y en el premio del lider
+                  IDLE_ITEM_EGG_PCT = 5,     // % de huevo raro en el nodo de item
+                  IDLE_LEADER_EGG_PCT = 20;  // y en el premio del lider
 constexpr size_t IDLE_V1_BYTES = 22;  // bytes utiles del blob v1 (24 con el padding)
 constexpr size_t IDLE_V1_SIZE = 24;
 constexpr uint32_t IDLE_INTERVAL_S = 7200, IDLE_OFFLINE_MIN_S = 7200, IDLE_WINDOW_S = 7 * 86400;
@@ -251,7 +252,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
   idleSat8(s.repFights);
   if (f.won) {
     idleSat8(s.repWins);
-    f.points = kind == NODE_LEADER ? battleReward(diff, 0).points : 3 + diff / 8;
+    f.points = kind == NODE_LEADER ? battleReward(diff, 0).points : IDLE_WIN_BASE + diff / 8;
     if (kind == NODE_WILD && p.tstate && p.nRec < TEAM_PEND_MAX) {  // D9: solo el nodo selvaje recluta
       const int16_t dex = teamRecruitWild(*p.tstate, t, foes, p.farmOk, p.petDex, p.farmReg);
       if (dex) {

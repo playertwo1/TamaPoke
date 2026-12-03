@@ -94,7 +94,7 @@ TEST(trail, item_ovo_pct_e_itens_basicos) {
     ovos += k == IDLE_ITEM_KINDS - 1;
   }
   for (int k = 0; k < IDLE_ITEM_KINDS; ++k) CHECK(vistos[k] > 0);
-  CHECK(ovos > 800 && ovos < 1200);  // ~10 %
+  CHECK(ovos > 350 && ovos < 650);  // ~5 %
   CHECK_EQ(IDLE_ITEM_ID[IDLE_ITEM_KINDS - 1], ITEM_EGG_RARE);
 }
 
@@ -280,7 +280,7 @@ TEST(trail, lider_vencido_zera_a_trilha_sobe_a_volta_e_routeLv_uma_vez) {
   idleDefaults(s);
   IdlePet p = petTrilha();
   s.routeLv = 6;
-  s.streak = 2;  // com a regra das 3 vitorias subiria 2 degraus numa luta so
+  s.streak = IDLE_WINS_UP - 1;  // com a regra das vitorias seguidas subiria 2 degraus numa luta so
   trailSet(s, 2, TRAIL_LEN - 1, 5);
   trailItemMark(s, 2, true);
   const uint32_t sw = saltQue(s, p, 2, true);

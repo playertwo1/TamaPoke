@@ -502,7 +502,7 @@ TEST(team, tabla_victorias_ruta_7_dias) {
         vit += s.repWins;
       }
       r[region] = 100.0 * vit / lutas;
-      CHECK(r[region] >= 70.0 && r[region] <= 85.0);  // rota facil: ~75-80%, nunca abaixo de 60%
+      CHECK(r[region] >= 70.0 && r[region] <= 90.0);  // rota facil: ~80-88% desde a trilha (routeLv sobe com 6 vitorias), nunca abaixo de 60%
     }
     printf("  nv %2u: %5.1f%% / %5.1f%% / %5.1f%%\n", (unsigned)lv, r[0], r[1], r[2]);
   }
