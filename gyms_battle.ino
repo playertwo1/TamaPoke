@@ -2,6 +2,7 @@
 // El resultado sale de battle.h (battleRun) y el replay se pinta desde su log (battle_replay.h).
 #include "battle_gym.h"
 #include "battle_menu.h"
+#include "battle_bg.h"
 #include "battle_replay.h"
 
 static BattleState gyBattleState;
@@ -129,7 +130,7 @@ void gymsPracticeBattle(uint8_t region, uint8_t gym) {
 }
 
 static void renderGymBattleResult() {
-  uiBg(UI_BG_DAY);
+  drawBattleBg();
   const bool won = gyBattleState.winner == 0;
   char t[64];
   if (won) snprintf(t, sizeof(t), T(S_BATTLE_WON_FMT), (unsigned)gyBattleState.turn);
@@ -356,6 +357,7 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
   const int hp = gyReplay.view.hp[slot];
   const int before = gyReplayPrevHp[slot];
   const int animated = before + (hp - before) * (int)progress / gyReplayActionMs;
+  drawBattlePlatform(x, y);
   const uint8_t *thumb = thumbs.get(dex);
   if (thumb) drawThumbIn(thumb, x - GY_REPLAY_CELL / 2, y, 3, animated <= 0, GY_REPLAY_CELL);
   if (slot == actor || slot == target) {
@@ -377,6 +379,37 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
     gfx->fillRect(x - 60, barY, (120 * animated + 254) / 255, 10, hpColor);
   }
   setSize(1);
+  const int maxHp = battleSlot(gyBattleState, slot).maxHp;
+  if (maxHp > 0) {  // HP real dentro de la barra (el log guarda 0..255)
+    char hpTxt[16];
+    snprintf(hpTxt, sizeof(hpTxt), "%d/%d", (animated * maxHp + 127) / 255, maxHp);
+    gfx->setTextColor(UI_INK);
+    setCur(x - textW(hpTxt, 1) / 2, barY + 1);
+    printT(hpTxt);
+  }
+  const BattleEvent &ev = gyBattleLog.ev[gyReplayHead];
+  if (slot == target && ev.type >= BE_ATTACK && ev.type < BE_HEAL && before > hp && maxHp > 0) {
+    // dano del golpe (HP real) sube y se desvanece sobre el objetivo, con la eficacia debajo
+    const int dmg = max(1, ((before - hp) * maxHp + 127) / 255);
+    const int quarters = ev.type >= BE_FAINT ? ev.type - BE_FAINT : ev.type - BE_ATTACK;
+    char dmgTxt[16];
+    snprintf(dmgTxt, sizeof(dmgTxt), "-%d", dmg);
+    const int fy = y + 40 - (int)(progress * 24 / gyReplayActionMs);
+    const char *eff = quarters == 4 ? "" : T(!quarters ? S_REPLAY_IMMUNE : quarters < 4 ? S_REPLAY_WEAK : S_REPLAY_SUPER) + 1;  // sin el espacio inicial
+    const int w = max(textW(dmgTxt, 2), textW(eff, 1)) + 14, h = *eff ? 40 : 24;
+    gfx->fillRoundRect(x - w / 2, fy - 4, w, h, 6, UI_INK);  // pastilla oscura: legible sobre cualquier sprite
+    setSize(2);
+    gfx->setTextColor(0xFFFF);
+    setCur(x - textW(dmgTxt, 2) / 2, fy);
+    printT(dmgTxt);
+    if (*eff) {
+      setSize(1);
+      gfx->setTextColor(!quarters ? UI_BAR_BAD : quarters < 4 ? UI_HINT : UI_BAR_WARN);
+      setCur(x - textW(eff, 1) / 2, fy + 22);
+      printT(eff);
+    }
+    setSize(1);
+  }
   const uint8_t status = gyReplay.view.status[slot];
   if (status >= BS_POISON && status <= BS_FREEZE && animated > 0) {  // marcador del status en la esquina de la miniatura
     static const uint16_t STATUS_COLOR[] = {C565(0x8a, 0x4f, 0xb0), C565(0xe0, 0x70, 0x20), C565(0xd8, 0xb0, 0x20),
@@ -430,7 +463,7 @@ static void renderGymReplay() {
   const uint16_t color = actor < 3 ? C565(0x19, 0x54, 0x9a)
                        : actor < 6 ? C565(0xa1, 0x37, 0x22) : UI_INK;
   const unsigned progress = gyReplayElapsed - (uint32_t)(gyReplay.done - 1) * gyReplayActionMs;
-  uiBg(UI_BG_DAY);
+  drawBattleBg();
   gymReplayText(20, gyFoeTitle, UI_INK, 2);
   char turn[48];
   int tn = snprintf(turn, sizeof(turn), "T%u", (unsigned)event.turn);

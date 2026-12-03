@@ -1,0 +1,23 @@
+# No selvagem da trilha com recruta (FASE6-MAPA.md): Rotas -> no 2 (selvagem) -> luta -> resultado com o recruta
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 6
+WAIT 500
+DRAG 400 240 80 240
+WAIT 1500
+CLICK 240 178
+WAIT 1500
+IDLETRAIL 0 2
+WAIT 300
+SHOT r01-rotas-no-selvagem
+CLICK 150 110
+WAIT 4500
+FRAMES r02-selvagem-replay
+WAIT 1200
+FRAMES off
+WAIT 12000
+SHOT r03-resultado-recruta
+CLICK 240 240
+WAIT 800
+SHOT r04-rotas-depois
