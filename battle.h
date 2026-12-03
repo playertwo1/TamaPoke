@@ -1,9 +1,14 @@
 #pragma once
 #include "battle_data.h"
+#include "battle_moves.h"
 #include "sport.h"
 #include "nature.h"
 #include "battle_wx.h"
 #include "battle_status.h"
+
+// Golpe estandar (lo de antes de la Fase 7): poder 60, el tipo principal, fisico o especial segun su mejor ataque,
+// sin STAB y sin precision propia (falla solo por BATTLE_MISS_PCT). Las lutas viejas siguen identicas con el.
+enum : uint8_t { BATTLE_MOVE_STD = 255, BATTLE_STD_POWER = 60 };
 
 struct BattleMon {
   int16_t dex;
@@ -17,6 +22,7 @@ struct BattleMon {
   uint8_t protectT, tauntT;  // Fase 6: Proteger (solo el turno de uso), Provocar (turnos que quedan)
   uint8_t status, statusT;   // Fase 6 paso 2: BS_* (battle_status.h) y acciones que aun pierde (sueno, congelacion)
   uint8_t item;              // bayas de esta lucha (KIT_BERRY_*): se gastan al actuar
+  uint8_t move = BATTLE_MOVE_STD;  // Fase 7: golpe elegido (indice de BMOVES); BATTLE_MOVE_STD = el golpe estandar de siempre
 };
 
 struct BattleSide {
@@ -212,35 +218,53 @@ static inline int battleStage(const BattleMon& m, int stat) {
   return battleClamp(stage, -2, 2);
 }
 
-static inline int battleEffectiveness(const BattleMon& a, const BattleMon& d) {
+// El ataque que lanza a: su golpe elegido (de dano) o el estandar.
+struct BattleAtk { uint8_t type, power, acc; bool physical, stab; };
+static inline BattleAtk battleAtkOf(const BattleMon& a) {
+  if (a.move < BMOVE_COUNT && BMOVES[a.move].cat != 2) {
+    const BMove& m = BMOVES[a.move];
+    return {m.type, m.power, m.acc, m.cat == 0, m.type == a.type1 || m.type == a.type2};
+  }
+  return {a.type1, BATTLE_STD_POWER, 0, a.st[0] >= a.st[2], false};
+}
+
+// Eficacia en cuartos (0, 1, 2, 4, 8, 16) de un ataque de tipo atkType contra los dos tipos de d.
+static inline int battleEffectivenessT(uint8_t atkType, const BattleMon& d) {
   const int quarters[] = {0, 1, 2, 4};
-  return quarters[battleTypeEffectiveness(a.type1, d.type1)] *
-         quarters[d.type2 == BATTLE_TYPE_NONE ? 2 : battleTypeEffectiveness(a.type1, d.type2)];
+  return quarters[battleTypeEffectiveness(atkType, d.type1)] *
+         quarters[d.type2 == BATTLE_TYPE_NONE ? 2 : battleTypeEffectiveness(atkType, d.type2)];
+}
+
+static inline int battleEffectiveness(const BattleMon& a, const BattleMon& d) {
+  return battleEffectivenessT(battleAtkOf(a).type, d);
 }
 
 // Factor de dano de clima y pasivas (Fuerza x11/10, Coraza x9/10) como fraccion num/den (1/1 sin nada: mismo redondeo de siempre).
 static inline void battleFx(const BattleState& s, const BattleMon& a, const BattleMon& d, int& num, int& den) {
-  battleWxMul(s.wx, a.type1, num, den);
+  const BattleAtk atk = battleAtkOf(a);
+  battleWxMul(s.wx, atk.type, num, den);
   if (a.passive == EFF_POWER) { num *= 11; den *= 10; }
   if (d.passive == EFF_ARMOR) { num *= 9; den *= 10; }
-  if (a.status == BS_BURN && a.st[0] >= a.st[2]) den *= 2;  // quemado: el ataque fisico (la regla de battleDamage) va a la mitad
+  if (a.status == BS_BURN && atk.physical) den *= 2;  // quemado: el ataque fisico va a la mitad
 }
 
 static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barrier, int roll,
                                int fxNum = 1, int fxDen = 1) {
   int effectiveness = battleEffectiveness(a, d);
   if (!effectiveness) return 0;
-  int attack = a.st[0] >= a.st[2] ? 0 : 2;
+  const BattleAtk atk = battleAtkOf(a);
+  int attack = atk.physical ? 0 : 2;
   int defense = attack + 1;
   const int stageDen[] = {9, 3, 1, 2, 4};
   const int stageNum[] = {4, 2, 1, 3, 9};
   int as = battleStage(a, attack) + 2, ds = battleStage(d, defense) + 2;
-  uint32_t numerator = (2 * a.lv / 5 + 2) * 60 * a.st[attack] * stageNum[as] * stageDen[ds];
+  uint32_t numerator = (2 * a.lv / 5 + 2) * atk.power * a.st[attack] * stageNum[as] * stageDen[ds];
   uint32_t denominator = 50 * d.st[defense] * stageDen[as] * stageNum[ds];
   uint32_t base = numerator / denominator + 2;
   // Mantiene el mismo redondeo cuando el apoyo no tiene bonificacion.
   int help = a.helped ? 3 * a.helpPct / 2 : 100;
-  int damage = uint64_t(base) * 3 * effectiveness * help * roll * fxNum / (uint64_t(80000) * (barrier ? 2 : 1) * fxDen);
+  const int stab = atk.stab ? 3 : 2, stabDen = atk.stab ? 2 : 2;  // STAB x1.5 (3/2); sin STAB x1 (2/2, mismo redondeo)
+  int damage = uint64_t(base) * 3 * effectiveness * help * roll * fxNum * stab / (uint64_t(80000) * (barrier ? 2 : 1) * fxDen * stabDen);
   return damage ? damage : 1;
 }
 
@@ -534,7 +558,11 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
   const uint32_t draw = battleRandom(s.rng);
   int roll = 85 + draw % 16;
   const int luck = draw / 16 % 100;
-  if (luck >= BATTLE_CRIT_PCT && luck < BATTLE_CRIT_PCT + BATTLE_MISS_PCT) {  // fallo: no entra
+  const BattleAtk atk = battleAtkOf(a);
+  // fallo: el golpe estandar por BATTLE_MISS_PCT; un golpe elegido por su precision (acc 0 = no falla)
+  const bool miss = atk.acc ? draw / 1600 % 100 >= atk.acc
+                            : luck >= BATTLE_CRIT_PCT && luck < BATTLE_CRIT_PCT + BATTLE_MISS_PCT;
+  if (miss) {  // no entra
     a.helped = false;
     battleEmit(s, log, actor, target, BE_MISS, 0);
     return;
@@ -564,7 +592,7 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
     battleHeal(s, log, target, target, BATTLE_RECOVER_PCT);
   }
   if (d.hp) {
-    if (d.status == BS_FREEZE && a.type1 == TY_FIRE) battleStatusEnd(s, log, target);  // el fuego descongela
+    if (d.status == BS_FREEZE && atk.type == TY_FIRE) battleStatusEnd(s, log, target);  // el fuego descongela
     if (d.passive == EFF_CONTACT) {  // Contagio: el atacante puede recibir un status segun los tipos del dueno
       const uint8_t status = battleContactStatus(d.type1, d.type2);
       if (battleCanInflict(a, status) && battleRandom(s.rng) % 100 < BATTLE_CONTACT_PCT) {
