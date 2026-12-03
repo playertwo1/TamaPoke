@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Genera battle_moves.h: los ~150 golpes curados (tools/moves_curated.json, de curate_moves.py) y que
+aprende cada especie por nivel (PokeAPI pokemon_moves.csv, ultimo grupo de versiones donde la especie aparece).
+Nombres en ingles y portugues (tools/moves_pt.json). Uso: python tools/gen_moves.py"""
+import csv
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import gen_battle  # noqa: E402  (solo para SUPPORT: golpe de apoyo -> EFF_*)
+
+CSV_DIR = ROOT / 'tools' / 'downloads' / 'pokeapi'
+COUNT = 1025
+# tipos de PokeAPI (type_id 1..18) -> orden del juego (TY_* de battle_data.h)
+PA_TYPES = ('normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel',
+            'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy')
+CAT = {'physical': 0, 'special': 1, 'status': 2}
+MIN_DANO = 2  # una especie con menos golpes de dano que esto recibe los de su tipo (nivel 1 y 15)
+
+
+def load(name):
+    with open(CSV_DIR / name, encoding='utf-8', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def main():
+    curated = json.load(open(ROOT / 'tools' / 'moves_curated.json', encoding='utf-8'))
+    pt = json.load(open(ROOT / 'tools' / 'moves_pt.json', encoding='utf-8'))
+    for m in curated:
+        if m['identifier'] not in pt:
+            raise SystemExit('falta nombre en portugues: ' + m['identifier'])
+    idx = {m['id']: i for i, m in enumerate(curated)}
+    eff_de = {}
+    for eff, names in gen_battle.SUPPORT + gen_battle.NEW_SUPPORT:
+        for n in names:
+            eff_de.setdefault(n, eff)
+
+    game_type = {t: i for i, t in enumerate(gen_battle.TYPES)}
+    rows = []
+    for m in curated:
+        eff = eff_de.get(m['identifier'], 255) if (m['category'] == 'status' or m['identifier'] == 'fake-out') else 255
+        rows.append((game_type[m['type']], CAT[m['category']], m['power'] or 0, m['accuracy'] or 0,
+                     m['pp'], m['priority'], eff))
+
+    # que aprende cada especie por nivel, en el ultimo grupo de versiones donde aparece
+    por_vg = defaultdict(lambda: defaultdict(list))  # especie -> vg -> [(move_id, nivel)]
+    for r in load('pokemon_moves.csv'):
+        sp = int(r['pokemon_id'])
+        if sp > COUNT or r['pokemon_move_method_id'] != '1':
+            continue
+        por_vg[sp][int(r['version_group_id'])].append((int(r['move_id']), int(r['level'] or 0)))
+    tipos = defaultdict(dict)
+    for r in load('pokemon_types.csv'):
+        if int(r['pokemon_id']) <= COUNT:
+            tipos[int(r['pokemon_id'])][int(r['slot'])] = PA_TYPES[int(r['type_id']) - 1]
+
+    # golpes de dano por tipo, del mas flojo al mas fuerte (para el relleno)
+    por_tipo = defaultdict(list)
+    for m in curated:
+        if m['category'] != 'status':
+            por_tipo[m['type']].append(m)
+    for t in por_tipo:
+        por_tipo[t].sort(key=lambda m: (m['power'], m['id']))
+    tackle = next(m for m in curated if m['identifier'] == 'tackle')
+
+    aprende = {}
+    rellenadas = 0
+    for sp in range(1, COUNT + 1):
+        vgs = por_vg.get(sp)
+        lst = {}
+        if vgs:
+            for mid, lv in vgs[max(vgs)]:
+                if mid in idx:
+                    lv = max(lv, 1)
+                    lst[mid] = min(lv, lst.get(mid, 255))
+        dano = [mid for mid in lst if curated[idx[mid]]['category'] != 'status']
+        if len(dano) < MIN_DANO:
+            rellenadas += 1
+            for t, nivel in zip((tipos[sp].get(1, 'normal'), tipos[sp].get(2) or tipos[sp].get(1, 'normal')), (1, 15)):
+                cand = por_tipo.get(t) or [tackle]
+                m = cand[0] if nivel == 1 else cand[len(cand) // 2]
+                lst.setdefault(m['id'], nivel)
+            if not any(curated[idx[mid]]['category'] != 'status' for mid in lst):
+                lst[tackle['id']] = 1
+        aprende[sp] = sorted(((lv, idx[mid]) for mid, lv in lst.items()))
+
+    start, flat = [], []
+    for sp in range(1, COUNT + 1):
+        start.append(len(flat))
+        flat.extend(aprende[sp])
+    start.append(len(flat))
+    assert max(start) < 65536 and all(lv < 256 for lv, _ in flat)
+
+    out = ['// GENERADO por tools/gen_moves.py - no editar',
+           '#pragma once',
+           '#include <stdint.h>',
+           '',
+           '// Golpes curados (tools/curate_moves.py) y lo que aprende cada especie por nivel. Como dex.h:',
+           '// en el ESP32 las tablas static const ya van en flash, sin PROGMEM.',
+           '#define BMOVE_COUNT %d' % len(curated),
+           '#define BMOVE_SPECIES %d' % COUNT,
+           '',
+           '// type = TY_* de battle_data.h; cat: 0 fisico, 1 especial, 2 estado; power 0 si no daña;',
+           '// acc 0 = no falla; prio = prioridad (-7..+5); eff = EFF_* de battle_data.h o 255 (ninguno).',
+           'struct BMove { uint8_t type, cat, power, acc, pp; int8_t prio; uint8_t eff; };',
+           'struct BLearn { uint8_t level, move; };  // move = indice en BMOVES',
+           '',
+           'static const BMove BMOVES[BMOVE_COUNT] = {']
+    for m, r in zip(curated, rows):
+        out.append('  { %d, %d, %d, %d, %d, %d, %d },  // %d %s' % (*r, m['id'], m['identifier']))
+    out += ['};', '', 'static const char *const BMOVE_NAME_EN[BMOVE_COUNT] = {']
+    out += ['  "%s",' % m['name_en'] for m in curated]
+    out += ['};', '', 'static const char *const BMOVE_NAME_PT[BMOVE_COUNT] = {']
+    out += ['  "%s",' % pt[m['identifier']] for m in curated]
+    out += ['};', '', '// Que aprende la especie dex (1..%d): BLEARN[BLEARN_START[dex-1] .. BLEARN_START[dex]), por nivel.' % COUNT,
+            'static const uint16_t BLEARN_START[BMOVE_SPECIES + 1] = {']
+    for i in range(0, len(start), 16):
+        out.append('  ' + ', '.join(str(x) for x in start[i:i + 16]) + ',')
+    out += ['};', '', 'static const BLearn BLEARN[%d] = {' % len(flat)]
+    for i in range(0, len(flat), 8):
+        out.append('  ' + ' '.join('{%d,%d},' % x for x in flat[i:i + 8]))
+    out += ['};', '']
+    (ROOT / 'battle_moves.h').write_text('\n'.join(out), encoding='utf-8', newline='\n')
+    print('golpes %d, entradas de aprendizado %d (%d B), especies con relleno %d' % (
+        len(curated), len(flat), len(flat) * 2 + len(start) * 2 + len(curated) * 7, rellenadas))
+
+
+if __name__ == '__main__':
+    main()
