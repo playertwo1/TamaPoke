@@ -340,6 +340,13 @@ static void drawFitMarks(int16_t dex, int x, int y, int w) {
   gfx->drawCircle(x + 12, y + w - 12, 6, UI_INK);
 }
 
+// 7.6: la dica de ventaja contra el equipo del rival: triangulo verde (ventaja) o rojo (riesgo); nada si es parejo
+static void drawTeamHint(int16_t dex, int x, int y) {
+  const int score = teamHintScore(dex, foe().team);
+  if (score > 0) gfx->fillTriangle(x, y + 12, x + 12, y + 12, x + 6, y, UI_BAR_OK);
+  else if (score < 0) gfx->fillTriangle(x, y, x + 12, y, x + 6, y + 12, UI_BAR_BAD);
+}
+
 static void renderGymTeam() {
   uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
@@ -347,11 +354,16 @@ static void renderGymTeam() {
   setSize(3);
   setCur(centerX(h, 3), 34);
   printT(h);
+  setSize(1);
+  gfx->setTextColor(UI_HINT);
+  setCur(centerX(T(S_TEAM_HINT), 1), 62);
+  printT(T(S_TEAM_HINT));
   // el compañero siempre va
   int xc = CX - 32;
   const uint8_t *t = thumbs.get(pet.speciesId);
   if (t) drawThumb(t, xc, 74, 2, false);
   drawFitMarks(pet.speciesId, xc - 8, 74, 80);
+  drawTeamHint(pet.speciesId, xc + 86, 78);
   for (int i = 0; i < 6; i++) {
     int idx = teamAt(gyPage * 6 + i);
     if (idx < 0) continue;
@@ -362,6 +374,7 @@ static void renderGymTeam() {
     const uint8_t *th = thumbs.get(farmAt(idx).speciesId);
     if (th) drawThumbIn(th, x + (FT_CELL - FT_CELL_H) / 2, y, 2, false, FT_CELL_H - 6);
     drawFitMarks(farmAt(idx).speciesId, x, y, FT_CELL - 6);
+    drawTeamHint(farmAt(idx).speciesId, x + FT_CELL - 26, y + 10);
     if (pet.isFav(farmAt(idx).speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
   }
   bool listo = farmPick[0] >= 0 && farmPick[1] >= 0;

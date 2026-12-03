@@ -25,6 +25,7 @@
 #include "pin_config.h"
 #include "layout.h"  // tamaño de la pantalla cuadrada y dialogos compartidos
 #include "idle_battle.h"  // IdleState en los prototipos que genera Arduino (idle.ino)
+#include "team_hint.h"  // 7.6: dica de ventaja al elegir el equipo
 #include "battle_moveset.h"  // 7.5: el conjunto de 4 golpes (padrao, validacion, ciclo de la pantalla de estado)
 #include "skills.h"  // habilidades elegibles (STATUS.md): las usan petAthlete/farmAthlete y la pantalla de estado
 #include "species.h"
