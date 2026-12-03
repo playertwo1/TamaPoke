@@ -148,6 +148,14 @@ static void routeFight(uint8_t region) {
     gyXpLvBefore[i] = lvBefore[i];
     gyXpLvAfter[i] = lvBefore[i] ? (uint8_t)p.levels[i] : 0;
     gyXpPct[i] = span ? (uint8_t)(100 * into / span) : 100;
+    gyXpDexOf[i] = p.team[i].dex;
+    memset(gyXpDelta[i], 0, sizeof(gyXpDelta[i]));
+    if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // lo que cambia con los niveles que subio (la misma cuenta de las luchas)
+      uint16_t a[5], b[5];
+      const int hpA = battleStatsOf(p.team[i], lvBefore[i], a), hpB = battleStatsOf(p.team[i], p.levels[i], b);
+      gyXpDelta[i][0] = hpB - hpA;
+      for (int k = 0; k < 5; ++k) gyXpDelta[i][1 + k] = (int)b[k] - (int)a[k];
+    }
   }
   gyEvoFrom = gyEvoTo = 0;
   idleApply(p, f.points);      // energia, entrenamiento, puntos y XP al pet y a la granja

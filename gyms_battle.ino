@@ -18,6 +18,8 @@ static uint8_t gyRouteNote;               // Rotas: 1 = lider vencido, 2 = perdi
 static uint8_t gyRouteTrain[3];          // Rotas: el entrenamiento ganado en la lucha de ahora
 static uint32_t gyXpEach;                // XP que gano cada uno de los 3 en la lucha de ahora (0 = no se muestra)
 static uint8_t gyXpLvBefore[3], gyXpLvAfter[3], gyXpPct[3];  // nivel antes/despues y % hacia el siguiente
+static int16_t gyXpDelta[3][6];                 // lo que subieron al subir de nivel: HP, Atq, Def, AtqE, DefE, Vel
+static int16_t gyXpDexOf[3];                    // su especie, para el nombre
 #define GY_REPLAY_CELL 120  // casilla de cada miniatura (40x40 a 3x)
 static Replay gyReplay;
 static uint8_t gyReplayPrevHp[6], gyReplaySpeed;
@@ -161,7 +163,7 @@ static void renderGymBattleResult() {
   for (int i = 0; i < 3; ++i) mine[i] = battleSlot(gyBattleState, i).dex;
   drawTeamThumbs(mine, 112);
   gfx->setTextColor(UI_INK);
-  gymBattleLabel(203, gyFoeTitle);
+  gymBattleLabel(205, gyFoeTitle);
   drawTeamThumbs(gyFoeTeam, 232);
   for (int slot = 0; slot < 6; ++slot) {
     if (battleSlot(gyBattleState, slot).hp || battleSlot(gyBattleState, slot).maxHp == 0) continue;
@@ -236,6 +238,20 @@ static void renderXpBars() {
     snprintf(t, sizeof(t), T(S_XP_EACH_FMT), (unsigned)gyXpEach);
     gfx->setTextColor(UI_INK);
     gymBattleLabel(93, t);
+  }
+  // lo que cambia en los atributos de quien subio (comemoracion): hasta 3 lineas bajo el aviso de la granja
+  int ly = 414;
+  for (int i = 0; i < 3 && ly <= 438; ++i) {
+    if (gyXpLvAfter[i] <= gyXpLvBefore[i] || !gyXpLvBefore[i] || !gyXpDexOf[i]) continue;
+    char t[96];
+    snprintf(t, sizeof(t), "%s %u>%u: HP%+d A%+d D%+d EA%+d ED%+d V%+d", dexName(gyXpDexOf[i]), (unsigned)gyXpLvBefore[i],
+             (unsigned)gyXpLvAfter[i], gyXpDelta[i][0], gyXpDelta[i][1], gyXpDelta[i][2], gyXpDelta[i][3], gyXpDelta[i][4],
+             gyXpDelta[i][5]);
+    gfx->setTextColor(UI_BAR_OK);
+    setSize(1);
+    setCur(centerX(t, 1), ly);
+    printT(t);
+    ly += 12;
   }
 }
 
