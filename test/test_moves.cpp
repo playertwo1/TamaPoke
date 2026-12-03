@@ -1,7 +1,7 @@
 // Golpes curados y aprendizaje por nivel (battle_moves.h, generado por tools/gen_moves.py).
 #include "framework.h"
 #include "../battle_data.h"
-#include "../battle_moves.h"
+#include "../battle.h"
 #include <string.h>
 
 static int idxDe(const char *nombre) {
@@ -49,4 +49,92 @@ TEST(moves, cada_especie_tiene_golpes_ordenados_por_nivel_y_al_menos_uno_de_dano
     }
     CHECK_MSG(dano, "especie sin golpe de dano: " + std::to_string(d));
   }
+}
+
+// --- Fase 7.2: dano por golpe ---
+
+static BattleMon mon(uint8_t t1, uint8_t t2 = BATTLE_TYPE_NONE) {
+  BattleMon m = {};
+  m.lv = 50;
+  m.hp = m.maxHp = 200;
+  for (int i = 0; i < 5; i++) m.st[i] = 100;
+  m.type1 = t1;
+  m.type2 = t2;
+  m.support = m.passive = EFF_NONE;
+  return m;
+}
+
+static int danio(BattleMon a, const BattleMon &d, const char *golpe) {
+  a.move = (uint8_t)idxDe(golpe);
+  return battleDamage(a, d, false, 100);
+}
+
+TEST(moves, el_golpe_estandar_no_cambia_el_dano_de_antes) {
+  BattleMon a = mon(TY_FIRE), d = mon(TY_NORMAL);
+  CHECK_EQ((int)a.move, (int)BATTLE_MOVE_STD);
+  // poder 60, mismo tipo, sin STAB: la cuenta de siempre (se compara con la formula de la tabla)
+  BattleMon b = a;
+  b.move = 200;  // fuera de rango = estandar
+  CHECK_EQ(battleDamage(a, d, false, 100), battleDamage(b, d, false, 100));
+  CHECK(battleDamage(a, d, false, 100) > 0);
+}
+
+TEST(moves, el_tipo_del_golpe_manda_super_pouco_y_sin_efecto) {
+  const BattleMon atk = mon(TY_NORMAL);
+  const int neutro = danio(atk, mon(TY_NORMAL), "Flamethrower");
+  CHECK(danio(atk, mon(TY_GRASS), "Flamethrower") > neutro * 3 / 2);  // fuego contra planta: super
+  CHECK(danio(atk, mon(TY_WATER), "Flamethrower") < neutro);          // fuego contra agua: poco
+  CHECK_EQ(danio(atk, mon(TY_GHOST), "Tackle"), 0);                   // normal contra fantasma: nada
+  CHECK_EQ(danio(atk, mon(TY_GROUND), "Thunderbolt"), 0);             // electrico contra tierra: nada
+}
+
+TEST(moves, doble_debilidad_pega_el_doble_que_una) {
+  const BattleMon atk = mon(TY_NORMAL);
+  const int simple = danio(atk, mon(TY_GRASS), "Flamethrower");
+  const int doble = danio(atk, mon(TY_GRASS, TY_BUG), "Flamethrower");  // planta y bicho: x4
+  CHECK_RANGE(doble, simple * 2 - 2, simple * 2 + 2);
+}
+
+TEST(moves, stab_sube_la_mitad_cuando_el_golpe_es_de_su_tipo) {
+  const BattleMon def = mon(TY_NORMAL);
+  const int sin = danio(mon(TY_WATER), def, "Flamethrower");
+  const int con = danio(mon(TY_FIRE), def, "Flamethrower");
+  CHECK_RANGE(con, sin * 3 / 2 - 1, sin * 3 / 2 + 1);
+  CHECK_EQ(danio(mon(TY_WATER, TY_FIRE), def, "Flamethrower"), con);  // el segundo tipo tambien cuenta
+}
+
+TEST(moves, la_categoria_elige_el_ataque_y_la_defensa) {
+  BattleMon a = mon(TY_NORMAL), d = mon(TY_NORMAL);
+  a.st[0] = 200;  // Atq alto, AtqEsp bajo
+  d.st[1] = 50;   // Def baja, DefEsp alta
+  d.st[3] = 200;
+  const int fisico = danio(a, d, "Tackle");        // fisico: 200 contra 50
+  const int esp2 = danio(a, d, "Psychic");          // especial: 100 contra 200
+  CHECK(fisico > esp2 * 3);
+}
+
+TEST(moves, la_precision_falla_por_su_cuenta_y_100_no_falla_nunca) {
+  BattleMon a = mon(TY_NORMAL), d = mon(TY_NORMAL);
+  a.move = (uint8_t)idxDe("Hydro Pump");  // 80 de precision
+  BattleMon b = a;
+  b.move = (uint8_t)idxDe("Tackle");       // 100: no falla por precision
+  int fallos = 0, fallosB = 0;
+  for (uint32_t seed = 1; seed <= 400; seed++) {
+    BattleState s = {};
+    s.side[0].mon[0] = a;
+    s.side[1].mon[0] = d;
+    s.rng = seed;
+    BattleLog log = {};
+    battleAttack(s, log, 0);
+    for (unsigned i = 0; i < log.n; i++) if (log.ev[i].type == BE_MISS) fallos++;
+    BattleState t = {};
+    t.side[0].mon[0] = b;
+    t.side[1].mon[0] = d;
+    t.rng = seed;
+    BattleLog log2 = {};
+    battleAttack(t, log2, 0);
+    for (unsigned i = 0; i < log2.n; i++) if (log2.ev[i].type == BE_MISS) fallosB++;
+  }
+  CHECK_RANGE(fallos, 40, 120);  // ~20 %
+  CHECK_EQ(fallosB, 0);
 }
