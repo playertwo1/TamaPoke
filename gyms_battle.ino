@@ -3,6 +3,7 @@
 #include "battle_gym.h"
 #include "battle_menu.h"
 #include "battle_bg.h"
+#include "battle_fb.h"
 #include "battle_replay.h"
 
 static BattleState gyBattleState;

@@ -412,6 +412,58 @@ class TestSketchSanity(unittest.TestCase):
 
 
 
+class TestFondosDeLucha(unittest.TestCase):
+    """docs/arte/fundos/*.png -> tools/sdcard/mons/fightN.bin (tools/make_fightbg.py)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import struct
+        from PIL import Image
+        import make_fightbg
+        cls.mk, cls.struct, cls.Image = make_fightbg, struct, Image
+
+    def png(self, name):
+        return os.path.join(ROOT, 'docs', 'arte', 'fundos', f'fundo_{name}.png')
+
+    def bin(self, i):
+        with open(os.path.join(ROOT, 'tools', 'sdcard', 'mons', f'fight{i}.bin'), 'rb') as fh:
+            return fh.read()
+
+    def test_son_los_ocho_y_en_el_orden_de_battle_bg_h(self):
+        with open(os.path.join(ROOT, 'battle_bg.h'), encoding='utf-8') as fh:
+            enum = re.search(r'enum : uint8_t \{(.*?)\};', fh.read(), re.S).group(1)
+        ids = re.findall(r'BBG_([A-Z]+)', enum.split('BBG_COUNT')[0])
+        # BBG_GIMNASIO / BBG_COPA en el codigo; ginasio / copa en los ficheros de arte
+        esperado = ['PRADERA', 'PLAYA', 'BOSQUE', 'VOLCAN', 'MONTANA', 'NIEVE', 'GIMNASIO', 'COPA']
+        self.assertEqual(ids, esperado)
+        self.assertEqual([n.upper().replace('GINASIO', 'GIMNASIO') for n in self.mk.NAMES], esperado)
+
+    def test_los_png_aprobados_son_240_indexados_opacos_de_16_colores(self):
+        for n in self.mk.NAMES:
+            im = self.Image.open(self.png(n))
+            self.assertEqual((im.mode, im.size), ('P', (240, 240)), n)
+            self.assertNotIn('transparency', im.info, n)
+            self.assertLessEqual(max(im.tobytes()) + 1, 16, n)
+
+    def test_los_bin_coinciden_con_los_png_pixel_a_pixel_en_rgb565(self):
+        for i, n in enumerate(self.mk.NAMES):
+            data = self.bin(i)
+            self.assertEqual(len(data), 42 + 240 * 240, n)
+            self.assertEqual(data, self.mk.encode(self.png(n)), f'fight{i}.bin no es lo que genera make_fightbg.py ({n})')
+            magic, w, h, ncol, pad = self.struct.unpack('<4sHHBB', data[:10])
+            self.assertEqual((magic, w, h, pad), (b'TPFB', 240, 240, 0), n)
+            pal = self.struct.unpack('<16H', data[10:42])
+            im = self.Image.open(self.png(n)).convert('RGB')
+            idx = data[42:]
+            for k, (r, g, b) in enumerate(zip(*[iter(im.tobytes())] * 3)):  # sin dithering: truncado de 8 a 5/6/5 bits
+                self.assertEqual(pal[idx[k]], (r >> 3) << 11 | (g >> 2) << 5 | (b >> 3), f'{n} pixel {k}')
+
+    def test_no_se_tocan_los_fondos_regionales(self):
+        for i in range(1, 10):
+            with open(os.path.join(ROOT, 'tools', 'sdcard', 'mons', f'bg{i}.bin'), 'rb') as fh:
+                self.assertEqual(fh.read(4), b'TPBG')
+
+
 class TestBootMode(unittest.TestCase):
     """tools/boot_mode.py: escolhe o modo de boot (ota_0/1/2) escrevendo a otadata."""
 

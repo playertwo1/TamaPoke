@@ -1,5 +1,6 @@
 #include "sdmon.h"
 #include "pin_config.h"
+#include "battle_fb.h"
 #include <FS.h>
 #include <SD_MMC.h>
 
@@ -366,6 +367,38 @@ bool SdBg::load(int r, uint8_t luz) {
   region = r;
   tint = luz;
   return true;
+}
+
+SdFight fightBg;
+
+bool SdFight::load(uint8_t id) {
+  if (cur == (int8_t)id && idx) return true;
+  if (failId == (int8_t)id && millis() - failAt < 10000) return false;  // no golpear la SD en cada cuadro
+  cur = -1;
+  bool ok = false;
+  if (sdReady) {
+    char path[24];
+    fbPath(id, path, sizeof(path));
+    File f = SD_MMC.open(path, FILE_READ);
+    if (f) {
+      uint8_t head[FB_HEAD];
+      uint8_t n = f.read(head, FB_HEAD) == FB_HEAD ? fbHeadColors(head, (uint32_t)f.size()) : 0;
+      if (n && !idx) idx = (uint8_t *)ps_malloc(FB_W * FB_H);
+      if (n && idx && f.read(idx, FB_W * FB_H) == FB_W * FB_H && fbIndexesOk(idx, FB_W * FB_H, n)) {
+        memcpy(pal, head + 10, sizeof(pal));
+        ok = true;
+      }
+      f.close();
+    }
+  }
+  if (ok) {
+    cur = (int8_t)id;
+    failId = -1;
+  } else {
+    failId = (int8_t)id;
+    failAt = millis();
+  }
+  return ok;
 }
 
 bool pmdHasShiny(uint16_t dexNum) {

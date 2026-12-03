@@ -10,8 +10,22 @@ static uint8_t battleBgFor() {
   return battleBgPick(gyLeague, gyMode == GM_ROUTES, biome);
 }
 
-// reemplaza uiBg(UI_BG_DAY) en las pantallas de lucha
+// el fondo de arte (/mons/fightN.bin): cada pixel de 240x240 pasa a 2x2 de la pantalla, una linea
+// de origen por vez (480x2 pixeles en un bufer pequeno, sin segunda imagen de 480x480). false = sin fondo
+static bool drawBattleBgArt(uint8_t id) {
+  if (!fightBg.load(id)) return false;
+  static uint16_t rows[2 * SCR_W];
+  for (int y = 0; y < FB_H; ++y) {
+    fbRow2x(fightBg.idx + y * FB_W, fightBg.pal, rows);
+    gfx->draw16bitRGBBitmap(0, 2 * y, rows, 2 * FB_W, 2);
+  }
+  return true;
+}
+
+// reemplaza uiBg(UI_BG_DAY) en las pantallas de lucha: el arte aprobado y, sin SD o con el fichero
+// ausente o corrupto, el fondo dibujado en codigo
 static void drawBattleBg() {
+  if (drawBattleBgArt(battleBgFor())) return;
   const BattleBg &bg = BATTLE_BG[battleBgFor()];
   constexpr int BBG_HORIZON = 250;
   for (int band = 0; band < 10; ++band) {  // ceu: 10 franjas del tope al horizonte
