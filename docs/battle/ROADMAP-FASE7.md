@@ -49,16 +49,15 @@ Base: [questionário de pendências gerais](../questionario/2026-12-03-pendencia
 
 ## Premissas e riscos
 
-- **Flash:** o firmware ocupa 73% (2,32 MB de 3,14 MB). Os golpes por espécie e os nomes novos precisam caber; é um chute de dezenas de KB, a medir em 7.1. Se não couber, reduzir a lista ou comprimir.
+- **Flash:** o firmware ocupa 64% (2,02 MB de 3,14 MB) depois de tirar os outros idiomas (eram 73%). Os golpes por espécie e os nomes novos precisam caber; é um chute de dezenas de KB, a medir em 7.1. Se não couber, reduzir a lista ou comprimir.
 - **Migração de saves:** `PetRec` e os arquivos da granja mudam de formato em 7.3 e 7.9; erro aqui perde Pokémon. Mitigar com migração por tamanho de arquivo (como a v8) e testes com saves reais.
 - **Equilíbrio:** trocar o motor muda taxas de vitória. A simulação de 10 mil lutas (7.7) é o freio.
 - **Teste na placa:** quase tudo só foi visto em testes no PC e no simulador (7.0).
-- **Nomes dos golpes em 8 idiomas:** ver Decisões em aberto.
+- **Nomes dos golpes:** só em inglês e português (D24); o jogo tem só esses dois idiomas.
 
 ## Decisões em aberto
 
 - Lista exata dos ~150 golpes e quais efeitos entram — afeta 7.1, 7.3.
-- Nomes dos golpes: só em inglês ou nos 8 idiomas do jogo — afeta flash e i18n em 7.1, 7.5.
 - Quantos itens segurados (~8) e bagas (~5) e quais — afeta 7.10, 7.11, 7.14.
 - Como a IA dos líderes se comporta (mais esperta que a dos Pokémon da Rota?) — afeta 7.4, 7.12.
 - O que acontece com os Pokémon que já têm "suporte" escolhido ao migrar para golpes — afeta 7.3.
