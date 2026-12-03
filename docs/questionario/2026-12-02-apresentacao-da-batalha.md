@@ -85,6 +85,13 @@ Combinado: ritmo normal, uma pergunta por vez · nada delegado a Claude ainda
 - Por quê: o usuário escolheu a recomendada: simples de explicar e de mostrar.
 - Descartado: mais para quem derrotou ou aguentou mais; menos para quem não entrou em campo.
 
+### D12 - Evolução só pelo nível por XP
+- Pergunta: com o XP como única fonte de nível (D2), o que segura a evolução?
+- Decisão: só o nível por XP (mais as condições de hora, vínculo e item do outro questionário); a regra atual de 3/5/7 dias de idade e o desconto por descuido saem.
+- Por quê: o usuário escolheu a recomendada: coerente com "XP vira o nível" e com os jogos.
+- Descartado: nível e idade mínima juntos; idade só na 1ª evolução.
+- Efeito: mexe no núcleo do bichinho (`levelOf`, `evoAgeNeeded`, `lvFloor`, granja na SD, backup, NVS). Quem fica na granja sem lutar não sobe de nível (sem XP).
+
 ## Em aberto
 - Ordem de implementação entre as seis frentes e se entra antes ou depois dos passos de moedas e dados.
 - Fundos, animação de ataque, dano/efetividade e passivas na tela: ainda sem perguntas.
