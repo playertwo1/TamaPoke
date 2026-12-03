@@ -354,6 +354,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ready for the next fight",  // S_KIT_ON
     "Not for the next fight",  // S_KIT_OFF
     "Battle & Evolution",  // S_SHOP2_TITLE
+    "Green: good matchup  Red: risky",  // S_TEAM_HINT
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -997,6 +998,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Pronto para a proxima luta",  // S_KIT_ON
     "Fora da proxima luta",  // S_KIT_OFF
     "Batalha e Evolucao",  // S_SHOP2_TITLE
+    "Verde: boa vantagem  Vermelho: risco",  // S_TEAM_HINT
   },
 };
 
