@@ -11,33 +11,11 @@
 
 static const int N = DEX_COUNT;
 
-// tablas de nombres por idioma (el ingles y el portugues usan DEX_TBL)
-struct NameTbl { Lang lang; const char *const *tbl; int len; };
-#define NAME_TBL(L) { LANG_##L, DEX_NAME_##L, (int)(sizeof(DEX_NAME_##L) / sizeof(DEX_NAME_##L[0])) }
-static const NameTbl NAME_TBLS[] = { NAME_TBL(ZH), NAME_TBL(ES), NAME_TBL(FR), NAME_TBL(DE),
-                                     NAME_TBL(IT), NAME_TBL(JA), NAME_TBL(KO) };
-
-// UTF-8 bien formado (sin bytes de continuacion sueltos ni secuencias cortadas)
-static bool utf8Valido(const char *s) {
-  const unsigned char *p = (const unsigned char *)s;
-  while (*p) {
-    int n = *p < 0x80 ? 0 : (*p >= 0xC2 && *p <= 0xDF) ? 1 : (*p >= 0xE0 && *p <= 0xEF) ? 2
-          : (*p >= 0xF0 && *p <= 0xF4) ? 3 : -1;
-    if (n < 0) return false;
-    p++;
-    for (int i = 0; i < n; i++, p++)
-      if (*p < 0x80 || *p > 0xBF) return false;
-  }
-  return true;
-}
-
 TEST(dex, la_tabla_tiene_una_entrada_por_especie_mas_el_cero) {
   CHECK_EQ((int)(sizeof(DEX_TBL) / sizeof(DEX_TBL[0])), N + 1);
-  for (const NameTbl &t : NAME_TBLS) CHECK_EQ(t.len, N + 1);
 }
 
-// latinos: ASCII en mayusculas como DEX_TBL (fuente GFX, un byte por letra);
-// chino, japones y coreano: UTF-8 valido (fuente U8g2)
+// los nombres: ASCII en mayusculas como DEX_TBL (fuente GFX, un byte por letra)
 TEST(dex, los_nombres_de_cada_idioma_van_en_la_codificacion_de_su_fuente) {
   for (int lang = 0; lang < LANG_COUNT; lang++) {
     gLang = (Lang)lang;
@@ -45,10 +23,6 @@ TEST(dex, los_nombres_de_cada_idioma_van_en_la_codificacion_de_su_fuente) {
       const char *n = dexName(d);
       std::string where = std::string(" [lang ") + std::to_string(lang) + "] " + n;
       CHECK_MSG(n[0] != 0, "nombre vacio" + where);
-      if (LANG_IS_CJK(lang)) {
-        CHECK_MSG(utf8Valido(n), "UTF-8 mal formado" + where);
-        continue;
-      }
       for (const char *c = n; *c; c++) {
         CHECK_MSG((unsigned char)*c < 128, "caracter no ASCII" + where);
         CHECK_MSG(!islower((unsigned char)*c), "minuscula" + where);
@@ -69,11 +43,6 @@ TEST(dex, todos_los_nombres_son_ascii_en_mayusculas) {
       CHECK_MSG(!islower((unsigned char)*c), std::string("minuscula en ") + n);
     }
   }
-}
-
-TEST(dex, todas_las_especies_tienen_nombre_chino) {
-  for (int d = 1; d <= N; d++)
-    CHECK_MSG(DEX_NAME_ZH[d] && DEX_NAME_ZH[d][0], std::string("sin nombre chino: ") + DEX_TBL[d].name);
 }
 
 // la cabecera de la ficha es char[48] con "%s%s Lv.%u" (renderCardProfile y
@@ -250,23 +219,11 @@ TEST(dex, el_sorteo_ve_todas_las_especies_de_cada_tier) {
   }
 }
 
-TEST(dex, dexName_cae_al_nombre_base_si_no_hay_traduccion) {
-  gLang = LANG_EN;
-  CHECK_STREQ(dexName(1), DEX_TBL[1].name);
-  gLang = LANG_PT;  // PokeAPI no tiene nombres en portugues: los ingleses
-  for (int d = 1; d <= N; d++) CHECK_STREQ(dexName(d), DEX_TBL[d].name);
-  for (const NameTbl &t : NAME_TBLS) {
-    gLang = t.lang;
-    for (int d = 1; d <= N; d++) {
-      const char *want = t.tbl[d] ? t.tbl[d] : DEX_TBL[d].name;
-      CHECK_STREQ(dexName(d), want);
-    }
+TEST(dex, dexName_es_el_de_DEX_TBL_en_ingles_y_portugues) {
+  for (int lang = 0; lang < LANG_COUNT; lang++) {
+    gLang = (Lang)lang;
+    for (int d = 1; d <= N; d++) CHECK_STREQ(dexName(d), DEX_TBL[d].name);
   }
-  gLang = LANG_ES;  // el espanol casi siempre es el ingles; Type: Null no
-  CHECK_STREQ(dexName(25), "PIKACHU");
-  CHECK_STREQ(dexName(772), "CODIGO CERO");
-  gLang = LANG_FR;
-  CHECK_STREQ(dexName(4), "SALAMECHE");  // Salameche, sin el acento
   gLang = LANG_DEFAULT;
 }
 

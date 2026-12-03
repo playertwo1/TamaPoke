@@ -11,7 +11,7 @@
 #include <esp_sntp.h>
 #include "walltime.h"
 #include "config.h"
-#include "i18n.h"  // gLang: la pagina del portal sale en el idioma de la placa
+#include "i18n.h"
 #include "wifipick.h"
 #include "phonesteps.h"  // pasos del movil (servidor en la red de casa)
 #include <mbedtls/platform.h>
@@ -119,43 +119,9 @@ the city or the voice control endpoint, enter a single -</small><br><br>
 <script>try{document.getElementById("ptz").value=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}</script>
 </body></html>)";
 
-static const char PAGINA_ZH[] PROGMEM = R"(<!doctype html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>TamaPoke</title>
-<style>body{font-family:sans-serif;max-width:420px;margin:24px auto;padding:0 16px}
-input{width:100%;padding:10px;margin:6px 0 14px;font-size:16px;box-sizing:border-box}
-input[type=checkbox]{width:auto;margin:0 8px 0 0}
-button{width:100%;padding:12px;font-size:17px}small{color:#666}</style></head><body>
-<h2>TamaPoke Wi-Fi</h2><p>填 Wi-Fi，用来校准时间和更新天气。</p>
-<form method="post" action="/save"><datalist id="redes">{L}</datalist><p><b>Wi-Fi 1</b>{1}</p>
-<label>名称</label><input name="ssid" list="redes" autocapitalize="none" autocorrect="off"><label>密码</label><input name="pass" type="password">
-<p><b>Wi-Fi 2</b>（可不填）{2}</p>
-<label>名称</label><input name="ssid2" list="redes" autocapitalize="none" autocorrect="off"><label>密码</label><input name="pass2" type="password">
-<p><b>Wi-Fi 3</b>（可不填）{3}</p>
-<label>名称</label><input name="ssid3" list="redes" autocapitalize="none" autocorrect="off"><label>密码</label><input name="pass3" type="password">
-<small>点名称框，可以从板子在附近找到的网络里选（隐藏的网络就手动输入）。最多三个，比如家里、学校和手机热点：板子会连能看到的、信号最强的那个。只支持 2.4 GHz：iPhone 热点要打开"最大兼容性"。要在网页上点"同意"才能上网的公共 Wi-Fi（机场、酒店）连不了，板子点不了同意，这时请用手机热点。</small><br><br>
-<label>城市（可不填）</label>
-<input name="city" maxlength="60" placeholder="例如：上海，或 Lyon, France">
-<small>用来设定时钟的时区和天气的地点。有重名的城市，可以在逗号后面加上省、州或国家（Springfield, IL）。现在：{P}</small><br><br>
-<label><input type="checkbox" name="easy" value="1"{E}>轻松地区</label><br>
-<small>想玩得快一点：一个地区登记 10 只宝可梦，下一个地区就开放，不用把普通和稀有的都登记齐。之后再取消，已经开放的地区也不会关上。</small><br><br>
-<label>Stack-chan 语音控制（可选）</label>
-<input name="mcp" placeholder="wss://api.xiaozhi.me/mcp/?token=...">
-<small>只有 Stack-chan 或其他小智语音设备才需要：把它 App 里 MCP 页面的接入点地址粘贴到这里。没有就留空。</small><br><br>
-<small>不改的项留空就行（会保留原来的）。要删掉某个 Wi-Fi（在它的名称里填）、城市或语音控制地址，填一个减号 -</small><br><br>
-<button>保存</button><input type="hidden" name="ptz" id="ptz"></form>
-<script>try{document.getElementById("ptz").value=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}</script>
-</body></html>)";
-
-// respuestas de /save, en el orden de Lang (EN, ZH); los demas, nullptr: sale el ingles
-static const char *const MSG_BAD[LANG_COUNT] = {
-  "<meta charset=utf-8><p>Something isn't right. Please go back and try again.</p>",
-  "<meta charset=utf-8><p>填的不对，请返回重填。</p>",
-};
-static const char *const MSG_SAVED[LANG_COUNT] = {
-  "<meta charset=utf-8><h2>Saved</h2><p>You can leave this hotspot now.</p>",
-  "<meta charset=utf-8><h2>已保存</h2><p>可以断开这个热点了。</p>",
-};
-static const char *msgLang(const char *const *m) { return m[gLang] ? m[gLang] : m[LANG_EN]; }
+// respuestas de /save (el portal esta solo en ingles)
+static const char MSG_BAD[] = "<meta charset=utf-8><p>Something isn't right. Please go back and try again.</p>";
+static const char MSG_SAVED[] = "<meta charset=utf-8><h2>Saved</h2><p>You can leave this hotspot now.</p>";
 
 // regiones faciles (issue #13): la casilla sale como la tiene el juego y queda como la dejen
 static bool easyPortal = false;
@@ -166,26 +132,24 @@ static bool easyPortal = false;
 static String redesCerca;
 
 static void paginaPortal() {
-  String page(gLang == LANG_ZH ? PAGINA_ZH : PAGINA_EN);
+  String page(PAGINA_EN);
   for (uint8_t i = 0; i < WIFI_SLOTS; i++) {
     char marca[4] = { '{', (char)('1' + i), '}', 0 };
-    page.replace(marca, credGet(KEY_SSID[i]).length() ? (gLang == LANG_ZH ? "（已保存）" : " - saved") : "");
+    page.replace(marca, credGet(KEY_SSID[i]).length() ? " - saved" : "");
   }
   String q = lugarGet("q"), lugar = lugarGet("name");
-  bool zh = gLang == LANG_ZH;
   if (q.length()) {
-    lugar = htmlEsc(q) + (zh ? "（联网后查找）" : " (looked up once the board is online)");
+    lugar = htmlEsc(q) + " (looked up once the board is online)";
   } else if (lugar.length()) {
     Preferences p;
     p.begin("place", true);
     uint8_t como = p.getUChar("auto", 0);
     p.end();
-    if (como == 1) lugar = htmlEsc(lugar) + (zh ? "（按网络自动定位）" : " (found from your internet connection)");
-    else if (como == 2) lugar = htmlEsc(lugar) + (zh ? "（按手机的时区）" : " (from your phone's time zone)");
+    if (como == 1) lugar = htmlEsc(lugar) + " (found from your internet connection)";
+    else if (como == 2) lugar = htmlEsc(lugar) + " (from your phone's time zone)";
     else lugar = htmlEsc(lugar);
   } else {
-    lugar = WX_DEFAULT_PLACE ? (zh ? "纽约，联网后自动定位" : "New York, until the board finds where it is online")
-                             : (zh ? "固件里的默认地点" : "the built-in default");
+    lugar = WX_DEFAULT_PLACE ? "New York, until the board finds where it is online" : "the built-in default";
   }
   page.replace("{P}", lugar);
   page.replace("{E}", easyPortal ? " checked" : "");
@@ -215,7 +179,7 @@ static void paginaGuardado() {
   }
   if (mal || !quedaRed || mcp.length() > 400 || city.length() > 180 ||
       (mcp.length() > 1 && !mcp.startsWith("wss://") && !mcp.startsWith("ws://"))) {
-    server->send(400, "text/html; charset=utf-8", msgLang(MSG_BAD));
+    server->send(400, "text/html; charset=utf-8", MSG_BAD);
     return;
   }
   Preferences p;
@@ -250,7 +214,7 @@ static void paginaGuardado() {
   }
 #endif
   easyPortal = server->arg("easy") == "1";  // la casilla: sin marcar no llega
-  server->send(200, "text/html; charset=utf-8", msgLang(MSG_SAVED));
+  server->send(200, "text/html; charset=utf-8", MSG_SAVED);
   guardado = true;
 }
 
@@ -583,7 +547,7 @@ static int8_t geocodificar(const char *nombre, Place &pl) {
   static char enc[560];  // hasta 180 bytes, cada uno como %XX
   urlEncode(nombre, enc, sizeof(enc));
   String url = String("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=") +
-               (gLang == LANG_ZH ? "zh" : "en") + "&name=" + enc;
+               "en&name=" + enc;
   JsonDocument doc;
   if (!bajarJson(url, doc, nullptr)) return -1;
   return placeParse(doc.as<JsonVariantConst>(), pl) ? 1 : 0;

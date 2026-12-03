@@ -107,7 +107,7 @@ static void trocarParaBento(uint8_t slot) {
 #define TEMP_PILL_W 80
 #define TEMP_PILL_Y 154
 #define TEMP_PILL_H 48
-static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO" };
+static const char *const LANG_CODES[LANG_COUNT] = { "EN", "PT" };
 
 // Boton de brillo: un sol y tres barras, encendidas las del nivel de ahora.
 // Sin texto a proposito: cabe en poco sitio y se entiende en los dos idiomas.

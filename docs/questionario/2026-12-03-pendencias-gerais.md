@@ -160,5 +160,13 @@ Combinado: umas 25 perguntas, talvez em duas sessões · ritmo normal · uma per
 - Mão única: o push publica o trabalho no remoto.
 - Revisar se: o teste na placa mostrar um problema grave no que foi enviado.
 
+### D24 - Idiomas do jogo
+- Pergunta: os nomes dos golpes devem aparecer nos 8 idiomas do jogo ou só em inglês?
+- Decisão: "só em inglês e português, retire tudo de todos os outros idiomas, faça uma limpa, não vamos usar eles" — o jogo passa a ter só inglês e português; chinês, espanhol, francês, alemão, italiano, japonês e coreano saem do código, dos dados e da fonte chinesa.
+- Por quê: o usuário não vai usar os outros idiomas; menos texto para traduzir (inclusive os ~150 golpes novos) e menos flash.
+- Descartado: manter os 9 idiomas; traduzir os golpes em todos.
+- Mão única: apaga as traduções do código (o histórico do git guarda), muda a numeração dos idiomas no save (nova chave "lang3" com migração).
+- Revisar se: o usuário quiser outro idioma de volta (as traduções antigas ficam no histórico do git).
+
 ## Em aberto
 - Tudo o que ainda não foi perguntado: prioridades, commit/push, teste na placa, arte, evoluções, profundidade da luta, itens, fazenda, idiomas e docs.

@@ -20,7 +20,7 @@ ROOT = os.path.dirname(HERE)
 TYPES = ['normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground',
          'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy']
 ORDER = ['kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola', 'galar', 'paldea']
-LANGS = ['zh', 'es', 'fr', 'de', 'it', 'pt', 'ja', 'ko']  # los de enum Lang (i18n.h) menos el ingles
+LANGS = ["pt"]  # los de enum Lang (i18n.h) menos el ingles
 CJK = {'zh', 'ja', 'ko'}
 
 
