@@ -339,11 +339,14 @@ TEST(trail, so_o_no_selvagem_recruta_e_recruta_no_lugar_dos_pontos) {
     if (tipo == NODE_WILD) {
       CHECK_EQ(p.nRec, 1);
       CHECK_EQ(p.rec[0].kind, TEAM_KIND_RECRUIT);
+      CHECK(f.recruit > 0);
+      CHECK_EQ(f.recruit, p.rec[0].dex);
       CHECK_EQ(f.points, 0);
       CHECK_EQ(s.repPoints, 0);
       CHECK_EQ(teamRecentCount(t, T0), 1);
     } else {
       CHECK_EQ(p.nRec, 0);
+      CHECK_EQ(f.recruit, 0);
       CHECK_EQ(t.recAt[0], 0u);  // o treinador nem gasta o teto
       CHECK(f.points > 0);
     }

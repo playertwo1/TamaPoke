@@ -75,6 +75,7 @@ struct IdleFight {
   uint8_t items;     // itens recolhidos nesta chamada (item do no + premio do lider), 0..2
   int8_t itemKind;   // ultimo item (indice 0..IDLE_ITEM_KINDS-1), -1 = nenhum
   int8_t itemKind2;  // o item anterior se houve 2 (item do no + premio do lider), -1 = nenhum
+  int16_t recruit;   // dex do recruta do no selvagem, 0 = nenhum
 };
 
 static inline void idleSat8(uint8_t& v) { if (v < 255) ++v; }
@@ -208,7 +209,7 @@ static inline void idleGiveItem(IdleState& s, IdlePet& p, IdleFight& f, uint32_t
 static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, uint32_t t,
                                      bool offline, uint32_t salt, BattleState& state,
                                      BattleLog& log) {
-  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1};
+  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0};
   if (region >= REGION_COUNT || p.team[0].dex < 1) return f;
   if (!offline) {
     if (p.energy < IDLE_ENERGY) return f;
@@ -257,6 +258,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
       const int16_t dex = teamRecruitWild(*p.tstate, t, foes, p.farmOk, p.petDex, p.farmReg);
       if (dex) {
         p.rec[p.nRec++] = {dex, (uint8_t)foeLv, TEAM_KIND_RECRUIT};
+        f.recruit = dex;
         f.points = 0;  // el recluta en vez de los puntos
       }
     }

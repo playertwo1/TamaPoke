@@ -144,6 +144,7 @@ static void routeFight(uint8_t region) {
   gyRewardPts = f.points;
   memset(gyRouteTrain, 0, sizeof(gyRouteTrain));
   if (f.trainStat >= 0) gyRouteTrain[f.trainStat] = 1;
+  gyRouteRecruit = f.recruit;
   gyRouteItem = f.itemKind >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind] : -1;
   gyRouteItem2 = f.itemKind2 >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind2] : -1;
   gyRouteNote = f.node == NODE_LEADER && f.won ? 1 : f.won ? 0 : 2;  // lider vencido / volta ao nodo 1
