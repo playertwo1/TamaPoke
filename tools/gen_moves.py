@@ -4,6 +4,7 @@ aprende cada especie por nivel (PokeAPI pokemon_moves.csv, ultimo grupo de versi
 Nombres en ingles y portugues (tools/moves_pt.json). Uso: python tools/gen_moves.py"""
 import csv
 import json
+import unicodedata
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -114,8 +115,8 @@ def main():
         out.append('  { %d, %d, %d, %d, %d, %d, %d },  // %d %s' % (*r, m['id'], m['identifier']))
     out += ['};', '', 'static const char *const BMOVE_NAME_EN[BMOVE_COUNT] = {']
     out += ['  "%s",' % m['name_en'] for m in curated]
-    out += ['};', '', 'static const char *const BMOVE_NAME_PT[BMOVE_COUNT] = {']
-    out += ['  "%s",' % pt[m['identifier']] for m in curated]
+    out += ['};', '', '// sin acentos: la fuente del juego es ASCII', 'static const char *const BMOVE_NAME_PT[BMOVE_COUNT] = {']
+    out += ['  "%s",' % unicodedata.normalize('NFD', pt[m['identifier']]).encode('ascii', 'ignore').decode() for m in curated]
     out += ['};', '', '// Que aprende la especie dex (1..%d): BLEARN[BLEARN_START[dex-1] .. BLEARN_START[dex]), por nivel.' % COUNT,
             'static const uint16_t BLEARN_START[BMOVE_SPECIES + 1] = {']
     for i in range(0, len(start), 16):

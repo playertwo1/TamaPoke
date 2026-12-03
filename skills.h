@@ -115,6 +115,7 @@ struct StatusView {
   Athlete a;               // especie, genes, entrenamiento, mega (y la eleccion ya validada, sin uso aqui)
   uint16_t level;
   uint8_t bond, supportSel, passiveSel;
+  uint8_t mv[4];           // conjunto de golpes ya resuelto (indices de BMOVES, 255 = vacio)
   bool disc, shiny, editable;
   const char *name;        // apodo o especie
 };

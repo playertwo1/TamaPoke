@@ -395,6 +395,7 @@ static Athlete farmAthlete(int idx, uint8_t *bond) {
       a.supportSel = skillAthleteSel(r.speciesId, r.supportSel, r.skillDisc, false);
       a.passiveSel = skillAthleteSel(r.speciesId, r.passiveSel, r.skillDisc, true);
     }
+    athleteApplyMoves(a, farmLevel(farmAt(idx), pet.lastSeenEpoch), r.moves);  // 7.5: sus 4 golpes
   }
   return a;
 }

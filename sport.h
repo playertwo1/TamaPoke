@@ -33,6 +33,7 @@ struct Athlete {
   uint8_t nat = 0;  // naturaleza real (nature.h): 1..25; 0 = neutra
   uint8_t supportSel = 0, passiveSel = 0;  // STATUS.md C1: 0 = el de la especie; n = efecto n-1
   uint8_t statusSel = 0;  // Fase 7.3: golpe de estado elegido (indice de BMOVES + 1; 0 = nada); manda sobre supportSel
+  uint8_t moves[4] = {0, 0, 0, 0};  // indice de BMOVES + 1; 0 = hueco vacio
 };
 
 // 1 = primera forma, 2 = evoluciona de otra, 3 = de una que ya evoluciono. Los

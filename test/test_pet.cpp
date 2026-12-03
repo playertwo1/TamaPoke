@@ -7,6 +7,7 @@
 #include "../fun.h"
 #include <string.h>
 #include <set>
+#include <vector>
 
 // ---------------------------------------------------------------- helpers
 static void advance(Pet &p, uint32_t minutes) {
@@ -4028,4 +4029,127 @@ TEST(fun, restaurar_un_backup_viejo_sin_lseed_da_siempre_la_misma_suerte) {
   Pet b;
   b.begin();
   CHECK_EQ(b.luckSeed, s1);
+}
+
+static const uint8_t golpesGuardados[4] = {3, 9, 17, 23};
+static const uint8_t golpesAutomaticos[4] = {};
+
+TEST(pet_moves, la_ficha_v9_lleva_los_cuatro_golpes_de_ida_y_vuelta) {
+  Pet p;
+  makePet(p, 25);
+  memcpy(p.moves, golpesGuardados, sizeof(p.moves));
+  PetRec r;
+  p.exportRec(r);
+  CHECK_EQ(r.ver, (uint8_t)9);
+  CHECK(memcmp(r.moves, golpesGuardados, sizeof(r.moves)) == 0);
+
+  const PetRec guardada = petRecForWrite(r);
+  CHECK_EQ(guardada.ver, (uint8_t)9);
+  CHECK_EQ(sizeof(guardada), (size_t)84);
+  PetRec leida;
+  const auto *bytes = reinterpret_cast<const uint8_t *>(&guardada);
+  CHECK(!petRecFromBytes(bytes, PET_REC_V8_SIZE, leida));
+  CHECK(petRecFromBytes(bytes, sizeof(guardada), leida));
+  CHECK(memcmp(&leida, bytes, sizeof(leida)) == 0);
+
+  Pet q;
+  q.begin();
+  q.importRec(leida);
+  CHECK_EQ(q.speciesId, (int16_t)25);
+  CHECK(memcmp(q.moves, golpesGuardados, sizeof(q.moves)) == 0);
+}
+
+TEST(pet_moves, las_fichas_v1_a_v8_conservan_sus_bytes_y_usan_golpes_automaticos) {
+  const size_t tamanos[] = {48, 52, 56, 60, 64, 68, 72, 80};
+  Pet p;
+  makePet(p, 25);
+  PetRec src;
+  p.exportRec(src);
+  src.supportSel = 5;
+  src.passiveSel = 11;
+  src.xp = 9876;
+  src.natReal = 7;
+  src.geneHp = 105;
+  src.trSpD = 27;
+  src.heldItem = 1;
+  memcpy(src.moves, golpesGuardados, sizeof(src.moves));
+  const auto *bytes = reinterpret_cast<const uint8_t *>(&src);
+  for (uint8_t ver = 1; ver <= 8; ++ver) {
+    src.ver = ver;
+    const size_t n = tamanos[ver - 1];
+    const std::vector<uint8_t> fichero(bytes, bytes + n);
+    PetRec leida = src;
+    CHECK_EQ(petRecVersionOfSize(n), ver);
+    CHECK(petRecFromBytes(fichero.data(), fichero.size(), leida));
+    CHECK(memcmp(&leida, fichero.data(), n) == 0);
+    CHECK(memcmp(leida.moves, golpesAutomaticos, sizeof(leida.moves)) == 0);
+
+    memcpy(p.moves, golpesGuardados, sizeof(p.moves));
+    p.importRec(leida);
+    CHECK(memcmp(p.moves, golpesAutomaticos, sizeof(p.moves)) == 0);
+    if (ver == 8) {
+      CHECK_EQ(p.natReal, src.natReal);
+      CHECK_EQ(p.geneHp, src.geneHp);
+      CHECK_EQ(p.trSpD, src.trSpD);
+      CHECK_EQ(p.heldItem, src.heldItem);
+    }
+    const PetRec regrabada = petRecForWrite(leida);
+    CHECK_EQ(regrabada.ver, (uint8_t)9);
+    CHECK(memcmp(regrabada.moves, golpesAutomaticos, sizeof(regrabada.moves)) == 0);
+    CHECK(memcmp(reinterpret_cast<const uint8_t *>(&regrabada) + 1, fichero.data() + 1, n - 1) == 0);
+  }
+}
+
+TEST(pet_moves, nvs_conserva_los_golpes_tras_guardar_y_evolucionar) {
+  Pet p;
+  makePet(p, 10);
+  memcpy(p.moves, golpesGuardados, sizeof(p.moves));
+  p.markDirty();
+  p.flushSave();
+
+  Pet q;
+  q.begin();
+  CHECK(memcmp(q.moves, golpesGuardados, sizeof(q.moves)) == 0);
+  evoReady(q);
+  setStats(q, 100, 100, 100, 100);
+  q.evolve();
+  CHECK_EQ(q.speciesId, (int16_t)11);
+  CHECK(memcmp(q.moves, golpesGuardados, sizeof(q.moves)) == 0);
+
+  Pet reinicio;
+  reinicio.begin();
+  CHECK_EQ(reinicio.speciesId, (int16_t)11);
+  CHECK(memcmp(reinicio.moves, golpesGuardados, sizeof(reinicio.moves)) == 0);
+}
+
+TEST(pet_moves, un_guardado_nvs_sin_las_claves_usa_golpes_automaticos) {
+  Pet p;
+  makePet(p, 25);
+  Preferences pr;
+  CHECK(pr.begin("tamapoke"));
+  const char *claves[] = {"mv0", "mv1", "mv2", "mv3"};
+  for (const char *clave : claves) CHECK(pr.remove(clave));
+  pr.end();
+
+  Pet q;
+  memcpy(q.moves, golpesGuardados, sizeof(q.moves));
+  q.begin();
+  CHECK_EQ(q.speciesId, (int16_t)25);
+  CHECK(memcmp(q.moves, golpesAutomaticos, sizeof(q.moves)) == 0);
+}
+
+TEST(pet_moves, al_eclosionar_no_se_heredan_los_golpes_del_individuo_anterior) {
+  mockNvsReset();
+  mockSetMillis(0);
+  Pet p;
+  p.begin();
+  p.chooseStarter(4);
+  memcpy(p.moves, golpesGuardados, sizeof(p.moves));
+  p.eggTap(); p.eggTap(); p.eggTap();
+  CHECK_EQ(p.speciesId, (int16_t)4);
+  CHECK(memcmp(p.moves, golpesAutomaticos, sizeof(p.moves)) == 0);
+
+  Pet q;
+  q.begin();
+  CHECK(memcmp(q.moves, golpesAutomaticos, sizeof(q.moves)) == 0);
 }
