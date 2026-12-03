@@ -131,7 +131,7 @@ void Pet::syncClock(uint32_t nowEpoch) {
     }
     if (ageMinutes % 3 == 0) hygiene = dropTo(hygiene, 1, 45);
   }
-  Serial.printf("offline: %u min aplicados (nv.%u)\n", mins, level());
+  Serial.printf("offline: %u min aplicados (nv.%u)\n", (unsigned)mins, (unsigned)level());
   save();
 }
 
