@@ -38,6 +38,7 @@ def main():
         for n in names:
             eff_de.setdefault(n, eff)
 
+    eff_de['scary-face'] = 9  # Intimidar (baja el Atq del rival) = el golpe que asusta
     game_type = {t: i for i, t in enumerate(gen_battle.TYPES)}
     rows = []
     for m in curated:

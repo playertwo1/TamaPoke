@@ -23,8 +23,6 @@ Total: **150 golpes**
 | 161 | Tri Attack | normal | special | 80 | 100 | 22 | tipo-faixa |
 | 163 | Slash | normal | physical | 70 | 100 | 125 | tipo-faixa |
 | 252 | Fake Out | normal | physical | 40 | 100 | 37 | apoio:fixo |
-| 364 | Feint | normal | physical | 30 | 100 | 45 | complemento |
-| 387 | Last Resort | normal | physical | 140 | 100 | 44 | complemento |
 | 497 | Echoed Voice | normal | special | 40 | 100 | 31 | tipo-faixa |
 | 586 | Boomburst | normal | special | 140 | 100 | 10 | tipo-faixa |
 
@@ -97,11 +95,9 @@ Total: **150 golpes**
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
-| 122 | Lick | ghost | physical | 30 | 100 | 45 | complemento |
 | 247 | Shadow Ball | ghost | special | 80 | 100 | 48 | tipo-faixa |
 | 310 | Astonish | ghost | physical | 30 | 100 | 117 | tipo-faixa |
 | 421 | Shadow Claw | ghost | physical | 70 | 100 | 18 | tipo-faixa |
-| 506 | Hex | ghost | special | 65 | 100 | 45 | complemento |
 | 712 | Spectral Thief | ghost | physical | 90 | 100 | 1 | tipo-faixa |
 | 714 | Moongeist Beam | ghost | special | 100 | 100 | 1 | tipo-faixa |
 
@@ -150,7 +146,6 @@ Total: **150 golpes**
 | 348 | Leaf Blade | grass | physical | 90 | 100 | 29 | tipo-faixa |
 | 402 | Seed Bomb | grass | physical | 80 | 100 | 29 | tipo-faixa |
 | 412 | Energy Ball | grass | special | 90 | 100 | 47 | tipo-faixa |
-| 437 | Leaf Storm | grass | special | 130 | 90 | 46 | complemento |
 | 670 | Leafage | grass | physical | 40 | 100 | 29 | tipo-faixa |
 
 ### Elétrico (electric)
@@ -171,7 +166,6 @@ Total: **150 golpes**
 | 60 | Psybeam | psychic | special | 65 | 100 | 93 | tipo-faixa |
 | 93 | Confusion | psychic | special | 50 | 100 | 108 | tipo-faixa |
 | 94 | Psychic | psychic | special | 90 | 100 | 89 | tipo-faixa |
-| 326 | Extrasensory | psychic | special | 80 | 100 | 43 | complemento |
 | 428 | Zen Headbutt | psychic | physical | 80 | 90 | 68 | tipo-faixa |
 | 706 | Psychic Fangs | psychic | physical | 85 | 100 | 2 | tipo-faixa |
 
@@ -239,6 +233,7 @@ Total: **150 golpes**
 | 98 | Quick Attack | normal | physical | 40 | 100 | 147 | apoio:prioridade |
 | 103 | Screech | normal | status | - | 85 | 135 | apoio:baixar-rival |
 | 105 | Recover | normal | status | - | - | 60 | apoio:cura-propria |
+| 115 | Reflect | psychic | status | - | - | 31 | apoio:fixo |
 | 133 | Amnesia | psychic | status | - | - | 84 | apoio:subir-proprio |
 | 182 | Protect | normal | status | - | - | 92 | apoio:proteger |
 | 184 | Scary Face | normal | status | - | 100 | 118 | apoio:baixar-rival |
@@ -249,12 +244,17 @@ Total: **150 golpes**
 | 252 | Fake Out | normal | physical | 40 | 100 | 37 | apoio:fixo |
 | 258 | Hail | ice | status | - | - | 21 | apoio:clima |
 | 261 | Will-O-Wisp | fire | status | - | 85 | 28 | apoio:status-queimadura |
+| 266 | Follow Me | normal | status | - | - | 9 | apoio:fixo |
 | 269 | Taunt | dark | status | - | 100 | 81 | apoio:provocar-ajuda |
 | 270 | Helping Hand | normal | status | - | - | 80 | apoio:provocar-ajuda |
 | 312 | Aromatherapy | grass | status | - | - | 41 | apoio:cura-aliado |
 | 355 | Roost | flying | status | - | - | 58 | apoio:cura-propria |
+| 366 | Tailwind | flying | status | - | - | 38 | apoio:fixo |
 | 389 | Sucker Punch | dark | physical | 70 | 100 | 83 | apoio:prioridade |
+| 433 | Trick Room | psychic | status | - | - | 4 | apoio:fixo |
+| 505 | Heal Pulse | psychic | status | - | - | 23 | apoio:fixo |
 | 791 | Life Dew | water | status | - | - | 27 | apoio:cura-aliado |
+| 811 | Coaching | fighting | status | - | - | 0 | apoio:fixo |
 
 ## Ficaram de fora com score alto (15 maiores nao escolhidos)
 
@@ -269,12 +269,12 @@ Total: **150 golpes**
 | 227 | Encore | normal | status | - | 100 | 48 | nao-escolhido |
 | 468 | Hone Claws | dark | status | - | - | 47 | nao-escolhido |
 | 319 | Metal Sound | steel | status | - | 85 | 46 | nao-escolhido |
+| 437 | Leaf Storm | grass | special | 130 | 90 | 46 | nao-escolhido |
+| 122 | Lick | ghost | physical | 30 | 100 | 45 | nao-escolhido |
+| 364 | Feint | normal | physical | 30 | 100 | 45 | nao-escolhido |
+| 506 | Hex | ghost | special | 65 | 100 | 45 | nao-escolhido |
 | 526 | Work Up | normal | status | - | - | 45 | nao-escolhido |
 | 108 | Smokescreen | normal | status | - | 100 | 44 | nao-escolhido |
-| 343 | Covet | normal | physical | 60 | 100 | 43 | nao-escolhido |
-| 710 | Liquidation | water | physical | 85 | 100 | 41 | nao-escolhido |
-| 141 | Leech Life | bug | physical | 80 | 100 | 39 | nao-escolhido |
-| 479 | Smack Down | rock | physical | 50 | 100 | 39 | nao-escolhido |
 
 ## Pendencias e decisoes
 

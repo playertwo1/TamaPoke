@@ -138,3 +138,50 @@ TEST(moves, la_precision_falla_por_su_cuenta_y_100_no_falla_nunca) {
   CHECK_RANGE(fallos, 40, 120);  // ~20 %
   CHECK_EQ(fallosB, 0);
 }
+
+// --- Fase 7.3: los suportes son golpes de estado ---
+
+static BattleState conSoporte(uint8_t supportSel, uint8_t statusSel) {
+  Athlete team[2][3] = {};
+  uint8_t lv[2][3] = {{50, 50, 50}, {50, 50, 50}};
+  team[0][0].dex = 6;
+  team[0][0].supportSel = supportSel;
+  team[0][0].statusSel = statusSel;
+  team[1][0].dex = 9;
+  BattleState s;
+  battleInit(s, team, lv, 7);
+  return s;
+}
+
+static int soporteDe(BattleState s) { return battleSlot(s, 0).support; }
+
+TEST(moves, cada_efecto_de_suporte_tiene_su_golpe_de_estado) {
+  // todos los suportes que se pueden elegir salvo congelar (no hay golpe de estado que congele)
+  for (int eff = 0; eff <= 28; eff++) {
+    if (!battleIsSupportId(eff) || eff == EFF_FREEZE) continue;
+    const int mv = battleStatusMoveOfEffect(eff);
+    CHECK_MSG(mv >= 0, "sin golpe para el efecto " + std::to_string(eff));
+    if (mv >= 0 && eff != EFF_FAKE_OUT) CHECK_EQ((int)BMOVES[mv].cat, 2);  // Fake Out es de dano con efecto
+  }
+}
+
+TEST(moves, un_save_viejo_con_suporte_elegido_da_el_mismo_efecto_que_su_golpe) {
+  for (int eff = 0; eff <= 28; eff++) {
+    if (!battleIsSupportId(eff)) continue;
+    BattleState viejo = conSoporte((uint8_t)(eff + 1), 0);  // supportSel como lo guardaba la Fase 6
+    CHECK_EQ(soporteDe(viejo), eff);            // el efecto elegido se conserva (congelar incluido)
+    const int mv = battleStatusMoveOfEffect(eff);
+    if (mv >= 0) {
+      BattleState nuevo = conSoporte(0, (uint8_t)(mv + 1));  // y con el golpe directo: igual
+      CHECK_EQ(soporteDe(nuevo), eff);
+      CHECK(!memcmp(&viejo, &nuevo, sizeof(BattleState)));
+    }
+  }
+}
+
+TEST(moves, un_golpe_de_dano_en_statusSel_se_ignora_y_gana_el_de_estado_sobre_supportSel) {
+  const int pot = idxDe("Flamethrower");
+  CHECK_EQ(soporteDe(conSoporte(0, (uint8_t)(pot + 1))), soporteDe(conSoporte(0, 0)));
+  const int prot = battleStatusMoveOfEffect(EFF_PROTECT);
+  CHECK_EQ(soporteDe(conSoporte(EFF_SUN + 1, (uint8_t)(prot + 1))), (int)EFF_PROTECT);
+}

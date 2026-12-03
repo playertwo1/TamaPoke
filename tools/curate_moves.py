@@ -47,7 +47,7 @@ APOIO = [
 ]
 # Status por ailment (meta_ailment_id): 1 paralisia, 2 sono, 4 queimadura, 5 veneno (1 ou 2 de cada)
 # Golpes que o dono pediu fixos (revisao da lista): entram sempre
-FORCAR = ['swords-dance', 'fake-out']
+FORCAR = ['swords-dance', 'fake-out', 'coaching', 'heal-pulse', 'follow-me', 'reflect', 'tailwind', 'trick-room']  # 7.3: cada EFF_ de suporte tem um golpe
 AILMENT = {'1': 'paralisia', '2': 'sono', '4': 'queimadura', '5': 'veneno'}
 AILMENT_LISTA = ['thunder-wave', 'glare', 'stun-spore', 'spore', 'sleep-powder', 'hypnosis',
                  'sing', 'grass-whistle', 'lovely-kiss', 'will-o-wisp', 'toxic', 'poison-powder',
