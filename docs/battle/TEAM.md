@@ -71,7 +71,9 @@ idleFoeLevel(p, s) = clamp(media + min((routeLv - 3) * degrau, 2 * degrau), 1, 1
 
 ### Recruta (Q-D7..D11)
 
-Após cada **vitória** da rota (em `idleFight`, na ordem cronológica, inclusive nas lutas recuperadas), `teamRecruitRoll`:
+> **Fase 6, passo 3 ([FASE6-MAPA.md](FASE6-MAPA.md), D9):** o sorteio abaixo (8 % por vitória) **saiu**. Só a vitória num **nó selvagem** da trilha recruta, por `teamRecruitWild` (sem sorteio de chance): entra o mais forte dos 3 selvagens (soma das 6 bases), ou o seguinte se a forma básica dele não serve; o teto de 3 em 7 dias, a forma básica e a ficha continuam como abaixo. Sem recruta (teto, sem SD, sem candidato) a vitória dá pontos; com recruta, não dá. `TEAM_CHANCE_PERMILLE` e `teamRecruitRoll` foram removidos. Com isso a nota da queda de energia abaixo muda: a luta repetida com a mesma semente recruta de novo, mas a espécie já marcada na fazenda não é candidata (continua sem duplicar nem sobrescrever).
+
+Após cada **vitória** da rota (texto histórico, antes da trilha), `teamRecruitRoll`:
 1. Sem SD (`p.farmOk == false`) ou time sem pet: nada, a vez não conta.
 2. Teto: conta `recAt[i]` com `recAt[i] != 0 && recAt[i] + 7*86400 > t && recAt[i] <= t + 7*86400` (entradas de um futuro absurdo — RTC maluco — não contam). Com 3: nada.
 3. Candidatos: para cada um dos 3 rivais, a **forma básica** (`teamBaseForm`: sobe por `evolvesTo`/`DEX_BRANCHES` até uma sem anterior; precisa de `rarity` ≠ `R_LEGENDARIO`/`R_NONE`), fora da fazenda (`p.farmReg` mutável), ≠ espécie do pet, sem repetir. Nenhum: nada, a vez não conta.

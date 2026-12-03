@@ -1,0 +1,10 @@
+# Painel do relatorio com a linha da trilha (FASE6-MAPA.md)
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 6
+WAIT 500
+IDLETRAIL 0 5
+IDLEREPORT
+WAIT 1200
+SHOT t09-relatorio

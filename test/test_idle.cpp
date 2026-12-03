@@ -225,7 +225,9 @@ TEST(idle, valid_reprova_versao_regiao_rota_e_rotacao_fora_de_faixa) {
   CHECK(idleValid(s));
 
   IdleState ver = s;
-  ver.ver = 2;
+  ver.ver = 1;  // o formato antigo so entra pela migracao (idleMigrateV1)
+  CHECK(!idleValid(ver));
+  ver.ver = IDLE_VER + 1;
   CHECK(!idleValid(ver));
 
   IdleState reg = s;

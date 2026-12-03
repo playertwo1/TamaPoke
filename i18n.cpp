@@ -316,6 +316,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Play?",  // S_ASK_QUIZ
     "Cook it?",  // S_ASK_COOK
     "Go in?",  // S_ASK_SAFARI
+    "Trainer",  // S_TRAIL_NODE_TRAINER
+    "Item",  // S_TRAIL_NODE_ITEM
+    "Wild",  // S_TRAIL_NODE_WILD
+    "Leader",  // S_TRAIL_NODE_LEADER
+    "Trail %u/10  Items %u  Leaders %u",  // S_IDLE_TRAIL_FMT
+    "Leader beaten!",  // S_TRAIL_LEADER_WON
+    "Back to node 1",  // S_TRAIL_BACK
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -668,6 +675,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ASK_QUIZ
     nullptr,  // S_ASK_COOK
     nullptr,  // S_ASK_SAFARI
+    nullptr,  // S_TRAIL_NODE_TRAINER
+    nullptr,  // S_TRAIL_NODE_ITEM
+    nullptr,  // S_TRAIL_NODE_WILD
+    nullptr,  // S_TRAIL_NODE_LEADER
+    nullptr,  // S_IDLE_TRAIL_FMT
+    nullptr,  // S_TRAIL_LEADER_WON
+    nullptr,  // S_TRAIL_BACK
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1277,6 +1291,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ASK_QUIZ
     nullptr,  // S_ASK_COOK
     nullptr,  // S_ASK_SAFARI
+    nullptr,  // S_TRAIL_NODE_TRAINER
+    nullptr,  // S_TRAIL_NODE_ITEM
+    nullptr,  // S_TRAIL_NODE_WILD
+    nullptr,  // S_TRAIL_NODE_LEADER
+    nullptr,  // S_IDLE_TRAIL_FMT
+    nullptr,  // S_TRAIL_LEADER_WON
+    nullptr,  // S_TRAIL_BACK
   },
   // ---------------- FR ----------------
   {
@@ -1883,6 +1904,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ASK_QUIZ
     nullptr,  // S_ASK_COOK
     nullptr,  // S_ASK_SAFARI
+    nullptr,  // S_TRAIL_NODE_TRAINER
+    nullptr,  // S_TRAIL_NODE_ITEM
+    nullptr,  // S_TRAIL_NODE_WILD
+    nullptr,  // S_TRAIL_NODE_LEADER
+    nullptr,  // S_IDLE_TRAIL_FMT
+    nullptr,  // S_TRAIL_LEADER_WON
+    nullptr,  // S_TRAIL_BACK
   },
   // ---------------- DE ----------------
   {
@@ -2489,6 +2517,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ASK_QUIZ
     nullptr,  // S_ASK_COOK
     nullptr,  // S_ASK_SAFARI
+    nullptr,  // S_TRAIL_NODE_TRAINER
+    nullptr,  // S_TRAIL_NODE_ITEM
+    nullptr,  // S_TRAIL_NODE_WILD
+    nullptr,  // S_TRAIL_NODE_LEADER
+    nullptr,  // S_IDLE_TRAIL_FMT
+    nullptr,  // S_TRAIL_LEADER_WON
+    nullptr,  // S_TRAIL_BACK
   },
   // ---------------- IT ----------------
   {
@@ -3095,6 +3130,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ASK_QUIZ
     nullptr,  // S_ASK_COOK
     nullptr,  // S_ASK_SAFARI
+    nullptr,  // S_TRAIL_NODE_TRAINER
+    nullptr,  // S_TRAIL_NODE_ITEM
+    nullptr,  // S_TRAIL_NODE_WILD
+    nullptr,  // S_TRAIL_NODE_LEADER
+    nullptr,  // S_IDLE_TRAIL_FMT
+    nullptr,  // S_TRAIL_LEADER_WON
+    nullptr,  // S_TRAIL_BACK
   },
   // ---------------- PT ----------------
   {
@@ -3701,6 +3743,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Jogar?",  // S_ASK_QUIZ
     "Cozinhar?",  // S_ASK_COOK
     "Entrar?",  // S_ASK_SAFARI
+    "Treinador",  // S_TRAIL_NODE_TRAINER
+    "Item",  // S_TRAIL_NODE_ITEM
+    "Selvagem",  // S_TRAIL_NODE_WILD
+    "L\241der",  // S_TRAIL_NODE_LEADER
+    "Trilha %u/10  Itens %u  L\241deres %u",  // S_IDLE_TRAIL_FMT
+    "L\241der vencido!",  // S_TRAIL_LEADER_WON
+    "Volta ao n\242 1",  // S_TRAIL_BACK
   },
   // ---------------- JA ----------------
   {
@@ -4307,6 +4356,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ASK_QUIZ
     nullptr,  // S_ASK_COOK
     nullptr,  // S_ASK_SAFARI
+    nullptr,  // S_TRAIL_NODE_TRAINER
+    nullptr,  // S_TRAIL_NODE_ITEM
+    nullptr,  // S_TRAIL_NODE_WILD
+    nullptr,  // S_TRAIL_NODE_LEADER
+    nullptr,  // S_IDLE_TRAIL_FMT
+    nullptr,  // S_TRAIL_LEADER_WON
+    nullptr,  // S_TRAIL_BACK
   },
   // ---------------- KO ----------------
   {
@@ -4913,6 +4969,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     nullptr,  // S_ASK_QUIZ
     nullptr,  // S_ASK_COOK
     nullptr,  // S_ASK_SAFARI
+    nullptr,  // S_TRAIL_NODE_TRAINER
+    nullptr,  // S_TRAIL_NODE_ITEM
+    nullptr,  // S_TRAIL_NODE_WILD
+    nullptr,  // S_TRAIL_NODE_LEADER
+    nullptr,  // S_IDLE_TRAIL_FMT
+    nullptr,  // S_TRAIL_LEADER_WON
+    nullptr,  // S_TRAIL_BACK
   },
 };
 

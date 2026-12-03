@@ -6,11 +6,11 @@
 #include "dex.h"
 #include "pet.h"
 #include "idle_trainer.h"
+#include "idle_trail.h"
 
 constexpr uint8_t TEAM_VER = 1, TEAM_PEND_MAX = 6, TEAM_KIND_STARTER = 0, TEAM_KIND_RECRUIT = 1,
                   TEAM_CAP = 3;               // recrutas en cualquier ventana de 7 dias
 constexpr uint32_t TEAM_WINDOW_S = 7u * 86400u;
-constexpr uint16_t TEAM_CHANCE_PERMILLE = 80;   // por victoria; calibrada en test_team.cpp
 constexpr int TEAM_REG_BYTES = PET_DEX_BYTES;  // el bitmap de Pet::farmReg
 constexpr uint32_t TEAM_MAX_AGE_MIN = 60u * 24u * 60u;  // el tope de ageForLevel (60 dias)
 
@@ -159,30 +159,25 @@ static inline void teamStampRecruit(TeamState& s, uint32_t t) {
   s.recAt[slot] = t ? t : 1;
 }
 
-// Tras una victoria en la hora t contra foes[3] (nivel foeLevel). Devuelve la especie reclutada
-// (forma basica) o 0. farmReg se actualiza (no se repite en una misma recuperacion); s.recAt
-// tambien. fightSeed: la de la lucha. Sin SD o sin candidatos, no cuenta para el tope.
-static inline int16_t teamRecruitRoll(TeamState& s, uint32_t t, const int16_t foes[3],
-                                      uint32_t fightSeed, bool farmOk, int16_t petDex,
-                                      uint8_t* farmReg) {
+// Tras vencer el nodo SELVAJE en la hora t contra foes[3] (FASE6-MAPA.md, D9): entra el mas fuerte
+// de los tres (trailStrongestOrder), en su forma basica; si esa no sirve (ya esta en la granja, es el
+// pet o no tiene forma basica valida), el siguiente. Sin sorteo de probabilidad. farmReg se actualiza
+// (no se repite en una misma recuperacion); s.recAt tambien. Devuelve la especie reclutada o 0:
+// sin SD, con el tope lleno o sin candidatos no recluta ni cuenta para el tope (la victoria da puntos).
+static inline int16_t teamRecruitWild(TeamState& s, uint32_t t, const int16_t foes[3], bool farmOk,
+                                      int16_t petDex, uint8_t* farmReg) {
   if (!farmOk || !t) return 0;
   if (teamRecentCount(s, t) >= TEAM_CAP) return 0;
-  int16_t cand[3];
-  int n = 0;
-  for (int i = 0; i < 3; ++i) {
-    const int16_t b = teamBaseForm(foes[i]);
+  uint8_t order[3];
+  trailStrongestOrder(foes, order);
+  for (int k = 0; k < 3; ++k) {
+    const int16_t b = teamBaseForm(foes[order[k]]);
     if (!b || b == petDex || teamFarmHas(farmReg, b)) continue;
-    bool dup = false;
-    for (int j = 0; j < n; ++j) dup |= cand[j] == b;
-    if (!dup) cand[n++] = b;
+    teamFarmMark(farmReg, b);
+    teamStampRecruit(s, t);
+    return b;
   }
-  if (!n) return 0;
-  const uint32_t r = idleHash(fightSeed + 2);
-  if (r % 1000 >= TEAM_CHANCE_PERMILLE) return 0;
-  const int16_t pick = cand[idleHash(r) % (uint32_t)n];
-  teamFarmMark(farmReg, pick);
-  teamStampRecruit(s, t);
-  return pick;
+  return 0;
 }
 
 // ---------- la ficha del recien llegado ----------

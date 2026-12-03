@@ -180,3 +180,7 @@ void idleReportClear(IdleState& s);
 3. Firmware compila sem aviso novo; `IDLESIM 24` na placa dá 12 lutas.
 4. Painel e botão vistos com `SHOT`; o relatório aparece ao acordar a tela.
 5. Roadmap atualizado e commit.
+
+## Fase 6, passo 3: trilha de nós
+
+A rota automática e o "Lutar agora" andam pela **trilha de 10 nós** da região (treinador, item, selvagem, líder): ver [FASE6-MAPA.md](FASE6-MAPA.md). O `IdleState` passou a 36 B (`IDLE_VER` 2; o blob v1 de 24 B migra para o nó 1 de todas as regiões). Cada **luta** é um nó; o item não gasta energia nem horário (a mesma ação recolhe o item e luta o nó seguinte). Perder volta ao nó 1; vencer o líder volta ao nó 1 com a volta seguinte, `routeLv` +1 e um prêmio. O treino, o limite de 12 por dia e a recuperação pelo RTC valem como acima.

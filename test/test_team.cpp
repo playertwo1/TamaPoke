@@ -14,7 +14,7 @@ static bool enFazenda(const uint8_t* reg, int16_t dex) { return teamFarmHas(reg,
 
 TEST(team, blob_44_bytes_y_defaults_validos) {
   CHECK_EQ(sizeof(TeamState), 44u);
-  CHECK_EQ(sizeof(IdleState), 24u);  // el blob de la ruta no cambia
+  CHECK_EQ(sizeof(IdleState), 36u);  // v2 (FASE6-MAPA.md): 24 + la trilla
   TeamState t;
   teamDefaults(t);
   CHECK(teamValid(t));
@@ -144,28 +144,21 @@ static void foesDe(int16_t a, int16_t b, int16_t c, int16_t out[3]) {
   out[2] = c;
 }
 
-// fuerza la tirada: busca una fightSeed cuyo idleHash(seed + 2) % 1000 cumpla pasa/no pasa
-static uint32_t semillaQue(bool pasa) {
-  for (uint32_t s = 1;; ++s)
-    if ((idleHash(s + 2) % 1000 < TEAM_CHANCE_PERMILLE) == pasa) return s;
-}
-
 TEST(team, tope_3_en_ventana_movil_de_7_dias) {
   TeamState t;
   teamDefaults(t);
   uint8_t reg[TEAM_REG_BYTES] = {};
   int16_t f[3];
-  const uint32_t ok = semillaQue(true);
   // 3 reclutas en los dias 0, 1, 2
   for (int k = 0; k < 3; ++k) {
     foesDe(16 + k * 3, 19 + k * 3, 21, f);  // formas que no estan en la granja
-    CHECK(teamRecruitRoll(t, T0 + k * DIA, f, ok, true, 7, reg) != 0);
+    CHECK(teamRecruitWild(t, T0 + k * DIA, f, true, 7, reg) != 0);
   }
   foesDe(41, 43, 46, f);
   CHECK_EQ(teamRecentCount(t, T0 + 3 * DIA), 3);
-  CHECK_EQ(teamRecruitRoll(t, T0 + 3 * DIA, f, ok, true, 7, reg), 0);   // cuarto: no
-  CHECK_EQ(teamRecruitRoll(t, T0 + 6 * DIA + 23 * HORA, f, ok, true, 7, reg), 0);  // aun en la ventana del 1o
-  CHECK(teamRecruitRoll(t, T0 + 7 * DIA, f, ok, true, 7, reg) != 0);  // el 1o salio de la ventana
+  CHECK_EQ(teamRecruitWild(t, T0 + 3 * DIA, f, true, 7, reg), 0);   // cuarto: no
+  CHECK_EQ(teamRecruitWild(t, T0 + 6 * DIA + 23 * HORA, f, true, 7, reg), 0);  // aun en la ventana del 1o
+  CHECK(teamRecruitWild(t, T0 + 7 * DIA, f, true, 7, reg) != 0);  // el 1o salio de la ventana
 }
 
 TEST(team, reloj_atras_cuenta_y_futuro_absurdo_no) {
@@ -185,7 +178,7 @@ TEST(team, sin_sd_no_recluta_y_no_gasta_cupo) {
   uint8_t reg[TEAM_REG_BYTES] = {};
   int16_t f[3];
   foesDe(16, 19, 21, f);
-  CHECK_EQ(teamRecruitRoll(t, T0, f, semillaQue(true), false, 7, reg), 0);
+  CHECK_EQ(teamRecruitWild(t, T0, f, false, 7, reg), 0);
   CHECK_EQ(t.recAt[0], 0u);
 }
 
@@ -197,10 +190,10 @@ TEST(team, repetido_o_pet_no_cuenta_y_no_gasta_cupo) {
   teamFarmMark(reg, 19);
   int16_t f[3];
   foesDe(18, 20, 17, f);  // Pidgeot, Raticate, Pidgeotto: bases 16, 19, 16
-  CHECK_EQ(teamRecruitRoll(t, T0, f, semillaQue(true), true, 7, reg), 0);
+  CHECK_EQ(teamRecruitWild(t, T0, f, true, 7, reg), 0);
   CHECK_EQ(t.recAt[0], 0u);
   foesDe(18, 20, 7, f);  // el rival es de la especie del pet (Squirtle) y las otras dos ya estan
-  CHECK_EQ(teamRecruitRoll(t, T0, f, semillaQue(true), true, 7, reg), 0);
+  CHECK_EQ(teamRecruitWild(t, T0, f, true, 7, reg), 0);
 }
 
 TEST(team, recluta_entra_en_forma_basica_y_marca_la_granja) {
@@ -208,16 +201,34 @@ TEST(team, recluta_entra_en_forma_basica_y_marca_la_granja) {
   teamDefaults(t);
   uint8_t reg[TEAM_REG_BYTES] = {};
   int16_t f[3];
-  foesDe(18, 18, 18, f);  // los tres Pidgeot: un solo candidato (Pidgey)
-  CHECK_EQ(teamRecruitRoll(t, T0, f, semillaQue(true), true, 7, reg), 16);
+  foesDe(18, 18, 18, f);  // los tres Pidgeot: un solo candidato (Pidgey), sin sorteo de probabilidad
+  CHECK_EQ(teamRecruitWild(t, T0, f, true, 7, reg), 16);
   CHECK(enFazenda(reg, 16));
   CHECK_EQ(t.recAt[0], T0);
-  // sin tirada ganadora no recluta ni gasta
+}
+
+TEST(team, entra_el_mas_fuerte_de_los_tres_y_si_no_sirve_el_siguiente) {
+  int16_t f[3];
+  foesDe(10, 149, 13, f);  // Caterpie, Dragonite, Weedle: gana Dragonite (forma basica Dratini = 147)
+  uint8_t order[3];
+  trailStrongestOrder(f, order);
+  CHECK_EQ(order[0], 1);
+  CHECK(trailStrength(149) > trailStrength(10));
+  TeamState t;
+  teamDefaults(t);
+  uint8_t reg[TEAM_REG_BYTES] = {};
+  CHECK_EQ(teamRecruitWild(t, T0, f, true, 7, reg), teamBaseForm(149));
+  // ya en la granja: entra el siguiente mas fuerte de los otros dos
   TeamState u;
   teamDefaults(u);
-  uint8_t reg2[TEAM_REG_BYTES] = {};
-  CHECK_EQ(teamRecruitRoll(u, T0, f, semillaQue(false), true, 7, reg2), 0);
-  CHECK_EQ(u.recAt[0], 0u);
+  const int16_t sig = teamBaseForm(f[order[1]]);
+  const int16_t r2 = teamRecruitWild(u, T0, f, true, 7, reg);  // reg ya tiene Dratini
+  CHECK_EQ(r2, sig);
+  CHECK(r2 != teamBaseForm(149));
+  // empate de fuerza: el de menor indice
+  foesDe(19, 19, 19, f);
+  trailStrongestOrder(f, order);
+  CHECK(order[0] == 0 && order[1] == 1 && order[2] == 2);
 }
 
 // ---------- ficha del recluta ----------

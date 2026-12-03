@@ -391,7 +391,7 @@ void handleSerial() {
   } else if (line.startsWith("FUN ")) {  // FUN a: actividad a del ocio, de prueba (sin puntos ni premios, 600x); -1 sale
     funPractice(line.substring(4).toInt());
     Serial.println("DONE");
-  } else if (line == "IDLE" || line.startsWith("IDLESIM ") || line == "IDLEREPORT") {  // ruta idle (idle.ino)
+  } else if (line == "IDLE" || line.startsWith("IDLESIM ") || line.startsWith("IDLETRAIL ") || line == "IDLEREPORT") {  // ruta idle (idle.ino)
     idleConsole(line);
   } else if (line.startsWith("TEAM")) {  // trio y reclutas (team.ino, team_ui.ino)
     teamConsole(line);

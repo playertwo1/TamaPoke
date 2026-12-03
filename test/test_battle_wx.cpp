@@ -466,6 +466,6 @@ TEST(idle_wx, clima_fijo_manda_sobre_el_snapshot) {
   CHECK_EQ(wxDeLaLucha(p, D + 12 * 3600), (uint8_t)BW_NONE);
 }
 
-TEST(idle_wx, idleState_sigue_midiendo_24_bytes) {
-  CHECK_EQ(sizeof(IdleState), (size_t)24);
+TEST(idle_wx, idleState_mide_36_bytes_v2) {
+  CHECK_EQ(sizeof(IdleState), (size_t)36);
 }

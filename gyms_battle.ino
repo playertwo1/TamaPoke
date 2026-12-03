@@ -10,6 +10,9 @@ static uint16_t gyBattleLevels[3];
 static uint8_t gyBattleBonds[3];
 static uint16_t gyRewardPts;             // puntos de lo que se acaba de ganar (la Copa los suma)
 static bool gyRewardEgg;                 // ... y si salio un huevo raro
+static int16_t gyRouteItem2 = -1;         // ... y el segundo, si el nodo de item y el lider dieron uno cada uno
+static int16_t gyRouteItem = -1;          // Rotas: objeto ganado en la lucha de ahora (ITEM_*), -1 = ninguno
+static uint8_t gyRouteNote;               // Rotas: 1 = lider vencido, 2 = perdio y vuelve al nodo 1
 static uint8_t gyRouteTrain[3];          // Rotas: el entrenamiento ganado en la lucha de ahora
 #define GY_REPLAY_CELL 120  // casilla de cada miniatura (40x40 a 3x)
 static Replay gyReplay;
@@ -174,17 +177,49 @@ static void gymBattleResultTap() {
   finishGym(won);
 }
 
+// Rotas (FASE6-MAPA.md): nota de la trilla, puntos, entrenamiento y objeto; hasta 4 lineas de 18 px bajo las miniaturas
+static void renderRouteRewards() {
+  char t[64];
+  int y = 300;
+  if (gyRouteNote) {
+    gfx->setTextColor(gyRouteNote == 1 ? UI_BAR_OK : UI_BAR_BAD);
+    gymBattleLabel(y, T(gyRouteNote == 1 ? S_TRAIL_LEADER_WON : S_TRAIL_BACK));
+    y += 18;
+  }
+  gfx->setTextColor(UI_BAR_OK);
+  if (gyRewardPts) {
+    snprintf(t, sizeof(t), T(S_BATTLE_POINTS_FMT), (unsigned)gyRewardPts);
+    gymBattleLabel(y, t);
+    y += 18;
+  }
+  if (gyRouteTrain[0] + gyRouteTrain[1] + gyRouteTrain[2]) {
+    snprintf(t, sizeof(t), T(S_IDLE_TRAIN_FMT), (unsigned)gyRouteTrain[0], (unsigned)gyRouteTrain[1],
+             (unsigned)gyRouteTrain[2]);
+    gymBattleLabel(y, t);
+    y += 18;
+  }
+  if (gyRouteItem >= 0 && gyRouteItem < ITEM_COUNT) {
+    char nm[40];  // dos objetos en una linea: "A, B"
+    if (gyRouteItem2 >= 0 && gyRouteItem2 < ITEM_COUNT)
+      snprintf(nm, sizeof(nm), "%s, %s", T(ITEM_NAME[gyRouteItem2]), T(ITEM_NAME[gyRouteItem]));
+    else
+      snprintf(nm, sizeof(nm), "%s", T(ITEM_NAME[gyRouteItem]));
+    snprintf(t, sizeof(t), T(S_ALSO_GOT_FMT), nm);
+    gymBattleLabel(y, t);
+  }
+}
+
 static void renderGymBattleRewards() {
+  if (gyMode == GM_ROUTES) {
+    renderRouteRewards();
+    return;
+  }
   if (!gyRewardPts) return;
   char t[64];
   gfx->setTextColor(UI_BAR_OK);
   snprintf(t, sizeof(t), T(S_BATTLE_POINTS_FMT), (unsigned)gyRewardPts);
   gymBattleLabel(324, t);
-  if (gyMode == GM_ROUTES && gyRouteTrain[0] + gyRouteTrain[1] + gyRouteTrain[2]) {
-    snprintf(t, sizeof(t), T(S_IDLE_TRAIN_FMT), (unsigned)gyRouteTrain[0], (unsigned)gyRouteTrain[1],
-             (unsigned)gyRouteTrain[2]);
-    gymBattleLabel(348, t);
-  } else if (gyRewardEgg) {
+  if (gyRewardEgg) {
     snprintf(t, sizeof(t), T(S_ALSO_GOT_FMT), T(ITEM_NAME[ITEM_EGG_RARE]));
     gymBattleLabel(348, t);
   }

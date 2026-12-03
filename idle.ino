@@ -14,9 +14,13 @@ static void idleLoad() {
   Preferences p;
   if (!p.begin("tpidle", true)) return;  // aun no existe: rota desligada
   IdleState s = {};
-  if (p.isKey("st") && p.getBytesLength("st") == sizeof(s) &&
-      p.getBytes("st", &s, sizeof(s)) == sizeof(s) && idleValid(s))
-    gIdle = s;
+  const size_t n = p.isKey("st") ? p.getBytesLength("st") : 0;
+  if (n == sizeof(s)) {
+    if (p.getBytes("st", &s, sizeof(s)) == sizeof(s) && idleValid(s)) gIdle = s;
+  } else if (n == IDLE_V1_SIZE) {  // formato v1 (antes da trilha): todas las regiones empiezan en el nodo 1
+    uint8_t b[IDLE_V1_SIZE];
+    if (p.getBytes("st", b, sizeof(b)) == sizeof(b) && idleMigrateV1(s, b) && idleValid(s)) gIdle = s;
+  }
   if (p.isKey("wx")) battleWxLoaded(p.getULong64("wx", 0));  // ultimo clima conocido (FASE6-EFEITOS.md 2.5)
   p.end();
 }
@@ -77,8 +81,13 @@ static void idleBuildPet(IdlePet &p) {
 }
 
 // lo ganado vuelve al pet (energia, entrenamiento, puntos)
-static void idleApply(const IdlePet &p, uint32_t points) {
+static void idleApply(IdlePet &p, uint32_t points) {
   pet.energy = p.energy;
+  for (int k = 0; k < IDLE_ITEM_KINDS; k++) {  // los objetos de los nodos de item y del lider (FASE6-MAPA.md)
+    const uint8_t it = IDLE_ITEM_ID[k];
+    if (p.itemGain[k]) pet.bag[it] = (uint16_t)min<int>(999, pet.bag[it] + p.itemGain[k]);
+    p.itemGain[k] = 0;
+  }
   pet.trAtk = p.team[0].trAtk;
   pet.trDef = p.team[0].trDef;
   pet.trSpe = p.team[0].trSpe;
@@ -178,6 +187,8 @@ const IdleState &idleReportState() {
   fake.repPoints = 31;
   fake.repTrain[0] = fake.repTrain[1] = 2;
   fake.repTrain[2] = 2;
+  fake.repItems = 2;
+  fake.repLeaders = 1;
   return fake;
 }
 
@@ -194,12 +205,12 @@ void idleCloseReport() {
 // consola: IDLE, IDLESIM h, IDLEREPORT
 void idleConsole(const String &line) {
   if (line == "IDLE") {
-    Serial.printf("idle: rota=%u nv=%u racha=%d proxima=%lu ahora=%lu dia=%lu hoy=%u tr_hoy=%u "
-                  "rep=%u/%u pts=%u tr=%u/%u/%u\n",
-                  gIdle.region, gIdle.routeLv, gIdle.streak, (unsigned long)gIdle.nextAt,
+    Serial.printf("idle: rota=%u nv=%u nodo=%u vuelta=%u racha=%d proxima=%lu ahora=%lu dia=%lu hoy=%u tr_hoy=%u "
+                  "rep=%u/%u pts=%u tr=%u/%u/%u items=%u lideres=%u\n",
+                  gIdle.region, gIdle.routeLv, trailNode(gIdle, gIdle.region) + 1u, trailLap(gIdle, gIdle.region), gIdle.streak, (unsigned long)gIdle.nextAt,
                   (unsigned long)pet.lastSeenEpoch, (unsigned long)gIdle.day, gIdle.foughtToday,
                   gIdle.trainToday, gIdle.repWins, gIdle.repFights, gIdle.repPoints,
-                  gIdle.repTrain[0], gIdle.repTrain[1], gIdle.repTrain[2]);
+                  gIdle.repTrain[0], gIdle.repTrain[1], gIdle.repTrain[2], gIdle.repItems, gIdle.repLeaders);
   } else if (line.startsWith("IDLESIM ")) {  // h horas apagada, sobre copias (no graba)
     const uint32_t h = (uint32_t)line.substring(8).toInt();
     IdleState s = gIdle;
@@ -222,6 +233,14 @@ void idleConsole(const String &line) {
     Serial.printf("idlesim %luh: luchas=%u victorias=%u pts=%lu tr=+%u/+%u/+%u nv=%u ms=%lu\n",
                   (unsigned long)h, n, s.repWins, (unsigned long)points, s.repTrain[0],
                   s.repTrain[1], s.repTrain[2], s.routeLv, (unsigned long)(millis() - t0));
+  } else if (line.startsWith("IDLETRAIL ")) {  // IDLETRAIL r n [volta]: pone la trilla de la region r en el nodo n (1..10), de prueba
+    const int r = line.substring(10).toInt();
+    const int sp = line.indexOf(' ', 10);
+    const int n = sp > 0 ? line.substring(sp + 1).toInt() : 1;
+    const int sp2 = sp > 0 ? line.indexOf(' ', sp + 1) : -1;
+    const int lap = sp2 > 0 ? line.substring(sp2 + 1).toInt() : 0;
+    if (r >= 0 && r < REGION_COUNT && n >= 1 && n <= TRAIL_LEN) trailSet(gIdle, r, n - 1, lap);
+    Serial.printf("trilha region %d: nodo %u vuelta %u\n", r, trailNode(gIdle, r) + 1u, trailLap(gIdle, r));
   } else if (line == "IDLEREPORT") {
     idleReportFake = true;
     idleShowReport = true;

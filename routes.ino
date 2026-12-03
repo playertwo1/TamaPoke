@@ -11,6 +11,8 @@
 #define RT_PER_PAGE 6
 #define RT_AUTO_W 96
 
+#define RT_MARK_STEP 31  // paso entre las 10 marcas de la trilla (FASE6-MAPA.md)
+
 static uint8_t routeFoeLv = 1;  // nivel de los rivales de ahora (leer el equipo toca la SD: solo al abrir y tras luchar)
 
 static void routesRefresh() {
@@ -28,6 +30,29 @@ void openRoutes() {
   gyStage = GY_ROUTES;
   gyPage = 0;
   routesRefresh();
+}
+
+// la trilla de la region r: una marca por nodo. Circulo = entrenador, rombo = item, triangulo = selvaje,
+// circulo grande = lider. Verde = ya vencido, anillo = el nodo de ahora, gris = por venir (el lider, dorado).
+static void routesDrawTrail(int x0, int cy, uint8_t r, bool locked) {
+  uint8_t lay[TRAIL_LEN];
+  trailLayout(r, trailLap(gIdle, r), lay);
+  const uint8_t cur = trailNode(gIdle, r);
+  for (int i = 0; i < TRAIL_LEN; i++) {
+    const int cx = x0 + i * RT_MARK_STEP;
+    const uint16_t col = locked ? UI_HINT : i < cur ? UI_BAR_OK : i == cur ? UI_INK
+                       : lay[i] == NODE_LEADER ? UI_BAR_WARN : UI_HINT;
+    switch (lay[i]) {
+      case NODE_ITEM:
+        gfx->fillTriangle(cx - 5, cy, cx, cy - 6, cx + 5, cy, col);
+        gfx->fillTriangle(cx - 5, cy, cx, cy + 6, cx + 5, cy, col);
+        break;
+      case NODE_WILD: gfx->fillTriangle(cx - 6, cy + 5, cx + 6, cy + 5, cx, cy - 6, col); break;
+      case NODE_LEADER: gfx->fillCircle(cx, cy, 7, col); break;
+      default: gfx->fillCircle(cx, cy, 4, col); break;
+    }
+    if (i == cur && !locked) gfx->drawCircle(cx, cy, 10, UI_INK);
+  }
 }
 
 static int routesPages() { return (pet.unlockedRegions() + RT_PER_PAGE - 1) / RT_PER_PAGE; }
@@ -60,8 +85,9 @@ static void renderRoutes() {
     gfx->setTextColor(bloqueado ? UI_HINT : UI_INK);
     const int ts = textW(t, 2) <= wFight - 24 ? 2 : 1;
     setSize(ts);
-    setCur(UI_M + 14, y + (ts == 2 ? 17 : 21));
+    setCur(UI_M + 14, y + (ts == 2 ? 5 : 9));
     printT(t);
+    routesDrawTrail(UI_M + (wFight - 9 * RT_MARK_STEP) / 2, y + 36, (uint8_t)r, bloqueado);
     const bool on = idleRouteRegion() == r;  // la automatica de esta region
     const int xa = SCR_W - UI_M - RT_AUTO_W;
     gfx->fillRoundRect(xa, y, RT_AUTO_W, RT_H, 12, on ? UI_BAR_OK : UI_WHITE);
@@ -103,6 +129,8 @@ static void routeFight(uint8_t region) {
   }
   // lo que comparte con la automatica; la region, la agenda, el contador del dia y el relato no se tocan
   gIdle.routeLv = s.routeLv;
+  gIdle.trail[region] = s.trail[region];  // el nodo (y la vuelta) de ESTA region; las otras no se tocan
+  memcpy(gIdle.itemDone, s.itemDone, sizeof(gIdle.itemDone));
   gIdle.streak = s.streak;
   gIdle.trainRot = s.trainRot;
   gIdle.trainToday = s.trainToday;
@@ -114,10 +142,13 @@ static void routeFight(uint8_t region) {
   gyMode = GM_ROUTES;
   gyLeague = false;
   gyRewardPts = f.points;
-  gyRewardEgg = false;
   memset(gyRouteTrain, 0, sizeof(gyRouteTrain));
   if (f.trainStat >= 0) gyRouteTrain[f.trainStat] = 1;
-  snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s", T((StrId)(S_REGION_1 + region)));
+  gyRouteItem = f.itemKind >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind] : -1;
+  gyRouteItem2 = f.itemKind2 >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind2] : -1;
+  gyRouteNote = f.node == NODE_LEADER && f.won ? 1 : f.won ? 0 : 2;  // lider vencido / volta ao nodo 1
+  snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s - %s", T((StrId)(S_REGION_1 + region)),
+           T((StrId)(S_TRAIL_NODE_TRAINER + f.node)));
   gymBattleBegin(nullptr);
   Serial.printf("rota: region=%u nv=%u %s pts=%u energia=%u\n", region, routeFoeLv,
                 f.won ? "gana" : "pierde", f.points, pet.energy);

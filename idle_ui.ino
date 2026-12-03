@@ -49,6 +49,10 @@ void renderIdleReport() {
   if (s.region != IDLE_OFF && s.region < REGION_COUNT) {
     snprintf(t, sizeof(t), T(S_IDLE_ROUTE_FMT), T((StrId)(S_REGION_1 + s.region)), (unsigned)s.routeLv);
     idleLine(t, y, UI_BAR_OK);
+    y += 34;
+    snprintf(t, sizeof(t), T(S_IDLE_TRAIL_FMT), (unsigned)trailNode(s, s.region) + 1u, (unsigned)s.repItems,
+             (unsigned)s.repLeaders);  // onde esta a trilha da rota e o que ela deu (FASE6-MAPA.md)
+    idleLine(t, y, UI_INK);
   }
   idleLine(T(S_TAP_NEXT), IDLE_PANEL_Y + IDLE_PANEL_H - 40, UI_HINT);
 }
