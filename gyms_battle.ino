@@ -107,7 +107,17 @@ static void beginGymBattle() {
   }
   gyRewardPts = 0;
   gyRewardEgg = false;
+  gyXpEach = 0;
   startGymBattle();
+}
+
+// XP de una lucha de gimnasio o Copa (XP.md): un tercio para cada uno de los 3, tambien perdiendo (20 %);
+// el pet a su NVS (la graba el autoguardado) y los 2 de la granja a su ficha de la SD
+static void gymGiveXp(bool won) {
+  const uint32_t each = xpShare(xpFightPool(battleFoeLevel(foeDifficulty()), won, gyLeague ? XPK_CUP : XPK_GYM));
+  gyXpEach += each;
+  for (int i = 0; i < 2; ++i) idleFarmXp(farmAt(farmPick[i]).speciesId, each);
+  pet.addXp(each);
 }
 
 // consola (GYMBATTLE r k): lucha de prueba con el pet y los 2 primeros de la granja; con menos
@@ -168,6 +178,7 @@ static void gymBattleResultTap() {
     return;
   }
   const bool won = gyBattleState.winner == 0;
+  if (!gyPractice) gymGiveXp(won);
   if (won && !gyPractice) {  // cada lucha ganada paga puntos; el huevo raro, solo en los gimnasios
     const BattleReward r = battleReward(foeDifficulty(), esp_random());
     pet.earn(r.points, PT_REWARD);
@@ -252,9 +263,13 @@ static void renderGymBattleRewards() {
     renderRouteRewards();
     return;
   }
-  if (!gyRewardPts) return;
   char t[64];
   gfx->setTextColor(UI_BAR_OK);
+  if (gyXpEach) {  // lo que gano cada uno de los 3 en todas las luchas del intento
+    snprintf(t, sizeof(t), T(S_XP_EACH_FMT), (unsigned)gyXpEach);
+    gymBattleLabel(300, t);
+  }
+  if (!gyRewardPts) return;
   snprintf(t, sizeof(t), T(S_BATTLE_POINTS_FMT), (unsigned)gyRewardPts);
   gymBattleLabel(324, t);
   if (gyRewardEgg) {

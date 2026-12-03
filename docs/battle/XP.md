@@ -4,7 +4,7 @@ Decisões: [questionário da apresentação da batalha](../questionario/2026-12-
 
 ## 1. Regras decididas
 1. XP é a única fonte de nível (D1, D2). A idade deixa de dar nível; cada save mantém o nível de hoje, convertido para o XP mínimo desse nível.
-2. 3 curvas (D3), pela raridade da **forma básica** da linha (`teamBaseForm`): comum = rápida (`4n³/5`), rara = média (`n³`), lendária = lenta (`5n³/4`); nível 1 = 0 XP, teto 100.
+2. 3 curvas (D3), pela raridade da **forma básica** da linha (cadeia `prevForm`, `xpCurveOfDex` em `pet.cpp`): comum = rápida (`4n³/5`), rara = média (`n³`), lendária = lenta (`5n³/4`); nível 1 = 0 XP, teto 100.
 3. XP da luta (D4, D10, D11): o total é por luta e cada um dos 3 do time recebe **um terço** (mesmo quem caiu). Depende do nível do rival; líder, ginásio e copa pagam bônus; derrota paga pouco.
 4. Evolução (D12): só o nível por XP, mais as condições de hora, vínculo e item do outro questionário. Saem a regra de 3/5/7 dias (`EVO1/2/3_AGE_MIN`), o desconto por descuido e o `lvFloor`.
 5. Quem está na granja e não luta **não sobe** (sem XP). A régua `FARM_GROWTH_DIV` deixa de dar nível.
@@ -37,3 +37,8 @@ Decisões: [questionário da apresentação da batalha](../questionario/2026-12-
 - A tela de evolução e o tamagotchi do início (3 dias para a 1ª forma) mudam de feeling; revisar se o jogo parecer rápido demais.
 - Nível alto demais quebra a calibração dos ginásios (30 a 60 %): o teto de nível dos rivais (`menuGymFoeLevel`) precisa acompanhar.
 - A Copa e o auto-jogo precisam entregar o XP aos 3 mesmo quando o relatório é gravado offline.
+
+## 6. Estado (2026-12-03)
+- Feito e testado: fase 1 (lógica pura `xp.h`), 2 (save v7, granja, backup, migração por nível), 3 (nível e evolução por XP), 4 (XP nas lutas de rota automática e "Lutar agora", gimnásio e Copa; o pet vai para a NVS e os 2 da granja para a ficha na SD), 5 (resultado da Rota: "+N XP cada", nível e barra de cada um dos 3, nível em verde quando sobe; gimnásio/Copa: "+N XP cada" na tela final).
+- Calibração (`make econ`, `sim_battle.sh`): ginásios 37–50 % (alvo 30–60), economia 44/67/99 pts/dia (alvo 30–103), rota 56–82 %.
+- Não feito: confete/sprite saltando e delta de atributos na comemoração; evolução na hora no resultado (a evolução do parceiro segue o fluxo EVO existente; os da granja não evoluem sozinhos); XP sem rota automática/RTC; despedida ainda por idade; crítico/erro no motor.
