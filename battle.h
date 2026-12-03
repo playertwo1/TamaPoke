@@ -23,6 +23,7 @@ struct BattleMon {
   uint8_t status, statusT;   // Fase 6 paso 2: BS_* (battle_status.h) y acciones que aun pierde (sueno, congelacion)
   uint8_t item;              // bayas de esta lucha (KIT_BERRY_*): se gastan al actuar
   uint8_t move = BATTLE_MOVE_STD;  // Fase 7: golpe elegido (indice de BMOVES); BATTLE_MOVE_STD = el golpe estandar de siempre
+  uint8_t moves[4] = {BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD};
 };
 
 struct BattleSide {
@@ -291,22 +292,33 @@ static inline int battleHpValue(const BattleMon& m) {
 struct BattleAction {
   int actor, target, effect, priority, speed;
   uint32_t tie;
+  uint8_t move = BATTLE_MOVE_STD;
 };
 
-static inline int battleAttackTarget(BattleState& s, int actor) {
-  const BattleMon& a = battleSlot(s, actor);
-  int enemySide = 1 - actor / 3;
+static inline int battleFollowTarget(const BattleState& s, int enemySide) {
   const BattleSide& enemies = s.side[enemySide];
   if (enemies.followT && enemies.mon[enemies.followIdx].hp)
     return enemySide * 3 + enemies.followIdx;
+  return -1;
+}
+
+static inline int battleEstimateDamage(const BattleState& s, const BattleMon& a, const BattleMon& d, bool barrier) {
+  int fxn, fxd;
+  battleFx(s, a, d, fxn, fxd);
+  return battleDamage(a, d, barrier, 85, fxn, fxd);
+}
+
+static inline int battleAttackTarget(BattleState& s, int actor, const BattleMon& a) {
+  const int enemySide = 1 - actor / 3;
+  const int follow = battleFollowTarget(s, enemySide);
+  if (follow >= 0) return follow;
+  const BattleSide& enemies = s.side[enemySide];
   int best = -1, bestDamage = -1;
   bool bestKo = false;
   for (int i = 0; i < 3; ++i) {
     const BattleMon& d = enemies.mon[i];
     if (!d.hp) continue;
-    int fxn, fxd;
-    battleFx(s, a, d, fxn, fxd);
-    int damage = battleDamage(a, d, enemies.reflectT != 0, 85, fxn, fxd);
+    int damage = battleEstimateDamage(s, a, d, enemies.reflectT != 0);
     bool ko = damage >= d.hp;
     if ((ko && !bestKo) || (ko == bestKo && damage > bestDamage)) {
       best = enemySide * 3 + i;
@@ -315,6 +327,51 @@ static inline int battleAttackTarget(BattleState& s, int actor) {
     }
   }
   return best;
+}
+
+static inline int battleAttackTarget(BattleState& s, int actor) {
+  return battleAttackTarget(s, actor, battleSlot(s, actor));
+}
+
+static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
+  BattleMon a = battleSlot(s, action.actor);
+  const int enemySide = 1 - action.actor / 3;
+  const BattleSide& enemies = s.side[enemySide];
+  const int follow = battleFollowTarget(s, enemySide);
+  int64_t bestDamage = -1;
+  bool bestKo = false;
+  action.target = -1;
+  action.effect = EFF_NONE;
+  action.move = BATTLE_MOVE_STD;
+  action.priority = 0;
+  for (uint8_t move : a.moves) {
+    if (move >= BMOVE_COUNT || BMOVES[move].cat == 2) continue;
+    a.move = move;
+    const int accuracy = BMOVES[move].acc ? BMOVES[move].acc : 100;
+    for (int slot = enemySide * 3; slot < enemySide * 3 + 3; ++slot) {
+      const BattleMon& d = battleSlot(s, slot);
+      if (!d.hp || (follow >= 0 && follow != slot)) continue;
+      const int damage = battleEstimateDamage(s, a, d, enemies.reflectT != 0);
+      const bool ko = damage >= d.hp;
+      const int64_t expected = int64_t(damage) * accuracy;
+      if (ko == bestKo) {
+        if (expected < bestDamage) continue;
+        if (expected == bestDamage &&
+            (move > action.move || (move == action.move && slot >= action.target))) continue;
+      } else if (!ko) {
+        continue;
+      }
+      action.target = slot;
+      action.move = move;
+      action.priority = BMOVES[move].prio;
+      bestDamage = expected;
+      bestKo = ko;
+    }
+  }
+  if (action.target < 0) {
+    a.move = BATTLE_MOVE_STD;
+    action.target = battleAttackTarget(s, action.actor, a);
+  }
 }
 
 // Quien gana o pierde con un clima: +1 por tipo favorecido, -1 por penalizado, aliados menos rivales.
@@ -404,13 +461,11 @@ static inline void battleStatusTick(BattleState& s, BattleLog& log, int slot) {
   battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_DMG, battleHpValue(m));
 }
 
-static inline BattleAction battleChoose(BattleState& s, int actor) {
+static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
   int side = actor / 3, own = side * 3, enemy = (1 - side) * 3;
   const BattleSide& allies = s.side[side];
   const BattleMon& a = battleSlot(s, actor);
-  BattleAction action = {actor, -1, EFF_NONE, 0,
-                         a.st[4] * (allies.tailwindT ? 2 : 1) / (a.status == BS_PARALYSIS ? 2 : 1), battleRandom(s.rng)};
-  if (a.cooldown || a.tauntT) return action;
+  int target = -1;
   int weakest = -1, lowest = 1001, strongest = -1;
   for (int i = own; i < own + 3; ++i) {
     const BattleMon& m = battleSlot(s, i);
@@ -424,10 +479,10 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
       strongest = i;
   }
 
-  switch (a.support) {
+  switch (effect) {
     case EFF_HEAL_PULSE:
     case EFF_LIFE_DEW:
-      if (lowest < 400) action.target = weakest;
+      if (lowest < 400) target = weakest;
       break;
     case EFF_FAKE_OUT:
     case EFF_INTIMIDATE:
@@ -435,11 +490,11 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
         int best = -1;
         for (int i = enemy; i < enemy + 3; ++i) {
           const BattleMon& m = battleSlot(s, i);
-          if (!m.hp || (a.support == EFF_INTIMIDATE && m.stage[0] == -2)) continue;
-          int power = a.support == EFF_FAKE_OUT && m.st[2] > m.st[0] ? m.st[2] : m.st[0];
+          if (!m.hp || (effect == EFF_INTIMIDATE && m.stage[0] == -2)) continue;
+          int power = effect == EFF_FAKE_OUT && m.st[2] > m.st[0] ? m.st[2] : m.st[0];
           if (power > best) {
             best = power;
-            action.target = i;
+            target = i;
           }
         }
       }
@@ -447,47 +502,45 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
     case EFF_BARRIER:
     case EFF_TAILWIND:
     case EFF_TRICK_ROOM:
-      if (s.turn == 1) action.target = actor;
+      if (s.turn == 1) target = actor;
       break;
     case EFF_HELPING_HAND:
     case EFF_COACHING:
       if (strongest >= 0) {
         const BattleMon& m = battleSlot(s, strongest);
         if (!m.helped && !m.coaching[0] && !m.coaching[1])
-          action.target = strongest;
+          target = strongest;
       }
       break;
     case EFF_REDIRECT:
-      if (lowest < 500 && weakest != actor) action.target = actor;
+      if (lowest < 500 && weakest != actor) target = actor;
       break;
     case EFF_PROTECT:  // si algun ataque rival lo derribaria (estimacion al 85%)
-      for (int i = enemy; i < enemy + 3 && action.target < 0; ++i) {
+      for (int i = enemy; i < enemy + 3 && target < 0; ++i) {
         const BattleMon& e = battleSlot(s, i);
         if (!e.hp) continue;
-        int fxn, fxd;
-        battleFx(s, e, a, fxn, fxd);
-        if (battleDamage(e, a, allies.reflectT != 0, 85, fxn, fxd) >= a.hp) action.target = actor;
+        if (battleEstimateDamage(s, e, a, allies.reflectT != 0) >= a.hp) target = actor;
       }
       break;
     case EFF_RAIN:
     case EFF_SUN:
     case EFF_SNOW: {
-      const uint8_t want = battleWxOfEffect(a.support);
+      const uint8_t want = battleWxOfEffect(effect);
       if (s.turn <= 2 && s.wx != want && battleWxScore(s, side, want) >= battleWxScore(s, side, s.wx) + BATTLE_WX_MARGIN)
-        action.target = actor;
+        target = actor;
       break;
     }
     case EFF_SHARPEN:
-      if (s.turn <= 4 && a.stage[battleAtkStat(a)] < 2 && 100 * a.hp > 60 * a.maxHp) action.target = actor;
+      if (s.turn <= 4 && a.stage[battleAtkStat(a)] < 2 && 100 * a.hp > 60 * a.maxHp) target = actor;
       break;
     case EFF_RECOVER:
-      if (2 * a.hp < a.maxHp) action.target = actor;
+      if (2 * a.hp < a.maxHp) target = actor;
       break;
     case EFF_TAUNT:
       if (s.turn <= 3) {
-        for (int i = enemy; i < enemy + 3 && action.target < 0; ++i) {
+        for (int i = enemy; i < enemy + 3 && target < 0; ++i) {
           const BattleMon& m = battleSlot(s, i);
-          if (m.hp && m.support != EFF_NONE && !m.cooldown && !m.tauntT) action.target = i;
+          if (m.hp && m.support != EFF_NONE && !m.cooldown && !m.tauntT) target = i;
         }
       }
       break;
@@ -498,14 +551,14 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
         const int power = m.st[battleAtkStat(m)];
         if (m.hp && m.stage[battleAtkStat(m)] > -2 && power > best) {
           best = power;
-          action.target = i;
+          target = i;
         }
       }
       break;
     }
     case EFF_POISON: case EFF_BURN: case EFF_PARALYZE: case EFF_SLEEP: case EFF_FREEZE: {
       // status: el enemigo que puede recibirlo y aun tiene al menos la mitad de la vida; el que mas vale segun el status
-      const uint8_t status = battleStatusOfEffect(a.support);
+      const uint8_t status = battleStatusOfEffect(effect);
       int best = 0;
       for (int i = enemy; i < enemy + 3; ++i) {
         const BattleMon& m = battleSlot(s, i);
@@ -514,17 +567,46 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
                           : status == BS_BURN ? (m.st[0] >= m.st[2] ? m.st[0] : 0) : m.st[battleAtkStat(m)];
         if (power > best) {
           best = power;
-          action.target = i;
+          target = i;
         }
       }
       break;
     }
   }
-  if (action.target >= 0) {
-    action.effect = a.support;
-    if (a.support == EFF_HELPING_HAND) action.priority = 5;
-    if (a.support == EFF_FAKE_OUT) action.priority = 3;
-    if (a.support == EFF_PROTECT) action.priority = 4;
+  return target;
+}
+
+static inline BattleAction battleChoose(BattleState& s, int actor) {
+  const BattleSide& allies = s.side[actor / 3];
+  const BattleMon& a = battleSlot(s, actor);
+  BattleAction action = {actor, -1, EFF_NONE, 0,
+                         a.st[4] * (allies.tailwindT ? 2 : 1) / (a.status == BS_PARALYSIS ? 2 : 1), battleRandom(s.rng)};
+  const bool canSupport = !a.cooldown && !a.tauntT;
+  bool hasMoves = false;
+  for (uint8_t move : a.moves) {
+    if (move == BATTLE_MOVE_STD) continue;
+    hasMoves = true;
+    if (!canSupport || move >= BMOVE_COUNT) continue;
+    const int effect = BMOVES[move].eff;
+    if (!battleIsSupportId(effect)) continue;
+    const int target = battleSupportTarget(s, actor, effect);
+    if (target < 0) continue;
+    action.target = target;
+    action.effect = effect;
+    action.move = move;
+    action.priority = BMOVES[move].prio;
+    return action;
+  }
+  if (hasMoves) {
+    battleChooseAttack(s, action);
+  } else if (canSupport) {
+    action.target = battleSupportTarget(s, actor, a.support);
+    if (action.target >= 0) {
+      action.effect = a.support;
+      if (a.support == EFF_HELPING_HAND) action.priority = 5;
+      if (a.support == EFF_FAKE_OUT) action.priority = 3;
+      if (a.support == EFF_PROTECT) action.priority = 4;
+    }
   }
   return action;
 }
@@ -559,9 +641,7 @@ static inline void battleHealAbs(BattleState& s, BattleLog& log, int slot, int a
   battleEmit(s, log, slot, slot, BE_HEAL, battleHpValue(m));
 }
 
-static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
-  int target = battleAttackTarget(s, actor);
-  if (target < 0) return;
+static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int target) {
   BattleMon& a = battleSlot(s, actor);
   BattleMon& d = battleSlot(s, target);
   if (d.protectT) {  // Proteger: el golpe no entra (no gasta rng)
@@ -617,12 +697,47 @@ static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
   }
 }
 
+static inline void battleAttack(BattleState& s, BattleLog& log, int actor) {
+  const int target = battleAttackTarget(s, actor);
+  if (target >= 0) battleAttackAt(s, log, actor, target);
+}
+
+static inline void battleAttack(BattleState& s, BattleLog& log, const BattleAction& action) {
+  const int actor = action.actor;
+  if (action.target < 0) {
+    battleAttack(s, log, actor);
+    return;
+  }
+  BattleMon& a = battleSlot(s, actor);
+  const uint8_t previous = a.move;
+  a.move = action.move;
+  // El Senuelo puede aparecer durante este turno, y un aliado puede haber derribado al blanco.
+  int target = battleFollowTarget(s, 1 - actor / 3);
+  if (target < 0)
+    target = battleSlot(s, action.target).hp ? action.target : battleAttackTarget(s, actor);
+  if (target >= 0) battleAttackAt(s, log, actor, target);
+  a.move = previous;
+}
+
+static inline void battleSupportFallback(BattleState& s, BattleLog& log, BattleAction action) {
+  if (action.move == BATTLE_MOVE_STD) {
+    battleAttack(s, log, action.actor);
+    return;
+  }
+  battleChooseAttack(s, action);
+  battleAttack(s, log, action);
+}
+
 static inline void battleSupportAction(BattleState& s, BattleLog& log, const BattleAction& action) {
   int actor = action.actor, target = action.target, effect = action.effect;
   BattleMon& a = battleSlot(s, actor);
   BattleSide& allies = s.side[actor / 3];
-  if (effect == EFF_NONE || !battleSlot(s, target).hp) {
-    battleAttack(s, log, actor);
+  if (effect == EFF_NONE) {
+    battleAttack(s, log, action);
+    return;
+  }
+  if (!battleSlot(s, target).hp) {
+    battleSupportFallback(s, log, action);
     return;
   }
   BattleMon& m = battleSlot(s, target);
@@ -633,7 +748,7 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
       (effect == EFF_CHARM && m.stage[battleAtkStat(m)] <= -2) ||
       (effect == EFF_TAUNT && m.tauntT) ||
       (battleStatusOfEffect(effect) && !battleCanInflict(m, battleStatusOfEffect(effect)))) {
-    battleAttack(s, log, actor);
+    battleSupportFallback(s, log, action);
     return;
   }
 
