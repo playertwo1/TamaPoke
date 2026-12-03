@@ -121,6 +121,8 @@ static void routeFight(uint8_t region) {
   p.mealPct = pet.mealPct;
   idleRollDay(gIdle, now);  // el tope de treino del dia es el mismo que el de la automatica
   IdleState s = gIdle;
+  uint8_t lvBefore[3];
+  for (int i = 0; i < 3; ++i) lvBefore[i] = p.team[i].dex >= 1 ? (uint8_t)p.levels[i] : 0;
   const IdleFight f = idleFightRun(s, p, region, now, false, esp_random(), gyBattleState, gyBattleLog);
   if (!f.fought) { toast(T(S_TOO_TIRED)); return; }
   if (pet.mealKind) {  // se gasto en esta lucha
@@ -137,7 +139,15 @@ static void routeFight(uint8_t region) {
   teamCommitRecruits(p, now);  // un recluta, a la granja (SD) antes de grabar nada
   idleSave();                  // tpidle...
   teamSave();                  // ...luego tpteam...
-  idleApply(p, f.points);      // energia, entrenamiento y puntos al pet
+  gyXpEach = f.xp;  // lo que mostrara el resultado (idleApply pone los contadores a cero)
+  for (int i = 0; i < 3; ++i) {
+    uint32_t into = 0, span = 0;
+    xpProgress(p.curve[i], p.xp[i], into, span);
+    gyXpLvBefore[i] = lvBefore[i];
+    gyXpLvAfter[i] = lvBefore[i] ? (uint8_t)p.levels[i] : 0;
+    gyXpPct[i] = span ? (uint8_t)(100 * into / span) : 100;
+  }
+  idleApply(p, f.points);      // energia, entrenamiento, puntos y XP al pet y a la granja
   pet.flushSave();             // ...y por ultimo el pet
   gyMode = GM_ROUTES;
   gyLeague = false;

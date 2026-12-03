@@ -49,6 +49,8 @@ static void idleBuildPet(IdlePet &p) {
   p.energy = pet.energy;
   p.team[0] = petAthlete();
   p.levels[0] = pet.level();
+  p.xp[0] = pet.xp;
+  p.curve[0] = xpCurveOfDex(pet.speciesId);
   p.bonds[0] = pet.bond;
   p.petDex = pet.speciesId;
   p.wx = battleWxForIdle();
@@ -77,11 +79,28 @@ static void idleBuildPet(IdlePet &p) {
   for (int k = 0; k < n; k++) {
     p.team[k + 1] = farmAthlete(pick[k], &p.bonds[k + 1]);
     p.levels[k + 1] = farmLevel(farmAt(pick[k]), pet.lastSeenEpoch);
+    p.xp[k + 1] = farmAt(pick[k]).xp;
+    p.curve[k + 1] = xpCurveOfDex(farmAt(pick[k]).speciesId);
   }
 }
 
-// lo ganado vuelve al pet (energia, entrenamiento, puntos)
+// el XP ganado por uno de la granja: a su ficha de la SD (leer, sumar, volver a escribir). Sin SD o con la ficha
+// ilegible no se puede: ese XP se pierde (el pet y el estado idle no dependen de ello)
+static void idleFarmXp(int16_t dex, uint32_t gain) {
+  PetRec r;
+  if (!gain || dex < 1 || !farmPeek(dex, r)) return;
+  r.xp = xpAdd(xpCurveOfDex(dex), r.xp, gain);
+  if (!farmPut(pet, r)) Serial.println("idle: no se pudo grabar el XP de uno de la granja");
+}
+
+// lo ganado vuelve al pet (energia, entrenamiento, puntos, XP) y a los dos de la granja (XP, en la SD)
 static void idleApply(IdlePet &p, uint32_t points) {
+  for (int k = 1; k < 3; ++k) {  // la SD antes que la NVS (orden de grabacion I8)
+    if (p.team[k].dex >= 1) idleFarmXp(p.team[k].dex, p.xpGain[k]);
+    p.xpGain[k] = 0;
+  }
+  if (p.xpGain[0]) pet.addXp(p.xpGain[0]);
+  p.xpGain[0] = 0;
   pet.energy = p.energy;
   for (int k = 0; k < IDLE_ITEM_KINDS; k++) {  // los objetos de los nodos de item y del lider (FASE6-MAPA.md)
     const uint8_t it = IDLE_ITEM_ID[k];

@@ -123,6 +123,8 @@ static const ExpectedFmt EXPECTED[] = {
   { S_IDLE_ROUTE_FMT,  "%s,%u" },
   { S_IDLE_TRAIL_FMT,  "%u,%u,%u" },
   { S_EVO_AT_LV_FMT,    "%u" },
+  { S_XP_EACH_FMT,      "%u" },
+  { S_LEVEL_UP_FMT,     "%u,%u" },
   { S_TEAM_JOINED_FMT, "%s" },
   { S_IDLE_ROUTE_ON_FMT, "%u" },
   { S_IDLE_ROUTE_ELSE_FMT, "%s" },

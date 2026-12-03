@@ -5,6 +5,7 @@
 #include <string.h>
 #include "battle_gym.h"
 #include "idle_trainer.h"
+#include "xp.h"
 #include "team.h"  // recrutas (docs/battle/TEAM.md); inclui idle_trail.h (FASE6-MAPA.md)
 
 constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 2,  // v2: trilha de nos (FASE6-MAPA.md); v1 = 24 B
@@ -49,6 +50,11 @@ struct IdlePet {              // o que a logica precisa do pet
   Athlete team[3];            // pet + 2 (dex 0 = vaga vazia); o treino atualiza team[0].tr*
   uint16_t levels[3];
   uint8_t bonds[3];
+  // XP (docs/battle/XP.md): idle.ino da o XP e a curva de cada um; cada luta da 1/3 da reserva a cada um dos 3
+  // (dex != 0) e recalcula levels[]; xpGain[] e o ganho desde o ultimo idleApply (idle.ino o grava)
+  uint32_t xp[3];
+  uint8_t curve[3];
+  uint32_t xpGain[3];
   // recrutas (TEAM.md): tstate == nullptr = sin reclutas. farmReg es una copia de Pet::farmReg que
   // la logica va marcando; rec[] sale con quienes entran en la granja (el .ino los guarda)
   TeamState* tstate;
@@ -76,6 +82,7 @@ struct IdleFight {
   int8_t itemKind;   // ultimo item (indice 0..IDLE_ITEM_KINDS-1), -1 = nenhum
   int8_t itemKind2;  // o item anterior se houve 2 (item do no + premio do lider), -1 = nenhum
   int16_t recruit;   // dex do recruta do no selvagem, 0 = nenhum
+  uint32_t xp;       // XP que cada um dos 3 ganhou na luta (1/3 da reserva), 0 = nao lutou
 };
 
 static inline void idleSat8(uint8_t& v) { if (v < 255) ++v; }
@@ -199,6 +206,19 @@ static inline void idleGiveItem(IdleState& s, IdlePet& p, IdleFight& f, uint32_t
   f.itemKind = (int8_t)k;
 }
 
+// O XP da luta (XP.md): 1/3 da reserva (pelo nivel do rival; ganhar paga mais que perder) para cada um dos
+// 3 do equipo, mesmo quem caiu; o nivel de cada um sobe na hora (a proxima luta ja o ve).
+static inline void idleGiveXp(IdlePet& p, IdleFight& f, uint32_t foeLevel, uint8_t xpKind) {
+  f.xp = xpShare(xpFightPool(foeLevel, f.won, xpKind));
+  for (int i = 0; i < 3; ++i) {
+    if (p.team[i].dex < 1) continue;
+    const uint32_t atLevel = xpForLevel(p.curve[i], p.levels[i]);  // nunca abaixo do nivel que ja tinha
+    p.xp[i] = xpAdd(p.curve[i], p.xp[i] < atLevel ? atLevel : p.xp[i], f.xp);
+    p.xpGain[i] += f.xp;
+    p.levels[i] = xpLevelOf(p.curve[i], p.xp[i]);
+  }
+}
+
 // Uma luta na regiao `region` no horario t (a automatica usa s.region; a luta na hora das Rotas,
 // a regiao tocada, MENU.md): luta o no atual da trilha dessa regiao (FASE6-MAPA.md 3.4). Se o no
 // atual e o item, ele e recolhido (uma vez por volta) e a mesma chamada luta o no seguinte; o item
@@ -209,7 +229,7 @@ static inline void idleGiveItem(IdleState& s, IdlePet& p, IdleFight& f, uint32_t
 static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, uint32_t t,
                                      bool offline, uint32_t salt, BattleState& state,
                                      BattleLog& log) {
-  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0};
+  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0, 0};
   if (region >= REGION_COUNT || p.team[0].dex < 1) return f;
   if (!offline) {
     if (p.energy < IDLE_ENERGY) return f;
@@ -251,6 +271,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
   f.fought = true;
   f.won = state.winner == 0;
   idleSat8(s.repFights);
+  idleGiveXp(p, f, (uint32_t)foeLv, kind == NODE_LEADER ? XPK_LEADER : XPK_ROUTE);
   if (f.won) {
     idleSat8(s.repWins);
     f.points = kind == NODE_LEADER ? battleReward(diff, 0).points : IDLE_WIN_BASE + diff / 8;

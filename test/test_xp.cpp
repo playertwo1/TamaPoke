@@ -95,3 +95,96 @@ TEST(xp, ritmo_de_nivel_por_dia_cercano_al_de_hoy) {
     CHECK(ganados >= 4 && ganados <= 9);
   }
 }
+
+// ---------------------------------------------------------------- XP na luta automatica (idle_battle.h)
+#include "../idle_battle.h"
+
+static IdlePet xpEquipo(uint16_t lv, bool tercero = true) {
+  IdlePet p = {};
+  p.eligible = true;
+  p.energy = 100;
+  const int16_t dex[3] = {9, 3, 6};
+  for (int i = 0; i < 3; ++i) {
+    if (i == 2 && !tercero) continue;  // vaga vazia
+    p.team[i] = athleteOf(dex[i]);
+    p.levels[i] = lv;
+    p.curve[i] = XPC_MEDIUM;
+    p.xp[i] = xpForLevel(XPC_MEDIUM, lv);
+  }
+  return p;
+}
+
+TEST(xp, a_luta_automatica_da_um_terco_a_cada_um_dos_tres) {
+  static BattleState st;
+  static BattleLog lg;
+  IdleState s;
+  idleDefaults(s);
+  idleEnable(s, 0, 40000u * 86400);
+  IdlePet p = xpEquipo(20);
+  const IdleFight f = idleFightRun(s, p, 0, 40000u * 86400, true, 0, st, lg);
+  CHECK(f.fought);
+  CHECK(f.xp > 0);
+  for (int i = 0; i < 3; ++i) {
+    CHECK_EQ(p.xpGain[i], f.xp);                      // o mesmo para os 3, quem cai incluido
+    CHECK_EQ(p.xp[i], xpForLevel(XPC_MEDIUM, 20) + f.xp);
+    CHECK_EQ(p.levels[i], (uint16_t)xpLevelOf(XPC_MEDIUM, p.xp[i]));  // o nivel acompanha o XP
+  }
+  CHECK_EQ(f.xp, xpShare(xpFightPool(idleFoeLevel(xpEquipo(20), s) , f.won, XPK_ROUTE)) );
+}
+
+TEST(xp, vaga_vazia_nao_ganha_e_perder_paga_menos) {
+  static BattleState st;
+  static BattleLog lg;
+  IdleState s;
+  idleDefaults(s);
+  idleEnable(s, 0, 40000u * 86400);
+  IdlePet p = xpEquipo(20, false);
+  IdleFight f = {};
+  f.won = true;
+  idleGiveXp(p, f, 30, XPK_ROUTE);
+  const uint32_t ganhando = f.xp;
+  CHECK_EQ(p.xpGain[2], 0u);  // sem Pokemon, sem XP
+  CHECK_EQ(p.xp[2], 0u);
+  CHECK_EQ(p.xpGain[0], ganhando);
+  IdleFight g = {};
+  g.won = false;
+  IdlePet q = xpEquipo(20);
+  idleGiveXp(q, g, 30, XPK_ROUTE);
+  CHECK(g.xp > 0 && g.xp < ganhando);
+  IdleFight l = {};
+  l.won = true;
+  IdlePet r = xpEquipo(20);
+  idleGiveXp(r, l, 30, XPK_LEADER);
+  CHECK_EQ(l.xp, 2 * ganhando);  // o lider paga em dobro
+}
+
+TEST(xp, o_nivel_nunca_baixa_mesmo_sem_xp_registrado) {
+  IdlePet p = xpEquipo(40);
+  p.xp[0] = 0;  // um chamador que so conhece o nivel
+  IdleFight f = {};
+  f.won = true;
+  idleGiveXp(p, f, 10, XPK_ROUTE);
+  CHECK(p.levels[0] >= 40);
+  CHECK(p.xp[0] >= xpForLevel(XPC_MEDIUM, 40));
+}
+
+TEST(xp, no_nivel_maximo_nao_passa_de_100) {
+  IdlePet p = xpEquipo(100);
+  IdleFight f = {};
+  f.won = true;
+  for (int k = 0; k < 20; ++k) idleGiveXp(p, f, 100, XPK_LEADER);
+  CHECK_EQ(p.levels[0], (uint16_t)100);
+  CHECK_EQ(p.xp[0], xpForLevel(XPC_MEDIUM, 100));
+}
+
+TEST(xp, uma_semana_de_rota_sobe_o_equipo_a_um_ritmo_razoavel) {
+  // 7 dias de rota ligada (12 lutas/dia): do nv 10 a +25..+60 niveis (nada de 0 nem de 100 em dois dias)
+  IdleState s;
+  idleDefaults(s);
+  const uint32_t base = 40000u * 86400;
+  idleEnable(s, 0, base);
+  s.nextAt = base;
+  IdlePet p = xpEquipo(10);
+  idleAdvance(s, p, base + 7 * 86400, true, IDLE_CATCHUP_MAX, nullptr);
+  CHECK(p.levels[0] >= 30 && p.levels[0] <= 70);
+}

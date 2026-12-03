@@ -16,6 +16,8 @@ static int16_t gyRouteItem2 = -1;         // ... y el segundo, si el nodo de ite
 static int16_t gyRouteItem = -1;          // Rotas: objeto ganado en la lucha de ahora (ITEM_*), -1 = ninguno
 static uint8_t gyRouteNote;               // Rotas: 1 = lider vencido, 2 = perdio y vuelve al nodo 1
 static uint8_t gyRouteTrain[3];          // Rotas: el entrenamiento ganado en la lucha de ahora
+static uint32_t gyXpEach;                // XP que gano cada uno de los 3 en la lucha de ahora (0 = no se muestra)
+static uint8_t gyXpLvBefore[3], gyXpLvAfter[3], gyXpPct[3];  // nivel antes/despues y % hacia el siguiente
 #define GY_REPLAY_CELL 120  // casilla de cada miniatura (40x40 a 3x)
 static Replay gyReplay;
 static uint8_t gyReplayPrevHp[6], gyReplaySpeed;
@@ -151,7 +153,10 @@ static void renderGymBattleResult() {
     gfx->drawLine(x + 8, y + 8, x + 55, y + 55, UI_BAR_BAD);
     gfx->drawLine(x + 8, y + 55, x + 55, y + 8, UI_BAR_BAD);
   }
-  if (gyMode == GM_ROUTES) renderGymBattleRewards();  // la Rota ya cobro: puntos y entrenamiento
+  if (gyMode == GM_ROUTES) {
+    renderGymBattleRewards();  // la Rota ya cobro: puntos y entrenamiento
+    renderXpBars();            // y el XP: barra al siguiente nivel bajo cada uno de los 3
+  }
   gfx->setTextColor(UI_HINT);
   gymBattleLabel(372, T(S_TAP_NEXT));
 }
@@ -178,6 +183,31 @@ static void gymBattleResultTap() {
     return;
   }
   finishGym(won);
+}
+
+// XP de la lucha (XP.md): bajo cada miniatura propia, "Nv" y la barra al siguiente nivel; quien subio, en dorado
+static void renderXpBars() {
+  if (!gyXpEach) return;
+  for (int i = 0; i < 3; ++i) {
+    if (!gyXpLvAfter[i]) continue;
+    const int x = GY_THUMB_X(i), y = 112 + 66;
+    const bool up = gyXpLvAfter[i] > gyXpLvBefore[i];
+    char t[24];
+    if (up) snprintf(t, sizeof(t), "%u>%u", (unsigned)gyXpLvBefore[i], (unsigned)gyXpLvAfter[i]);
+    else snprintf(t, sizeof(t), "Lv.%u", (unsigned)gyXpLvAfter[i]);
+    gfx->setTextColor(up ? UI_BAR_OK : UI_HINT);
+    setSize(1);
+    setCur(x + (64 - textW(t, 1)) / 2, y);
+    printT(t);
+    gfx->fillRect(x, y + 12, 64, 5, UI_TRACK);
+    gfx->fillRect(x, y + 12, 64 * gyXpPct[i] / 100, 5, up ? UI_BAR_OK : UI_BAR_WARN);
+  }
+  if (gyXpEach) {
+    char t[40];
+    snprintf(t, sizeof(t), T(S_XP_EACH_FMT), (unsigned)gyXpEach);
+    gfx->setTextColor(UI_INK);
+    gymBattleLabel(93, t);
+  }
 }
 
 // Rotas (FASE6-MAPA.md): nota de la trilla, puntos, entrenamiento y objeto; hasta 4 lineas de 18 px bajo las miniaturas
