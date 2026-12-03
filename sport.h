@@ -22,6 +22,10 @@ struct Athlete {
   uint8_t geneAtk, geneDef, geneSpe;  // 90..110 (% del stat de la especie)
   uint8_t trAtk, trDef, trSpe;        // 0..100 entrenado
   bool mega;
+  // genes de los otros 3 atributos (HP, AtqEsp, DefEsp): 0 = el del par de antes (Def, Atq, Def), como siempre fue
+  uint8_t geneHp = 0, geneSpA = 0, geneSpD = 0;
+  uint8_t trHp = 0, trSpA = 0, trSpD = 0;  // entrenamiento 0..100: todo el HP; AtqEsp/DefEsp suman al de Atq/Def (0 = como antes)
+  uint8_t nat = 0;  // naturaleza real (nature.h): 1..25; 0 = neutra
   uint8_t supportSel = 0, passiveSel = 0;  // STATUS.md C1: 0 = el de la especie; n = efecto n-1
 };
 

@@ -36,9 +36,12 @@ Athlete petAthlete() {
   a.geneAtk = pet.geneAtk;
   a.geneDef = pet.geneDef;
   a.geneSpe = pet.geneSpe;
+  a.geneHp = pet.geneHp; a.geneSpA = pet.geneSpA; a.geneSpD = pet.geneSpD;
   a.trAtk = pet.trAtk;
   a.trDef = pet.trDef;
   a.trSpe = pet.trSpe;
+  a.trHp = pet.trHp; a.trSpA = pet.trSpA; a.trSpD = pet.trSpD;
+  a.nat = pet.natReal;
   a.mega = pet.isMega();
   a.supportSel = skillAthleteSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
   a.passiveSel = skillAthleteSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);

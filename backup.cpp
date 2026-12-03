@@ -184,7 +184,9 @@ bool backupPetRec(PetRec &r, uint32_t now) {
       { "gspe", &r.geneSpe }, { "tatk", &r.trAtk }, { "tdef", &r.trDef }, { "tspe", &r.trSpe },
       { "mist", &r.careMistakes }, { "bond", &r.bond }, { "sick", &r.sick }, { "nat", &r.nature },
       { "evoc", &r.evoCount }, { "evob", &r.evoBoost },
-      { "sksup", &r.supportSel }, { "skpas", &r.passiveSel }, { "skdsc", &r.skillDisc } };
+      { "sksup", &r.supportSel }, { "skpas", &r.passiveSel }, { "skdsc", &r.skillDisc },
+      { "rnat", &r.natReal }, { "ghp", &r.geneHp }, { "gsa", &r.geneSpA }, { "gsd", &r.geneSpD },
+      { "thp", &r.trHp }, { "tsa", &r.trSpA }, { "tsd", &r.trSpD }, { "held", &r.heldItem } };
     for (auto &m : U8)
       if (!strcmp(key, m.k)) *m.p = u8;
     if (!strcmp(key, "dexn")) r.speciesId = (int16_t)u16;
@@ -203,6 +205,8 @@ bool backupPetRec(PetRec &r, uint32_t now) {
     if (lv < lvFloor) lv = lvFloor;
     r.xp = xpFromLegacyLevel(xpCurveOfDex(r.speciesId), lv);
   }
+  if (r.natReal < 1 || r.natReal > NATURE_COUNT)  // copia de antes de la naturaleza real: la que le toca por sus genes
+    r.natReal = natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.bornEpoch);
   r.farmEpoch = now;                       // desde ahora crece en la granja
   r.farDeclinedAge = r.ageMinutes + 1440;  // como si dijera "quedate": no vuelve a pedirlo en un dia
   return ok && r.speciesId >= 1;

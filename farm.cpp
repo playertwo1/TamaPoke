@@ -24,15 +24,19 @@ static uint32_t migNow = 0;
 static bool fRecMigrada = false;
 static void migrateRec(PetRec &r) {
   fRecMigrada = false;
-  if (r.ver >= 7) return;
-  if (r.ver < 3) r.farmEpoch = migNow;  // de antes de crecer en la granja: crece desde ahora
-  const uint8_t evo = r.ver >= 4 ? r.evoCount : 0;
-  r.xp = xpFromLegacyLevel(xpCurveOfDex(r.speciesId), levelOf(r.speciesId, evo, farmAge(r.ageMinutes, r.farmEpoch, migNow)));
+  if (r.ver >= PET_REC_VER) return;
+  if (r.ver < 7) {
+    if (r.ver < 3) r.farmEpoch = migNow;  // de antes de crecer en la granja: crece desde ahora
+    const uint8_t evo = r.ver >= 4 ? r.evoCount : 0;
+    r.xp = xpFromLegacyLevel(xpCurveOfDex(r.speciesId), levelOf(r.speciesId, evo, farmAge(r.ageMinutes, r.farmEpoch, migNow)));
+  }
+  // v8: naturaleza real por sus genes; los genes/entrenamiento extra y el objeto quedan en 0 (= como antes)
+  r.natReal = natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.ver >= 2 ? r.bornEpoch : 0);
   r.ver = PET_REC_VER;
   fRecMigrada = true;
 }
 
-// De v1 a v7, el largo identifica la version. Lo que falta queda en 0.
+// De v1 a v8, el largo identifica la version. Lo que falta queda en 0.
 static bool readRec(const char *path, PetRec &r) {
   File f = SD_MMC.open(path, FILE_READ);
   if (!f) return false;

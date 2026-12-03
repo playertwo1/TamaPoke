@@ -416,26 +416,29 @@ static bool skDesdeBytes(const PetRec &src, size_t n, PetRec &r) {
   return petRecFromBytes(buf, n, r);
 }
 
-TEST(skills, petrec_v7_tamanos_fijos_y_distintos) {
-  CHECK_EQ(sizeof(PetRec), offsetof(PetRec, xp) + 4);
+TEST(skills, petrec_v8_tamanos_fijos_y_distintos) {
+  CHECK_EQ(sizeof(PetRec), offsetof(PetRec, natReal) + 8);
   CHECK_EQ(PET_REC_V1_SIZE, (size_t)48);
   CHECK_EQ(PET_REC_V2_SIZE, (size_t)52);
   CHECK_EQ(PET_REC_V3_SIZE, (size_t)56);
   CHECK_EQ(PET_REC_V4_SIZE, (size_t)60);
   CHECK_EQ(PET_REC_V5_SIZE, (size_t)64);
   CHECK_EQ(PET_REC_V6_SIZE, (size_t)68);
-  CHECK_EQ(sizeof(PetRec), (size_t)72);
-  const size_t tams[7] = {PET_REC_V1_SIZE, PET_REC_V2_SIZE, PET_REC_V3_SIZE,
-                          PET_REC_V4_SIZE, PET_REC_V5_SIZE, PET_REC_V6_SIZE, sizeof(PetRec)};
-  std::set<size_t> distintos(tams, tams + 7);
-  CHECK_EQ(distintos.size(), (size_t)7);
-  for (uint8_t v = 1; v <= 7; ++v) CHECK_EQ(petRecVersionOfSize(tams[v - 1]), v);
+  CHECK_EQ(PET_REC_V7_SIZE, (size_t)72);
+  CHECK_EQ(sizeof(PetRec), (size_t)80);
+  const size_t tams[8] = {PET_REC_V1_SIZE, PET_REC_V2_SIZE, PET_REC_V3_SIZE, PET_REC_V4_SIZE,
+                          PET_REC_V5_SIZE, PET_REC_V6_SIZE, PET_REC_V7_SIZE, sizeof(PetRec)};
+  std::set<size_t> distintos(tams, tams + 8);
+  CHECK_EQ(distintos.size(), (size_t)8);
+  for (uint8_t v = 1; v <= 8; ++v) CHECK_EQ(petRecVersionOfSize(tams[v - 1]), v);
   CHECK_EQ(petRecVersionOfSize(0), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(63), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(67), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(69), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(71), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(73), (uint8_t)0);
+  CHECK_EQ(petRecVersionOfSize(79), (uint8_t)0);
+  CHECK_EQ(petRecVersionOfSize(81), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(1000), (uint8_t)0);
 }
 
@@ -493,19 +496,19 @@ TEST(skills, petrec_v6_de_68_bytes_se_lee_sin_xp) {
   CHECK(memcmp(&r, &src, PET_REC_V6_SIZE) == 0);
 }
 
-TEST(skills, petrec_v7_de_72_bytes_vuelve_identico) {
+TEST(skills, petrec_v8_de_80_bytes_vuelve_identico) {
   PetRec src;
-  skSinteticaRec(src, 7);
+  skSinteticaRec(src, 8);
   src.supportSel = 5;
   src.passiveSel = 11;
   src.skillDisc = 1;
   src.xp = 123456;
   PetRec r;
   CHECK(skDesdeBytes(src, sizeof(PetRec), r));
-  CHECK_EQ((int)r.ver, 7);
+  CHECK_EQ((int)r.ver, 8);
   CHECK_EQ(r.xp, (uint32_t)123456);
   CHECK(memcmp(&r, &src, sizeof(PetRec)) == 0);
-  // una ficha v7 con el largo de una v6 no cuadra (el byte de version manda)
+  // una ficha v8 con el largo de una v6 no cuadra (el byte de version manda)
   CHECK(!skDesdeBytes(src, PET_REC_V6_SIZE, r));
 }
 

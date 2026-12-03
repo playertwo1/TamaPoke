@@ -198,6 +198,14 @@ static inline void teamMakeRec(PetRec& r, int16_t dex, uint16_t level, uint32_t 
   r.geneSpe = (uint8_t)(90 + h % 21);
   h = idleHash(h);
   r.nature = (uint8_t)(h % NAT_COUNT);
+  h = idleHash(h);
+  r.natReal = (uint8_t)(1 + h % NATURE_COUNT);  // naturaleza real (nature.h)
+  h = idleHash(h);
+  r.geneHp = (uint8_t)(90 + h % 21);
+  h = idleHash(h);
+  r.geneSpA = (uint8_t)(90 + h % 21);
+  h = idleHash(h);
+  r.geneSpD = (uint8_t)(90 + h % 21);
   if (level < 1) level = 1;
   uint32_t age = ageForLevel(dex, 0, level);
   r.ageMinutes = age == UINT32_MAX ? TEAM_MAX_AGE_MIN : age;

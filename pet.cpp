@@ -980,6 +980,8 @@ void Pet::exportRec(PetRec &r) const {
   r.supportSel = supportSel; r.passiveSel = passiveSel;
   r.skillDisc = skillDisc;
   r.xp = xp;
+  r.natReal = natReal; r.geneHp = geneHp; r.geneSpA = geneSpA; r.geneSpD = geneSpD;
+  r.trHp = trHp; r.trSpA = trSpA; r.trSpD = trSpD; r.heldItem = heldItem;
 }
 
 // vuelve como lo dejaste, pero crecido (despacio) y sano: ver farmAge
@@ -1011,6 +1013,10 @@ void Pet::importRec(const PetRec &r) {
   ageMinutes = farmAge(r.ageMinutes, desde, lastSeenEpoch);
   // una ficha de antes del XP (v<7): su nivel de hoy, por la edad (la granja ya no hace crecer a nadie)
   xp = r.ver >= 7 ? r.xp : xpFromLegacyLevel(xpCurveOfDex(r.speciesId), levelOf(r.speciesId, evoCount, ageMinutes));
+  natReal = r.ver >= 8 && r.natReal ? r.natReal : natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.bornEpoch);
+  geneHp = r.ver >= 8 ? r.geneHp : 0; geneSpA = r.ver >= 8 ? r.geneSpA : 0; geneSpD = r.ver >= 8 ? r.geneSpD : 0;
+  trHp = r.ver >= 8 ? r.trHp : 0; trSpA = r.ver >= 8 ? r.trSpA : 0; trSpD = r.ver >= 8 ? r.trSpD : 0;
+  heldItem = r.ver >= 8 ? r.heldItem : 0;
   if (desde && lastSeenEpoch >= desde + 3600) {
     sick = false;
     sickMinutes = 0;
@@ -1077,6 +1083,12 @@ void Pet::hatch() {
   geneDef = 90 + random(21);
   geneSpe = 90 + random(21);
   trAtk = trDef = trSpe = 0;
+  natReal = 1 + random(NATURE_COUNT);  // naturaleza real (nature.h) y genes de los otros 3 atributos
+  geneHp = 90 + random(21);
+  geneSpA = 90 + random(21);
+  geneSpD = 90 + random(21);
+  trHp = trSpA = trSpD = 0;
+  heldItem = 0;
   bond = 0;          // vinculo, medallas y nombre son del individuo
   bondToday = 0;
   medals = 0;
@@ -1281,6 +1293,9 @@ bool Pet::useMint() {
   uint8_t n = (uint8_t)random(NAT_COUNT - 1);  // uno de los otros: se salta el de ahora
   if (n >= nature) n++;  // con uno fuera de rango n se queda por debajo: tambien vale
   nature = n;
+  uint8_t r = (uint8_t)(1 + random(NATURE_COUNT - 1));  // y la naturaleza real: otra de las 25 (D6, la menta cambia las dos)
+  if (r >= natReal) r++;
+  natReal = r > NATURE_COUNT ? 1 : r;
   save();
   return true;
 }
@@ -1652,6 +1667,10 @@ void Pet::save() {
   prefs.putUShort("gtk", goodTicks);  // la racha de la resistencia: un reinicio no la tira
   prefs.putUShort("lvf", lvFloor);
   prefs.putUInt("xp", xp);
+  prefs.putUChar("rnat", natReal);
+  prefs.putUChar("ghp", geneHp); prefs.putUChar("gsa", geneSpA); prefs.putUChar("gsd", geneSpD);
+  prefs.putUChar("thp", trHp); prefs.putUChar("tsa", trSpA); prefs.putUChar("tsd", trSpD);
+  prefs.putUChar("held", heldItem);
   prefs.putUInt("hday", harvestDay);
   prefs.putUChar("evoc", evoCount);
   prefs.putBool("evob", evoBoost);
@@ -1842,4 +1861,13 @@ void Pet::load() {
     xp = isEgg() ? 0 : xpFromLegacyLevel(xpCurveOfDex(speciesId), legacyLevel());
     prefs.putUInt("xp", xp);
   }
+  // naturaleza real y genes extra (v8): un guardado de antes recibe la suya por sus genes, y los extra quedan en 0
+  natReal = prefs.getUChar("rnat", 0);
+  if (natReal < 1 || natReal > NATURE_COUNT) {
+    natReal = natRealLegacy(speciesId, geneAtk, geneDef, geneSpe, bornEpoch);
+    prefs.putUChar("rnat", natReal);
+  }
+  geneHp = prefs.getUChar("ghp", 0); geneSpA = prefs.getUChar("gsa", 0); geneSpD = prefs.getUChar("gsd", 0);
+  trHp = prefs.getUChar("thp", 0); trSpA = prefs.getUChar("tsa", 0); trSpD = prefs.getUChar("tsd", 0);
+  heldItem = prefs.getUChar("held", 0);
 }

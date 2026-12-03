@@ -75,6 +75,17 @@ static void renderStatusView(const StatusView &v) {
     printT(n2);
   }
 
+  // naturaleza real (nature.h): nombre y atributo que sube / baja
+  if (v.a.nat >= 1 && v.a.nat <= NATURE_COUNT) {
+    char nt[40];
+    if (natureNeutral(v.a.nat)) snprintf(nt, sizeof(nt), "%s", natureName(v.a.nat));
+    else snprintf(nt, sizeof(nt), "%s +%s -%s", natureName(v.a.nat), natureUpTag(v.a.nat), natureDownTag(v.a.nat));
+    setSize(1);
+    gfx->setTextColor(UI_HINT);
+    setCur(centerX(nt, 1), 73);
+    printT(nt);
+  }
+
   // los 6 atributos de lucha (la misma cuenta que la luchas)
   const SkillStats s = skillStats(v.a, v.level);
   statusCell(40, 88, S_SK_HP, s.hp);
@@ -140,6 +151,9 @@ static StatusView statusOfPet() {
   v.a = athleteOf(pet.speciesId);
   v.a.geneAtk = pet.geneAtk; v.a.geneDef = pet.geneDef; v.a.geneSpe = pet.geneSpe;
   v.a.trAtk = pet.trAtk; v.a.trDef = pet.trDef; v.a.trSpe = pet.trSpe;
+  v.a.geneHp = pet.geneHp; v.a.geneSpA = pet.geneSpA; v.a.geneSpD = pet.geneSpD;
+  v.a.trHp = pet.trHp; v.a.trSpA = pet.trSpA; v.a.trSpD = pet.trSpD;
+  v.a.nat = pet.natReal;
   v.a.mega = pet.isMega();
   v.level = pet.level();
   v.bond = pet.bond;
@@ -191,6 +205,9 @@ static StatusView statusOfFarm() {
   if (farmRecOk) {
     v.a.geneAtk = farmRec.geneAtk; v.a.geneDef = farmRec.geneDef; v.a.geneSpe = farmRec.geneSpe;
     v.a.trAtk = farmRec.trAtk; v.a.trDef = farmRec.trDef; v.a.trSpe = farmRec.trSpe;
+    v.a.geneHp = farmRec.geneHp; v.a.geneSpA = farmRec.geneSpA; v.a.geneSpD = farmRec.geneSpD;
+    v.a.trHp = farmRec.trHp; v.a.trSpA = farmRec.trSpA; v.a.trSpD = farmRec.trSpD;
+    v.a.nat = farmRec.natReal;
     v.a.mega = farmRecMega();
     v.bond = farmRec.bond;
     v.supportSel = farmRec.supportSel;

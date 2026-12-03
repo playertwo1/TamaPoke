@@ -188,3 +188,91 @@ TEST(xp, uma_semana_de_rota_sobe_o_equipo_a_um_ritmo_razoavel) {
   idleAdvance(s, p, base + 7 * 86400, true, IDLE_CATCHUP_MAX, nullptr);
   CHECK(p.levels[0] >= 30 && p.levels[0] <= 70);
 }
+
+// ---------------------------------------------------------------- naturaleza real (D6, D9)
+#include "../nature.h"
+#include "../battle.h"
+
+TEST(nature, hay_25_cinco_neutras_y_las_demas_suben_un_atributo_y_bajan_otro) {
+  int neutras = 0;
+  for (uint8_t n = 1; n <= NATURE_COUNT; ++n) {
+    if (natureNeutral(n)) { ++neutras; for (int s = 0; s < 5; ++s) CHECK_EQ(natureMulPct(n, s), 100); continue; }
+    int sube = 0, baja = 0;
+    for (int s = 0; s < 5; ++s) { const int m = natureMulPct(n, s); if (m == 110) ++sube; else if (m == 90) ++baja; else CHECK_EQ(m, 100); }
+    CHECK_EQ(sube, 1);
+    CHECK_EQ(baja, 1);
+  }
+  CHECK_EQ(neutras, 5);
+  CHECK_EQ(natureMulPct(0, 0), 100);  // sin tirar = neutra
+}
+
+TEST(nature, adamant_sube_ataque_y_baja_ataque_especial) {
+  const uint8_t adamant = 4;  // Hardy=1 ... Adamant = 1 + (0*5 + 3)
+  CHECK_EQ(std::string(natureName(adamant)), std::string("Adamant"));
+  CHECK_EQ(natureMulPct(adamant, 0), 110);  // Atq
+  CHECK_EQ(natureMulPct(adamant, 2), 90);   // AtqEsp
+  CHECK_EQ(natureMulPct(adamant, 4), 100);
+}
+
+TEST(nature, cambia_los_atributos_de_batalla_un_diez_por_ciento) {
+  Athlete a = athleteOf(6);
+  a.geneAtk = a.geneDef = a.geneSpe = 100;
+  uint16_t neutral[5], adamant[5];
+  const uint16_t hpN = battleStatsOf(a, 50, neutral);
+  a.nat = 4;
+  const uint16_t hpA = battleStatsOf(a, 50, adamant);
+  CHECK_EQ(hpN, hpA);  // el HP no lo toca
+  CHECK_EQ((int)adamant[0], (int)neutral[0] * 110 / 100);
+  CHECK_EQ((int)adamant[2], (int)neutral[2] * 90 / 100);
+  CHECK_EQ((int)adamant[1], (int)neutral[1]);
+}
+
+TEST(nature, genes_y_entrenamiento_extra_en_cero_dejan_todo_como_antes) {
+  Athlete a = athleteOf(25);
+  a.geneAtk = 107; a.geneDef = 93; a.geneSpe = 101;
+  a.trAtk = 40; a.trDef = 20; a.trSpe = 10;
+  uint16_t base[5], con[5];
+  const uint16_t hp0 = battleStatsOf(a, 40, base);
+  a.geneHp = 93; a.geneSpA = 107; a.geneSpD = 93;  // los mismos que el par de antes
+  const uint16_t hp1 = battleStatsOf(a, 40, con);
+  CHECK_EQ(hp0, hp1);
+  for (int s = 0; s < 5; ++s) CHECK_EQ((int)base[s], (int)con[s]);
+  a.geneSpA = 90; a.trSpA = 30; a.trHp = 50;  // ahora distintos: AtqEsp baja por el gen y sube por el entrenamiento; el HP sube
+  uint16_t otro[5];
+  const uint16_t hp2 = battleStatsOf(a, 40, otro);
+  CHECK(hp2 > hp1);
+  CHECK((int)otro[1] == (int)base[1]);
+}
+
+TEST(nature, la_de_un_save_viejo_sale_de_sus_genes_y_no_cambia) {
+  const uint8_t n1 = natRealLegacy(25, 100, 95, 105, 1234);
+  CHECK(n1 >= 1 && n1 <= NATURE_COUNT);
+  CHECK_EQ(n1, natRealLegacy(25, 100, 95, 105, 1234));
+  int distintas = 0;
+  for (uint32_t b = 0; b < 200; ++b) if (natRealLegacy(25, 100, 95, 105, b) != n1) ++distintas;
+  CHECK(distintas > 100);  // reparte
+}
+
+TEST(nature, sobrevive_a_exportar_e_importar_y_una_ficha_vieja_la_recibe) {
+  Pet p;
+  p.newEgg();
+  p.chooseStarter(4);
+  p.eggTap(); p.eggTap(); p.eggTap();  // eclosiona: ahi se sortean
+  CHECK(p.natReal >= 1 && p.natReal <= NATURE_COUNT);
+  CHECK(p.geneHp >= 90 && p.geneHp <= 110 && p.geneSpA >= 90 && p.geneSpA <= 110 && p.geneSpD >= 90 && p.geneSpD <= 110);
+  PetRec r;
+  p.exportRec(r);
+  CHECK_EQ(r.natReal, p.natReal);
+  CHECK_EQ(r.geneSpA, p.geneSpA);
+  Pet q;
+  q.importRec(r);
+  CHECK_EQ(q.natReal, p.natReal);
+  CHECK_EQ(q.geneHp, p.geneHp);
+  PetRec vieja = r;  // una v7: sin naturaleza ni genes extra
+  vieja.ver = 7;
+  vieja.natReal = vieja.geneHp = vieja.geneSpA = vieja.geneSpD = 0;
+  Pet z;
+  z.importRec(vieja);
+  CHECK(z.natReal >= 1 && z.natReal <= NATURE_COUNT);
+  CHECK_EQ(z.geneSpA, (uint8_t)0);  // 0 = el par de antes: los atributos no cambian
+}

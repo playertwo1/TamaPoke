@@ -1,6 +1,7 @@
 #pragma once
 #include "battle_data.h"
 #include "sport.h"
+#include "nature.h"
 #include "battle_wx.h"
 #include "battle_status.h"
 
@@ -121,14 +122,16 @@ static inline uint8_t battleSupportOf(uint16_t dex) {
 // la cuenta de SPEC.md, la misma de la luchas y de la pantalla de estado. dex valido.
 static inline uint16_t battleStatsOf(const Athlete& a, int lv, uint16_t st[5]) {
   lv = battleClamp(lv, 1, 100);
-  const int genes[] = {a.geneAtk, a.geneDef, a.geneAtk, a.geneDef, a.geneSpe};
-  const int training[] = {a.trAtk, a.trDef, a.trAtk, a.trDef, a.trSpe};
+  const int genes[] = {a.geneAtk, a.geneDef, a.geneSpA ? a.geneSpA : a.geneAtk, a.geneSpD ? a.geneSpD : a.geneDef, a.geneSpe};
+  const int training[] = {a.trAtk, a.trDef, a.trAtk + a.trSpA, a.trDef + a.trSpD, a.trSpe};
   for (int stat = 0; stat < 5; ++stat) {
     int base = 2 * battleBase(a.dex, BATTLE_ATK + stat) * battleClamp(genes[stat], 90, 110) / 100;
     int trained = (base * lv / 100 + 5) * (200 + battleClamp(training[stat], 0, 100)) / 200;
+    trained = trained * natureMulPct(a.nat, stat) / 100;  // naturaleza real: +10 % / -10 % (D9)
     st[stat] = a.mega ? trained * 115 / 100 : trained;
   }
-  return (2 * battleBase(a.dex, BATTLE_HP) * battleClamp(a.geneDef, 90, 110) / 100) * lv / 100 + lv + 10;
+  const int geneHp = a.geneHp ? a.geneHp : a.geneDef;
+  return (2 * battleBase(a.dex, BATTLE_HP) * battleClamp(geneHp, 90, 110) / 100) * lv / 100 * (200 + battleClamp(a.trHp, 0, 100)) / 200 + lv + 10;
 }
 
 // startHp (opcional, 3 valores): HP inicial del lado 0, para la Copa (el dano pasa de una lucha a la
