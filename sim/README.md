@@ -71,6 +71,7 @@ Los de `console.ino` van tal cual al juego (`WAKE`, `TAP x y`, `SWIPE`, `STATS`,
 | `SHOT [nombre]` | PNG 480x480 en `--shots` (igual que el `SHOT` de la placa, pero a archivo) |
 | `FRAMES nombre` ... `FRAMES off` | guarda cada fotograma que dibuje el juego (p. ej. un replay) como `nombre-NNN.png` |
 | `ADVANCE n[s\|m\|h\|d]` | adelanta el RTC (para probar la ruta de 2 en 2 h) |
+| `ADVANCETO HH:MM` | adelanta el RTC hasta la proxima vez que sean esas HH:MM (7.15: la criacion y su limite por dia dependen del dia) |
 | `DEMO` | deja una partida de ejemplo: Charmander nv. 25 y 4 mas en la granja (los gimnasios piden 2) |
 | `BADGES r` | (consola del juego) las 8 medallas de la region r sin premio de lider, para probar la Copa |
 | `SIMHELP`, `QUIT` | ayuda / salir |

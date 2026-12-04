@@ -507,6 +507,22 @@ void handleSerial() {
     gTouchLog = !gTouchLog;
     Serial.printf("touchlog=%d\n", gTouchLog);
     Serial.println("DONE");
+  } else if (line == "BREED") {  // abre la criacion de la granja (pruebas, 7.15)
+    openFarm();
+    openBreed();
+    Serial.println("DONE");
+  } else if (line == "BREEDINFO") {  // estado de la criacion y del compañero (pruebas, 7.15)
+    const BreedState &b = pet.breedState();
+    Serial.printf("criacion: activa=%d padres=%u/%u nat=%u(%s)/%u(%s) faltan=%lus huevos=%u\n", b.active, b.a.dex, b.b.dex, b.a.nat, natureName(b.a.nat),
+                  b.b.nat, natureName(b.b.nat), (unsigned long)pet.breedRemainingSec(), b.stockN);
+    Serial.printf("  genes padre a=%u/%u/%u/%u/%u/%u b=%u/%u/%u/%u/%u/%u\n", b.a.gene[0], b.a.gene[1], b.a.gene[2], b.a.gene[3], b.a.gene[4], b.a.gene[5],
+                  b.b.gene[0], b.b.gene[1], b.b.gene[2], b.b.gene[3], b.b.gene[4], b.b.gene[5]);
+    for (int i = 0; i < b.stockN; i++)
+      Serial.printf("  huevo %d: dex=%u nat=%u(%s) genes=%u/%u/%u/%u/%u/%u mascara=0x%02X\n", i, b.stock[i].dex, b.stock[i].nat, natureName(b.stock[i].nat),
+                    b.stock[i].gene[0], b.stock[i].gene[1], b.stock[i].gene[2], b.stock[i].gene[3], b.stock[i].gene[4], b.stock[i].gene[5], b.stock[i].mask);
+    Serial.printf("companero: dex=%d nat=%u(%s) genes=%u/%u/%u/%u/%u/%u criado=%d\n", pet.speciesId, pet.natReal, natureName(pet.natReal),
+                  pet.geneAtk, pet.geneDef, pet.geneSpe, pet.geneHp, pet.geneSpA, pet.geneSpD, pet.eggIsBred());
+    Serial.println("DONE");
   } else if (line == "FARM") {  // abre/cierra la granja
     if (farmOpen) closeFarm(); else openFarm();
     Serial.printf("granja=%d\n", farmCount());

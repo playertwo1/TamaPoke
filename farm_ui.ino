@@ -199,6 +199,7 @@ void openFarm() {
 
 void closeFarm() {
   farmOpen = false;
+  breedOpen = false;
   albumOpen = false;
   farmDetail = -1;
   galleryPmd.unload();
@@ -251,6 +252,10 @@ void farmSwapIn(int idx) {
 }
 
 void farmSwipe(int dir) {
+  if (breedOpen) {
+    breedSwipe(dir);
+    return;
+  }
   if (albumOpen) {
     albumSwipe(dir);
     return;
@@ -283,6 +288,9 @@ void farmSwipe(int dir) {
 #define ALBUM_BTN_Y (SCR_H - UI_M - ALBUM_BTN_H)
 #define ALBUM_BTN_W 120
 #define ALBUM_BTN_H 48
+// 7.15: el boton de criar, a la derecha del album
+#define BREED_BTN_X (ALBUM_BTN_X + ALBUM_BTN_W + 12)
+#define BREED_BTN_W 96
 
 // frutas para los de la granja: la misma regla que el compañero (FRUITS_PER_DAY al dia,
 // en su ficha); alli no pasan hambre, asi que pasado el tope no se gasta
@@ -321,8 +329,17 @@ static void feedFarmFruit(int idx, uint8_t item) {
 }
 
 void farmTap(int16_t x, int16_t y) {
+  if (breedOpen) {
+    breedTap(x, y);
+    return;
+  }
   if (albumOpen) {
     albumTap(x, y);
+    return;
+  }
+  if (farmDetail < 0 && x >= BREED_BTN_X && x <= BREED_BTN_X + BREED_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
+    sfxPlay(SFX_TAP);
+    openBreed();  // boton CRIAR (7.15), a la derecha del album
     return;
   }
   if (farmDetail < 0 && x >= ALBUM_BTN_X && x <= ALBUM_BTN_X + ALBUM_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
@@ -385,6 +402,10 @@ bool farmUndoFruit() {
 }
 
 void renderFarm() {
+  if (breedOpen) {
+    renderBreed();
+    return;
+  }
   if (albumOpen) {
     renderAlbum();
     return;
@@ -487,6 +508,10 @@ void renderFarm() {
       printT("*");
     }
     if (pet.isFav(e.speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
+    if (pet.breedIsParentOf(e.speciesId)) {  // 7.15: padre de la criacion en marcha: un huevito abajo a la izquierda
+      gfx->fillCircle(x + 14, y + FARM_CELL - 14, 9, UI_WHITE);
+      gfx->fillCircle(x + 14, y + FARM_CELL - 14, 6, C565(0xe8, 0x40, 0x68));
+    }
   }
   if (farmPages() > 1) {  // pagina, a la izquierda del boton del album
     char pg[8];
@@ -502,6 +527,11 @@ void renderFarm() {
   setSize(2);
   setCur(ALBUM_BTN_X + (ALBUM_BTN_W - textW(T(S_ALBUM), 2)) / 2, ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
   printT(T(S_ALBUM));
+  // boton de criar (7.15): verde mientras hay una criacion en marcha
+  gfx->fillRoundRect(BREED_BTN_X, ALBUM_BTN_Y, BREED_BTN_W, ALBUM_BTN_H, 10, pet.breedActive() ? UI_BAR_OK : C565(0xe8, 0x40, 0x68));
+  gfx->setTextColor(UI_WHITE);
+  setCur(BREED_BTN_X + (BREED_BTN_W - textW(T(S_BREED_BTN), 2)) / 2, ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
+  printT(T(S_BREED_BTN));
   drawToast();
   gfx->flush();
 }

@@ -382,6 +382,22 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Prize: %s - got",  // S_LEADER_PRIZE_GOT_FMT
     "Prize: %s",  // S_LEADER_PRIZE_WON_FMT
     "Prizes: %u",  // S_LEADER_PRIZES_WON_FMT
+    "BREED",  // S_BREED_BTN
+    "BREEDING",  // S_BREED_TITLE
+    "Pick 2 from the farm",  // S_BREED_PICK
+    "%u/2 picked",  // S_BREED_PICKED_FMT
+    "START",  // S_BREED_START
+    "Egg in %uh %02um",  // S_BREED_LEFT_FMT
+    "Breeding started!",  // S_BREED_STARTED
+    "A bred egg arrived!",  // S_BREED_EGG_SAY
+    "That pair bred today",  // S_BREED_LIMIT
+    "Open the bred eggs first",  // S_BREED_FULL
+    "The clock is not set",  // S_BREED_NO_CLOCK
+    "Pick 2 first",  // S_BREED_NEED_TWO
+    "Ready in 12 h",  // S_BREED_HINT
+    "BRED EGG",  // S_ITEM_EGG_BRED
+    "Need 2 on the farm",  // S_BREED_NEED_FARM
+    "Bred eggs: %u",  // S_BREED_STOCK_FMT
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1053,6 +1069,22 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Premio: %s - recebido",  // S_LEADER_PRIZE_GOT_FMT
     "Premio: %s",  // S_LEADER_PRIZE_WON_FMT
     "Premios: %u",  // S_LEADER_PRIZES_WON_FMT
+    "CRIAR",  // S_BREED_BTN
+    "CRIACAO",  // S_BREED_TITLE
+    "Escolha 2 da fazenda",  // S_BREED_PICK
+    "%u/2 escolhidos",  // S_BREED_PICKED_FMT
+    "INICIAR",  // S_BREED_START
+    "Ovo em %uh %02um",  // S_BREED_LEFT_FMT
+    "Criacao iniciada!",  // S_BREED_STARTED
+    "Chegou um ovo criado!",  // S_BREED_EGG_SAY
+    "Esse par ja criou hoje",  // S_BREED_LIMIT
+    "Abra antes os ovos criados",  // S_BREED_FULL
+    "Relogio sem hora",  // S_BREED_NO_CLOCK
+    "Escolha 2 antes",  // S_BREED_NEED_TWO
+    "Pronto em 12 h",  // S_BREED_HINT
+    "OVO CRIADO",  // S_ITEM_EGG_BRED
+    "Faltam 2 na fazenda",  // S_BREED_NEED_FARM
+    "Ovos criados: %u",  // S_BREED_STOCK_FMT
   },
 };
 

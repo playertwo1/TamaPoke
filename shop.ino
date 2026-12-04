@@ -570,12 +570,13 @@ void renderShop() {
 
 // filas de la pantalla de elegir huevo: los tres de la tienda siempre, los del ocio si hay,
 // el de region si hay y el boton de la tienda. Con muchas, mas juntas y empezando mas arriba
-enum : int8_t { VAC_REGION = 20, VAC_SHOP = 21 };
+enum : int8_t { VAC_REGION = 20, VAC_SHOP = 21, VAC_BRED = 22 };
 static int vacRows(int8_t out[10]) {
   int n = 0;
   for (int k = 0; k < EGG_KINDS; k++)
     if (k < EGG_BASIC || pet.bag[eggItem(k)] > 0) out[n++] = k;
   if (pet.regionEggs) out[n++] = VAC_REGION;
+  if (pet.breedEggCount()) out[n++] = VAC_BRED;  // 7.15: huevos de la criacion
   out[n++] = VAC_SHOP;
   return n;
 }
@@ -603,6 +604,12 @@ void drawVacant() {
       drawMap(SPR_EGG, SPRITE_H, VAC_X + 10, y + h / 2 - 16, 1, false);
       drawMap(SPR_ICON_STAR, 16, VAC_X + 18, y + h / 2 - 8, 1, false);
       snprintf(l, sizeof(l), "%s  x%u", T(S_ITEM_EGG_REGION), (unsigned)__builtin_popcount(pet.regionEggs));
+    } else if (rows[i] == VAC_BRED) {  // huevo criado: hereda natureza y 3 genes (7.15)
+      gfx->fillRoundRect(VAC_X, y, VAC_W, h, 12, UI_WHITE);
+      gfx->drawRoundRect(VAC_X, y, VAC_W, h, 12, C565(0xe8, 0x40, 0x68));
+      drawMap(SPR_EGG, SPRITE_H, VAC_X + 10, y + h / 2 - 16, 1, false);
+      drawFavHeart(VAC_X + 26, y + h / 2 + 2, 6, true);
+      snprintf(l, sizeof(l), "%s  x%u", T(S_ITEM_EGG_BRED), (unsigned)pet.breedEggCount());
     } else {
       int item = eggItem(rows[i]);
       bool hay = pet.bag[item] > 0;
@@ -627,5 +634,6 @@ void vacantTap(int16_t x, int16_t y) {
   if (i >= n || (y - vacY0(n)) % step >= VAC_ROW_H) return;
   if (rows[i] == VAC_SHOP) openShop(0);
   else if (rows[i] == VAC_REGION) pet.hatchRegionEgg();
+  else if (rows[i] == VAC_BRED) pet.hatchBredEgg();
   else if (!pet.hatchEgg(rows[i])) toast(T(S_NONE_LEFT));
 }

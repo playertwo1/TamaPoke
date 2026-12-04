@@ -48,6 +48,11 @@ static int64_t sSetOffset = 0;  // lo que movio rtcSetEpoch (consola TIME / RTCS
 bool rtcBegin() { return true; }
 uint32_t rtcEpoch() { return (uint32_t)((int64_t)pcWall() + sSetOffset); }
 void rtcSetEpoch(uint32_t e) { sSetOffset += (int64_t)e - (int64_t)rtcEpoch(); }
+void simClockSkipTo(int secOfDay) {  // siempre hacia delante: si ya es esa hora (o pasada), la de manana
+  int64_t d = (int64_t)secOfDay - (int64_t)(rtcEpoch() % 86400);
+  if (d <= 0) d += 86400;
+  sSkipSecs += d;
+}
 
 // ---- bateria / PMU: sin bateria, con USB ----
 bool batBegin() { return false; }
