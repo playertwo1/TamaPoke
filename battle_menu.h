@@ -87,6 +87,6 @@ static inline Athlete menuCupRival(int16_t dex) {
 // Lo mismo, con el plan del miembro `member` (0..3 alto mando, 4 campeon) de la region (7.12a).
 static inline Athlete menuCupRivalAt(uint8_t region, uint8_t member, uint8_t slot, int16_t dex, uint8_t foeLv) {
   Athlete a = menuCupRival(dex);
-  if (const RivalMon* plan = rivalPlan(region, true, member, slot)) rivalApplyPlan(a, *plan, foeLv);
+  if (const RivalMon* plan = rivalPlan(region, true, member, slot)) rivalApplyPlan(a, *plan, foeLv, true);
   return a;
 }

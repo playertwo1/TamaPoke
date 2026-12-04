@@ -20,10 +20,17 @@ static inline const RivalMon* rivalPlan(uint8_t region, bool league, uint8_t ind
   return rivalPlanEmpty(p) ? nullptr : &p;
 }
 
+static inline bool rivalLeagueMoveCurated(int16_t dex, uint8_t move) {
+  for (const LeagueCuratedMove& entry : LEAGUE_CURATED_MOVES)
+    if (entry.dex == dex && entry.move == move) return true;
+  return false;
+}
+
 // Aplica el plan a un rival que lucha a `level`. Los golpes del plan que la especie aun NO sabe a ese nivel (BLEARN)
 // se pierden y sus huecos (y los que el plan deja vacios) se completan con el conjunto automatico; sin ningun golpe de
 // dano queda el primero del automatico. Pasiva, objeto y baya pasan tal cual (la baya, solo las de lucha).
-static inline void rivalApplyPlan(Athlete& a, const RivalMon& plan, uint16_t level) {
+// La liga tambien admite los pares especie/golpe curados de la tabla generada.
+static inline void rivalApplyPlan(Athlete& a, const RivalMon& plan, uint16_t level, bool league = false) {
   if (a.dex < 1 || a.dex > BATTLE_COUNT) return;
   level = battleClamp(level, 1, 100);
   using namespace battle_moveset_detail;
@@ -35,7 +42,8 @@ static inline void rivalApplyPlan(Athlete& a, const RivalMon& plan, uint16_t lev
   for (int i = 0; i < 4; ++i) {
     if (plan.moves[i] < 1 || plan.moves[i] > BMOVE_COUNT) continue;
     const uint8_t move = plan.moves[i] - 1;
-    if (!contains(learned, count, move) || contains(out, used, move)) continue;
+    if (contains(out, used, move)) continue;
+    if (!contains(learned, count, move) && !(league && rivalLeagueMoveCurated(a.dex, move))) continue;
     out[used++] = move;
     hasDamage |= isDamage(move);
   }

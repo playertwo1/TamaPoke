@@ -1,0 +1,39 @@
+# Fase 7.13: Copa de Kanto em modo de prática (Garchomp Nv100 + Pikachu + Geodude): luta contra Lorelei (Elite 1) e Blue (campeão).
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\elite-7-13.txt --shots DIR   (imagens: docs/battle/img/elite-7-13/)
+WAIT 1200
+DEMO
+WAIT 500
+LANG 1
+WAIT 200
+SPEC 445
+WAIT 200
+LVL 100
+WAIT 200
+GYMBATTLE 0 8
+WAIT 650
+SHOT 00-lorelei-garchomp-derruba-jynx
+FRAMES lorelei
+HOLD 240 420 880
+WAIT 2600
+FRAMES off
+SHOT 02-lorelei-resultado
+CLICK 240 240
+WAIT 500
+HOLD 240 420 880
+WAIT 1700
+CLICK 240 240
+WAIT 500
+HOLD 240 420 880
+WAIT 1700
+CLICK 240 240
+WAIT 500
+HOLD 240 420 880
+WAIT 1700
+CLICK 240 240
+WAIT 500
+FRAMES blue
+HOLD 240 420 880
+WAIT 2600
+FRAMES off
+SHOT 05-blue-resultado
+QUIT

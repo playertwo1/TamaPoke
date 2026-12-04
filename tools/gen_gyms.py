@@ -21,6 +21,12 @@ que lleva y baya de cada uno de los 351 Pokemon de los 117 lideres):
 Las reglas son deterministas (sin azar): por tema (tipo) del lider y por papel de cada especie
 (atacante / pared / apoyo, de sus estadisticas base). Lee los datos de la lucha de los propios
 .h generados (battle_data.h, battle_moves.h): una sola fuente de verdad.
+
+Fase 7.13: el alto mando y los campeones (45) pasan por gym_plans.monta_liga: golpe de firma, objeto y pasiva por papel,
+el 3o del equipo (el que queda atras) reordenado, y un plan de una frase mas rico. El orden del equipo de la liga que
+sale en gyms.h es ese (el JSON conserva el del anime). Ademas:
+
+    docs/battle/elite-campeoes.md   los 45 equipos (para que el usuario los revise y vete)
 """
 import json
 import os
@@ -89,12 +95,17 @@ def todos_los_lideres(regiones):
 
 def monta_planes(regiones):
     d = gym_plans.Datos(ROOT)
+    curados = gym_plans.movimentos_curados(d)
     filas = []
     for region, idx, nombre, tipo, team, dif in todos_los_lideres(regiones):
-        miembros = [gym_plans.monta_miembro(d, dex, tipo, dif) for dex in team]
+        if idx >= 8:  # alto mando y campeon (7.13): equipo reordenado y con personalidad
+            equipo, miembros, plan = gym_plans.monta_liga(d, tipo, dif, team, idx == 12, curados)
+        else:
+            equipo, miembros, plan = team, [gym_plans.monta_miembro(d, dex, tipo, dif) for dex in team], None
+            plan = gym_plans.plan_linea(d, tipo, miembros)
         filas.append({'region': region, 'idx': idx, 'leader': nombre, 'type': tipo, 'difficulty': dif,
-                      'plan': gym_plans.plan_linea(d, tipo, miembros), 'team': miembros})
-    return d, filas
+                      'plan': plan, 'team': miembros, 'order': equipo})
+    return d, filas, curados
 
 
 def saved(moves):
@@ -107,7 +118,7 @@ def escribe(path, texto):
         fh.write(texto)
 
 
-def escribe_planes_h(d, filas):
+def escribe_planes_h(filas, curados):
     out = ['#pragma once',
            '// GENERADO por tools/gen_gyms.py (reglas en tools/gym_plans.py) - no editar.',
            '// Equipos rivales explicitos (Fase 7.12a): de cada Pokemon de los 117 lideres, sus 4 golpes',
@@ -136,6 +147,12 @@ def escribe_planes_h(d, filas):
                            f'  // {m["dex"]} {m["role"]}')
             out.append('    },')
         out.append('  },')
+    out += ['};', '', '// Pares especie/golpe de la lista curada, solo para la liga.',
+            'struct LeagueCuratedMove { uint16_t dex; uint8_t move; };',
+            'static const LeagueCuratedMove LEAGUE_CURATED_MOVES[] = {']
+    for dex, moves in sorted(curados.items()):
+        for move in moves:
+            out.append(f'  {{ {dex}, {move} }},')
     out += ['};', '']
     escribe('gyms_plans.h', '\n'.join(out))
 
@@ -147,19 +164,21 @@ def escribe_planes_json(d, filas):
         data['leaders'].append({
             'region': f['region'], 'index': f['idx'], 'leader': f['leader'], 'type': f['type'],
             'plan': f['plan'],
-            'team': [{'dex': m['dex'], 'role': m['role'], 'moves': saved(m['moves']),
-                      'passive': m['passive'], 'held': m['held'], 'kit': m['kit']} for m in f['team']]})
+            'team': [dict({'dex': m['dex'], 'role': m['role'], 'moves': saved(m['moves']),
+                           'passive': m['passive'], 'held': m['held'], 'kit': m['kit']},
+                          **({'signature': m['signature'] + 1, 'fragile': int(m['fragile'])} if f['idx'] >= 8 else {}))
+                     for m in f['team']]})
     escribe('tools/gyms_plans.json', json.dumps(data, indent=1, ensure_ascii=True) + '\n')
 
 
 def escribe_planes_md(d, filas):
-    out = ['# Planos dos 117 líderes (Fase 7.12a)', '',
+    out = ['# Planos dos 117 líderes (Fase 7.12a; elite e campeões 7.13)', '',
            'GERADO por `python tools/gen_gyms.py` (regras em `tools/gym_plans.py`) — não editar. Uma linha por líder:',
            'o plano do último do time (o mais forte) e, entre parênteses, os três (papel · golpes · passiva · item · baga).',
            'Os golpes são os que a espécie aprende (BLEARN) até um nível de referência da dificuldade do líder; o jogo',
-           'completa com o conjunto automático o que a espécie ainda não sabe no nível real do rival.', '']
-    pass_pt = {9: 'Intimidar', 10: 'Robustez', 11: 'Moxie', 20: 'Invocador', 21: 'Potência', 22: 'Regeneração',
-               23: 'Armadura', 29: 'Contágio'}
+           'completa com o conjunto automático o que a espécie ainda não sabe no nível real do rival.',
+           'Na elite e nos campeões (E1–E4, C; 7.13) o golpe marcado com ★ é a assinatura, o 3º do time é o que fica atrás e a',
+           'ordem é a do jogo (`docs/battle/elite-campeoes.md` tem os 45 em detalhe).', '']
     for name in ORDER:
         out += [f'## {name.capitalize()}', '', '| # | Líder | Tipo | Plano | Time |', '|---|---|---|---|---|']
         for f in [x for x in filas if x['region'] == name]:
@@ -171,8 +190,8 @@ def escribe_planes_md(d, filas):
             tema_pt = gym_plans.TYPES_PT[gym_plans.TYPES.index(tema)] if tema != 'misto' else 'Misto'
             membros = []
             for m in f['team']:
-                gol = ', '.join(d.name_pt[x] for x in m['moves'])
-                p = pass_pt.get(m['passive'] - 1, 'da espécie') if m['passive'] else 'da espécie'
+                gol = ', '.join(('★' if m.get('signature') == x else '') + d.name_pt[x] for x in m['moves'])
+                p = PASS_PT.get(m['passive'] - 1, 'da espécie') if m['passive'] else 'da espécie'
                 item = gym_plans.HELD_PT[m['held']] or 'nenhum'
                 baga = gym_plans.BERRY_PT[m['kit']] or 'sem baga'
                 membros.append(f'#{m["dex"]} {gym_plans.ROLES_PT[m["role"]]} · {gol} · {p} · {item} · {baga}')
@@ -181,10 +200,64 @@ def escribe_planes_md(d, filas):
     escribe('docs/battle/lideres-planos.md', '\n'.join(out))
 
 
+PASS_PT = {9: 'Intimidar', 10: 'Robustez', 11: 'Moxie', 20: 'Invocador', 21: 'Potência', 22: 'Regeneração',
+           23: 'Armadura', 29: 'Contágio'}
+POS_PT = ['frente 1', 'frente 2', 'atrás']
+
+
+def escribe_elite_md(d, filas, curados):
+    """docs/battle/elite-campeoes.md: los 45 equipos de la liga para que el usuario los revise (Fase 7.13)."""
+    out = ['# Elite dos Quatro e campeões (Fase 7.13)', '',
+           'GERADO por `python tools/gen_gyms.py` (regras em `tools/gym_plans.py`, função `monta_liga`) — não editar; para vetar',
+           'um time, diga qual e por quê e a regra do gerador muda (ou entra uma exceção curada). São 45 times (9 regiões × (4 da',
+           'Elite + 1 campeão)), 135 Pokémon. Os dados vão pela mesma tabela dos ginásios (`gyms_plans.h`, `RIVAL_PLANS`).', '',
+           '## Regras (todas determinísticas, sem aleatoriedade)', '',
+           '1. **Assinatura (★)**: um golpe fixo por Pokémon que ele aprende até o nível de referência do líder. Atacante: o melhor',
+           '   golpe do tema (ou do próprio tipo). Parede e suporte: o golpe de status do tema (a 1ª opção que aprende). Sem',
+           '   repetir o golpe nem o efeito de status em dois membros do mesmo treinador. O asterisco marca um golpe da',
+           '   lista curada da Liga, usada quando a espécie tem menos de quatro golpes válidos na lista de aprendizado.',
+           '   Os golpes aprendidos por nível podem ser substituídos pelo conjunto automático em níveis mais baixos.',
+           '2. **Item**: atacante frágil → Faixa Focal; senão a Placa do tipo da assinatura (Fogo/Água/Planta/Elétrico) ou Faixa',
+           '   de Poder. Parede → Sobras (HP base ≥ 90) ou o Colete da defesa mais fraca (a simulação mostrou que Sobras rende',
+           '   mais que Colete numa parede de muito HP, então o "item mais forte" do campeão é o medido, não o suposto).',
+           '   Suporte → Faixa Focal se frágil, senão Sobras.',
+           '3. **Baga**: a de resistência (Fogo/Água/Planta) ao tipo que mais ameaça o membro (fraqueza ×2 ou mais); sem',
+           '   fraqueza a eles: parede = Cura, suporte = Antiestado, atacante = nenhuma — exceto o **ás** do time (maior soma de',
+           '   stats base) e todos os atacantes do **campeão**, que levam Baga de Cura (ajuste de equilíbrio da Copa, ver',
+           '   `docs/battle/ELITE-7-13.md`).',
+           '4. **Passiva**: atacante = Moxie (frágil: Potência antes); parede = Armadura, Regeneração; suporte = Intimidar,',
+           '   Regeneração; assinatura de clima (suporte/parede) = Invocador; sem Robustez se leva Faixa Focal. "da espécie" = a',
+           '   passiva que a espécie já tem.',
+           '5. **Posição**: o 3º do time fica atrás (recebe metade do dano físico). Escolhido por: suporte > frágil > parede >',
+           '   atacante; a igual classe, o de menor Defesa base. Os outros dois mantêm a ordem original (o mais forte por último',
+           '   da frente).',
+           '6. **Plano**: uma frase com o arquétipo (ofensiva ≥2 atacantes; muralha ≥2 paredes; de controle se há suporte e ≤1',
+           '   atacante; equilibrada), quem abre com que assinatura e quem fica atrás.', '']
+    nomes_cat = ['Elite 1', 'Elite 2', 'Elite 3', 'Elite 4', 'Campeão']
+    for name in ORDER:
+        out += [f'## {name.capitalize()}', '']
+        for f in [x for x in filas if x['region'] == name and x['idx'] >= 8]:
+            tema = f['type'] if f['type'] in gym_plans.TYPES else 'misto'
+            tema_pt = gym_plans.TYPES_PT[gym_plans.TYPES.index(tema)] if tema != 'misto' else 'Misto'
+            out += [f'### {f["leader"]} — {nomes_cat[f["idx"] - 8]} ({tema_pt})', '', f'**Plano:** {f["plan"]}.', '',
+                    '| Posição | Pokémon | Papel | Golpes (★ assinatura) | Passiva | Item | Baga |', '|---|---|---|---|---|---|---|']
+            for pos, m in enumerate(f['team']):
+                gol = ', '.join(('★ ' if m['signature'] == x else '') + d.name_pt[x] +
+                                (r' \*' if x in curados.get(m['dex'], ()) else '') for x in m['moves'])
+                p = PASS_PT.get(m['passive'] - 1 if m['passive'] else d.passive_default(m['dex']), 'nenhuma')
+                papel = gym_plans.ROLES_PT[m['role']] + (' frágil' if m['fragile'] else '')
+                out.append(f'| {POS_PT[pos]} | {d.dex_name.get(m["dex"], "#%d" % m["dex"])} (#{m["dex"]}) | {papel} | {gol} | {p} | '
+                           f'{gym_plans.HELD_PT[m["held"]] or "nenhum"} | {gym_plans.BERRY_PT[m["kit"]] or "sem baga"} |')
+            out.append('')
+    escribe('docs/battle/elite-campeoes.md', chr(10).join(out))
+
+
 def main():
     data = json.load(open(os.path.join(HERE, 'gyms_data.json'), encoding='utf-8'))
     regiones = {r['region']: r for r in data['regions']}
     assert [r['region'] for r in data['regions']] == ORDER, 'regiones en otro orden'
+    d, filas, curados = monta_planes(regiones)
+    orden = {(f['region'], f['idx'] - 8): f['order'] for f in filas if f['idx'] >= 8}
     out = ['#pragma once',
            '// GENERADO por tools/gen_gyms.py desde tools/gyms_data.json - no editar.',
            '// Gimnasios de las 9 regiones (8 cada una) y sus ligas (alto mando + campeon), con',
@@ -193,7 +266,7 @@ def main():
            'struct GymPerson {',
            '  const char *en;',
            '  uint8_t type;      // TY_* (0xFF: de varios tipos)',
-           '  int16_t team[3];   // el mas fuerte, el ultimo',
+           '  int16_t team[3];   // gimnasios: el mas fuerte, el ultimo; liga (7.13): el 3o queda atras (apoyo/fragil)',
            '};',
            'struct GymInfo {',
            '  GymPerson leader;',
@@ -214,8 +287,8 @@ def main():
         r = regiones[name]
         assert len(r['elite_four']) == 4, name
         out.append(f'  {{  // {name}')
-        for e in r['elite_four'] + [r['champion']]:
-            out.append(f'    {persona(e["name_en"], e.get("type"), e["team"])},')
+        for m, e in enumerate(r['elite_four'] + [r['champion']]):
+            out.append(f'    {persona(e["name_en"], e.get("type"), orden[(name, m)])},')
         out.append('  },')
     out += ['};', '',
             '// los nombres en los demas idiomas, como en GYMS y LEAGUE (nullptr: el ingles)',
@@ -267,10 +340,10 @@ def main():
             '}', '']
     with open(os.path.join(ROOT, 'gyms.h'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(out))
-    d, filas = monta_planes(regiones)
-    escribe_planes_h(d, filas)
+    escribe_planes_h(filas, curados)
     escribe_planes_json(d, filas)
     escribe_planes_md(d, filas)
+    escribe_elite_md(d, filas, curados)
     print('gyms_plans.h / tools/gyms_plans.json / docs/battle/lideres-planos.md:', len(filas), 'lideres,',
           sum(len(f['team']) for f in filas), 'pokemon')
     print('gyms.h:', sum(len(regiones[n]['gyms']) for n in ORDER), 'gimnasios,',

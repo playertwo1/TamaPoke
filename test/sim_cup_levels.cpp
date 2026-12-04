@@ -21,7 +21,7 @@ static Athlete rival(int region,int m,int slot,int16_t dex,uint8_t foeLv){
   Athlete a = menuCupRival(dex);
   if(const RivalMon* p=rivalPlan(region,true,m,slot)){ RivalMon q=*p; int mask=G_MASK[m];
     if(mask&1) q.kit=0; if(mask&2) q.held=0; if(mask&4) q.passive=0; if(mask&8) q.moves[0]=q.moves[1]=q.moves[2]=q.moves[3]=0;
-    rivalApplyPlan(a,q,foeLv);}
+    rivalApplyPlan(a,q,foeLv,true);}
   return a;
 }
 static int wins(const Tm&t,int lv,int tr,int region,uint32_t seed){

@@ -3,6 +3,7 @@
 
   python3 test/test_tools.py
 """
+import hashlib
 import importlib.util
 import json
 import os
@@ -271,19 +272,28 @@ class TestGeneratedFiles(unittest.TestCase):
 
     def test_gen_gyms_reproduce_gyms_h(self):
         # gen_gyms.py escribe gyms.h y, desde la 7.12a, los equipos rivales (gyms_plans.h, tools/gyms_plans.json y
-        # docs/battle/lideres-planos.md): en un arbol temporal con los .h de la lucha que lee, y comparado con lo del repo
+        # docs/battle/lideres-planos.md; 7.13: y docs/battle/elite-campeoes.md): en un arbol temporal con los .h de la lucha que lee, y comparado con lo del repo
         with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
             os.makedirs(os.path.join(tmp, 'tools'))
             os.makedirs(os.path.join(tmp, 'docs', 'battle'))
             for f in ('gen_gyms.py', 'gym_plans.py', 'gyms_data.json'):
                 shutil.copy(os.path.join(TOOLS, f), os.path.join(tmp, 'tools'))
-            for f in ('battle_data.h', 'battle_moves.h'):
+            for f in ('battle_data.h', 'battle_moves.h', 'dex.h'):  # dex.h: nombres de especie del plan de la liga (7.13)
                 shutil.copy(os.path.join(ROOT, f), tmp)
-            r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'gen_gyms.py')],
-                               capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, f'gen_gyms.py fallo:\n{r.stderr}')
-            for name in ('gyms.h', 'gyms_plans.h', os.path.join('tools', 'gyms_plans.json'),
-                         os.path.join('docs', 'battle', 'lideres-planos.md')):
+            salidas = ('gyms.h', 'gyms_plans.h', os.path.join('tools', 'gyms_plans.json'),
+                       os.path.join('docs', 'battle', 'lideres-planos.md'),
+                       os.path.join('docs', 'battle', 'elite-campeoes.md'))
+            huellas = []
+            for seed in ('1', '2'):  # dos corridas en el mismo directorio con distinto orden de hash
+                r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'gen_gyms.py')],
+                                   capture_output=True, text=True, env={**os.environ, 'PYTHONHASHSEED': seed})
+                self.assertEqual(r.returncode, 0, f'gen_gyms.py fallo:\n{r.stderr}')
+                huellas.append({})
+                for name in salidas:
+                    with open(os.path.join(tmp, name), 'rb') as fh:
+                        huellas[-1][name] = hashlib.md5(fh.read()).hexdigest()
+            self.assertEqual(huellas[0], huellas[1], 'gen_gyms.py dos veces no da los mismos ficheros')
+            for name in salidas:
                 with open(os.path.join(tmp, name), 'rb') as a, open(os.path.join(ROOT, name), 'rb') as b:
                     self.assertEqual(a.read(), b.read(), f'{name} no coincide con lo que genera tools/gen_gyms.py '
                                      '(vuelve a generarlo en vez de editarlo a mano)')
@@ -530,14 +540,14 @@ class TestPlanosDeLideres(unittest.TestCase):
         cls.regiones = {r['region']: r for r in data['regions']}
 
     def test_dos_corridas_dan_lo_mismo(self):
-        _, a = self.gg.monta_planes(self.regiones)
-        _, b = self.gg.monta_planes(self.regiones)
+        _, a, _ = self.gg.monta_planes(self.regiones)
+        _, b, _ = self.gg.monta_planes(self.regiones)
         self.assertEqual(a, b)
         self.assertEqual(len(a), 117)
         self.assertTrue(all(len(f['team']) == 3 for f in a))
 
     def test_lo_generado_esta_al_dia(self):
-        d, filas = self.gg.monta_planes(self.regiones)
+        d, filas, _ = self.gg.monta_planes(self.regiones)
         with open(os.path.join(ROOT, 'tools', 'gyms_plans.json'), encoding='utf-8') as fh:
             actual = json.load(fh)
         for f, j in zip(filas, actual['leaders']):
@@ -548,6 +558,19 @@ class TestPlanosDeLideres(unittest.TestCase):
         with open(os.path.join(ROOT, 'docs', 'battle', 'lideres-planos.md'), encoding='utf-8') as fh:
             md = fh.read()
         self.assertEqual(sum(1 for ln in md.splitlines() if re.match(r'\| (G[1-8]|E[1-4]|C) \|', ln)), 117)
+
+    def test_liga_7_13_45_equipos_sin_vagas_vacias(self):
+        _, filas, curados = self.gg.monta_planes(self.regiones)
+        liga = [f for f in filas if f['idx'] >= 8]
+        self.assertEqual(len(liga), 45)
+        for f in liga:
+            reg = self.regiones[f['region']]
+            original = (reg['elite_four'] + [reg['champion']])[f['idx'] - 8]['team']
+            self.assertEqual(sorted(f['order']), sorted(original))  # solo cambia el orden
+            self.assertEqual([m['dex'] for m in f['team']], f['order'])
+            for m in f['team']:
+                self.assertEqual(len(m['moves']), 4, (f['leader'], m['dex']))
+        self.assertTrue(all(len(v) for v in curados.values()))
 
 
 if __name__ == '__main__':
