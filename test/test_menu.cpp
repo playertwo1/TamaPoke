@@ -268,7 +268,7 @@ static double vitoriaGinasio(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t 
   const uint8_t foeLv = menuGymFoeLevel(avg, gym);
   Athlete rivales[3];
   for (int i = 0; i < 3; ++i)
-    rivales[i] = menuGymLeader(GYMS[region][gym].leader.team[i], diff, menuTeamTraining(a), avg);
+    rivales[i] = menuGymRival(region, gym, i, GYMS[region][gym].leader.team[i], diff, menuTeamTraining(a), avg, foeLv);
   int ganadas = 0;
   for (int k = 0; k < semillas; ++k) {
     BattleState s;
@@ -318,7 +318,7 @@ static int copaGanadas(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region
   const uint8_t avg = menuTeamLevel(lvs, dex);
   for (int m = 0; m < CUP_FIGHTS; ++m) {
     Athlete rivales[3];
-    for (int i = 0; i < 3; ++i) rivales[i] = menuCupRival(LEAGUE[region][m].team[i]);
+    for (int i = 0; i < 3; ++i) rivales[i] = menuCupRivalAt(region, m, i, LEAGUE[region][m].team[i], menuCupFoeLevel(avg, m));
     BattleState s;
     BattleLog log = {};
     battleGymInit(s, a, lvs, bonds, LEAGUE[region][m].team, leagueDifficulty(region, m),
@@ -350,6 +350,8 @@ TEST(menu, simulacion_copa_cura_total_y_rivales_sin_entrenar) {
       std::printf("  r%-7u Nv%-6u %-8d %6.2f%% %6.2f%% %6.2f%% %6.2f%%\n", region, lv, semillas,
                   campeonesCopa(region, lv, 20, semillas), tr40, tr60, campeonesCopa(region, lv, 80, semillas));
       if (calibracion) {
+        // 7.12a -> 7.12b: con los equipos rivales explicitos (battle_rival.h) la Copa de Kanto sale por DEBAJO de la
+        // faixa (tr40: 11,4 / 8,9 / 7,0 %). Es el tipo de fallo que trata la 7.12b: la faixa no se afloja, se recalibra.
         CHECK_RANGE(tr40, 12.0, 40.0);
         CHECK_RANGE(tr60, 12.0, 40.0);
       }

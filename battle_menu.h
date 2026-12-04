@@ -2,6 +2,7 @@
 // Menu novo (docs/battle/MENU.md): nivel de los rivales de gimnasio y de la Copa, nivel medio del
 // equipo y premio de la Copa. Logica pura: sin Pet, Arduino ni pantalla (test/test_menu.cpp).
 #include "battle_gym.h"
+#include "battle_rival.h"  // equipos rivales explicitos de los lideres (7.12a)
 #include "cup.h"  // premio de la Copa (tambien lo usa pet.cpp, sin traer el motor)
 
 constexpr uint8_t MENU_GYM_BONUS_FIRST = 2;   // gimnasio 1: media del equipo + 2 ... gimnasio 8: + 9
@@ -53,6 +54,15 @@ static inline Athlete menuGymLeader(int16_t dex, uint8_t difficulty, uint8_t tea
   return a;
 }
 
+// Pokemon del lider con su plan (7.12a): menuGymLeader + 4 golpes, pasiva, objeto y baya de RIVAL_PLANS (puesto `slot` del
+// gimnasio `gym` de la region); foeLv = el nivel al que luchara. Sin datos, el mismo que menuGymLeader (golpes automaticos).
+static inline Athlete menuGymRival(uint8_t region, uint8_t gym, uint8_t slot, int16_t dex, uint8_t difficulty,
+                                   uint8_t teamAvgTr, uint8_t teamAvgLv, uint8_t foeLv) {
+  Athlete a = menuGymLeader(dex, difficulty, teamAvgTr, teamAvgLv);
+  if (const RivalMon* plan = rivalPlan(region, false, gym, slot)) rivalApplyPlan(a, *plan, foeLv);
+  return a;
+}
+
 // La Copa conserva la progresion entre rondas. Desde Nv30, el ajuste de -2
 // sube un nivel por cada 4 niveles medios del equipo (balance de la etapa 7.7).
 static inline uint8_t menuCupFoeLevel(uint8_t teamAvg, uint8_t member) {
@@ -66,5 +76,12 @@ static inline Athlete menuCupRival(int16_t dex) {
   Athlete a = athleteOf(dex);
   a.geneAtk = a.geneDef = a.geneSpe = 90;
   a.trAtk = a.trDef = a.trSpe = 0;
+  return a;
+}
+
+// Lo mismo, con el plan del miembro `member` (0..3 alto mando, 4 campeon) de la region (7.12a).
+static inline Athlete menuCupRivalAt(uint8_t region, uint8_t member, uint8_t slot, int16_t dex, uint8_t foeLv) {
+  Athlete a = menuCupRival(dex);
+  if (const RivalMon* plan = rivalPlan(region, true, member, slot)) rivalApplyPlan(a, *plan, foeLv);
   return a;
 }
