@@ -24,7 +24,7 @@ all: run
 # de tests se quedaba viejo al regenerarlo
 HEADERS := $(wildcard $(SRC_DIR)/*.h)
 
-$(BIN): $(SOURCES) $(HEADERS) framework.h shim/Arduino.h shim/Preferences.h
+$(BIN): $(SOURCES) $(HEADERS) framework.h sim_player_moves.h shim/Arduino.h shim/Preferences.h
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -I shim -I $(ARDUINOJSON) -o $@ $(SOURCES) $(LDFLAGS)
 

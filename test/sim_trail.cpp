@@ -1,9 +1,11 @@
 // Simulacao da trilha de nos das Rotas (docs/battle/FASE6-MAPA.md, secao 8). Nao e um teste:
 // `test/sim_trail.sh`. Motor de verdade (idleFightRun); semente fixa.
 #include "../idle_battle.h"
+#include "sim_player_moves.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <vector>
 
 static uint32_t rng = 777;
@@ -20,11 +22,14 @@ static IdlePet equipe(uint16_t lv) {
 
 int main(int argc, char **argv) {
   const int TRILHAS = argc > 1 ? atoi(argv[1]) : 3000;
+  if (TRILHAS < 1) return 1;
+  const bool carry = argc > 2 && std::strcmp(argv[2], "--carry-between-trails") == 0;
   static BattleState st;
   static BattleLog lg;
   const uint8_t regs[] = {0, 3, 6};
   const uint16_t lvs[] = {25, 40, 60};
   std::printf("== 1/2: lutas ate vencer o lider (a partir do no 1), %d trilhas por cenario ==\n", TRILHAS);
+  std::printf("Estado entre trilhas: %s\n", carry ? "acumulado (comparacao historica)" : "reiniciado");
   std::printf("regiao nv   media mediana  p90  max  alcanca_lider_em_12  vit_trein vit_selv vit_lider vit_geral\n");
   for (uint8_t r : regs)
     for (uint16_t lv : lvs) {
@@ -35,22 +40,24 @@ int main(int argc, char **argv) {
       uint32_t vit[NODE_KINDS] = {}, tot[NODE_KINDS] = {};
       int em12 = 0;
       for (int k = 0; k < TRILHAS; ++k) {
-        trailSet(s, r, 0, 0);
-        trailItemMark(s, r, false);
-        const uint8_t lap0 = 0;
+        if (!carry) {
+          p = equipe(lv);
+          idleDefaults(s);
+        } else {
+          trailSet(s, r, 0, 0);
+          trailItemMark(s, r, false);
+        }
         int lutas = 0, ate_lider = 0;
-        bool lider12 = false;
         for (; lutas < 3000; ) {
-          const uint8_t noAntes = trailNode(s, r);
-          (void)noAntes;
-          IdleFight f = idleFightRun(s, p, r, 40000u * 86400u + k, true, rnd(), st, lg);
+          // O XP da luta anterior pode ter mudado o nivel do time.
+          simApplyPlayerMoves(p.team, p.levels);
+          IdleFight f = idleFightRun(s, p, r, 40000u * 86400u + k, true, rnd(), st, lg, simRivalMovesEnabled());
           ++lutas;
           ++tot[f.node];
           vit[f.node] += f.won;
-          if (f.node == NODE_LEADER && !lider12 && ate_lider == 0) { ate_lider = lutas; lider12 = lutas <= 12; }
+          if (f.node == NODE_LEADER && !ate_lider) ate_lider = lutas;
           if (f.node == NODE_LEADER && f.won) break;
         }
-        (void)lap0;
         n.push_back(lutas);
         em12 += (ate_lider && ate_lider <= 12);
       }
@@ -78,7 +85,8 @@ int main(int argc, char **argv) {
         const uint32_t t0 = (20000u + d) * 86400u;
         idleRollDay(s, t0);
         for (int i = 0; i < 12; ++i) {
-          IdleFight f = idleFightRun(s, p, 3, t0 + i * 7200u + k * 13, true, 0, st, lg);
+          simApplyPlayerMoves(p.team, p.levels);
+          IdleFight f = idleFightRun(s, p, 3, t0 + i * 7200u + k * 13, true, 0, st, lg, simRivalMovesEnabled());
           pt += f.points;
         }
         s.foughtToday = 0;

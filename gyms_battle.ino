@@ -85,7 +85,7 @@ static void startGymBattle() {
     rivals[i] = gyLeague ? menuCupRival(foe().team[i]) : menuGymLeader(foe().team[i], difficulty, avgTr, avg);
   // la Copa cura al equipo entero antes de cada lucha (Q-D21): sin startHp
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
-                esp_random(), foeLv, rivals, nullptr, battleWxLive(), true);  // true: los rivales usan status
+                esp_random(), foeLv, rivals, nullptr, battleWxLive(), true, true);  // status y golpes automaticos
   if (!gyPractice) {  // (la practica de la consola ni toma ni gasta la comida)
     const Meal m = mealTake(gyMeal, gyRun, pet.mealKind, pet.mealPct, gyLeague && lgMember > 0);
     pet.markDirty();

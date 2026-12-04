@@ -181,8 +181,8 @@ static inline void battleEncodeMoves(const uint8_t idx[4], uint8_t saved[4]) {
   for (int i = 0; i < 4; ++i) saved[i] = idx[i] == BATTLE_MOVE_STD ? 0 : idx[i] + 1;
 }
 
-// Atleta del jugador (companero o granja): el conjunto guardado, validado; si nunca lo toco, el padrao
-// automatico. supportSel = el del atleta (efecto + 1). Los rivales NO lo usan (7.12 les monta los suyos).
+// Conjunto guardado validado; cuatro ceros piden el padrao automatico al nivel del atleta.
+// supportSel = el del atleta (efecto + 1).
 static inline void athleteApplyMoves(Athlete& a, uint16_t level, const uint8_t saved[4]) {
   uint8_t idx[4];
   battleResolveMoves(a.dex, level, saved, a.supportSel, idx);

@@ -13,7 +13,7 @@ constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 2,  // v2: trilha de nos (FASE6-MA
                   IDLE_TRAIN_MAX_DAY = 6, IDLE_ROUTE_MAX = 23,
                   IDLE_ROUTE_START = 3,  // routeLv neutro: rival = media del equipo (TEAM.md)
                   IDLE_WINS_UP = 6,      // vitorias seguidas que sobem routeLv (era 3 antes da trilha: FASE6-MAPA.md 8)
-                  IDLE_WIN_BASE = 2,     // pontos de uma vitoria: IDLE_WIN_BASE + diff / 8 (era 3)
+                  IDLE_WIN_BASE = 2,     // pontos de uma vitoria comum: IDLE_WIN_BASE + diff / 9
                   IDLE_LOSSES_DOWN = 1,  // derrotas seguidas que lo bajan (ruta facil, TEAM.md)
                   IDLE_FOE_OVER_MAX = 2,  // el rival nunca pasa de la media + 2
                   IDLE_STEP_DIV = 10,     // niveles por escalon de routeLv: 1 + media / 10
@@ -250,7 +250,7 @@ static inline void idleGiveXp(IdlePet& p, IdleFight& f, uint32_t foeLevel, uint8
 // resultado fica em state/log (o replay da tela le dali).
 static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, uint32_t t,
                                      bool offline, uint32_t salt, BattleState& state,
-                                     BattleLog& log) {
+                                     BattleLog& log, bool rivalMoves = true) {
   IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0, 0, 0, false};
   if (region >= REGION_COUNT || p.team[0].dex < 1) return f;
   if (!offline) {
@@ -298,7 +298,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
       sideBond[i] = p.bonds[i];
     }
   battleGymInit(state, side, sideLv, sideBond, foes, diff, idleHash(seed + 1), (uint8_t)foeLv, rivals, nullptr,
-                p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t), true);  // true: los rivales usan status
+                p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t), true, rivalMoves);
   battleApplyMeal(state, p.mealKind, p.mealPct);
   log.n = 0;
   log.overflow = false;
@@ -310,7 +310,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
   idleGiveXp(p, f, (uint32_t)foeLv, kind == NODE_LEADER ? XPK_LEADER : XPK_ROUTE);
   if (f.won) {
     idleSat8(s.repWins);
-    f.points = kind == NODE_LEADER ? battleReward(diff, 0).points : IDLE_WIN_BASE + diff / 8;
+    f.points = kind == NODE_LEADER ? battleReward(diff, 0).points : IDLE_WIN_BASE + diff / 9;
     if (kind == NODE_WILD && p.tstate && p.nRec < TEAM_PEND_MAX) {  // D9: solo el nodo selvaje recluta
       const int16_t dex = teamRecruitWild(*p.tstate, t, foes, p.farmOk, p.petDex, p.farmReg);
       if (dex) {

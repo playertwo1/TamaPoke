@@ -4,11 +4,11 @@
 #include "battle_gym.h"
 #include "cup.h"  // premio de la Copa (tambien lo usa pet.cpp, sin traer el motor)
 
-constexpr uint8_t MENU_GYM_BONUS_FIRST = 3;   // gimnasio 1: media del equipo + 3 ... gimnasio 8: + 10 (Q-D11)
+constexpr uint8_t MENU_GYM_BONUS_FIRST = 2;   // gimnasio 1: media del equipo + 2 ... gimnasio 8: + 9
 constexpr uint8_t CUP_FIGHTS = 5;             // alto mando (4) + campeon
-// Copa (Q-D21): rival = media del equipo + 6, 7, 7, 8 (alto mando) y + 9 (campeon)
+// Copa (Q-D21): diferencia base de nivel para cada combate.
 static const uint8_t MENU_CUP_BONUS[CUP_FIGHTS] = {6, 7, 7, 8, 9};
-constexpr uint8_t MENU_GYM_TRAIN_PCT = 45;    // el lider entrena al menos: entrenamiento del equipo + nivel * 45 %
+constexpr uint8_t MENU_GYM_TRAIN_PCT = 55;    // el lider entrena al menos: entrenamiento del equipo + nivel * 55 %
 
 // Nivel medio, redondeado, de los puestos con dex >= 1; 1 si no hay nadie; 1..100.
 static inline uint8_t menuTeamLevel(const uint16_t levels[3], const int16_t dex[3]) {
@@ -38,13 +38,13 @@ static inline uint8_t menuClampLevel(int level) {
   return level < 1 ? 1 : level > 100 ? 100 : (uint8_t)level;
 }
 
-// Rival de gimnasio (gym 0..7): media + 3 + gym. Ya no hay suelo: la dificultad de la region la pone
+// Rival de gimnasio (gym 0..7): media + 2 + gym. Ya no hay suelo: la dificultad de la region la pone
 // el lider (genes y entrenamiento de leaderAthlete), no el nivel (MENU.md, simulaciones).
 static inline uint8_t menuGymFoeLevel(uint8_t teamAvg, uint8_t gym) {
   return menuClampLevel((int)teamAvg + MENU_GYM_BONUS_FIRST + (gym > 7 ? 7 : gym));
 }
 
-// Pokemon del lider: los de siempre, y con al menos el entrenamiento del equipo + nivel * 45 %.
+// Pokemon del lider: los de siempre, y con al menos el entrenamiento del equipo + nivel * 55 %.
 static inline Athlete menuGymLeader(int16_t dex, uint8_t difficulty, uint8_t teamAvgTr, uint8_t teamAvgLv) {
   Athlete a = leaderAthlete(dex, difficulty);
   int tr = (int)teamAvgTr + (int)teamAvgLv * MENU_GYM_TRAIN_PCT / 100;
@@ -53,9 +53,12 @@ static inline Athlete menuGymLeader(int16_t dex, uint8_t difficulty, uint8_t tea
   return a;
 }
 
-// Rival de la Copa (member 0..4): media + 6, 7, 7, 8, 9.
+// La Copa conserva la progresion entre rondas. Desde Nv30, el ajuste de -2
+// sube un nivel por cada 4 niveles medios del equipo (balance de la etapa 7.7).
 static inline uint8_t menuCupFoeLevel(uint8_t teamAvg, uint8_t member) {
-  return menuClampLevel((int)teamAvg + MENU_CUP_BONUS[member >= CUP_FIGHTS ? CUP_FIGHTS - 1 : member]);
+  const int above30 = teamAvg > 30 ? teamAvg - 30 : 0;
+  const int adjustment = above30 / 4 - 2;
+  return menuClampLevel((int)teamAvg + MENU_CUP_BONUS[member >= CUP_FIGHTS ? CUP_FIGHTS - 1 : member] + adjustment);
 }
 
 // Pokemon de la Copa: sin entrenar y con los genes mas bajos (Q-D21: el nivel es lo que los pone por encima).
