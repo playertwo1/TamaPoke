@@ -122,7 +122,7 @@ int main() {
             const uint8_t bonds[3] = {0, 0, 0};
             const uint8_t diff = gymDifficulty(0, g), avg = menuTeamLevel(lvs, dx), foeLv = menuGymFoeLevel(avg, g);
             Athlete riv[3];
-            for (int i = 0; i < 3; ++i) riv[i] = menuGymLeader(GYMS[0][g].leader.team[i], diff, menuTeamTraining(a), avg);
+            for (int i = 0; i < 3; ++i) riv[i] = menuGymRival(0, g, i, GYMS[0][g].leader.team[i], diff, menuTeamTraining(a), avg, foeLv);
             static BattleState s;
             static BattleLog log;
             log = {};

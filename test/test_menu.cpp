@@ -110,10 +110,10 @@ TEST(menu, nivel_medio_del_equipo) {
   CHECK_EQ(menuTeamLevel(big, d3), 100);
 }
 
-TEST(menu, nivel_del_ginasio_de_2_a_9) {
-  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(60, g), 62 + g);
-  CHECK_EQ(menuGymFoeLevel(60, 7), 69);
-  CHECK_EQ(menuGymFoeLevel(5, 0), 7);  // ya no hay suelo por region: manda el equipo
+TEST(menu, nivel_del_ginasio_de_0_a_7) {  // 7.12b: el bonus bajo de +2..+9 (7.7) a +0..+7
+  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(60, g), 60 + g);
+  CHECK_EQ(menuGymFoeLevel(60, 7), 67);
+  CHECK_EQ(menuGymFoeLevel(5, 0), 5);  // ya no hay suelo por region: manda el equipo
   CHECK_EQ(menuGymFoeLevel(100, 7), 100);  // tope
 }
 
@@ -134,10 +134,10 @@ TEST(menu, el_lider_entrena_al_menos_como_el_equipo) {
 }
 
 TEST(menu, nivel_de_la_copa_crece_por_ronda_y_nivel_del_equipo) {
-  const int esperado[5] = {9, 10, 10, 11, 12};
+  const int esperado[5] = {6, 7, 7, 8, 9};  // 7.12b: Nv50 -> ajuste 20 / 5 - 4 = 0
   for (int m = 0; m < 5; ++m) CHECK_EQ(menuCupFoeLevel(50, m), 50 + esperado[m]);
-  CHECK_EQ(menuCupFoeLevel(30, 0), 34);
-  CHECK_EQ(menuCupFoeLevel(70, 4), 87);
+  CHECK_EQ(menuCupFoeLevel(30, 0), 32);
+  CHECK_EQ(menuCupFoeLevel(70, 4), 83);  // 70 + 9 + (40 / 5 - 4)
   CHECK_EQ(menuCupFoeLevel(95, 4), 100);
   const Athlete r = menuCupRival(95);
   CHECK_EQ((int)r.geneAtk, 90);
@@ -268,7 +268,7 @@ static double vitoriaGinasio(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t 
   const uint8_t foeLv = menuGymFoeLevel(avg, gym);
   Athlete rivales[3];
   for (int i = 0; i < 3; ++i)
-    rivales[i] = menuGymLeader(GYMS[region][gym].leader.team[i], diff, menuTeamTraining(a), avg);
+    rivales[i] = menuGymRival(region, gym, i, GYMS[region][gym].leader.team[i], diff, menuTeamTraining(a), avg, foeLv);
   int ganadas = 0;
   for (int k = 0; k < semillas; ++k) {
     BattleState s;
@@ -318,7 +318,7 @@ static int copaGanadas(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region
   const uint8_t avg = menuTeamLevel(lvs, dex);
   for (int m = 0; m < CUP_FIGHTS; ++m) {
     Athlete rivales[3];
-    for (int i = 0; i < 3; ++i) rivales[i] = menuCupRival(LEAGUE[region][m].team[i]);
+    for (int i = 0; i < 3; ++i) rivales[i] = menuCupRivalAt(region, m, i, LEAGUE[region][m].team[i], menuCupFoeLevel(avg, m));
     BattleState s;
     BattleLog log = {};
     battleGymInit(s, a, lvs, bonds, LEAGUE[region][m].team, leagueDifficulty(region, m),
@@ -350,6 +350,8 @@ TEST(menu, simulacion_copa_cura_total_y_rivales_sin_entrenar) {
       std::printf("  r%-7u Nv%-6u %-8d %6.2f%% %6.2f%% %6.2f%% %6.2f%%\n", region, lv, semillas,
                   campeonesCopa(region, lv, 20, semillas), tr40, tr60, campeonesCopa(region, lv, 80, semillas));
       if (calibracion) {
+        // 7.12b: con los equipos rivales explicitos (battle_rival.h) la Copa de Kanto salia por DEBAJO de la faixa
+        // (tr40: 11,4 / 8,9 / 7,0 %); la faixa no se afloja, se recalibro el nivel (menuCupFoeLevel: -4 y +1 cada 5).
         CHECK_RANGE(tr40, 12.0, 40.0);
         CHECK_RANGE(tr60, 12.0, 40.0);
       }
