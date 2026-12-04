@@ -5,10 +5,14 @@
 #include "battle_rival.h"  // equipos rivales explicitos de los lideres (7.12a)
 #include "cup.h"  // premio de la Copa (tambien lo usa pet.cpp, sin traer el motor)
 
-constexpr uint8_t MENU_GYM_BONUS_FIRST = 2;   // gimnasio 1: media del equipo + 2 ... gimnasio 8: + 9
+// 7.12b: con los equipos rivales explicitos (4 golpes, pasiva, objeto, baya) el rival vale unos 2 niveles mas que el
+// automatico de la 7.7; el bonus pasa de +2 a +0 para volver a la faixa (docs/battle/ROADMAP-FASE7.md, 7.12b).
+constexpr uint8_t MENU_GYM_BONUS_FIRST = 0;   // gimnasio 1: media del equipo + 0 ... gimnasio 8: + 7
 constexpr uint8_t CUP_FIGHTS = 5;             // alto mando (4) + campeon
 // Copa (Q-D21): diferencia base de nivel para cada combate.
 static const uint8_t MENU_CUP_BONUS[CUP_FIGHTS] = {6, 7, 7, 8, 9};
+constexpr int MENU_CUP_ADJ_BASE = 4;           // ajuste de nivel de la Copa: -4 ...  (7.12b; 7.7: -2)
+constexpr int MENU_CUP_ADJ_STEP = 5;           // ... y +1 por cada 5 niveles medios por encima de 30 (7.7: cada 4)
 constexpr uint8_t MENU_GYM_TRAIN_PCT = 55;    // el lider entrena al menos: entrenamiento del equipo + nivel * 55 %
 
 // Nivel medio, redondeado, de los puestos con dex >= 1; 1 si no hay nadie; 1..100.
@@ -63,11 +67,12 @@ static inline Athlete menuGymRival(uint8_t region, uint8_t gym, uint8_t slot, in
   return a;
 }
 
-// La Copa conserva la progresion entre rondas. Desde Nv30, el ajuste de -2
-// sube un nivel por cada 4 niveles medios del equipo (balance de la etapa 7.7).
+// La Copa conserva la progresion entre rondas. Desde Nv30 el ajuste sube un nivel por cada MENU_CUP_ADJ_STEP niveles
+// medios del equipo, y arranca en -MENU_CUP_ADJ_BASE. 7.7: -2 y cada 4 niveles; 7.12b: -4 y cada 5 (los rivales con
+// equipo explicito pegan mas que el automatico y la Copa de Kanto con entrenamiento 40 caia por debajo del 12 %).
 static inline uint8_t menuCupFoeLevel(uint8_t teamAvg, uint8_t member) {
   const int above30 = teamAvg > 30 ? teamAvg - 30 : 0;
-  const int adjustment = above30 / 4 - 2;
+  const int adjustment = above30 / MENU_CUP_ADJ_STEP - MENU_CUP_ADJ_BASE;
   return menuClampLevel((int)teamAvg + MENU_CUP_BONUS[member >= CUP_FIGHTS ? CUP_FIGHTS - 1 : member] + adjustment);
 }
 
