@@ -135,13 +135,20 @@ class TestToolsCompile(unittest.TestCase):
                     self.fail(f'{name} no compila: {e}')
 
     def test_los_scripts_ejecutables_declaran_shebang(self):
-        for name in sorted(f for f in os.listdir(TOOLS) if f.endswith('.py')):
-            path = os.path.join(TOOLS, name)
-            if not os.access(path, os.X_OK):
-                continue
+        if os.name == 'nt':
+            # Windows does not expose the Git executable bit through os.access.
+            entries = subprocess.check_output(
+                ['git', 'ls-files', '--stage', '-z', '--', 'tools/*.py'], cwd=ROOT)
+            paths = [os.path.join(ROOT, entry.split(b'\t', 1)[1].decode('utf-8'))
+                     for entry in entries.split(b'\0') if entry.startswith(b'100755 ')]
+        else:
+            paths = [os.path.join(TOOLS, name) for name in sorted(os.listdir(TOOLS))
+                     if name.endswith('.py')]
+            paths = [path for path in paths if os.access(path, os.X_OK)]
+        for path in paths:
             with open(path, 'rb') as fh:
                 self.assertTrue(fh.readline().startswith(b'#!'),
-                                f'{name} es ejecutable pero no tiene shebang')
+                                f'{os.path.basename(path)} es ejecutable pero no tiene shebang')
 
 
 class TestDexData(unittest.TestCase):
@@ -258,7 +265,7 @@ class TestGeneratedFiles(unittest.TestCase):
                 tabla = re.search(r'\bMEGA_FORMS\[\]\s*=\s*\{(.*?)\};', fh.read(), re.S)
             self.assertIsNotNone(tabla, 'no se encontro MEGA_FORMS en mega.h')
             formas = sum(linea.lstrip().startswith('{') for linea in tabla.group(1).splitlines())
-            entradas = sum(linea.lstrip().startswith('{ dex:') for linea in generado.splitlines())
+            entradas = sum(linea.lstrip().startswith(b'{ dex:') for linea in generado.splitlines())
             self.assertEqual(entradas, formas, f'{archivo} debe incluir una entrada por forma de MEGA_FORMS')
 
     def test_gen_gyms_reproduce_gyms_h(self):
