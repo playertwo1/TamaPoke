@@ -931,6 +931,37 @@ static void aLaGranja(Pet &p, int16_t dex) {
   p.farmReg[(dex - 1) >> 3] |= (uint8_t)(1 << ((dex - 1) & 7));
 }
 
+TEST(backup, conserva_al_compañero_si_su_especie_falta_en_la_copia_y_la_granja) {
+  Pet p;
+  makePet(p, 4);
+  CHECK(p.keepOnRestore(7));
+  CHECK(p.keepOnRestore(-1));  // copia sin compañero
+  CHECK(!p.keepOnRestore(4));
+  aLaGranja(p, 4);
+  CHECK(!p.keepOnRestore(7));
+}
+
+TEST(backup, al_elegir_inicial_o_con_un_huevo_no_hay_compañero_que_guardar) {
+  mockNvsReset();
+  Pet p;
+  p.begin();
+  CHECK(p.awaitingStarter());
+  CHECK(!p.keepOnRestore(7));
+  p.chooseStarter(4);
+  CHECK(p.isEgg());
+  CHECK(!p.keepOnRestore(7));
+}
+
+TEST(backup, con_hueco_o_en_plena_despedida_no_guarda_al_compañero) {
+  Pet p;
+  makePet(p, 4);
+  p.vacant = true;
+  CHECK(!p.keepOnRestore(7));
+  p.vacant = false;
+  p.startFarewell();
+  CHECK(!p.keepOnRestore(7));
+}
+
 TEST(farm, un_huevo_nunca_sale_de_una_especie_de_la_granja) {
   Pet p;
   makePet(p, 4);

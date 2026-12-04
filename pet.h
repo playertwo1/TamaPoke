@@ -586,6 +586,8 @@ public:
   // restaurada puede ser mas vieja que ella. Sus especies entran en la Pokedex y un huevo que
   // traia una de ellas cambia de especie. Una partida recien empezada no se toca
   void farmLoaded(const uint8_t *farmShiny);
+  bool hasActiveCompanion() const;                  // companheiro vivo (nao ovo, nao vazio, nao despedida)
+  bool keepOnRestore(int16_t backupSpecies) const;  // issue #22: pasa a la granja antes de restaurar
   bool inFarm(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (farmReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
   }

@@ -287,14 +287,26 @@ void gallerySwipeV(int dir) {
 
 void onTap(int16_t x, int16_t y) {
   // Serial.printf("TOUCH %d %d\n", x, y);  // diagnostico (silenciado: satura el log)
-  if (pet.awaitingStarter()) {  // primera partida: elegir inicial
+  if (pet.awaitingStarter()) {  // primera partida: elegir inicial (o restaurar backup valido de la SD)
+    if (starterAskRestore) {
+      starterAskRestore = false;
+      if (x >= BK_YES_X && x <= BK_YES_X + BK_YN_W && y >= BK_BTN_Y && y <= BK_BTN_Y + BK_BTN_H)
+        restoreBackupNow();
+      return;
+    }
     for (int i = 0; i < 3; i++) {
       int ry = STARTER_ROW_Y + i * (STARTER_ROW_H + STARTER_ROW_GAP);
       if (x >= STARTER_ROW_X && x < STARTER_ROW_X + STARTER_ROW_W && y >= ry && y <= ry + STARTER_ROW_H) {
         pet.chooseStarter(STARTER_DEX[i]);
         sfxPlay(SFX_TAP);
-        break;
+        return;
       }
+    }
+    uint32_t bk;
+    if (x >= STARTER_BK_X && x <= STARTER_BK_X + STARTER_BK_W &&
+        y >= STARTER_BK_Y && y <= STARTER_BK_Y + STARTER_BK_H && sdReady && backupInfo(bk)) {
+      starterAskRestore = true;
+      sfxPlay(SFX_TAP);
     }
     return;
   }

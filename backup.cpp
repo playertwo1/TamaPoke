@@ -1,4 +1,5 @@
 #include "backup.h"
+#include "backup_logic.h"
 #include "sdmon.h"
 #include "pet.h"
 #include <Arduino.h>
@@ -11,12 +12,21 @@
 // u8 espacio, u8 tipo (nvs_type_t), u8 largo de la clave, clave, u16 largo, datos
 #define BK_PATH "/backup.bin"
 #define BK_TMP "/backup.tmp"
-#define BK_VER 1
 // "link": numero de jugador y amigos de "Meet" (al final: las copias viejas siguen valiendo)
 // "tpteam": el trio inicial y los reclutas de la ruta (al final: las copias viejas siguen valiendo)
 // "tpidle": la ruta de las luchas idle (al final: las copias viejas siguen valiendo)
 static const char *const NS[] = { "tamapoke", "chess", "fest", "link", "mail", "tpidle", "tpteam" };  // link y mail: ya sin uso (los indices no se mueven)
 #define NS_COUNT 7
+static_assert(NS_COUNT == BK_NS_COUNT, "NS_COUNT diverge de BK_NS_COUNT");
+static_assert(BK_NVS_U8 == (uint8_t)NVS_TYPE_U8 && BK_NVS_I8 == (uint8_t)NVS_TYPE_I8 &&
+              BK_NVS_U16 == (uint8_t)NVS_TYPE_U16 && BK_NVS_I16 == (uint8_t)NVS_TYPE_I16 &&
+              BK_NVS_U32 == (uint8_t)NVS_TYPE_U32 && BK_NVS_I32 == (uint8_t)NVS_TYPE_I32 &&
+              BK_NVS_U64 == (uint8_t)NVS_TYPE_U64 && BK_NVS_I64 == (uint8_t)NVS_TYPE_I64 &&
+              BK_NVS_STR == (uint8_t)NVS_TYPE_STR && BK_NVS_BLOB == (uint8_t)NVS_TYPE_BLOB,
+              "constantes BK_NVS_* divergem de nvs_type_t");
+
+// limite maximo de /backup.bin: cabecera (11) + 256 entradas * (5 + 15) + 8192 bytes de datos
+static const size_t BK_FILE_CAP = 11 + BK_ENT_CAP * 20 + BK_DATA_CAP;
 
 static bool put(File &f, const void *d, size_t n) { return f.write((const uint8_t *)d, n) == n; }
 static bool get(File &f, void *d, size_t n) { return f.read((uint8_t *)d, n) == (int)n; }
@@ -36,20 +46,6 @@ static size_t readValue(nvs_handle_t h, const char *key, nvs_type_t t, uint8_t *
     case NVS_TYPE_STR: return nvs_get_str(h, key, (char *)buf, &n) == ESP_OK ? n : 0;  // con el 0 final
     case NVS_TYPE_BLOB: return nvs_get_blob(h, key, buf, &n) == ESP_OK ? n : 0;
     default: return 0;
-  }
-}
-
-// lo leido de la copia cuadra con su tipo (cada numero, su tamaño; un texto, con su 0 final): si no,
-// el fichero esta roto y no se restaura nada
-static bool valueOk(uint8_t t, const uint8_t *b, size_t n) {
-  switch (t) {
-    case NVS_TYPE_U8: case NVS_TYPE_I8: return n == 1;
-    case NVS_TYPE_U16: case NVS_TYPE_I16: return n == 2;
-    case NVS_TYPE_U32: case NVS_TYPE_I32: return n == 4;
-    case NVS_TYPE_U64: case NVS_TYPE_I64: return n == 8;
-    case NVS_TYPE_STR: return n >= 1 && b[n - 1] == 0;
-    case NVS_TYPE_BLOB: return true;
-    default: return false;
   }
 }
 
@@ -97,9 +93,33 @@ static void recuperarTmp() {
   if (count > 0 && SD_MMC.rename(BK_TMP, BK_PATH)) Serial.println("copia: recuperada la que quedo a medio guardar");
 }
 
-static bool openBackup(File &f, uint32_t &epoch, uint16_t &count) {
+// lee el fichero completo de backup a PSRAM (validacion previa antes de tocar NVS o fazenda)
+static bool readBackupFile(uint8_t *&buf, size_t &size) {
+  buf = nullptr;
+  size = 0;
+  if (!sdReady) return false;
   recuperarTmp();
-  return openHeader(BK_PATH, f, epoch, count);
+  File f = SD_MMC.open(BK_PATH, FILE_READ);
+  if (!f) return false;
+  size_t sz = f.size();
+  if (sz < 11 || sz > BK_FILE_CAP) {
+    f.close();
+    return false;
+  }
+  uint8_t *mem = (uint8_t *)ps_malloc(sz);
+  if (!mem) {
+    f.close();
+    return false;
+  }
+  bool ok = f.read(mem, sz) == (int)sz;
+  f.close();
+  if (!ok) {
+    free(mem);
+    return false;
+  }
+  buf = mem;
+  size = sz;
+  return true;
 }
 
 bool backupSave(uint32_t wallEpoch) {
@@ -148,98 +168,38 @@ bool backupSave(uint32_t wallEpoch) {
 }
 
 bool backupInfo(uint32_t &wallEpoch) {
-  File f;
-  uint16_t count;
-  if (!openBackup(f, wallEpoch, count)) return false;
-  f.close();
-  return count > 0;
+  uint8_t *raw = nullptr;
+  size_t sz = 0;
+  if (!readBackupFile(raw, sz)) return false;
+  uint16_t count = 0;
+  bool ok = bkParseBuffer(raw, sz, wallEpoch, count);
+  free(raw);
+  return ok;
 }
 
 bool backupPetRec(PetRec &r, uint32_t now) {
-  File f;
-  uint32_t epoch;
-  uint16_t count;
-  if (!openBackup(f, epoch, count) || count == 0) return false;
-  memset(&r, 0, sizeof(r));
-  r.ver = PET_REC_VER;
-  r.speciesId = -1;
-  static uint8_t buf[1024];
-  bool ok = true;
-  bool sawXp = false;  // una copia de antes del XP no la trae
-  uint16_t lvFloor = 0;  // su "lvf": el piso del nivel de antes de evolucionar tarde
-  for (uint16_t i = 0; i < count && ok; i++) {
-    uint8_t ns, type, kl;
-    char key[16];
-    uint16_t len;
-    ok = get(f, &ns, 1) && get(f, &type, 1) && get(f, &kl, 1) && kl < sizeof(key) && get(f, key, kl) &&
-         get(f, &len, 2) && len <= sizeof(buf) && get(f, buf, len);
-    if (!ok || ns != 0) continue;  // solo "tamapoke"
-    key[kl] = 0;
-    uint8_t u8 = buf[0];
-    uint16_t u16 = len >= 2 ? (uint16_t)(buf[0] | buf[1] << 8) : 0;
-    uint32_t u32 = len >= 4 ? (uint32_t)(buf[0] | buf[1] << 8 | buf[2] << 16 | (uint32_t)buf[3] << 24) : 0;
-    struct { const char *k; uint8_t *p; } U8[] = {
-      { "shy", &r.shiny }, { "full", &r.fullness }, { "joy", &r.joy }, { "ene", &r.energy }, { "hyg", &r.hygiene },
-      { "poop", &r.poops }, { "wgt", &r.weight }, { "gatk", &r.geneAtk }, { "gdef", &r.geneDef },
-      { "gspe", &r.geneSpe }, { "tatk", &r.trAtk }, { "tdef", &r.trDef }, { "tspe", &r.trSpe },
-      { "mist", &r.careMistakes }, { "bond", &r.bond }, { "sick", &r.sick }, { "nat", &r.nature },
-      { "evoc", &r.evoCount }, { "evob", &r.evoBoost },
-      { "sksup", &r.supportSel }, { "skpas", &r.passiveSel }, { "skdsc", &r.skillDisc },
-      { "mv0", &r.moves[0] }, { "mv1", &r.moves[1] }, { "mv2", &r.moves[2] }, { "mv3", &r.moves[3] },
-      { "rnat", &r.natReal }, { "ghp", &r.geneHp }, { "gsa", &r.geneSpA }, { "gsd", &r.geneSpD },
-      { "thp", &r.trHp }, { "tsa", &r.trSpA }, { "tsd", &r.trSpD }, { "held", &r.heldItem } };
-    for (auto &m : U8)
-      if (!strcmp(key, m.k)) *m.p = u8;
-    if (!strcmp(key, "dexn")) r.speciesId = (int16_t)u16;
-    else if (!strcmp(key, "sickm")) r.sickMinutes = u16;
-    else if (!strcmp(key, "medal")) r.medals = u16 & ~MED_RETIRED;
-    else if (!strcmp(key, "age")) r.ageMinutes = u32;
-    else if (!strcmp(key, "xp")) { r.xp = u32; sawXp = true; }
-    else if (!strcmp(key, "lvf")) lvFloor = u16;
-    else if (!strcmp(key, "born")) r.bornEpoch = u32;
-    else if (!strcmp(key, "mega")) r.megaUntil = u32;
-    else if (!strcmp(key, "nick")) strncpy(r.nick, (const char *)buf, sizeof(r.nick) - 1);
-  }
-  f.close();
-  if (!sawXp && r.speciesId >= 1) {  // copia de antes del XP: el nivel que tenia por la edad (con el piso de Pet::legacyLevel)
-    uint16_t lv = levelOf(r.speciesId, r.evoCount, r.ageMinutes);
-    if (lv < lvFloor) lv = lvFloor;
-    r.xp = xpFromLegacyLevel(xpCurveOfDex(r.speciesId), lv);
-  }
-  if (r.natReal < 1 || r.natReal > NATURE_COUNT)  // copia de antes de la naturaleza real: la que le toca por sus genes
-    r.natReal = natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.bornEpoch);
-  r.farmEpoch = now;                       // desde ahora crece en la granja
-  r.farDeclinedAge = r.ageMinutes + 1440;  // como si dijera "quedate": no vuelve a pedirlo en un dia
-  return ok && r.speciesId >= 1;
+  uint8_t *raw = nullptr;
+  size_t sz = 0;
+  if (!readBackupFile(raw, sz)) return false;
+  BkEntry *ents = (BkEntry *)ps_malloc(BK_ENT_CAP * sizeof(BkEntry));
+  uint32_t epoch = 0;
+  uint16_t count = 0;
+  bool ok = ents && bkParseBuffer(raw, sz, epoch, count, ents, BK_ENT_CAP) &&
+            bkExtractPetRec(raw, ents, count, r, now);
+  free(ents);
+  free(raw);
+  return ok;
 }
 
 bool backupRestore() {
-  File f;
-  uint32_t epoch;
-  uint16_t count;
-  if (!openBackup(f, epoch, count) || count == 0) return false;
-  static uint8_t buf[1024];
-  // se lee entero antes de tocar nada: si el fichero esta roto, la partida actual sigue intacta
-  struct Ent { uint8_t ns, type; char key[16]; uint16_t len; uint32_t off; };
-  // en PSRAM y solo mientras se restaura (14 KB que en la RAM interna hacen falta a TLS)
-  const uint16_t ENT_CAP = 256;
-  const uint32_t DATA_CAP = 8192;
-  Ent *ents = (Ent *)ps_malloc(ENT_CAP * sizeof(Ent));
-  uint8_t *data = (uint8_t *)ps_malloc(DATA_CAP);
-  uint32_t used = 0;
-  bool ok = ents && data && count <= ENT_CAP;
-  for (uint16_t i = 0; i < count && ok; i++) {
-    Ent &e = ents[i];
-    uint8_t kl;
-    ok = get(f, &e.ns, 1) && get(f, &e.type, 1) && get(f, &kl, 1) && kl < sizeof(e.key) && e.ns < NS_COUNT &&
-         get(f, e.key, kl) && get(f, &e.len, 2) && e.len <= sizeof(buf) && used + e.len <= DATA_CAP &&
-         get(f, data + used, e.len) && valueOk(e.type, data + used, e.len);
-    if (!ok) break;  // kl puede no valer (sin leer, o >= 16): e.key[kl] escribiria fuera
-    e.key[kl] = 0;
-    e.off = used;
-    used += e.len;
-  }
-  f.close();
+  uint8_t *raw = nullptr;
+  size_t sz = 0;
+  if (!readBackupFile(raw, sz)) return false;
+  // se lee y valida entero antes de tocar nada: si el fichero esta roto, la partida actual sigue intacta
+  BkEntry *ents = (BkEntry *)ps_malloc(BK_ENT_CAP * sizeof(BkEntry));
+  uint32_t epoch = 0;
+  uint16_t count = 0;
+  bool ok = ents && bkParseBuffer(raw, sz, epoch, count, ents, BK_ENT_CAP);
   for (uint8_t ns = 0; ok && ns < NS_COUNT; ns++) {
     nvs_handle_t h;
     if (nvs_open(NS[ns], NVS_READWRITE, &h) != ESP_OK) {
@@ -250,7 +210,7 @@ bool backupRestore() {
     // reinicia y la partida de la RAM se vuelve a guardar). Se para ahi: lo que falta queda como estaba
     esp_err_t r = nvs_erase_all(h);
     for (uint16_t i = 0; r == ESP_OK && i < count; i++)
-      if (ents[i].ns == ns) r = writeValue(h, ents[i].key, (nvs_type_t)ents[i].type, data + ents[i].off, ents[i].len);
+      if (ents[i].ns == ns) r = writeValue(h, ents[i].key, (nvs_type_t)ents[i].type, raw + ents[i].off, ents[i].len);
     if (r == ESP_OK) r = nvs_commit(h);
     nvs_close(h);
     if (r != ESP_OK) {
@@ -259,7 +219,7 @@ bool backupRestore() {
     }
   }
   free(ents);
-  free(data);
+  free(raw);
   if (ok) Serial.printf("copia restaurada: %u entradas\n", count);
   return ok;
 }

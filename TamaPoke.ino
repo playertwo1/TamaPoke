@@ -53,6 +53,7 @@
 #include "holiday.h"
 #include "memoir.h"
 #include "backup.h"
+#include "backup_logic.h"
 #include "walltime.h"
 #include "config.h"
 #include <Preferences.h>
@@ -188,6 +189,11 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define STARTER_ROW_Y 110
 #define STARTER_ROW_H 70
 #define STARTER_ROW_GAP 8
+#define STARTER_BK_W 240
+#define STARTER_BK_X (CX - STARTER_BK_W / 2)
+#define STARTER_BK_Y 354
+#define STARTER_BK_H 44
+bool starterAskRestore = false;
 // boton-CTA de evolucion
 #define EVO_BTN_W (UI_TEXT_W - 10)
 #define EVO_BTN_H 64
