@@ -1,0 +1,28 @@
+# Bagas de resistencia (fatia 7.11): loja 3 (comprar) e mochila 3 (por no kit). EN primeiro, PT depois.
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 0
+PTS 2000
+BAG 44 2
+BAG 45 1
+BAG 46 0
+SHOPPG 7
+WAIT 600
+SHOT b-01-loja3-en
+CLICK 330 345 150
+WAIT 400
+SHOT b-02-confirmar-en
+CLICK 330 345 150
+WAIT 300
+SHOPPG 8
+WAIT 600
+CLICK 110 345 150
+WAIT 400
+SHOT b-03-mochila3-en
+LANG 1
+SHOPPG 7
+WAIT 500
+CLICK 110 345 150
+WAIT 400
+SHOT b-04-confirmar-pt

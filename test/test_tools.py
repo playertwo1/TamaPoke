@@ -4,6 +4,7 @@
   python3 test/test_tools.py
 """
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -269,16 +270,23 @@ class TestGeneratedFiles(unittest.TestCase):
             self.assertEqual(entradas, formas, f'{archivo} debe incluir una entrada por forma de MEGA_FORMS')
 
     def test_gen_gyms_reproduce_gyms_h(self):
+        # gen_gyms.py escribe gyms.h y, desde la 7.12a, los equipos rivales (gyms_plans.h, tools/gyms_plans.json y
+        # docs/battle/lideres-planos.md): en un arbol temporal con los .h de la lucha que lee, y comparado con lo del repo
         with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
-            os.mkdir(os.path.join(tmp, 'tools'))
-            for f in ('gen_gyms.py', 'gyms_data.json'):
+            os.makedirs(os.path.join(tmp, 'tools'))
+            os.makedirs(os.path.join(tmp, 'docs', 'battle'))
+            for f in ('gen_gyms.py', 'gym_plans.py', 'gyms_data.json'):
                 shutil.copy(os.path.join(TOOLS, f), os.path.join(tmp, 'tools'))
+            for f in ('battle_data.h', 'battle_moves.h'):
+                shutil.copy(os.path.join(ROOT, f), tmp)
             r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'gen_gyms.py')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f'gen_gyms.py fallo:\n{r.stderr}')
-            with open(os.path.join(tmp, 'gyms.h'), 'rb') as a, open(os.path.join(ROOT, 'gyms.h'), 'rb') as b:
-                self.assertEqual(a.read(), b.read(), 'gyms.h no coincide con lo que genera tools/gen_gyms.py '
-                                 '(vuelve a generarlo en vez de editarlo a mano)')
+            for name in ('gyms.h', 'gyms_plans.h', os.path.join('tools', 'gyms_plans.json'),
+                         os.path.join('docs', 'battle', 'lideres-planos.md')):
+                with open(os.path.join(tmp, name), 'rb') as a, open(os.path.join(ROOT, name), 'rb') as b:
+                    self.assertEqual(a.read(), b.read(), f'{name} no coincide con lo que genera tools/gen_gyms.py '
+                                     '(vuelve a generarlo en vez de editarlo a mano)')
 
     def test_los_ficheros_generados_avisan_de_que_lo_son(self):
         for name in ('dex.h', 'species.h', 'website/lib/megas.ts', 'battle_data.h'):
@@ -510,6 +518,37 @@ class TestBootMode(unittest.TestCase):
         ruim[28] ^= 1  # crc da 1a entrada errado: ela e ignorada e vale so a seq 6
         self.assertFalse(self.bm.ler_entradas(bytes(ruim))[0][1])
         self.assertEqual(self.bm.slot_ativo(bytes(ruim)), (6 - 1) % 3)
+
+class TestPlanosDeLideres(unittest.TestCase):
+    """Fase 7.12a: tools/gen_gyms.py monta los equipos rivales de los 117 lideres, sin azar."""
+
+    @classmethod
+    def setUpClass(cls):
+        import gen_gyms
+        cls.gg = gen_gyms
+        data = json.load(open(os.path.join(TOOLS, 'gyms_data.json'), encoding='utf-8'))
+        cls.regiones = {r['region']: r for r in data['regions']}
+
+    def test_dos_corridas_dan_lo_mismo(self):
+        _, a = self.gg.monta_planes(self.regiones)
+        _, b = self.gg.monta_planes(self.regiones)
+        self.assertEqual(a, b)
+        self.assertEqual(len(a), 117)
+        self.assertTrue(all(len(f['team']) == 3 for f in a))
+
+    def test_lo_generado_esta_al_dia(self):
+        d, filas = self.gg.monta_planes(self.regiones)
+        with open(os.path.join(ROOT, 'tools', 'gyms_plans.json'), encoding='utf-8') as fh:
+            actual = json.load(fh)
+        for f, j in zip(filas, actual['leaders']):
+            self.assertEqual(j['leader'], f['leader'])
+            self.assertEqual(j['plan'], f['plan'])
+            self.assertEqual([m['moves'] for m in j['team']], [self.gg.saved(m['moves']) for m in f['team']])
+        self.assertEqual(len(actual['leaders']), 117)
+        with open(os.path.join(ROOT, 'docs', 'battle', 'lideres-planos.md'), encoding='utf-8') as fh:
+            md = fh.read()
+        self.assertEqual(sum(1 for ln in md.splitlines() if re.match(r'\| (G[1-8]|E[1-4]|C) \|', ln)), 117)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

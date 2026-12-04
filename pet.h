@@ -7,6 +7,7 @@
 #include "xp.h"
 #include "nature.h"
 #include "evo_cond.h"
+#include "sport.h"  // HELD_* (objetos que se llevan)
 
 // 1 tick = 1 minuto de juego. Baja este valor para probar mas rapido
 // (p. ej. 5000UL = las estadisticas caen 12x mas rapido).
@@ -91,9 +92,19 @@ enum : uint8_t {
   ITEM_BERRY_HEAL,  // baya: cura el 50 % una vez cuando baja de la mitad (solo "Luchar ya" y gimnasio)
   ITEM_BERRY_CURE,  // baya: quita el primer estado alterado que reciba (idem)
   ITEM_X_ATTACK,    // +1 etapa de ataque al empezar (idem)
-  ITEM_HELD_POWER,  // objeto que lleva: +10 % de AtqEsp y Atq. No se gasta; se quita poniendo otro
+  // objetos que lleva (Fase 7.10), en el orden de HELD_*: no se gastan; se quitan poniendo otro (vuelven a la mochila)
+  ITEM_HELD_POWER,  // faja de poder: +10 % de AtqEsp y Atq
+  ITEM_HELD_SASH, ITEM_HELD_LEFTOVERS,                                                              // faja focal, sobras
+  ITEM_HELD_PLATE_FIRE, ITEM_HELD_PLATE_WATER, ITEM_HELD_PLATE_GRASS, ITEM_HELD_PLATE_ELECTRIC,  // placas: +20 % a su tipo
+  ITEM_HELD_GUARD_PHYS, ITEM_HELD_GUARD_SPEC,                                                      // chalecos: -20 % fisico / especial
+  ITEM_BERRY_RESIST_FIRE, ITEM_BERRY_RESIST_WATER, ITEM_BERRY_RESIST_GRASS,  // 7.11: bayas de resistencia (un golpe superefectivo a la mitad)
   ITEM_COUNT
 };
+// el objeto de mochila de un HELD_* (0 = ninguno -> 0xFF) y al reves (0 = no es de los que se llevan)
+static inline uint8_t heldBagItem(uint8_t held) { return held >= 1 && held < HELD_COUNT ? (uint8_t)(ITEM_HELD_POWER + held - 1) : (uint8_t)0xFF; }
+static inline uint8_t heldOfItem(uint8_t item) { return item >= ITEM_HELD_POWER && item <= ITEM_HELD_GUARD_SPEC ? (uint8_t)(item - ITEM_HELD_POWER + 1) : (uint8_t)HELD_NONE; }
+uint8_t kitBitOfItem(uint8_t item);  // KIT_* de una baya / del X de ataque (0 = no va al kit de luta)
+static_assert(ITEM_HELD_GUARD_SPEC - ITEM_HELD_POWER + 1 == HELD_COUNT - 1, "un objeto de mochila por cada HELD_*");
 // lo que se vende, en el orden de la tienda y de la pagina de la mochila (6 filas de 2)
 static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
                                      ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_EVO,
@@ -102,8 +113,14 @@ static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR,
 // la segunda tienda (paginas 5 y 6 del libro de la mochila): piedras, vitaminas y objetos de batalla (D4, D10)
 static const uint8_t SHOP2_LIST[] = { ITEM_STONE_FIRE, ITEM_STONE_WATER, ITEM_STONE_THUNDER, ITEM_STONE_LEAF, ITEM_STONE_MOON,
                                       ITEM_VIT_HP, ITEM_VIT_SPA, ITEM_VIT_SPD, ITEM_BERRY_HEAL, ITEM_BERRY_CURE,
-                                      ITEM_X_ATTACK, ITEM_HELD_POWER };
+                                      ITEM_X_ATTACK };
 #define SHOP2_COUNT ((int)(sizeof(SHOP2_LIST) / sizeof(SHOP2_LIST[0])))
+// la tercera tienda (paginas 7 y 8): los objetos que se llevan (7.10), en el orden de HELD_*
+static const uint8_t SHOP3_LIST[] = { ITEM_HELD_POWER, ITEM_HELD_SASH, ITEM_HELD_LEFTOVERS, ITEM_HELD_PLATE_FIRE,
+                                      ITEM_HELD_PLATE_WATER, ITEM_HELD_PLATE_GRASS, ITEM_HELD_PLATE_ELECTRIC,
+                                      ITEM_HELD_GUARD_PHYS, ITEM_HELD_GUARD_SPEC,
+                                      ITEM_BERRY_RESIST_FIRE, ITEM_BERRY_RESIST_WATER, ITEM_BERRY_RESIST_GRASS };
+#define SHOP3_COUNT ((int)(sizeof(SHOP3_LIST) / sizeof(SHOP3_LIST[0])))
 // la pagina "cosecha" de la mochila: lo del ocio (frutas ... pocion de resistencia) y los premios de la Copa
 #define FUN_ITEMS (ITEM_POTION_END + 1 - ITEM_FRUIT_STA + 2)  // la menta y el caramelo shiny no: van con la tienda
 static inline uint8_t funItem(int k) {
@@ -119,7 +136,11 @@ static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 400, 10, 30, 350, 300, 450,  
                                        0, 0,                                   // disco de habilidad y huevo shiny (Copa)
                                        120, 120, 120, 120, 120,                // piedras de evolucion
                                        60, 60, 60,                             // vitaminas
-                                       15, 15, 25, 250 };                      // bayas, X de ataque, objeto de poder
+                                       15, 15, 25, 250,                        // bayas, X de ataque, faja de poder
+                                       250, 300,                               // faja focal, sobras
+                                       200, 200, 200, 200,                     // placas
+                                       200, 200,                               // chalecos
+                                       20, 20, 20 };                           // bayas de resistencia
 static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
 // premios escondidos en la hierba de la principal: uno al dia (poco), uno a la semana (de lunes
 // a domingo, algo mejor) y uno al mes (bueno). Sale el de mas valor que quede; no dan puntos
@@ -455,7 +476,7 @@ public:
   bool buy(uint8_t item);      // paga y lo mete en la mochila
   uint8_t battleKit = 0;         // KIT_*: lo que lleva a la proxima lucha manual (Luchar ya / gimnasio); se gasta al empezarla
   bool useVitamin(uint8_t item);   // ITEM_VIT_*: +VITAMIN_GAIN al entrenamiento de HP/AtqEsp/DefEsp
-  bool toggleHeld(uint8_t item);   // ITEM_HELD_*: se pone (la gasta de la mochila) o se quita (vuelve a ella)
+  bool toggleHeld(uint8_t item);   // ITEM_HELD_*: se pone (la gasta de la mochila; el que llevaba vuelve a ella) o se quita (vuelve)
   bool toggleKit(uint8_t item);    // ITEM_BERRY_* / ITEM_X_ATTACK: va (o no) a la proxima lucha manual
   void returnBattleKit(uint8_t kit);  // la lucha no llego a hacerse: vuelve a la mochila y a la marca
   uint8_t takeBattleKit();         // los KIT_* que llevaba y hay en la mochila: los gasta y apaga la marca

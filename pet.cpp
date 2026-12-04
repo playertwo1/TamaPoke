@@ -1029,7 +1029,7 @@ void Pet::importRec(const PetRec &r) {
   natReal = r.ver >= 8 && r.natReal ? r.natReal : natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.bornEpoch);
   geneHp = r.ver >= 8 ? r.geneHp : 0; geneSpA = r.ver >= 8 ? r.geneSpA : 0; geneSpD = r.ver >= 8 ? r.geneSpD : 0;
   trHp = r.ver >= 8 ? r.trHp : 0; trSpA = r.ver >= 8 ? r.trSpA : 0; trSpD = r.ver >= 8 ? r.trSpD : 0;
-  heldItem = r.ver >= 8 ? r.heldItem : 0;
+  heldItem = r.ver >= 8 ? heldSane(r.heldItem) : 0;
   if (desde && lastSeenEpoch >= desde + 3600) {
     sick = false;
     sickMinutes = 0;
@@ -1341,13 +1341,15 @@ bool Pet::useVitamin(uint8_t item) {
 }
 
 bool Pet::toggleHeld(uint8_t item) {
-  if (item != ITEM_HELD_POWER || isEgg() || vacant || ceremony != CER_NONE) return false;
-  if (heldItem == HELD_POWER) {  // se la quita: vuelve a la mochila
+  const uint8_t held = heldOfItem(item);
+  if (!held || isEgg() || vacant || ceremony != CER_NONE) return false;
+  if (heldItem == held) {  // se lo quita: vuelve a la mochila
     heldItem = HELD_NONE;
-    bag[ITEM_HELD_POWER]++;
-  } else if (bag[ITEM_HELD_POWER] > 0) {
-    bag[ITEM_HELD_POWER]--;
-    heldItem = HELD_POWER;
+    bag[item]++;
+  } else if (bag[item] > 0) {  // se lo pone; si llevaba otro, ese vuelve a la mochila (uno solo a la vez)
+    bag[item]--;
+    if (heldItem) bag[heldBagItem(heldItem)]++;
+    heldItem = held;
   } else {
     return false;
   }
@@ -1355,9 +1357,20 @@ bool Pet::toggleHeld(uint8_t item) {
   return true;
 }
 
+static const uint8_t KIT_ITEMS[] = { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK, ITEM_BERRY_RESIST_FIRE, ITEM_BERRY_RESIST_WATER,
+                                     ITEM_BERRY_RESIST_GRASS };
 static inline uint8_t kitBitOf(uint8_t item) {
-  return item == ITEM_BERRY_HEAL ? KIT_BERRY_HEAL : item == ITEM_BERRY_CURE ? KIT_BERRY_CURE : item == ITEM_X_ATTACK ? KIT_X_ATTACK : 0;
+  switch (item) {
+    case ITEM_BERRY_HEAL: return KIT_BERRY_HEAL;
+    case ITEM_BERRY_CURE: return KIT_BERRY_CURE;
+    case ITEM_X_ATTACK: return KIT_X_ATTACK;
+    case ITEM_BERRY_RESIST_FIRE: return KIT_BERRY_RESIST_FIRE;
+    case ITEM_BERRY_RESIST_WATER: return KIT_BERRY_RESIST_WATER;
+    case ITEM_BERRY_RESIST_GRASS: return KIT_BERRY_RESIST_GRASS;
+  }
+  return 0;
 }
+uint8_t kitBitOfItem(uint8_t item) { return kitBitOf(item); }
 
 bool Pet::toggleKit(uint8_t item) {
   const uint8_t bit = kitBitOf(item);
@@ -1369,7 +1382,7 @@ bool Pet::toggleKit(uint8_t item) {
 
 uint8_t Pet::takeBattleKit() {
   uint8_t out = 0;
-  for (uint8_t item : { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK }) {
+  for (uint8_t item : KIT_ITEMS) {
     const uint8_t bit = kitBitOf(item);
     if (!(battleKit & bit)) continue;
     if (bag[item] > 0) { bag[item]--; out |= bit; }
@@ -1380,7 +1393,7 @@ uint8_t Pet::takeBattleKit() {
 
 void Pet::returnBattleKit(uint8_t kit) {
   if (!kit) return;
-  for (uint8_t item : { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK })
+  for (uint8_t item : KIT_ITEMS)
     if (kit & kitBitOf(item)) { bag[item]++; battleKit |= kitBitOf(item); }
   save();
 }
@@ -1511,7 +1524,7 @@ void Pet::addPoints(int32_t n) {
 
 // tras un final: sin compañero (ni bicho ni huevo) hasta abrir un huevo
 void Pet::becomeVacant() {
-  if (heldItem == HELD_POWER && lastEnd != CER_COLLECT) bag[ITEM_HELD_POWER]++;  // el objeto vuelve a la mochila (a la granja se lo lleva)
+  if (heldItem && heldItem < HELD_COUNT && lastEnd != CER_COLLECT) bag[heldBagItem(heldItem)]++;  // el objeto vuelve a la mochila (a la granja se lo lleva)
   heldItem = HELD_NONE;
   ceremony = CER_NONE;
   neglectTicks = 0;
@@ -1978,6 +1991,6 @@ void Pet::load() {
   }
   geneHp = prefs.getUChar("ghp", 0); geneSpA = prefs.getUChar("gsa", 0); geneSpD = prefs.getUChar("gsd", 0);
   trHp = prefs.getUChar("thp", 0); trSpA = prefs.getUChar("tsa", 0); trSpD = prefs.getUChar("tsd", 0);
-  heldItem = prefs.getUChar("held", 0);
-  battleKit = prefs.getUChar("kit", 0) & 7;
+  heldItem = heldSane(prefs.getUChar("held", 0));  // fuera de rango = ninguno
+  battleKit = prefs.getUChar("kit", 0) & KIT_ALL;
 }

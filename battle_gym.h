@@ -35,7 +35,10 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
     // Conserva el nivel al pasarlo a un byte; el motor aplica su propio limite.
     levels[0][i] = playerLevels[i] > UINT8_MAX ? UINT8_MAX : playerLevels[i];
     levels[1][i] = foeLevel ? foeLevel : battleFoeLevel(difficulty);
-    if (rivalMoves && team[1][i].dex > 0 && team[1][i].dex <= BATTLE_COUNT) {
+    // 7.12a: un rival que ya trae sus golpes (rivalApplyPlan, lideres) los conserva; sin ellos, el conjunto automatico
+    const Athlete& rival = team[1][i];
+    const bool ownMoves = rival.moves[0] || rival.moves[1] || rival.moves[2] || rival.moves[3];
+    if (rivalMoves && !ownMoves && team[1][i].dex > 0 && team[1][i].dex <= BATTLE_COUNT) {
       const uint8_t saved[4] = {};
       athleteApplyMoves(team[1][i], battleClamp(levels[1][i], 1, 100), saved);
       // El conjunto automatico puede aprender status por nivel, aunque no use el suporte legado.

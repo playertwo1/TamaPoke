@@ -1,0 +1,5621 @@
+{
+ "comment": "GENERADO por tools/gen_gyms.py - no editar. moves: indice de BMOVES + 1 (0 = hueco).",
+ "leaders": [
+  {
+   "region": "kanto",
+   "index": 0,
+   "leader": "Brock",
+   "type": "rock",
+   "plan": "parede de Pedra com Colete Especial e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 74,
+     "role": "atacante",
+     "moves": [
+      31,
+      9,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 185,
+     "role": "atacante",
+     "moves": [
+      117,
+      92,
+      78,
+      31
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 95,
+     "role": "parede",
+     "moves": [
+      31,
+      56,
+      9,
+      39
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 1,
+   "leader": "Misty",
+   "type": "water",
+   "plan": "atacante de \u00c1gua com Placa de \u00c1gua e Baga de Planta",
+   "team": [
+    {
+     "dex": 54,
+     "role": "atacante",
+     "moves": [
+      2,
+      0,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 32
+    },
+    {
+     "dex": 130,
+     "role": "atacante",
+     "moves": [
+      62,
+      9,
+      12,
+      0
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 121,
+     "role": "atacante",
+     "moves": [
+      19,
+      18,
+      15,
+      119
+     ],
+     "passive": 22,
+     "held": 5,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 2,
+   "leader": "Lt. Surge",
+   "type": "electric",
+   "plan": "atacante de El\u00e9trico com Placa El\u00e9trica",
+   "team": [
+    {
+     "dex": 100,
+     "role": "apoyo",
+     "moves": [
+      114,
+      9,
+      137,
+      39
+     ],
+     "passive": 30,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 25,
+     "role": "apoyo",
+     "moves": [
+      53,
+      38,
+      29,
+      30
+     ],
+     "passive": 30,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 26,
+     "role": "atacante",
+     "moves": [
+      53,
+      38,
+      29,
+      28
+     ],
+     "passive": 30,
+     "held": 7,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 3,
+   "leader": "Erika",
+   "type": "grass",
+   "plan": "atacante de Planta com Placa de Planta e Baga de Fogo",
+   "team": [
+    {
+     "dex": 114,
+     "role": "atacante",
+     "moves": [
+      22,
+      25,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 6,
+     "kit": 8
+    },
+    {
+     "dex": 70,
+     "role": "atacante",
+     "moves": [
+      83,
+      94,
+      74,
+      24
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 44,
+     "role": "atacante",
+     "moves": [
+      22,
+      94,
+      27,
+      0
+     ],
+     "passive": 0,
+     "held": 6,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 4,
+   "leader": "Koga",
+   "type": "poison",
+   "plan": "suporte de Veneno com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 42,
+     "role": "apoyo",
+     "moves": [
+      5,
+      22,
+      12,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 49,
+     "role": "atacante",
+     "moves": [
+      9,
+      25,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 110,
+     "role": "apoyo",
+     "moves": [
+      94,
+      9,
+      11,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 5,
+   "leader": "Sabrina",
+   "type": "psychic",
+   "plan": "atacante de Ps\u00edquico com Faixa Focal",
+   "team": [
+    {
+     "dex": 93,
+     "role": "atacante",
+     "moves": [
+      108,
+      34,
+      36,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 122,
+     "role": "atacante",
+     "moves": [
+      18,
+      9,
+      34,
+      36
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 64,
+     "role": "atacante",
+     "moves": [
+      35,
+      18,
+      34,
+      41
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 6,
+   "leader": "Blaine",
+   "type": "fire",
+   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 38,
+     "role": "apoyo",
+     "moves": [
+      13,
+      38,
+      0,
+      0
+     ],
+     "passive": 21,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 112,
+     "role": "atacante",
+     "moves": [
+      48,
+      63,
+      7,
+      0
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 126,
+     "role": "atacante",
+     "moves": [
+      13,
+      0,
+      0,
+      0
+     ],
+     "passive": 30,
+     "held": 4,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 7,
+   "leader": "Giovanni",
+   "type": "ground",
+   "plan": "atacante de Terra com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 53,
+     "role": "apoyo",
+     "moves": [
+      44,
+      12,
+      59,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 76,
+     "role": "atacante",
+     "moves": [
+      32,
+      31,
+      9,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 112,
+     "role": "atacante",
+     "moves": [
+      48,
+      63,
+      7,
+      0
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 8,
+   "leader": "Lorelei",
+   "type": "ice",
+   "plan": "atacante de Gelo com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 87,
+     "role": "parede",
+     "moves": [
+      20,
+      8,
+      0,
+      0
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 91,
+     "role": "apoyo",
+     "moves": [
+      109,
+      15,
+      20,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 124,
+     "role": "atacante",
+     "moves": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 9,
+   "leader": "Bruno",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 95,
+     "role": "parede",
+     "moves": [
+      31,
+      56,
+      9,
+      39
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16
+    },
+    {
+     "dex": 107,
+     "role": "atacante",
+     "moves": [
+      93,
+      65,
+      37,
+      0
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 68,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 10,
+   "leader": "Agatha",
+   "type": "ghost",
+   "plan": "atacante de Fantasma com Faixa de Poder",
+   "team": [
+    {
+     "dex": 42,
+     "role": "apoyo",
+     "moves": [
+      5,
+      22,
+      12,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 93,
+     "role": "atacante",
+     "moves": [
+      64,
+      95,
+      108,
+      34
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 94,
+     "role": "atacante",
+     "moves": [
+      64,
+      95,
+      108,
+      34
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 11,
+   "leader": "Lance",
+   "type": "dragon",
+   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "team": [
+    {
+     "dex": 130,
+     "role": "atacante",
+     "moves": [
+      62,
+      116,
+      12,
+      9
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 148,
+     "role": "atacante",
+     "moves": [
+      102,
+      140,
+      9,
+      30
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 149,
+     "role": "atacante",
+     "moves": [
+      102,
+      131,
+      99,
+      140
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "kanto",
+   "index": 12,
+   "leader": "Blue",
+   "type": "mixed",
+   "plan": "parede de \u00c1gua com Colete S\u00f3lido e Baga de Planta",
+   "team": [
+    {
+     "dex": 197,
+     "role": "parede",
+     "moves": [
+      74,
+      9,
+      12,
+      95
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 1
+    },
+    {
+     "dex": 59,
+     "role": "atacante",
+     "moves": [
+      121,
+      13,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 9,
+     "role": "parede",
+     "moves": [
+      16,
+      112,
+      19,
+      15
+     ],
+     "passive": 23,
+     "held": 8,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 0,
+   "leader": "Falkner",
+   "type": "flying",
+   "plan": "suporte de Voador com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 163,
+     "role": "parede",
+     "moves": [
+      99,
+      126,
+      135,
+      86
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 1
+    },
+    {
+     "dex": 85,
+     "role": "atacante",
+     "moves": [
+      21,
+      0,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 18,
+     "role": "apoyo",
+     "moves": [
+      5,
+      9,
+      99,
+      37
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 1,
+   "leader": "Bugsy",
+   "type": "bug",
+   "plan": "atacante de Inseto com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 167,
+     "role": "atacante",
+     "moves": [
+      100,
+      94,
+      35,
+      11
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 11,
+     "role": "parede",
+     "moves": [
+      118,
+      54,
+      0,
+      0
+     ],
+     "passive": 23,
+     "held": 9,
+     "kit": 8
+    },
+    {
+     "dex": 123,
+     "role": "atacante",
+     "moves": [
+      100,
+      5,
+      99,
+      44
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 2,
+   "leader": "Whitney",
+   "type": "normal",
+   "plan": "parede de Normal com Sobras e Baga de Cura",
+   "team": [
+    {
+     "dex": 35,
+     "role": "apoyo",
+     "moves": [
+      133,
+      19,
+      83,
+      51
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 30,
+     "role": "apoyo",
+     "moves": [
+      11,
+      12,
+      2,
+      9
+     ],
+     "passive": 30,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 241,
+     "role": "parede",
+     "moves": [
+      10,
+      111,
+      8,
+      7
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 1
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 3,
+   "leader": "Morty",
+   "type": "ghost",
+   "plan": "atacante de Fantasma com Faixa de Poder",
+   "team": [
+    {
+     "dex": 92,
+     "role": "atacante",
+     "moves": [
+      64,
+      95,
+      34,
+      36
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 93,
+     "role": "atacante",
+     "moves": [
+      64,
+      95,
+      108,
+      34
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 94,
+     "role": "atacante",
+     "moves": [
+      64,
+      95,
+      108,
+      34
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 4,
+   "leader": "Chuck",
+   "type": "fighting",
+   "plan": "suporte de Lutador com Sobras e Baga de Planta",
+   "team": [
+    {
+     "dex": 57,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 67,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 62,
+     "role": "apoyo",
+     "moves": [
+      15,
+      10,
+      36,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 5,
+   "leader": "Jasmine",
+   "type": "steel",
+   "plan": "parede de A\u00e7o com Colete Especial e Baga de Fogo",
+   "team": [
+    {
+     "dex": 181,
+     "role": "atacante",
+     "moves": [
+      29,
+      9,
+      28,
+      30
+     ],
+     "passive": 30,
+     "held": 7,
+     "kit": 0
+    },
+    {
+     "dex": 81,
+     "role": "atacante",
+     "moves": [
+      28,
+      9,
+      30,
+      0
+     ],
+     "passive": 22,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 208,
+     "role": "parede",
+     "moves": [
+      58,
+      31,
+      62,
+      39
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 6,
+   "leader": "Pryce",
+   "type": "ice",
+   "plan": "suporte de Gelo com Sobras e Baga de Fogo",
+   "team": [
+    {
+     "dex": 86,
+     "role": "parede",
+     "moves": [
+      8,
+      20,
+      0,
+      0
+     ],
+     "passive": 24,
+     "held": 8,
+     "kit": 32
+    },
+    {
+     "dex": 87,
+     "role": "parede",
+     "moves": [
+      20,
+      8,
+      0,
+      0
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 221,
+     "role": "apoyo",
+     "moves": [
+      109,
+      48,
+      107,
+      63
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 7,
+   "leader": "Clair",
+   "type": "dragon",
+   "plan": "suporte de Drag\u00e3o com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 130,
+     "role": "atacante",
+     "moves": [
+      131,
+      116,
+      62,
+      102
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 148,
+     "role": "atacante",
+     "moves": [
+      102,
+      140,
+      9,
+      30
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 230,
+     "role": "apoyo",
+     "moves": [
+      101,
+      19,
+      56,
+      37
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 8,
+   "leader": "Will",
+   "type": "psychic",
+   "plan": "atacante de Ps\u00edquico com Faixa de Poder",
+   "team": [
+    {
+     "dex": 124,
+     "role": "atacante",
+     "moves": [
+      10,
+      1,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 80,
+     "role": "apoyo",
+     "moves": [
+      35,
+      85,
+      18,
+      111
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 178,
+     "role": "atacante",
+     "moves": [
+      35,
+      99,
+      21,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 9,
+   "leader": "Koga",
+   "type": "poison",
+   "plan": "suporte de Veneno com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 49,
+     "role": "atacante",
+     "moves": [
+      18,
+      9,
+      25,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 89,
+     "role": "apoyo",
+     "moves": [
+      94,
+      1,
+      11,
+      0
+     ],
+     "passive": 30,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 169,
+     "role": "apoyo",
+     "moves": [
+      5,
+      22,
+      99,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 10,
+   "leader": "Bruno",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 237,
+     "role": "atacante",
+     "moves": [
+      89,
+      92,
+      9,
+      37
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 107,
+     "role": "atacante",
+     "moves": [
+      93,
+      65,
+      37,
+      0
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 68,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 11,
+   "leader": "Karen",
+   "type": "dark",
+   "plan": "atacante de Sombrio com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 197,
+     "role": "parede",
+     "moves": [
+      74,
+      9,
+      12,
+      39
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 1
+    },
+    {
+     "dex": 198,
+     "role": "atacante",
+     "moves": [
+      125,
+      5,
+      91,
+      21
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 229,
+     "role": "atacante",
+     "moves": [
+      95,
+      14,
+      62,
+      110
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "johto",
+   "index": 12,
+   "leader": "Lance",
+   "type": "dragon",
+   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "team": [
+    {
+     "dex": 621,
+     "role": "atacante",
+     "moves": [
+      81,
+      116,
+      62,
+      44
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 130,
+     "role": "atacante",
+     "moves": [
+      16,
+      131,
+      62,
+      116
+     ],
+     "passive": 12,
+     "held": 5,
+     "kit": 0
+    },
+    {
+     "dex": 149,
+     "role": "atacante",
+     "moves": [
+      102,
+      131,
+      99,
+      140
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 0,
+   "leader": "Roxanne",
+   "type": "rock",
+   "plan": "parede de Pedra com Colete Especial e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 74,
+     "role": "atacante",
+     "moves": [
+      31,
+      32,
+      9,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 141,
+     "role": "atacante",
+     "moves": [
+      44,
+      22,
+      2,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 32
+    },
+    {
+     "dex": 299,
+     "role": "parede",
+     "moves": [
+      117,
+      106,
+      31,
+      30
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 1,
+   "leader": "Brawly",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 307,
+     "role": "apoyo",
+     "moves": [
+      65,
+      111,
+      18,
+      34
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 67,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 297,
+     "role": "atacante",
+     "moves": [
+      89,
+      74,
+      87,
+      9
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 2,
+   "leader": "Wattson",
+   "type": "electric",
+   "plan": "atacante de El\u00e9trico com Placa El\u00e9trica",
+   "team": [
+    {
+     "dex": 100,
+     "role": "apoyo",
+     "moves": [
+      114,
+      9,
+      137,
+      39
+     ],
+     "passive": 30,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 82,
+     "role": "atacante",
+     "moves": [
+      28,
+      9,
+      30,
+      0
+     ],
+     "passive": 22,
+     "held": 7,
+     "kit": 8
+    },
+    {
+     "dex": 310,
+     "role": "atacante",
+     "moves": [
+      29,
+      110,
+      53,
+      28
+     ],
+     "passive": 30,
+     "held": 7,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 3,
+   "leader": "Flannery",
+   "type": "fire",
+   "plan": "suporte de Fogo com Sobras e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 218,
+     "role": "atacante",
+     "moves": [
+      14,
+      63,
+      13,
+      10
+     ],
+     "passive": 30,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 219,
+     "role": "apoyo",
+     "moves": [
+      13,
+      63,
+      106,
+      10
+     ],
+     "passive": 30,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 324,
+     "role": "apoyo",
+     "moves": [
+      14,
+      10,
+      13,
+      0
+     ],
+     "passive": 21,
+     "held": 3,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 4,
+   "leader": "Norman",
+   "type": "normal",
+   "plan": "atacante de Normal com Faixa de Poder",
+   "team": [
+    {
+     "dex": 287,
+     "role": "apoyo",
+     "moves": [
+      8,
+      134,
+      2,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 288,
+     "role": "apoyo",
+     "moves": [
+      44,
+      2,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 289,
+     "role": "atacante",
+     "moves": [
+      2,
+      92,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 5,
+   "leader": "Winona",
+   "type": "flying",
+   "plan": "parede de Voador com Colete S\u00f3lido e Baga de Cura",
+   "team": [
+    {
+     "dex": 277,
+     "role": "atacante",
+     "moves": [
+      5,
+      38,
+      80,
+      37
+     ],
+     "passive": 22,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 227,
+     "role": "parede",
+     "moves": [
+      5,
+      59,
+      44,
+      96
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 8
+    },
+    {
+     "dex": 334,
+     "role": "parede",
+     "moves": [
+      21,
+      101,
+      135,
+      56
+     ],
+     "passive": 23,
+     "held": 8,
+     "kit": 1
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 6,
+   "leader": "Tate & Liza",
+   "type": "psychic",
+   "plan": "suporte de Ps\u00edquico com Sobras e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 178,
+     "role": "atacante",
+     "moves": [
+      35,
+      99,
+      21,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 337,
+     "role": "apoyo",
+     "moves": [
+      35,
+      117,
+      135,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 338,
+     "role": "apoyo",
+     "moves": [
+      111,
+      117,
+      35,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 7,
+   "leader": "Wallace",
+   "type": "water",
+   "plan": "suporte de \u00c1gua com Sobras e Baga de Planta",
+   "team": [
+    {
+     "dex": 340,
+     "role": "parede",
+     "moves": [
+      97,
+      32,
+      111,
+      85
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 364,
+     "role": "parede",
+     "moves": [
+      85,
+      17,
+      52,
+      0
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 350,
+     "role": "apoyo",
+     "moves": [
+      16,
+      133,
+      85,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 8,
+   "leader": "Sidney",
+   "type": "dark",
+   "plan": "atacante de Sombrio com Faixa de Poder",
+   "team": [
+    {
+     "dex": 262,
+     "role": "atacante",
+     "moves": [
+      62,
+      109,
+      92,
+      12
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 275,
+     "role": "atacante",
+     "moves": [
+      90,
+      84,
+      131,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 359,
+     "role": "atacante",
+     "moves": [
+      96,
+      99,
+      74,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 9,
+   "leader": "Phoebe",
+   "type": "ghost",
+   "plan": "parede de Fantasma com Colete S\u00f3lido e Baga de Cura",
+   "team": [
+    {
+     "dex": 302,
+     "role": "apoyo",
+     "moves": [
+      108,
+      96,
+      74,
+      64
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 354,
+     "role": "atacante",
+     "moves": [
+      108,
+      115,
+      64,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 356,
+     "role": "parede",
+     "moves": [
+      64,
+      90,
+      76,
+      68
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 1
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 10,
+   "leader": "Glacia",
+   "type": "ice",
+   "plan": "parede de Gelo com Sobras e Baga de Planta",
+   "team": [
+    {
+     "dex": 362,
+     "role": "apoyo",
+     "moves": [
+      132,
+      62,
+      109,
+      8
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 8
+    },
+    {
+     "dex": 364,
+     "role": "parede",
+     "moves": [
+      17,
+      85,
+      52,
+      0
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 365,
+     "role": "parede",
+     "moves": [
+      17,
+      85,
+      52,
+      0
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 11,
+   "leader": "Drake",
+   "type": "dragon",
+   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "team": [
+    {
+     "dex": 372,
+     "role": "atacante",
+     "moves": [
+      81,
+      14,
+      62,
+      111
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 334,
+     "role": "parede",
+     "moves": [
+      102,
+      21,
+      101,
+      135
+     ],
+     "passive": 23,
+     "held": 8,
+     "kit": 1
+    },
+    {
+     "dex": 373,
+     "role": "atacante",
+     "moves": [
+      81,
+      14,
+      62,
+      111
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "hoenn",
+   "index": 12,
+   "leader": "Steven",
+   "type": "steel",
+   "plan": "atacante de A\u00e7o com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 346,
+     "role": "parede",
+     "moves": [
+      63,
+      105,
+      50,
+      87
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 1
+    },
+    {
+     "dex": 306,
+     "role": "apoyo",
+     "moves": [
+      116,
+      78,
+      58,
+      39
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 376,
+     "role": "atacante",
+     "moves": [
+      116,
+      111,
+      35,
+      112
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 0,
+   "leader": "Roark",
+   "type": "rock",
+   "plan": "atacante de Pedra com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 74,
+     "role": "atacante",
+     "moves": [
+      31,
+      32,
+      9,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 95,
+     "role": "parede",
+     "moves": [
+      117,
+      58,
+      31,
+      39
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16
+    },
+    {
+     "dex": 409,
+     "role": "atacante",
+     "moves": [
+      63,
+      111,
+      8,
+      6
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 1,
+   "leader": "Gardenia",
+   "type": "grass",
+   "plan": "atacante de Planta com Placa de Planta e Baga de Fogo",
+   "team": [
+    {
+     "dex": 420,
+     "role": "apoyo",
+     "moves": [
+      105,
+      133,
+      22,
+      27
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 387,
+     "role": "apoyo",
+     "moves": [
+      50,
+      62,
+      12,
+      23
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 407,
+     "role": "atacante",
+     "moves": [
+      50,
+      94,
+      83,
+      24
+     ],
+     "passive": 22,
+     "held": 6,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 2,
+   "leader": "Maylene",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 307,
+     "role": "apoyo",
+     "moves": [
+      65,
+      111,
+      18,
+      34
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 67,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 448,
+     "role": "atacante",
+     "moves": [
+      89,
+      59,
+      93,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 3,
+   "leader": "Crasher Wake",
+   "type": "water",
+   "plan": "atacante de \u00c1gua com Placa de \u00c1gua e Baga de Planta",
+   "team": [
+    {
+     "dex": 130,
+     "role": "atacante",
+     "moves": [
+      16,
+      131,
+      62,
+      116
+     ],
+     "passive": 12,
+     "held": 5,
+     "kit": 0
+    },
+    {
+     "dex": 195,
+     "role": "apoyo",
+     "moves": [
+      97,
+      32,
+      6,
+      60
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 419,
+     "role": "atacante",
+     "moves": [
+      97,
+      109,
+      16,
+      37
+     ],
+     "passive": 0,
+     "held": 5,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 4,
+   "leader": "Fantina",
+   "type": "ghost",
+   "plan": "atacante de Fantasma com Faixa de Poder",
+   "team": [
+    {
+     "dex": 94,
+     "role": "atacante",
+     "moves": [
+      64,
+      122,
+      95,
+      108
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 426,
+     "role": "parede",
+     "moves": [
+      64,
+      4,
+      90,
+      76
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 1
+    },
+    {
+     "dex": 429,
+     "role": "atacante",
+     "moves": [
+      76,
+      83,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 5,
+   "leader": "Byron",
+   "type": "steel",
+   "plan": "parede de A\u00e7o com Colete Especial e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 436,
+     "role": "parede",
+     "moves": [
+      34,
+      90,
+      9,
+      36
+     ],
+     "passive": 24,
+     "held": 8,
+     "kit": 8
+    },
+    {
+     "dex": 208,
+     "role": "parede",
+     "moves": [
+      58,
+      117,
+      62,
+      39
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 8
+    },
+    {
+     "dex": 411,
+     "role": "parede",
+     "moves": [
+      116,
+      63,
+      9,
+      70
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 6,
+   "leader": "Candice",
+   "type": "ice",
+   "plan": "suporte de Gelo com Sobras e Baga de Fogo",
+   "team": [
+    {
+     "dex": 215,
+     "role": "atacante",
+     "moves": [
+      44,
+      59,
+      38,
+      2
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 459,
+     "role": "apoyo",
+     "moves": [
+      107,
+      139,
+      24,
+      0
+     ],
+     "passive": 21,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 460,
+     "role": "apoyo",
+     "moves": [
+      107,
+      139,
+      24,
+      0
+     ],
+     "passive": 21,
+     "held": 3,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 7,
+   "leader": "Volkner",
+   "type": "electric",
+   "plan": "atacante de El\u00e9trico com Placa El\u00e9trica",
+   "team": [
+    {
+     "dex": 135,
+     "role": "atacante",
+     "moves": [
+      29,
+      8,
+      28,
+      12
+     ],
+     "passive": 0,
+     "held": 7,
+     "kit": 0
+    },
+    {
+     "dex": 466,
+     "role": "atacante",
+     "moves": [
+      29,
+      38,
+      114,
+      28
+     ],
+     "passive": 0,
+     "held": 7,
+     "kit": 0
+    },
+    {
+     "dex": 405,
+     "role": "atacante",
+     "moves": [
+      53,
+      62,
+      12,
+      28
+     ],
+     "passive": 22,
+     "held": 7,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 8,
+   "leader": "Aaron",
+   "type": "bug",
+   "plan": "suporte de Inseto com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 267,
+     "role": "atacante",
+     "moves": [
+      100,
+      99,
+      79,
+      120
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 416,
+     "role": "parede",
+     "moves": [
+      118,
+      99,
+      44,
+      86
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 8
+    },
+    {
+     "dex": 452,
+     "role": "apoyo",
+     "moves": [
+      120,
+      62,
+      12,
+      3
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 9,
+   "leader": "Bertha",
+   "type": "ground",
+   "plan": "suporte de Terra com Sobras e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 472,
+     "role": "apoyo",
+     "moves": [
+      94,
+      96,
+      74,
+      3
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 76,
+     "role": "atacante",
+     "moves": [
+      32,
+      31,
+      9,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 450,
+     "role": "apoyo",
+     "moves": [
+      32,
+      62,
+      12,
+      9
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 10,
+   "leader": "Flint",
+   "type": "fire",
+   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 136,
+     "role": "atacante",
+     "moves": [
+      110,
+      12,
+      13,
+      9
+     ],
+     "passive": 22,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 467,
+     "role": "atacante",
+     "moves": [
+      14,
+      13,
+      61,
+      0
+     ],
+     "passive": 30,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 392,
+     "role": "atacante",
+     "moves": [
+      13,
+      89,
+      2,
+      0
+     ],
+     "passive": 22,
+     "held": 4,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 11,
+   "leader": "Lucian",
+   "type": "psychic",
+   "plan": "suporte de Ps\u00edquico com Sobras e Baga de Fogo",
+   "team": [
+    {
+     "dex": 65,
+     "role": "atacante",
+     "moves": [
+      35,
+      18,
+      41,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 203,
+     "role": "atacante",
+     "moves": [
+      35,
+      7,
+      18,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 437,
+     "role": "apoyo",
+     "moves": [
+      34,
+      90,
+      9,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "sinnoh",
+   "index": 12,
+   "leader": "Cynthia",
+   "type": "mixed",
+   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "team": [
+    {
+     "dex": 442,
+     "role": "apoyo",
+     "moves": [
+      64,
+      92,
+      95,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 350,
+     "role": "apoyo",
+     "moves": [
+      16,
+      133,
+      85,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 445,
+     "role": "atacante",
+     "moves": [
+      81,
+      128,
+      102,
+      62
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 0,
+   "leader": "Cilan",
+   "type": "grass",
+   "plan": "suporte de Planta com Faixa Focal e Baga de Fogo",
+   "team": [
+    {
+     "dex": 618,
+     "role": "parede",
+     "moves": [
+      32,
+      114,
+      122,
+      82
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 558,
+     "role": "atacante",
+     "moves": [
+      118,
+      44,
+      54,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 511,
+     "role": "apoyo",
+     "moves": [
+      83,
+      104,
+      62,
+      8
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 1,
+   "leader": "Lenora",
+   "type": "normal",
+   "plan": "atacante de Normal com Faixa de Poder",
+   "team": [
+    {
+     "dex": 507,
+     "role": "apoyo",
+     "moves": [
+      9,
+      62,
+      134,
+      12
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 115,
+     "role": "apoyo",
+     "moves": [
+      8,
+      62,
+      9,
+      12
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 505,
+     "role": "atacante",
+     "moves": [
+      9,
+      62,
+      58,
+      12
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 2,
+   "leader": "Burgh",
+   "type": "bug",
+   "plan": "atacante de Inseto com Placa de Planta e Baga de Fogo",
+   "team": [
+    {
+     "dex": 557,
+     "role": "apoyo",
+     "moves": [
+      118,
+      44,
+      54,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 544,
+     "role": "parede",
+     "moves": [
+      94,
+      52,
+      11,
+      33
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 8
+    },
+    {
+     "dex": 542,
+     "role": "atacante",
+     "moves": [
+      84,
+      44,
+      9,
+      3
+     ],
+     "passive": 0,
+     "held": 6,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 3,
+   "leader": "Elesa",
+   "type": "electric",
+   "plan": "atacante de El\u00e9trico com Placa El\u00e9trica",
+   "team": [
+    {
+     "dex": 602,
+     "role": "atacante",
+     "moves": [
+      53,
+      9,
+      30,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 587,
+     "role": "atacante",
+     "moves": [
+      53,
+      5,
+      38,
+      114
+     ],
+     "passive": 30,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 523,
+     "role": "atacante",
+     "moves": [
+      53,
+      123,
+      114,
+      37
+     ],
+     "passive": 0,
+     "held": 7,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 4,
+   "leader": "Clay",
+   "type": "ground",
+   "plan": "atacante de Terra com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 552,
+     "role": "atacante",
+     "moves": [
+      32,
+      62,
+      12,
+      58
+     ],
+     "passive": 12,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 536,
+     "role": "apoyo",
+     "moves": [
+      82,
+      16,
+      19,
+      126
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 530,
+     "role": "atacante",
+     "moves": [
+      32,
+      59,
+      55,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 5,
+   "leader": "Skyla",
+   "type": "flying",
+   "plan": "atacante de Voador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 528,
+     "role": "atacante",
+     "moves": [
+      99,
+      35,
+      34,
+      4
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 521,
+     "role": "atacante",
+     "moves": [
+      99,
+      38,
+      4,
+      88
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 581,
+     "role": "atacante",
+     "moves": [
+      5,
+      19,
+      80,
+      131
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 6,
+   "leader": "Brycen",
+   "type": "ice",
+   "plan": "atacante de Gelo com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 583,
+     "role": "atacante",
+     "moves": [
+      17,
+      9,
+      132,
+      70
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 615,
+     "role": "apoyo",
+     "moves": [
+      17,
+      44,
+      96,
+      41
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8
+    },
+    {
+     "dex": 614,
+     "role": "atacante",
+     "moves": [
+      132,
+      72,
+      44,
+      87
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 7,
+   "leader": "Iris",
+   "type": "dragon",
+   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "team": [
+    {
+     "dex": 443,
+     "role": "atacante",
+     "moves": [
+      81,
+      128,
+      102,
+      44
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 149,
+     "role": "atacante",
+     "moves": [
+      102,
+      131,
+      99,
+      140
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 612,
+     "role": "atacante",
+     "moves": [
+      81,
+      62,
+      101,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 8,
+   "leader": "Shauntal",
+   "type": "ghost",
+   "plan": "atacante de Fantasma com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 563,
+     "role": "apoyo",
+     "moves": [
+      64,
+      95,
+      108,
+      68
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 593,
+     "role": "parede",
+     "moves": [
+      64,
+      16,
+      87,
+      40
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 609,
+     "role": "atacante",
+     "moves": [
+      64,
+      14,
+      13,
+      68
+     ],
+     "passive": 30,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 9,
+   "leader": "Grimsley",
+   "type": "dark",
+   "plan": "atacante de Sombrio com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 510,
+     "role": "atacante",
+     "moves": [
+      96,
+      134,
+      38,
+      12
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 553,
+     "role": "atacante",
+     "moves": [
+      62,
+      32,
+      12,
+      58
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 625,
+     "role": "atacante",
+     "moves": [
+      96,
+      116,
+      91,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 10,
+   "leader": "Caitlin",
+   "type": "psychic",
+   "plan": "suporte de Ps\u00edquico com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 518,
+     "role": "apoyo",
+     "moves": [
+      35,
+      135,
+      18,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 579,
+     "role": "atacante",
+     "moves": [
+      35,
+      18,
+      34,
+      41
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 576,
+     "role": "apoyo",
+     "moves": [
+      35,
+      1,
+      18,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 11,
+   "leader": "Marshal",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 538,
+     "role": "apoyo",
+     "moves": [
+      73,
+      140,
+      52,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 539,
+     "role": "atacante",
+     "moves": [
+      89,
+      74,
+      73,
+      65
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 534,
+     "role": "atacante",
+     "moves": [
+      72,
+      117,
+      6,
+      31
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "unova",
+   "index": 12,
+   "leader": "Alder",
+   "type": "mixed",
+   "plan": "atacante de Inseto com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 626,
+     "role": "apoyo",
+     "moves": [
+      9,
+      55,
+      3,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 589,
+     "role": "atacante",
+     "moves": [
+      100,
+      116,
+      8,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 637,
+     "role": "atacante",
+     "moves": [
+      100,
+      13,
+      131,
+      118
+     ],
+     "passive": 30,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 0,
+   "leader": "Viola",
+   "type": "bug",
+   "plan": "atacante de Inseto com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 283,
+     "role": "apoyo",
+     "moves": [
+      19,
+      38,
+      15,
+      37
+     ],
+     "passive": 23,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 284,
+     "role": "atacante",
+     "moves": [
+      100,
+      99,
+      50,
+      4
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 666,
+     "role": "atacante",
+     "moves": [
+      100,
+      131,
+      99,
+      18
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 1,
+   "leader": "Grant",
+   "type": "rock",
+   "plan": "atacante de Pedra com Faixa Focal",
+   "team": [
+    {
+     "dex": 95,
+     "role": "parede",
+     "moves": [
+      117,
+      58,
+      31,
+      39
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16
+    },
+    {
+     "dex": 698,
+     "role": "apoyo",
+     "moves": [
+      31,
+      17,
+      9,
+      30
+     ],
+     "passive": 21,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 696,
+     "role": "atacante",
+     "moves": [
+      31,
+      81,
+      32,
+      62
+     ],
+     "passive": 22,
+     "held": 2,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 2,
+   "leader": "Korrina",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 67,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 620,
+     "role": "atacante",
+     "moves": [
+      93,
+      1,
+      66,
+      0
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 448,
+     "role": "atacante",
+     "moves": [
+      89,
+      59,
+      93,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 3,
+   "leader": "Ramos",
+   "type": "grass",
+   "plan": "suporte de Planta com Sobras e Baga de Fogo",
+   "team": [
+    {
+     "dex": 189,
+     "role": "parede",
+     "moves": [
+      50,
+      9,
+      23,
+      27
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 8
+    },
+    {
+     "dex": 70,
+     "role": "atacante",
+     "moves": [
+      83,
+      94,
+      122,
+      24
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 673,
+     "role": "apoyo",
+     "moves": [
+      84,
+      32,
+      55,
+      24
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 4,
+   "leader": "Clemont",
+   "type": "electric",
+   "plan": "atacante de El\u00e9trico com Placa El\u00e9trica",
+   "team": [
+    {
+     "dex": 82,
+     "role": "atacante",
+     "moves": [
+      28,
+      9,
+      30,
+      0
+     ],
+     "passive": 22,
+     "held": 7,
+     "kit": 8
+    },
+    {
+     "dex": 695,
+     "role": "atacante",
+     "moves": [
+      29,
+      38,
+      28,
+      128
+     ],
+     "passive": 0,
+     "held": 7,
+     "kit": 0
+    },
+    {
+     "dex": 405,
+     "role": "atacante",
+     "moves": [
+      53,
+      62,
+      114,
+      12
+     ],
+     "passive": 22,
+     "held": 7,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 5,
+   "leader": "Valerie",
+   "type": "fairy",
+   "plan": "suporte de Fada com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 303,
+     "role": "atacante",
+     "moves": [
+      134,
+      116,
+      62,
+      74
+     ],
+     "passive": 22,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 122,
+     "role": "atacante",
+     "moves": [
+      35,
+      9,
+      18,
+      34
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 700,
+     "role": "apoyo",
+     "moves": [
+      135,
+      12,
+      133,
+      9
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 6,
+   "leader": "Olympia",
+   "type": "psychic",
+   "plan": "suporte de Ps\u00edquico com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 561,
+     "role": "atacante",
+     "moves": [
+      35,
+      99,
+      18,
+      34
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 199,
+     "role": "apoyo",
+     "moves": [
+      35,
+      85,
+      18,
+      111
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 678,
+     "role": "apoyo",
+     "moves": [
+      35,
+      9,
+      18,
+      41
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 7,
+   "leader": "Wulfric",
+   "type": "ice",
+   "plan": "suporte de Gelo com Sobras e Baga de Fogo",
+   "team": [
+    {
+     "dex": 872,
+     "role": "apoyo",
+     "moves": [
+      107,
+      118,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 713,
+     "role": "apoyo",
+     "moves": [
+      132,
+      62,
+      109,
+      12
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 8
+    },
+    {
+     "dex": 460,
+     "role": "apoyo",
+     "moves": [
+      107,
+      139,
+      24,
+      0
+     ],
+     "passive": 21,
+     "held": 3,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 8,
+   "leader": "Malva",
+   "type": "fire",
+   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 668,
+     "role": "atacante",
+     "moves": [
+      14,
+      8,
+      106,
+      110
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 663,
+     "role": "apoyo",
+     "moves": [
+      13,
+      5,
+      99,
+      37
+     ],
+     "passive": 30,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 229,
+     "role": "atacante",
+     "moves": [
+      14,
+      95,
+      62,
+      110
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 9,
+   "leader": "Siebold",
+   "type": "water",
+   "plan": "parede de \u00c1gua com Colete S\u00f3lido e Baga de Planta",
+   "team": [
+    {
+     "dex": 693,
+     "role": "atacante",
+     "moves": [
+      16,
+      101,
+      19,
+      3
+     ],
+     "passive": 0,
+     "held": 5,
+     "kit": 32
+    },
+    {
+     "dex": 689,
+     "role": "atacante",
+     "moves": [
+      19,
+      117,
+      89,
+      73
+     ],
+     "passive": 22,
+     "held": 5,
+     "kit": 32
+    },
+    {
+     "dex": 9,
+     "role": "parede",
+     "moves": [
+      16,
+      112,
+      19,
+      15
+     ],
+     "passive": 23,
+     "held": 8,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 10,
+   "leader": "Wikstrom",
+   "type": "steel",
+   "plan": "parede de A\u00e7o com Colete S\u00f3lido e Baga de Fogo",
+   "team": [
+    {
+     "dex": 212,
+     "role": "atacante",
+     "moves": [
+      116,
+      100,
+      44,
+      3
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 589,
+     "role": "atacante",
+     "moves": [
+      116,
+      100,
+      8,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 681,
+     "role": "parede",
+     "moves": [
+      116,
+      108,
+      44,
+      3
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 11,
+   "leader": "Drasna",
+   "type": "dragon",
+   "plan": "parede de Drag\u00e3o com Colete S\u00f3lido e Baga de Cura",
+   "team": [
+    {
+     "dex": 691,
+     "role": "apoyo",
+     "moves": [
+      101,
+      122,
+      16,
+      33
+     ],
+     "passive": 30,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 715,
+     "role": "apoyo",
+     "moves": [
+      101,
+      131,
+      136,
+      39
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 334,
+     "role": "parede",
+     "moves": [
+      102,
+      21,
+      101,
+      135
+     ],
+     "passive": 23,
+     "held": 8,
+     "kit": 1
+    }
+   ]
+  },
+  {
+   "region": "kalos",
+   "index": 12,
+   "leader": "Diantha",
+   "type": "mixed",
+   "plan": "atacante de Ps\u00edquico com Faixa de Poder",
+   "team": [
+    {
+     "dex": 699,
+     "role": "apoyo",
+     "moves": [
+      31,
+      17,
+      9,
+      30
+     ],
+     "passive": 21,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 706,
+     "role": "apoyo",
+     "moves": [
+      101,
+      82,
+      56,
+      51
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 282,
+     "role": "atacante",
+     "moves": [
+      35,
+      135,
+      18,
+      34
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 0,
+   "leader": "Ilima",
+   "type": "normal",
+   "plan": "suporte de Normal com Faixa Focal e Baga Antiestado",
+   "team": [
+    {
+     "dex": 235,
+     "role": "parede",
+     "moves": [
+      7,
+      1,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 1
+    },
+    {
+     "dex": 115,
+     "role": "apoyo",
+     "moves": [
+      8,
+      62,
+      9,
+      12
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 133,
+     "role": "apoyo",
+     "moves": [
+      9,
+      12,
+      38,
+      51
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 1,
+   "leader": "Hala",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 57,
+     "role": "atacante",
+     "moves": [
+      89,
+      74,
+      73,
+      65
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 740,
+     "role": "atacante",
+     "moves": [
+      89,
+      19,
+      73,
+      65
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 297,
+     "role": "atacante",
+     "moves": [
+      89,
+      74,
+      87,
+      9
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 2,
+   "leader": "Lana",
+   "type": "water",
+   "plan": "atacante de \u00c1gua com Placa de \u00c1gua e Baga de Planta",
+   "team": [
+    {
+     "dex": 746,
+     "role": "parede",
+     "moves": [
+      16,
+      87,
+      97,
+      15
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 32
+    },
+    {
+     "dex": 752,
+     "role": "parede",
+     "moves": [
+      19,
+      118,
+      62,
+      8
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 1
+    },
+    {
+     "dex": 730,
+     "role": "atacante",
+     "moves": [
+      16,
+      135,
+      19,
+      15
+     ],
+     "passive": 0,
+     "held": 5,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 3,
+   "leader": "Kiawe",
+   "type": "fire",
+   "plan": "suporte de Fogo com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 105,
+     "role": "apoyo",
+     "moves": [
+      128,
+      8,
+      140,
+      3
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 6,
+     "role": "atacante",
+     "moves": [
+      14,
+      99,
+      110,
+      13
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 776,
+     "role": "apoyo",
+     "moves": [
+      14,
+      101,
+      13,
+      10
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 4,
+   "leader": "Mallow",
+   "type": "grass",
+   "plan": "atacante de Planta com Placa de Planta e Baga de Fogo",
+   "team": [
+    {
+     "dex": 765,
+     "role": "apoyo",
+     "moves": [
+      35,
+      125,
+      111,
+      70
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 754,
+     "role": "atacante",
+     "moves": [
+      84,
+      54,
+      44,
+      24
+     ],
+     "passive": 0,
+     "held": 6,
+     "kit": 8
+    },
+    {
+     "dex": 763,
+     "role": "atacante",
+     "moves": [
+      83,
+      7,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 6,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 5,
+   "leader": "Sophocles",
+   "type": "electric",
+   "plan": "atacante de El\u00e9trico com Placa El\u00e9trica e Baga de Fogo",
+   "team": [
+    {
+     "dex": 737,
+     "role": "apoyo",
+     "moves": [
+      53,
+      118,
+      114,
+      62
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8
+    },
+    {
+     "dex": 738,
+     "role": "atacante",
+     "moves": [
+      29,
+      100,
+      114,
+      37
+     ],
+     "passive": 0,
+     "held": 7,
+     "kit": 8
+    },
+    {
+     "dex": 777,
+     "role": "atacante",
+     "moves": [
+      53,
+      9,
+      114,
+      28
+     ],
+     "passive": 0,
+     "held": 7,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 6,
+   "leader": "Nanu",
+   "type": "dark",
+   "plan": "suporte de Sombrio com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 302,
+     "role": "apoyo",
+     "moves": [
+      96,
+      108,
+      74,
+      64
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 553,
+     "role": "atacante",
+     "moves": [
+      62,
+      32,
+      12,
+      58
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 53,
+     "role": "apoyo",
+     "moves": [
+      44,
+      12,
+      134,
+      70
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 7,
+   "leader": "Hapu",
+   "type": "ground",
+   "plan": "atacante de Terra com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 330,
+     "role": "atacante",
+     "moves": [
+      32,
+      81,
+      102,
+      136
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 623,
+     "role": "atacante",
+     "moves": [
+      32,
+      64,
+      128,
+      9
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 750,
+     "role": "atacante",
+     "moves": [
+      32,
+      72,
+      128,
+      7
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 8,
+   "leader": "Molayne",
+   "type": "steel",
+   "plan": "atacante de A\u00e7o com Faixa Focal e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 707,
+     "role": "apoyo",
+     "moves": [
+      112,
+      134,
+      59,
+      133
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8
+    },
+    {
+     "dex": 462,
+     "role": "atacante",
+     "moves": [
+      112,
+      114,
+      43,
+      53
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 51,
+     "role": "atacante",
+     "moves": [
+      32,
+      44,
+      2,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 9,
+   "leader": "Olivia",
+   "type": "rock",
+   "plan": "atacante de Pedra com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 76,
+     "role": "atacante",
+     "moves": [
+      31,
+      32,
+      9,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 476,
+     "role": "parede",
+     "moves": [
+      117,
+      106,
+      43,
+      30
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 16
+    },
+    {
+     "dex": 745,
+     "role": "atacante",
+     "moves": [
+      117,
+      62,
+      78,
+      92
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 10,
+   "leader": "Acerola",
+   "type": "ghost",
+   "plan": "suporte de Fantasma com Sobras e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 778,
+     "role": "atacante",
+     "moves": [
+      108,
+      134,
+      44,
+      9
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 781,
+     "role": "atacante",
+     "moves": [
+      64,
+      105,
+      50,
+      24
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 770,
+     "role": "apoyo",
+     "moves": [
+      64,
+      106,
+      95,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 11,
+   "leader": "Kahili",
+   "type": "flying",
+   "plan": "atacante de Voador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 227,
+     "role": "parede",
+     "moves": [
+      5,
+      59,
+      44,
+      96
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 8
+    },
+    {
+     "dex": 741,
+     "role": "atacante",
+     "moves": [
+      131,
+      1,
+      99,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 733,
+     "role": "atacante",
+     "moves": [
+      21,
+      126,
+      65,
+      39
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "alola",
+   "index": 12,
+   "leader": "Professor Kukui",
+   "type": "mixed",
+   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 628,
+     "role": "atacante",
+     "moves": [
+      44,
+      5,
+      72,
+      80
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 395,
+     "role": "atacante",
+     "moves": [
+      16,
+      59,
+      19,
+      3
+     ],
+     "passive": 0,
+     "held": 5,
+     "kit": 0
+    },
+    {
+     "dex": 727,
+     "role": "atacante",
+     "moves": [
+      14,
+      12,
+      110,
+      13
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 0,
+   "leader": "Milo",
+   "type": "grass",
+   "plan": "suporte de Planta com Sobras e Baga de Fogo",
+   "team": [
+    {
+     "dex": 831,
+     "role": "parede",
+     "moves": [
+      8,
+      9,
+      0,
+      0
+     ],
+     "passive": 24,
+     "held": 9,
+     "kit": 1
+    },
+    {
+     "dex": 829,
+     "role": "parede",
+     "moves": [
+      50,
+      139,
+      22,
+      0
+     ],
+     "passive": 23,
+     "held": 8,
+     "kit": 8
+    },
+    {
+     "dex": 830,
+     "role": "apoyo",
+     "moves": [
+      50,
+      139,
+      22,
+      0
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 1,
+   "leader": "Nessa",
+   "type": "water",
+   "plan": "atacante de \u00c1gua com Placa de \u00c1gua e Baga de Planta",
+   "team": [
+    {
+     "dex": 118,
+     "role": "atacante",
+     "moves": [
+      87,
+      21,
+      15,
+      37
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 32
+    },
+    {
+     "dex": 846,
+     "role": "atacante",
+     "moves": [
+      119,
+      21,
+      62,
+      37
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 32
+    },
+    {
+     "dex": 834,
+     "role": "atacante",
+     "moves": [
+      129,
+      78,
+      10,
+      62
+     ],
+     "passive": 22,
+     "held": 5,
+     "kit": 32
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 2,
+   "leader": "Kabu",
+   "type": "fire",
+   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 38,
+     "role": "apoyo",
+     "moves": [
+      13,
+      38,
+      0,
+      0
+     ],
+     "passive": 21,
+     "held": 3,
+     "kit": 16
+    },
+    {
+     "dex": 59,
+     "role": "atacante",
+     "moves": [
+      121,
+      13,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 851,
+     "role": "atacante",
+     "moves": [
+      13,
+      118,
+      62,
+      6
+     ],
+     "passive": 30,
+     "held": 4,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 3,
+   "leader": "Bea",
+   "type": "fighting",
+   "plan": "atacante de Lutador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 67,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 865,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      84,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 68,
+     "role": "atacante",
+     "moves": [
+      73,
+      74,
+      65,
+      128
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 4,
+   "leader": "Opal",
+   "type": "fairy",
+   "plan": "atacante de Fada com Faixa de Poder",
+   "team": [
+    {
+     "dex": 303,
+     "role": "atacante",
+     "moves": [
+      134,
+      116,
+      62,
+      74
+     ],
+     "passive": 22,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 468,
+     "role": "atacante",
+     "moves": [
+      135,
+      99,
+      133,
+      9
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 869,
+     "role": "atacante",
+     "moves": [
+      133,
+      9,
+      51,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 5,
+   "leader": "Gordie",
+   "type": "rock",
+   "plan": "parede de Pedra com Sobras e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 213,
+     "role": "parede",
+     "moves": [
+      117,
+      118,
+      31,
+      52
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 16
+    },
+    {
+     "dex": 838,
+     "role": "parede",
+     "moves": [
+      117,
+      123,
+      63,
+      9
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16
+    },
+    {
+     "dex": 839,
+     "role": "parede",
+     "moves": [
+      117,
+      123,
+      63,
+      9
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 6,
+   "leader": "Piers",
+   "type": "dark",
+   "plan": "suporte de Sombrio com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 812,
+     "role": "atacante",
+     "moves": [
+      136,
+      74,
+      6,
+      2
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 849,
+     "role": "atacante",
+     "moves": [
+      114,
+      122,
+      136,
+      94
+     ],
+     "passive": 22,
+     "held": 7,
+     "kit": 0
+    },
+    {
+     "dex": 862,
+     "role": "apoyo",
+     "moves": [
+      96,
+      8,
+      9,
+      70
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 7,
+   "leader": "Raihan",
+   "type": "dragon",
+   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "team": [
+    {
+     "dex": 330,
+     "role": "atacante",
+     "moves": [
+      81,
+      32,
+      102,
+      136
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 706,
+     "role": "apoyo",
+     "moves": [
+      101,
+      82,
+      56,
+      51
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 884,
+     "role": "atacante",
+     "moves": [
+      81,
+      112,
+      59,
+      65
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 8,
+   "leader": "Marnie",
+   "type": "dark",
+   "plan": "atacante de Sombrio com Faixa de Poder",
+   "team": [
+    {
+     "dex": 510,
+     "role": "atacante",
+     "moves": [
+      96,
+      134,
+      38,
+      12
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 877,
+     "role": "atacante",
+     "moves": [
+      62,
+      53,
+      38,
+      12
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 861,
+     "role": "atacante",
+     "moves": [
+      125,
+      134,
+      145,
+      92
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 9,
+   "leader": "Hop",
+   "type": "normal",
+   "plan": "suporte de Normal com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 845,
+     "role": "apoyo",
+     "moves": [
+      21,
+      16,
+      15,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 143,
+     "role": "parede",
+     "moves": [
+      10,
+      8,
+      0,
+      0
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 1
+    },
+    {
+     "dex": 832,
+     "role": "apoyo",
+     "moves": [
+      8,
+      9,
+      0,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 10,
+   "leader": "Bede",
+   "type": "fairy",
+   "plan": "atacante de Fada com Faixa de Poder",
+   "team": [
+    {
+     "dex": 859,
+     "role": "apoyo",
+     "moves": [
+      134,
+      95,
+      125,
+      92
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2
+    },
+    {
+     "dex": 78,
+     "role": "atacante",
+     "moves": [
+      13,
+      7,
+      37,
+      0
+     ],
+     "passive": 30,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 282,
+     "role": "atacante",
+     "moves": [
+      135,
+      35,
+      18,
+      34
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 11,
+   "leader": "Allister",
+   "type": "ghost",
+   "plan": "atacante de Fantasma com Faixa de Poder",
+   "team": [
+    {
+     "dex": 778,
+     "role": "atacante",
+     "moves": [
+      108,
+      134,
+      44,
+      9
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 864,
+     "role": "atacante",
+     "moves": [
+      76,
+      63,
+      9,
+      0
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 94,
+     "role": "atacante",
+     "moves": [
+      64,
+      122,
+      95,
+      108
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "galar",
+   "index": 12,
+   "leader": "Leon",
+   "type": "mixed",
+   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 887,
+     "role": "atacante",
+     "moves": [
+      102,
+      76,
+      56,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 815,
+     "role": "atacante",
+     "moves": [
+      123,
+      8,
+      13,
+      37
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    },
+    {
+     "dex": 6,
+     "role": "atacante",
+     "moves": [
+      14,
+      99,
+      110,
+      13
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 0,
+   "leader": "Katy",
+   "type": "bug",
+   "plan": "atacante de Inseto com Faixa de Poder",
+   "team": [
+    {
+     "dex": 917,
+     "role": "apoyo",
+     "moves": [
+      118,
+      91,
+      8,
+      9
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 920,
+     "role": "atacante",
+     "moves": [
+      118,
+      92,
+      91,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 217,
+     "role": "atacante",
+     "moves": [
+      44,
+      90,
+      134,
+      2
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 1,
+   "leader": "Brassius",
+   "type": "grass",
+   "plan": "atacante de Planta com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 548,
+     "role": "atacante",
+     "moves": [
+      105,
+      50,
+      83,
+      24
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 928,
+     "role": "apoyo",
+     "moves": [
+      105,
+      9,
+      98,
+      24
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 8
+    },
+    {
+     "dex": 185,
+     "role": "atacante",
+     "moves": [
+      117,
+      92,
+      78,
+      31
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 2,
+   "leader": "Iono",
+   "type": "electric",
+   "plan": "suporte de El\u00e9trico com Sobras e Baga Antiestado",
+   "team": [
+    {
+     "dex": 940,
+     "role": "atacante",
+     "moves": [
+      114,
+      21,
+      38,
+      53
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 404,
+     "role": "atacante",
+     "moves": [
+      53,
+      62,
+      114,
+      12
+     ],
+     "passive": 22,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 939,
+     "role": "apoyo",
+     "moves": [
+      114,
+      82,
+      53,
+      28
+     ],
+     "passive": 30,
+     "held": 3,
+     "kit": 2
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 3,
+   "leader": "Kofu",
+   "type": "water",
+   "plan": "atacante de \u00c1gua com Faixa de Poder e Baga de Fogo",
+   "team": [
+    {
+     "dex": 961,
+     "role": "atacante",
+     "moves": [
+      85,
+      8,
+      92,
+      6
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 32
+    },
+    {
+     "dex": 976,
+     "role": "atacante",
+     "moves": [
+      85,
+      62,
+      44,
+      96
+     ],
+     "passive": 0,
+     "held": 5,
+     "kit": 32
+    },
+    {
+     "dex": 740,
+     "role": "atacante",
+     "moves": [
+      89,
+      19,
+      73,
+      65
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 4,
+   "leader": "Larry",
+   "type": "normal",
+   "plan": "atacante de Normal com Faixa de Poder",
+   "team": [
+    {
+     "dex": 820,
+     "role": "parede",
+     "moves": [
+      10,
+      12,
+      9,
+      0
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 1
+    },
+    {
+     "dex": 982,
+     "role": "apoyo",
+     "moves": [
+      136,
+      48,
+      102,
+      39
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2
+    },
+    {
+     "dex": 398,
+     "role": "atacante",
+     "moves": [
+      9,
+      5,
+      89,
+      37
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 5,
+   "leader": "Ryme",
+   "type": "ghost",
+   "plan": "atacante de Fantasma com Placa El\u00e9trica",
+   "team": [
+    {
+     "dex": 778,
+     "role": "atacante",
+     "moves": [
+      108,
+      134,
+      44,
+      9
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 972,
+     "role": "atacante",
+     "moves": [
+      134,
+      62,
+      8,
+      12
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 849,
+     "role": "atacante",
+     "moves": [
+      114,
+      122,
+      136,
+      94
+     ],
+     "passive": 22,
+     "held": 7,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 6,
+   "leader": "Tulip",
+   "type": "psychic",
+   "plan": "atacante de Ps\u00edquico com Faixa de Poder",
+   "team": [
+    {
+     "dex": 282,
+     "role": "atacante",
+     "moves": [
+      35,
+      135,
+      18,
+      34
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 956,
+     "role": "atacante",
+     "moves": [
+      35,
+      38,
+      18,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 671,
+     "role": "atacante",
+     "moves": [
+      135,
+      105,
+      133,
+      83
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 7,
+   "leader": "Grusha",
+   "type": "ice",
+   "plan": "parede de Gelo com Colete S\u00f3lido e Baga de Cura",
+   "team": [
+    {
+     "dex": 974,
+     "role": "parede",
+     "moves": [
+      107,
+      10,
+      9,
+      126
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 8
+    },
+    {
+     "dex": 975,
+     "role": "apoyo",
+     "moves": [
+      107,
+      10,
+      9,
+      126
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8
+    },
+    {
+     "dex": 334,
+     "role": "parede",
+     "moves": [
+      102,
+      21,
+      101,
+      135
+     ],
+     "passive": 23,
+     "held": 8,
+     "kit": 1
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 8,
+   "leader": "Rika",
+   "type": "ground",
+   "plan": "parede de Terra com Sobras e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 340,
+     "role": "parede",
+     "moves": [
+      32,
+      97,
+      111,
+      85
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 32
+    },
+    {
+     "dex": 51,
+     "role": "atacante",
+     "moves": [
+      32,
+      44,
+      2,
+      0
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 980,
+     "role": "parede",
+     "moves": [
+      32,
+      94,
+      55,
+      33
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 16
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 9,
+   "leader": "Poppy",
+   "type": "steel",
+   "plan": "parede de A\u00e7o com Colete S\u00f3lido e Baga de Fogo",
+   "team": [
+    {
+     "dex": 462,
+     "role": "atacante",
+     "moves": [
+      112,
+      114,
+      43,
+      53
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 879,
+     "role": "atacante",
+     "moves": [
+      116,
+      128,
+      72,
+      134
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 959,
+     "role": "parede",
+     "moves": [
+      112,
+      134,
+      59,
+      39
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 8
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 10,
+   "leader": "Larry",
+   "type": "flying",
+   "plan": "atacante de Voador com Faixa de Poder",
+   "team": [
+    {
+     "dex": 741,
+     "role": "atacante",
+     "moves": [
+      131,
+      1,
+      99,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    },
+    {
+     "dex": 398,
+     "role": "atacante",
+     "moves": [
+      5,
+      9,
+      89,
+      37
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0
+    },
+    {
+     "dex": 973,
+     "role": "atacante",
+     "moves": [
+      5,
+      73,
+      99,
+      140
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 11,
+   "leader": "Hassel",
+   "type": "dragon",
+   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "team": [
+    {
+     "dex": 443,
+     "role": "atacante",
+     "moves": [
+      81,
+      128,
+      102,
+      44
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0
+    },
+    {
+     "dex": 840,
+     "role": "parede",
+     "moves": [
+      101,
+      22,
+      76,
+      0
+     ],
+     "passive": 24,
+     "held": 9,
+     "kit": 1
+    },
+    {
+     "dex": 998,
+     "role": "atacante",
+     "moves": [
+      81,
+      132,
+      102,
+      17
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0
+    }
+   ]
+  },
+  {
+   "region": "paldea",
+   "index": 12,
+   "leader": "Geeta",
+   "type": "mixed",
+   "plan": "atacante de Pedra com Faixa de Poder e Baga de \u00c1gua",
+   "team": [
+    {
+     "dex": 969,
+     "role": "atacante",
+     "moves": [
+      63,
+      122,
+      124,
+      31
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16
+    },
+    {
+     "dex": 983,
+     "role": "atacante",
+     "moves": [
+      96,
+      116,
+      91,
+      3
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8
+    },
+    {
+     "dex": 970,
+     "role": "atacante",
+     "moves": [
+      63,
+      122,
+      124,
+      31
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16
+    }
+   ]
+  }
+ ]
+}
