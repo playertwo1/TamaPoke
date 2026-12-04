@@ -54,7 +54,7 @@ TEST(held, el_catalogo_son_9_ids_y_la_faja_de_poder_sigue_siendo_1) {
   CHECK_EQ((int)HELD_NONE, 0);
   CHECK_EQ((int)HELD_POWER, 1);  // los guardados de antes lo llevan como 1
   CHECK_EQ((int)HELD_COUNT, 10);
-  CHECK_EQ(SHOP3_COUNT, 9);
+  CHECK_EQ(SHOP3_COUNT, 12);  // 9 objetos que se llevan + 3 bayas de resistencia (7.11)
   for (int h = 1; h < HELD_COUNT; ++h) {
     const uint8_t item = heldBagItem(h);
     CHECK_EQ((int)heldOfItem(item), h);
@@ -64,7 +64,7 @@ TEST(held, el_catalogo_son_9_ids_y_la_faja_de_poder_sigue_siendo_1) {
   CHECK_EQ((int)heldBagItem(0), 0xFF);
   CHECK_EQ((int)heldOfItem(ITEM_CANDY), 0);
   CHECK_EQ((int)heldOfItem(ITEM_X_ATTACK), 0);
-  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_HELD_GUARD_SPEC + 1);
+  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_BERRY_RESIST_GRASS + 1);
   CHECK_EQ((int)heldSane(9), 9);
   CHECK_EQ((int)heldSane(10), 0);
   CHECK_EQ((int)heldSane(255), 0);

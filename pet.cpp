@@ -1349,9 +1349,20 @@ bool Pet::toggleHeld(uint8_t item) {
   return true;
 }
 
+static const uint8_t KIT_ITEMS[] = { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK, ITEM_BERRY_RESIST_FIRE, ITEM_BERRY_RESIST_WATER,
+                                     ITEM_BERRY_RESIST_GRASS };
 static inline uint8_t kitBitOf(uint8_t item) {
-  return item == ITEM_BERRY_HEAL ? KIT_BERRY_HEAL : item == ITEM_BERRY_CURE ? KIT_BERRY_CURE : item == ITEM_X_ATTACK ? KIT_X_ATTACK : 0;
+  switch (item) {
+    case ITEM_BERRY_HEAL: return KIT_BERRY_HEAL;
+    case ITEM_BERRY_CURE: return KIT_BERRY_CURE;
+    case ITEM_X_ATTACK: return KIT_X_ATTACK;
+    case ITEM_BERRY_RESIST_FIRE: return KIT_BERRY_RESIST_FIRE;
+    case ITEM_BERRY_RESIST_WATER: return KIT_BERRY_RESIST_WATER;
+    case ITEM_BERRY_RESIST_GRASS: return KIT_BERRY_RESIST_GRASS;
+  }
+  return 0;
 }
+uint8_t kitBitOfItem(uint8_t item) { return kitBitOf(item); }
 
 bool Pet::toggleKit(uint8_t item) {
   const uint8_t bit = kitBitOf(item);
@@ -1363,7 +1374,7 @@ bool Pet::toggleKit(uint8_t item) {
 
 uint8_t Pet::takeBattleKit() {
   uint8_t out = 0;
-  for (uint8_t item : { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK }) {
+  for (uint8_t item : KIT_ITEMS) {
     const uint8_t bit = kitBitOf(item);
     if (!(battleKit & bit)) continue;
     if (bag[item] > 0) { bag[item]--; out |= bit; }
@@ -1374,7 +1385,7 @@ uint8_t Pet::takeBattleKit() {
 
 void Pet::returnBattleKit(uint8_t kit) {
   if (!kit) return;
-  for (uint8_t item : { ITEM_BERRY_HEAL, ITEM_BERRY_CURE, ITEM_X_ATTACK })
+  for (uint8_t item : KIT_ITEMS)
     if (kit & kitBitOf(item)) { bag[item]++; battleKit |= kitBitOf(item); }
   save();
 }
@@ -1973,5 +1984,5 @@ void Pet::load() {
   geneHp = prefs.getUChar("ghp", 0); geneSpA = prefs.getUChar("gsa", 0); geneSpD = prefs.getUChar("gsd", 0);
   trHp = prefs.getUChar("thp", 0); trSpA = prefs.getUChar("tsa", 0); trSpD = prefs.getUChar("tsd", 0);
   heldItem = heldSane(prefs.getUChar("held", 0));  // fuera de rango = ninguno
-  battleKit = prefs.getUChar("kit", 0) & 7;
+  battleKit = prefs.getUChar("kit", 0) & KIT_ALL;
 }

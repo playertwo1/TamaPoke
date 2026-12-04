@@ -28,7 +28,11 @@ enum : uint8_t {
 };
 // un valor guardado fuera de rango (ficha rota o de una version futura) cuenta como ninguno
 static inline uint8_t heldSane(uint8_t h) { return h < HELD_COUNT ? h : (uint8_t)HELD_NONE; }
-enum : uint8_t { KIT_BERRY_HEAL = 1, KIT_BERRY_CURE = 2, KIT_X_ATTACK = 4 };
+enum : uint8_t { KIT_BERRY_HEAL = 1, KIT_BERRY_CURE = 2, KIT_X_ATTACK = 4,
+                 // 7.11: bayas de resistencia: reducen a la mitad UN golpe superefectivo de su tipo y se gastan
+                 KIT_BERRY_RESIST_FIRE = 8, KIT_BERRY_RESIST_WATER = 16, KIT_BERRY_RESIST_GRASS = 32,
+                 KIT_ALL = 63 };
+#define KIT_BERRIES_IN_BATTLE (KIT_BERRY_HEAL | KIT_BERRY_CURE | KIT_BERRY_RESIST_FIRE | KIT_BERRY_RESIST_WATER | KIT_BERRY_RESIST_GRASS)
 
 struct Athlete {
   int16_t dex;
