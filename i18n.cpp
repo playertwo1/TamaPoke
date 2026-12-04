@@ -365,7 +365,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sturdy Vest",  // S_ITEM_HELD_GUARD_PHYS
     "Special Vest",  // S_ITEM_HELD_GUARD_SPEC
     "Atk and Sp.Atk x1.1",  // S_HELD_FX_POWER
-    "Survives KO at 1 HP (once)",  // S_HELD_FX_SASH
+    "Full HP: survives KO (1x)",  // S_HELD_FX_SASH
     "Heals 1/16 HP every turn",  // S_HELD_FX_LEFTOVERS
     "Fire moves x1.2",  // S_HELD_FX_PLATE_FIRE
     "Water moves x1.2",  // S_HELD_FX_PLATE_WATER
@@ -1052,7 +1052,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Colete Solido",  // S_ITEM_HELD_GUARD_PHYS
     "Colete Especial",  // S_ITEM_HELD_GUARD_SPEC
     "Atq e AtqEsp x1.1",  // S_HELD_FX_POWER
-    "Sobrevive com 1 HP (1 vez)",  // S_HELD_FX_SASH
+    "HP cheio: sobrevive a KO (1x)",  // S_HELD_FX_SASH
     "Cura 1/16 do HP por turno",  // S_HELD_FX_LEFTOVERS
     "Golpes de Fogo x1.2",  // S_HELD_FX_PLATE_FIRE
     "Golpes de Agua x1.2",  // S_HELD_FX_PLATE_WATER
