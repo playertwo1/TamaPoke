@@ -11,9 +11,46 @@ constexpr uint8_t MENU_GYM_BONUS_FIRST = 0;   // gimnasio 1: media del equipo + 
 constexpr uint8_t CUP_FIGHTS = 5;             // alto mando (4) + campeon
 // Copa (Q-D21): diferencia base de nivel para cada combate.
 static const uint8_t MENU_CUP_BONUS[CUP_FIGHTS] = {6, 7, 7, 8, 9};
-constexpr int MENU_CUP_ADJ_BASE = 4;           // ajuste de nivel de la Copa: -4 ...  (7.12b; 7.7: -2)
-constexpr int MENU_CUP_ADJ_STEP = 5;           // ... y +1 por cada 5 niveles medios por encima de 30 (7.7: cada 4)
 constexpr uint8_t MENU_GYM_TRAIN_PCT = 55;    // el lider entrena al menos: entrenamiento del equipo + nivel * 55 %
+
+// 8.4: ajuste de nivel por region (docs/battle/EQUILIBRIO-8-4.md). Cada region tiene ajustes en niveles medios del equipo
+// de Nv30/Nv60 (gimnasios) y de Nv30/Nv50/Nv70 (Copa), con interpolacion lineal entre ellos; por debajo de Nv30 vale el
+// primero y por encima del ultimo sigue la pendiente del ultimo tramo. `member` suma al MENU_CUP_BONUS de cada combate.
+// La 7.12b usaba -4 +1 cada 5 niveles en la Copa de todas las regiones ({-4, 0, +4}).
+constexpr uint8_t MENU_REGIONS = 9;
+struct MenuRegionTune {
+  int8_t gym[2];            // ajuste del nivel del rival de gimnasio con el equipo en Nv30 y Nv60
+  int8_t cup[3];            // ajuste del nivel del rival de la Copa con el equipo en Nv30, Nv50 y Nv70
+  int8_t member[CUP_FIGHTS];  // delta por combate de la Copa (alto mando 0..3, campeon 4)
+};
+static const MenuRegionTune MENU_REGION_TUNE[MENU_REGIONS] = {
+  {{-1, -2}, {-6, 0, 3}, {0, 0, -1, 0, 1}},   // 0 Kanto
+  {{1, 1}, {-4, 0, 4}, {0, 0, 0, 0, 0}},      // 1 Johto
+  {{-2, -5}, {-4, -2, 2}, {0, 0, 0, 0, 0}},   // 2 Hoenn
+  {{1, 2}, {-4, 0, 4}, {0, 0, 0, 0, 0}},      // 3 Sinnoh
+  {{-2, -4}, {-2, 0, 4}, {0, 0, 0, 0, 0}},    // 4 Unova
+  {{-3, -3}, {-3, 3, 6}, {0, 1, 1, 0, -1}},   // 5 Kalos
+  {{-5, -5}, {-3, -2, -2}, {0, 0, 0, 0, 0}},  // 6 Alola
+  {{-6, -5}, {-4, -3, -1}, {0, 0, 0, 0, 0}},  // 7 Galar
+  {{-6, -11}, {-4, 0, 4}, {0, 0, 0, 0, 0}},   // 8 Paldea
+};
+
+static inline const MenuRegionTune& menuRegionTune(uint8_t region) {
+  return MENU_REGION_TUNE[region < MENU_REGIONS ? region : 0];
+}
+
+static inline int menuFloorDiv(int a, int b) {  // b > 0
+  return a / b - ((a % b) < 0 ? 1 : 0);
+}
+
+// Interpolacion entre `n` anclas separadas `step` niveles a partir de Nv30 (ver MenuRegionTune).
+static inline int menuAnchorAdj(const int8_t* anchors, int n, int step, int teamAvg) {
+  if (teamAvg <= 30) return anchors[0];
+  int seg = (teamAvg - 30) / step;
+  if (seg > n - 2) seg = n - 2;
+  const int t = teamAvg - 30 - seg * step;
+  return anchors[seg] + menuFloorDiv(2 * (anchors[seg + 1] - anchors[seg]) * t + step, 2 * step);
+}
 
 // Nivel medio, redondeado, de los puestos con dex >= 1; 1 si no hay nadie; 1..100.
 static inline uint8_t menuTeamLevel(const uint16_t levels[3], const int16_t dex[3]) {
@@ -43,10 +80,11 @@ static inline uint8_t menuClampLevel(int level) {
   return level < 1 ? 1 : level > 100 ? 100 : (uint8_t)level;
 }
 
-// Rival de gimnasio (gym 0..7): media + 2 + gym. Ya no hay suelo: la dificultad de la region la pone
-// el lider (genes y entrenamiento de leaderAthlete), no el nivel (MENU.md, simulaciones).
-static inline uint8_t menuGymFoeLevel(uint8_t teamAvg, uint8_t gym) {
-  return menuClampLevel((int)teamAvg + MENU_GYM_BONUS_FIRST + (gym > 7 ? 7 : gym));
+// Rival de gimnasio (gym 0..7): media + MENU_GYM_BONUS_FIRST + gym + ajuste de la region (8.4). Ya no hay suelo: la
+// dificultad de la region la pone el lider (genes y entrenamiento de leaderAthlete) y el ajuste de MENU_REGION_TUNE.
+static inline uint8_t menuGymFoeLevel(uint8_t teamAvg, uint8_t gym, uint8_t region) {
+  return menuClampLevel((int)teamAvg + MENU_GYM_BONUS_FIRST + (gym > 7 ? 7 : gym) +
+                        menuAnchorAdj(menuRegionTune(region).gym, 2, 30, teamAvg));
 }
 
 // Pokemon del lider: los de siempre, y con al menos el entrenamiento del equipo + nivel * 55 %.
@@ -67,13 +105,14 @@ static inline Athlete menuGymRival(uint8_t region, uint8_t gym, uint8_t slot, in
   return a;
 }
 
-// La Copa conserva la progresion entre rondas. Desde Nv30 el ajuste sube un nivel por cada MENU_CUP_ADJ_STEP niveles
-// medios del equipo, y arranca en -MENU_CUP_ADJ_BASE. 7.7: -2 y cada 4 niveles; 7.12b: -4 y cada 5 (los rivales con
-// equipo explicito pegan mas que el automatico y la Copa de Kanto con entrenamiento 40 caia por debajo del 12 %).
-static inline uint8_t menuCupFoeLevel(uint8_t teamAvg, uint8_t member) {
-  const int above30 = teamAvg > 30 ? teamAvg - 30 : 0;
-  const int adjustment = above30 / MENU_CUP_ADJ_STEP - MENU_CUP_ADJ_BASE;
-  return menuClampLevel((int)teamAvg + MENU_CUP_BONUS[member >= CUP_FIGHTS ? CUP_FIGHTS - 1 : member] + adjustment);
+// La Copa conserva la progresion entre rondas: media del equipo + MENU_CUP_BONUS del combate + delta del combate en la region +
+// ajuste de la region (8.4, MENU_REGION_TUNE). 7.12b: -4 y +1 cada 5 niveles medios por encima de 30 en todas las regiones
+// (los rivales con equipo explicito pegan mas que el automatico); 8.4 lo pasa a una tabla por region (Kalos, Alola y Galar
+// quedaban fuera de la faixa 12-40 %).
+static inline uint8_t menuCupFoeLevel(uint8_t teamAvg, uint8_t member, uint8_t region) {
+  const MenuRegionTune& tune = menuRegionTune(region);
+  const uint8_t m = member >= CUP_FIGHTS ? CUP_FIGHTS - 1 : member;
+  return menuClampLevel((int)teamAvg + MENU_CUP_BONUS[m] + tune.member[m] + menuAnchorAdj(tune.cup, 3, 20, teamAvg));
 }
 
 // Pokemon de la Copa: sin entrenar y con los genes mas bajos (Q-D21: el nivel es lo que los pone por encima).

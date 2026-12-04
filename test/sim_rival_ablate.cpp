@@ -38,7 +38,7 @@ int main(int argc,char**argv){
       const uint16_t lvs[3]={(uint16_t)L,(uint16_t)L,(uint16_t)L};
       simApplyPlayerMoves(a,lvs);
       const int16_t dx[3]={t.d[0],t.d[1],t.d[2]}; const uint8_t bonds[3]={0,0,0};
-      const uint8_t diff=gymDifficulty(region,g),avg=menuTeamLevel(lvs,dx),foeLv=menuClampLevel((int)menuGymFoeLevel(avg,g)+(bs[g]-'5'));
+      const uint8_t diff=gymDifficulty(region,g),avg=menuTeamLevel(lvs,dx),foeLv=menuClampLevel((int)menuGymFoeLevel(avg,g,region)+(bs[g]-'5'));
       Athlete riv[3]; for(int i=0;i<3;++i) riv[i]=rival(strlen(ms)==1?(ms[0]-'0'):(ms[g]>='a'?ms[g]-'a'+10:ms[g]-'0'),region,g,i,GYMS[region][g].leader.team[i],diff,menuTeamTraining(a),avg,foeLv);
       static BattleState s; static BattleLog log; log={};
       battleGymInit(s,a,lvs,bonds,GYMS[region][g].leader.team,diff,1000+k*7919,foeLv,riv,nullptr,BW_NONE,false,true);

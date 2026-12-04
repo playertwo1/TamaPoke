@@ -79,7 +79,7 @@ static void startGymBattle() {
   int16_t dex[3] = { teamA[0].dex, teamA[1].dex, teamA[2].dex };
   const uint8_t avg = menuTeamLevel(gyBattleLevels, dex);
   const uint8_t avgTr = menuTeamTraining(teamA);
-  const uint8_t foeLv = gyLeague ? menuCupFoeLevel(avg, lgMember) : menuGymFoeLevel(avg, gySel);
+  const uint8_t foeLv = gyLeague ? menuCupFoeLevel(avg, lgMember, gyRegion) : menuGymFoeLevel(avg, gySel, gyRegion);
   Athlete rivals[3];  // Copa: sin entrenar; gimnasio: el lider, con el entrenamiento del equipo como minimo
   for (int i = 0; i < 3; ++i)  // 7.12a: los 4 golpes, pasiva, objeto y baya de gyms_plans.h (sin datos: el conjunto automatico)
     rivals[i] = gyLeague ? menuCupRivalAt(gyRegion, lgMember, i, foe().team[i], foeLv)
