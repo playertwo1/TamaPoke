@@ -1,6 +1,6 @@
 // Fase 7.12b: palancas de nivel de la Copa (docs/battle/EQUILIBRIO-7-12b.md). Herramienta, no entra en `make`.
 // Uso: sim_cup_levels [region [semillas/equipo [MASCARAS(5) [DELTA(5, '3'=0, '2'=-1) [D [K [B(5 digitos)]]]]]]]
-//   nivel del rival = media + B[m] + (media-30)/D - K + DELTA[m] (menuCupFoeLevel de hoy = D 5, K 4, B 67789; el de la 7.7 = D 4, K 2).
+//   nivel del rival = media + B[m] + (media-30)/D - K + DELTA[m] (la regla de la 7.12b = D 5, K 4, B 67789; la de la 7.7 = D 4, K 2; desde la 8.4 menuCupFoeLevel usa MENU_REGION_TUNE: ver sim_region_adj.cpp).
 //   mascara por miembro: 1 sin baya, 2 sin objeto, 4 sin pasiva, 8 golpes automaticos. Salida: % de campeon (Nv30/50/70/90, treino 40/60) y
 //   en que miembro (0..3 alto mando, 4 campeon, 5 = campeon) cae el equipo con treino 40.
 // Compilar igual que sim_rival_ablate.cpp.

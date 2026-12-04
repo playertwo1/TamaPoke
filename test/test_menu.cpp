@@ -110,11 +110,20 @@ TEST(menu, nivel_medio_del_equipo) {
   CHECK_EQ(menuTeamLevel(big, d3), 100);
 }
 
-TEST(menu, nivel_del_ginasio_de_0_a_7) {  // 7.12b: el bonus bajo de +2..+9 (7.7) a +0..+7
-  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(60, g), 60 + g);
-  CHECK_EQ(menuGymFoeLevel(60, 7), 67);
-  CHECK_EQ(menuGymFoeLevel(5, 0), 5);  // ya no hay suelo por region: manda el equipo
-  CHECK_EQ(menuGymFoeLevel(100, 7), 100);  // tope
+TEST(menu, nivel_del_ginasio_de_0_a_7) {  // 7.12b: el bonus bajo de +2..+9 (7.7) a +0..+7; 8.4: mas el ajuste de la region
+  // Kanto (8.4): ajuste -1 en Nv30 y -2 en Nv60 (MENU_REGION_TUNE[0].gym)
+  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(60, g, 0), 58 + g);
+  for (int g = 0; g < 8; ++g) CHECK_EQ(menuGymFoeLevel(30, g, 0), 29 + g);
+  CHECK_EQ(menuGymFoeLevel(60, 7, 0), 65);
+  CHECK_EQ(menuGymFoeLevel(45, 0, 0), 44);  // entre Nv30 y Nv60: -1,5 redondea a -1
+  CHECK_EQ(menuGymFoeLevel(5, 0, 0), 4);  // por debajo de Nv30 vale el ajuste de Nv30; sin suelo por region: manda el equipo
+  CHECK_EQ(menuGymFoeLevel(100, 7, 0), 100);  // tope
+  // en las anclas (Nv30 y Nv60) el ajuste de cada region es exactamente el de la tabla
+  for (uint8_t r = 0; r < MENU_REGIONS; ++r) {
+    CHECK_EQ(menuGymFoeLevel(30, 0, r), 30 + MENU_REGION_TUNE[r].gym[0]);
+    CHECK_EQ(menuGymFoeLevel(60, 3, r), 60 + 3 + MENU_REGION_TUNE[r].gym[1]);
+  }
+  CHECK_EQ(menuGymFoeLevel(60, 0, 77), menuGymFoeLevel(60, 0, 0));  // region desconocida: la de Kanto
 }
 
 TEST(menu, el_lider_entrena_al_menos_como_el_equipo) {
@@ -134,11 +143,25 @@ TEST(menu, el_lider_entrena_al_menos_como_el_equipo) {
 }
 
 TEST(menu, nivel_de_la_copa_crece_por_ronda_y_nivel_del_equipo) {
-  const int esperado[5] = {6, 7, 7, 8, 9};  // 7.12b: Nv50 -> ajuste 20 / 5 - 4 = 0
-  for (int m = 0; m < 5; ++m) CHECK_EQ(menuCupFoeLevel(50, m), 50 + esperado[m]);
-  CHECK_EQ(menuCupFoeLevel(30, 0), 32);
-  CHECK_EQ(menuCupFoeLevel(70, 4), 83);  // 70 + 9 + (40 / 5 - 4)
-  CHECK_EQ(menuCupFoeLevel(95, 4), 100);
+  // 8.4: Kanto = ancla -6 / 0 / +3 en Nv30 / 50 / 70 y delta por combate {0, 0, -1, 0, +1} sobre {6, 7, 7, 8, 9}
+  const int esperado[5] = {6, 7, 6, 8, 10};
+  for (int m = 0; m < 5; ++m) CHECK_EQ(menuCupFoeLevel(50, m, 0), 50 + esperado[m]);
+  CHECK_EQ(menuCupFoeLevel(30, 0, 0), 30);  // 30 + 6 - 6
+  CHECK_EQ(menuCupFoeLevel(70, 4, 0), 83);  // 70 + 9 + 1 + 3
+  CHECK_EQ(menuCupFoeLevel(60, 0, 0), 68);  // entre Nv50 (0) y Nv70 (+3): +1,5 redondea a +2
+  CHECK_EQ(menuCupFoeLevel(20, 0, 0), 20);  // por debajo de Nv30 vale el ajuste de Nv30
+  CHECK_EQ(menuCupFoeLevel(95, 4, 0), 100);
+  CHECK_EQ(menuCupFoeLevel(50, 9, 0), menuCupFoeLevel(50, 4, 0));  // combate fuera de 0..4: el del campeon
+  CHECK_EQ(menuCupFoeLevel(50, 0, 77), menuCupFoeLevel(50, 0, 0));  // region desconocida: la de Kanto
+  // en las anclas (Nv30 / 50 / 70) el nivel de cada region es media + bonus + delta del combate + el ajuste de la tabla
+  for (uint8_t r = 0; r < MENU_REGIONS; ++r)
+    for (int m = 0; m < 5; ++m) {
+      const MenuRegionTune& t = MENU_REGION_TUNE[r];
+      for (int i = 0; i < 3; ++i) {
+        const int lv = 30 + 20 * i;
+        CHECK_EQ(menuCupFoeLevel(lv, m, r), lv + MENU_CUP_BONUS[m] + t.member[m] + t.cup[i]);
+      }
+    }
   const Athlete r = menuCupRival(95);
   CHECK_EQ((int)r.geneAtk, 90);
   CHECK_EQ((int)r.trAtk, 0);
@@ -265,7 +288,7 @@ static double vitoriaGinasio(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t 
   const uint8_t bonds[3] = {0, 0, 0};
   const uint8_t diff = gymDifficulty(region, gym);
   const uint8_t avg = menuTeamLevel(lvs, dex);
-  const uint8_t foeLv = menuGymFoeLevel(avg, gym);
+  const uint8_t foeLv = menuGymFoeLevel(avg, gym, region);
   Athlete rivales[3];
   for (int i = 0; i < 3; ++i)
     rivales[i] = menuGymRival(region, gym, i, GYMS[region][gym].leader.team[i], diff, menuTeamTraining(a), avg, foeLv);
@@ -318,11 +341,11 @@ static int copaGanadas(const SimTeam& t, uint16_t lv, uint8_t tr, uint8_t region
   const uint8_t avg = menuTeamLevel(lvs, dex);
   for (int m = 0; m < CUP_FIGHTS; ++m) {
     Athlete rivales[3];
-    for (int i = 0; i < 3; ++i) rivales[i] = menuCupRivalAt(region, m, i, LEAGUE[region][m].team[i], menuCupFoeLevel(avg, m));
+    for (int i = 0; i < 3; ++i) rivales[i] = menuCupRivalAt(region, m, i, LEAGUE[region][m].team[i], menuCupFoeLevel(avg, m, region));
     BattleState s;
     BattleLog log = {};
     battleGymInit(s, a, lvs, bonds, LEAGUE[region][m].team, leagueDifficulty(region, m),
-                  semilla + m * 104729u, menuCupFoeLevel(avg, m), rivales, nullptr, BW_NONE, true, true);
+                  semilla + m * 104729u, menuCupFoeLevel(avg, m, region), rivales, nullptr, BW_NONE, true, true);
     if (battleRun(s, log) != 0) return m;
   }
   return CUP_FIGHTS;
@@ -351,13 +374,37 @@ TEST(menu, simulacion_copa_cura_total_y_rivales_sin_entrenar) {
                   campeonesCopa(region, lv, 20, semillas), tr40, tr60, campeonesCopa(region, lv, 80, semillas));
       if (calibracion) {
         // 7.12b: con los equipos rivales explicitos (battle_rival.h) la Copa de Kanto salia por DEBAJO de la faixa
-        // (tr40: 11,4 / 8,9 / 7,0 %); la faixa no se afloja, se recalibro el nivel (menuCupFoeLevel: -4 y +1 cada 5).
+        // (tr40: 11,4 / 8,9 / 7,0 %); la faixa no se afloja, se recalibro el nivel (menuCupFoeLevel; 8.4: tabla por region).
         CHECK_RANGE(tr40, 12.0, 40.0);
         CHECK_RANGE(tr60, 12.0, 40.0);
       }
     }
   // repetible con la misma semilla
   CHECK_EQ(copaGanadas(EQUIPES[0], 70, 40, 0, 1), copaGanadas(EQUIPES[0], 70, 40, 0, 1));
+}
+
+// 8.4: las 9 regiones en las faixas de D4 (docs/battle/EQUILIBRIO-8-4.md). Mismos equipos y semillas (sub-conjunto) que
+// las simulaciones de arriba; 7.12b solo exigia Kanto y dejaba Hoenn, Kalos, Alola y Galar fuera de la faixa de la Copa.
+TEST(menu, simulacion_ginasios_en_las_9_regiones_39_a_50) {  // treino 30, 10 equipos x 8 gimnasios x 125 semillas
+  std::printf("\n  Ginasios (media de los 8, treino 30): region Nv30 / Nv60\n");
+  for (uint8_t region = 0; region < MENU_REGIONS; ++region)
+    for (uint16_t lv : {30, 60}) {
+      const double v = mediaGinasios(region, lv, 30, 125);
+      std::printf("  r%u Nv%u %6.2f%%\n", region, lv, v);
+      CHECK_RANGE(v, 39.0, 50.0);
+    }
+}
+
+TEST(menu, simulacion_copa_en_las_9_regiones_12_a_40) {  // 10 equipos x 200 semillas, treino 40 y 60, Nv30 / 50 / 70
+  std::printf("\n  Copa (campeon %%): region Nv30 / Nv50 / Nv70, treino 40 y 60\n");
+  for (uint8_t region = 0; region < MENU_REGIONS; ++region)
+    for (uint16_t lv : {30, 50, 70}) {
+      const double tr40 = campeonesCopa(region, lv, 40, 200);
+      const double tr60 = campeonesCopa(region, lv, 60, 200);
+      std::printf("  r%u Nv%u  %6.2f%% %6.2f%%\n", region, lv, tr40, tr60);
+      CHECK_RANGE(tr40, 12.0, 40.0);
+      CHECK_RANGE(tr60, 12.0, 40.0);
+    }
 }
 
 // economia de puntos: una semana de Rotas manuales + la automatica. La tasa

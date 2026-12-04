@@ -64,7 +64,7 @@ BattleLog runLeader(const Leader& l, uint32_t seed, int level = 30) {
   const int16_t dex[3] = {a[0].dex, a[1].dex, a[2].dex};
   const uint8_t bonds[3] = {};
   const uint8_t avg = menuTeamLevel(lvs, dex);
-  const uint8_t foeLv = l.league ? menuCupFoeLevel(avg, l.index) : menuGymFoeLevel(avg, l.index);
+  const uint8_t foeLv = l.league ? menuCupFoeLevel(avg, l.index, l.region) : menuGymFoeLevel(avg, l.index, l.region);
   Athlete riv[3];
   for (int i = 0; i < 3; ++i)
     riv[i] = l.league ? menuCupRivalAt(l.region, l.index, i, l.person->team[i], foeLv)
@@ -217,7 +217,7 @@ TEST(rivals, battleGymInit_lleva_el_plan_al_motor) {
     const uint8_t bonds[3] = {};
     const int16_t dex[3] = {6, 9, 3};
     const uint8_t avg = menuTeamLevel(lvs, dex);
-    const uint8_t foeLv = l.league ? menuCupFoeLevel(avg, l.index) : menuGymFoeLevel(avg, l.index);
+    const uint8_t foeLv = l.league ? menuCupFoeLevel(avg, l.index, l.region) : menuGymFoeLevel(avg, l.index, l.region);
     Athlete riv[3];
     for (int i = 0; i < 3; ++i)
       riv[i] = l.league ? menuCupRivalAt(l.region, l.index, i, l.person->team[i], foeLv)
