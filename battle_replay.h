@@ -87,6 +87,7 @@ static inline bool replayNext(Replay& r, uint16_t& head) {
 }
 
 static inline uint16_t replayActionMs(uint16_t actions) {
-  const unsigned ms = actions ? 12000u / actions : 600u;
-  return ms < 60 ? 60 : ms > 600 ? 600 : ms;
+  // velocidade 0,7x da original (era 12000 ms, 60..600 ms por acao): tempo / 0,7
+  const unsigned ms = actions ? 17143u / actions : 857u;
+  return ms < 86 ? 86 : ms > 857 ? 857 : ms;
 }

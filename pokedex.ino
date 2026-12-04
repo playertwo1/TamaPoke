@@ -120,7 +120,7 @@ void renderGallery() {
           printT("*");
         }
       } else {
-        char num[6];
+        char num[12];
         snprintf(num, sizeof(num), "%d", dex);
         gfx->setTextColor(UI_HINT);
         setSize(2);
@@ -131,7 +131,7 @@ void renderGallery() {
   }
   if (pet.regionDone & (1 << galleryRegion)) drawCrown(CX + textW(head, hs) / 2 + 16, 30);
   // pagina dentro de la region (arriba/abajo), con flechas si hay mas
-  char pg[8];
+  char pg[16];
   snprintf(pg, sizeof(pg), "%d/%d", galleryPage + 1, regionPages(galleryRegion));
   gfx->setTextColor(UI_INK);
   setSize(2);

@@ -514,7 +514,7 @@ void renderFarm() {
     }
   }
   if (farmPages() > 1) {  // pagina, a la izquierda del boton del album
-    char pg[8];
+    char pg[16];
     snprintf(pg, sizeof(pg), "%d/%d", farmPage + 1, farmPages());
     gfx->setTextColor(UI_INK);
     setSize(2);
@@ -602,7 +602,7 @@ void renderAlbum() {
       setCur(ALBUM_X + ALBUM_W - 44, y + 28);
       printT(m);
     }
-    char d0[16], d1[16], l3[40];
+    char d0[40], d1[40], l3[96];
     albumDate(r.bornEpoch, d0, sizeof(d0));
     albumDate(r.endEpoch, d1, sizeof(d1));
     snprintf(l3, sizeof(l3), "%s - %s", d0, d1);
@@ -612,7 +612,7 @@ void renderAlbum() {
     printT(l3);
   }
   if (albumPages() > 1) {
-    char pg[8];
+    char pg[16];
     snprintf(pg, sizeof(pg), "%d/%d", albumPage + 1, albumPages());
     gfx->setTextColor(UI_INK);
     setSize(2);

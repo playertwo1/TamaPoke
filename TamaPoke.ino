@@ -482,7 +482,7 @@ void setup() {
     if (seen > seed) seed = seen;
     rtcSetEpoch(seed);
     e = rtcEpoch();
-    Serial.printf("RTC sin hora: sembrado en %u%s\n", seed,
+    Serial.printf("RTC sin hora: sembrado en %lu%s\n", (unsigned long)seed,
                   seen > 1767225600UL ? " (desde la ultima hora guardada)" : "");
   }
   const uint32_t idleSeen = pet.savedEpoch();  // antes de syncClock: cuanto estuvo apagada
@@ -826,8 +826,8 @@ void loop() {
   static uint32_t lastHealth = 0;
   if (now - lastHealth > 300000) {
     lastHealth = now;
-    Serial.printf("HEALTH up=%lus heap=%u min=%u bat=%d%% mv=%d chg=%d usb=%d dim=%u off=%d",
-                  (unsigned long)(now / 1000), ESP.getFreeHeap(), ESP.getMinFreeHeap(),
+    Serial.printf("HEALTH up=%lus heap=%lu min=%lu bat=%d%% mv=%d chg=%d usb=%d dim=%u off=%d",
+                  (unsigned long)(now / 1000), (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap(),
                   batPercent(), batMillivolts(), batCharging() ? 1 : 0,
                   usbPresent() ? 1 : 0, dimStage, screenOff ? 1 : 0);
     printMemHealth();

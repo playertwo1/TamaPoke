@@ -80,7 +80,7 @@ bool PmdMon::load(uint16_t dexNum, bool shiny, bool mega) {
       if (q.data[r * q.w + c] != 0xFF) { if (r0 < 0) r0 = r; r1 = r; break; }
   if (r0 >= 0) idleH = r1 - r0 + 1;
   loaded = true;
-  Serial.printf("cargado %s (%u KB)\n", path, size / 1024);
+  Serial.printf("cargado %s (%lu KB)\n", path, (unsigned long)(size / 1024));
   return true;
 }
 
@@ -135,7 +135,7 @@ bool SdThumbs::load() {
   }
   size = sz;
   loaded = true;
-  Serial.printf("miniaturas cargadas: %u (%u KB)\n", count, sz / 1024);
+  Serial.printf("miniaturas cargadas: %u (%lu KB)\n", count, (unsigned long)(sz / 1024));
   return true;
 }
 
@@ -215,7 +215,7 @@ bool SdMon::load(uint16_t dexNum, bool shiny) {
   uint32_t got = f.read(data, size);
   f.close();
   if (got != size) {
-    Serial.printf("%s truncado (%u de %u)\n", path, got, size);
+    Serial.printf("%s truncado (%lu de %lu)\n", path, (unsigned long)got, (unsigned long)size);
     unload();
     return false;
   }
@@ -305,7 +305,7 @@ bool sdSerialCommand(const String &line) {
     if (dir) {
       File e;
       while ((e = dir.openNextFile())) {
-        Serial.printf("%s %u\n", e.name(), (uint32_t)e.size());
+        Serial.printf("%s %lu\n", e.name(), (unsigned long)e.size());
         e.close();
       }
       dir.close();

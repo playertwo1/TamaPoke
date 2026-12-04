@@ -177,14 +177,14 @@ void handleSerial() {
     uint32_t e = (uint32_t)line.substring(5).toInt();
     rtcSetEpoch(e);
     pet.setClock(e);
-    Serial.printf("rtc=%u\n", rtcEpoch());
+    Serial.printf("rtc=%lu\n", (unsigned long)rtcEpoch());
     Serial.println("DONE");
   } else if (line.startsWith("RTCSET ")) {  // solo RTC (simular apagados en pruebas)
     rtcSetEpoch((uint32_t)line.substring(7).toInt());
-    Serial.printf("rtc=%u\n", rtcEpoch());
+    Serial.printf("rtc=%lu\n", (unsigned long)rtcEpoch());
     Serial.println("DONE");
   } else if (line == "TIME") {
-    Serial.printf("rtc=%u\n", rtcEpoch());
+    Serial.printf("rtc=%lu\n", (unsigned long)rtcEpoch());
     Serial.println("DONE");
   } else if (line.startsWith("LANG ")) {  // idioma n (orden de Lang) solo en RAM, para capturas
     int n = line.substring(5).toInt();
@@ -603,16 +603,16 @@ void handleSerial() {
     powerReport();
     Serial.println("DONE");
   } else if (line == "HEALTH") {
-    Serial.printf("up=%lus heap=%u min=%u sd=%d mon=%d",
-                  (unsigned long)(millis() / 1000), ESP.getFreeHeap(),
-                  ESP.getMinFreeHeap(), sdReady, pmd.loaded || mon.loaded);
+    Serial.printf("up=%lus heap=%lu min=%lu sd=%d mon=%d",
+                  (unsigned long)(millis() / 1000), (unsigned long)ESP.getFreeHeap(),
+                  (unsigned long)ESP.getMinFreeHeap(), sdReady, pmd.loaded || mon.loaded);
     printMemHealth();
     Serial.println("DONE");
   } else if (line == "STATS") {
-    Serial.printf("spec=%d nv=%u com=%u fel=%u ene=%u lim=%u desc=%u sd=%d mon=%d bat=%d usb=%d rtc=%u\n",
+    Serial.printf("spec=%d nv=%u com=%u fel=%u ene=%u lim=%u desc=%u sd=%d mon=%d bat=%d usb=%d rtc=%lu\n",
                   pet.speciesId, pet.level(), pet.fullness, pet.joy, pet.energy,
                   pet.hygiene, pet.careMistakes, sdReady, mon.loaded,
-                  batPercent(), usbPresent(), rtcEpoch());
+                  batPercent(), usbPresent(), (unsigned long)rtcEpoch());
     Serial.printf("peso=%u fue=%u def=%u vel=%u genes=%u/%u/%u tr=%u/%u/%u\n",
                   pet.weight, pet.atkStat(), pet.defStat(), pet.speStat(),
                   pet.geneAtk, pet.geneDef, pet.geneSpe,

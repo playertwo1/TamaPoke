@@ -101,10 +101,10 @@ TEST(battle_replay, final_hp_matches_engine_for_200_battles) {
 }
 
 TEST(battle_replay, action_duration_is_bounded) {
-  CHECK_EQ(replayActionMs(0), 600);
-  CHECK_EQ(replayActionMs(10), 600);
-  CHECK_EQ(replayActionMs(40), 300);
-  CHECK_EQ(replayActionMs(1000), 60);
+  CHECK_EQ(replayActionMs(0), 857);
+  CHECK_EQ(replayActionMs(10), 857);
+  CHECK_EQ(replayActionMs(40), 428);
+  CHECK_EQ(replayActionMs(1000), 86);
 }
 
 TEST(battle_replay, weather_events_set_and_restore_climate) {
