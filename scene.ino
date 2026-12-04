@@ -394,6 +394,21 @@ void drawLevelUp(int cx, int topY, uint32_t now) {
   artDraw(ART_STAR[1], cx - 12, y - 30, 1);
   artDraw(artFrame(ART_SPARK, 4, ms, 120, true), cx - 12, y - 30, 1);
   if (ms < 896) artDraw(artFrame(ART_CONFETTI, 8, ms, 112, false), cx - 96, cy - 96, 4);
+  if (levelUpNewN) {  // 8.8: "Charmander aprendeu Slash!" bajo el nivel (los 2 primeros golpes y "+N"; si no cabe, solo el primero)
+    char list[40], line[96];
+    int sz = 2;
+    for (int shown = 2; shown >= 1; --shown) {
+      battleNewMovesText(list, sizeof(list), levelUpNew, levelUpNewN, gLang == LANG_PT, shown);
+      snprintf(line, sizeof(line), T(S_MOVE_LEARNED_FMT), dexName(pet.speciesId), list);
+      setSize(2);
+      if (textW(line, 2) <= UI_TEXT_W) break;
+      if (shown == 1) sz = 1;  // ni con uno cabe a tamano 2
+    }
+    setSize(sz);
+    gfx->setTextColor(C_GOLD);
+    setCur(centerX(line, sz), y + 28);
+    printT(line);
+  }
 }
 
 void endVisit() {

@@ -1,0 +1,34 @@
+# Fase 8.8: aviso de golpe novo al subir de nivel (Charmander aprende Slash en el 24). Version PT (EN: golpe-novo-8-8.txt).
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\golpe-novo-8-8-pt.txt --shots DIR   (imagenes: docs/battle/img/golpe-novo-8-8/)
+# Rotas -> nodo 1 -> lucha (el compañero a 1 XP de subir del 23 al 24) -> resultado con el aviso -> ficha con "NEW"
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 1
+WAIT 500
+DRAG 400 240 80 240
+WAIT 1500
+CLICK 240 178
+WAIT 1500
+IDLETRAIL 0 0
+WAIT 300
+LVLNEAR 23
+CLICK 150 110
+WAIT 16000
+SHOT pt-resultado
+CLICK 240 240
+WAIT 800
+DRAG 80 240 400 240
+WAIT 800
+CARD 1
+WAIT 800
+SHOT pt-ficha
+CARD -1
+WAIT 500
+CLICK 240 293
+WAIT 600
+LVL 23
+WAIT 300
+FXTEST 1
+WAIT 1200
+SHOT pt-celebracion

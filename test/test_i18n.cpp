@@ -124,6 +124,7 @@ static const ExpectedFmt EXPECTED[] = {
   { S_BREED_PICKED_FMT, "%u" },
   { S_BREED_LEFT_FMT, "%u,%u" },
   { S_BREED_STOCK_FMT, "%u" },
+  { S_MOVE_LEARNED_FMT, "%s,%s" },
   { S_IDLE_FIGHTS_FMT, "%u,%u" },
   { S_IDLE_POINTS_FMT, "%u" },
   { S_IDLE_TRAIN_FMT,  "%u,%u,%u" },
