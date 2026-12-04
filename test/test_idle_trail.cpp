@@ -46,6 +46,26 @@ static IdleFight luta(IdleState& s, IdlePet& p, uint8_t region, uint32_t salt, b
   return idleFightRun(s, p, region, T0, offline, salt, st, lg);
 }
 
+TEST(trail, golpes_do_rival_usam_nivel_da_rota_e_deixam_vagas_vazias) {
+  IdleState route;
+  idleDefaults(route);
+  IdlePet pet = petTrilha();
+  const uint8_t level = idleFoeLevel(pet, route);
+  BattleState state;
+  BattleLog log;
+  CHECK(idleFightRun(route, pet, 0, T0, true, 0, state, log).fought);
+  const BattleMon& rival = battleSlot(state, 3);
+  CHECK_EQ(rival.lv, level);
+  CHECK(rival.moves[0] < BMOVE_COUNT);
+  uint8_t expected[4];
+  battleAutoMoves(rival.dex, level, 0, expected);
+  for (int k = 0; k < 4; ++k) {
+    CHECK_EQ(rival.moves[k], expected[k]);
+    CHECK_EQ(battleSlot(state, 4).moves[k], BATTLE_MOVE_STD);
+    CHECK_EQ(battleSlot(state, 5).moves[k], BATTLE_MOVE_STD);
+  }
+}
+
 TEST(trail, layout_6_treinadores_1_item_2_selvagens_e_o_lider_no_fim) {
   for (uint8_t r = 0; r < REGION_COUNT; ++r)
     for (uint8_t lap = 0; lap < 16; ++lap) {
@@ -412,6 +432,8 @@ TEST(trail, trilhas_longas_ficam_validas_e_o_item_ganho_tem_tipo_valido) {
   IdlePet p = petTrilha();
   p.levels[0] = p.levels[1] = p.levels[2] = 60;
   for (int dia = 0; dia < 30; ++dia) {
+    const uint8_t saved[4] = {};
+    for (int i = 0; i < 3; ++i) athleteApplyMoves(p.team[i], p.levels[i], saved);
     idleAdvance(s, p, T0 + (dia + 1) * 86400u, true, IDLE_CATCHUP_MAX, nullptr);
     CHECK(idleValid(s));
   }

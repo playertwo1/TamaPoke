@@ -308,6 +308,8 @@ TEST(idle, route_level_sobe_com_6_vitorias_e_desce_com_1_derrota) {
     forte.team[i].geneAtk = forte.team[i].geneDef = forte.team[i].geneSpe = 110;
     forte.levels[i] = 100;
     forte.bonds[i] = 0;
+    const uint8_t saved[4] = {};
+    athleteApplyMoves(forte.team[i], forte.levels[i], saved);
   }
 
   // sobe: IDLE_WINS_UP vitorias seguidas (6 desde a trilha, FASE6-MAPA.md)

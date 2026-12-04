@@ -60,3 +60,34 @@ TEST(battle_gym, qa_brock) {
   CHECK_EQ(winner, 0u);
   CHECK_RANGE(state.turn, 1, 30);
 }
+
+TEST(battle_gym, golpes_automaticos_del_rival_respetan_nivel_y_status) {
+  const Athlete player[] = {athleteOf(1), athleteOf(7), athleteOf(25)};
+  const Athlete rivals[] = {athleteOf(6), athleteOf(12), athleteOf(25)};
+  const int16_t foes[] = {6, 12, 25};
+  const uint16_t levels[] = {30, 30, 30};
+  const uint8_t bonds[3] = {};
+  BattleState legacy, withStatus, withoutStatus;
+  battleGymInit(legacy, player, levels, bonds, foes, 0, 42, 60, rivals, nullptr, BW_NONE, true);
+  battleGymInit(withStatus, player, levels, bonds, foes, 0, 42, 60, rivals, nullptr, BW_NONE, true, true);
+  battleGymInit(withoutStatus, player, levels, bonds, foes, 0, 42, 60, rivals, nullptr, BW_NONE, false, true);
+
+  uint8_t low[4];
+  battleAutoMoves(6, battleFoeLevel(0), 0, low);
+  CHECK(low[0] != battleSlot(withStatus, 3).moves[0]);
+  int statusMoves = 0;
+  for (int i = 0; i < 3; ++i) {
+    uint8_t expected[4];
+    battleAutoMoves(foes[i], 60, 0, expected);
+    for (int k = 0; k < 4; ++k) {
+      const uint8_t move = expected[k];
+      const bool status = move < BMOVE_COUNT && battleStatusOfEffect(BMOVES[move].eff) != BS_NONE;
+      statusMoves += status;
+      CHECK_EQ(battleSlot(legacy, i + 3).moves[k], BATTLE_MOVE_STD);
+      CHECK_EQ(battleSlot(withStatus, i + 3).moves[k], move);
+      CHECK_EQ(battleSlot(withoutStatus, i + 3).moves[k], status ? uint8_t(BATTLE_MOVE_STD) : move);
+      CHECK_EQ(battleSlot(withStatus, i).moves[k], BATTLE_MOVE_STD);
+    }
+  }
+  CHECK(statusMoves > 0);
+}

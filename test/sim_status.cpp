@@ -4,6 +4,7 @@
 #include "../gyms.h"
 #include "../skills.h"
 #include "../idle_battle.h"
+#include "sim_player_moves.h"
 #include <cstdio>
 #include <vector>
 
@@ -23,8 +24,13 @@ static int fight(const Athlete t[2][3], const uint8_t lv[2][3], uint32_t seed, b
   static BattleLog log;
   log = {};
   battleInit(s, t, lv, seed);
-  if (noSupportA)  // control honesto: el lado A solo ataca
-    for (int k = 0; k < 3; ++k) s.side[0].mon[k].support = EFF_NONE;
+  if (noSupportA) {  // control honesto: el lado A solo ataca
+    for (BattleMon& mon : s.side[0].mon) {
+      mon.support = EFF_NONE;
+      for (uint8_t& move : mon.moves)
+        if (move < BMOVE_COUNT && battleIsSupportId(BMOVES[move].eff)) move = BATTLE_MOVE_STD;
+    }
+  }
   battleRun(s, log);
   if (log.n > g_maxEv) g_maxEv = log.n;
   g_over += log.overflow;
@@ -55,6 +61,8 @@ int main() {
       uint8_t lv[2][3];
       for (int s = 0; s < 2; ++s)
         for (int k = 0; k < 3; ++k) { t[s][k] = trained(1 + rnd() % 1025, 50); lv[s][k] = 50; }
+      simApplyPlayerMoves(t[0], lv[0]);
+      if (simRivalMovesEnabled()) simApplyAutoMoves(t[1], lv[1]);
       w += fight(t, lv, 1000 + i);
     }
     std::printf("BASE (sin status): A gana %.1f%% de %d\n", 100.0 * w / N, N);
@@ -70,9 +78,12 @@ int main() {
         Athlete a[3], f[3];
         uint8_t lv[2][3];
         for (int k = 0; k < 3; ++k) { a[k] = trained(pl[rnd() % pl.size()], 50); f[k] = trained(1 + rnd() % 1025, 50); lv[0][k] = lv[1][k] = 50; }
+        simApplyPlayerMoves(a, lv[0]);
+        if (simRivalMovesEnabled()) simApplyAutoMoves(f, lv[1]);
         const Athlete c[2][3] = {{a[0], a[1], a[2]}, {f[0], f[1], f[2]}};
         Athlete e[3] = {a[0], a[1], a[2]};
         for (Athlete& x : e) (pas ? x.passiveSel : x.supportSel) = skillSelOf(id);
+        simApplyPlayerMoves(e, lv[0]);
         const Athlete d[2][3] = {{e[0], e[1], e[2]}, {f[0], f[1], f[2]}};
         w0 += fight(c, lv, 5000 + i);
         wn += fight(c, lv, 5000 + i, true);
@@ -100,6 +111,7 @@ int main() {
             Athlete a[3];
             for (int i = 0; i < 3; ++i) a[i] = trained(t.d[i], 30);
             const uint16_t lvs[3] = {L, L, L};
+            simApplyPlayerMoves(a, lvs);
             const int16_t dx[3] = {t.d[0], t.d[1], t.d[2]};
             const uint8_t bonds[3] = {0, 0, 0};
             const uint8_t diff = gymDifficulty(0, g), avg = menuTeamLevel(lvs, dx), foeLv = menuGymFoeLevel(avg, g);
@@ -108,9 +120,18 @@ int main() {
             static BattleState s;
             static BattleLog log;
             log = {};
-            battleGymInit(s, a, lvs, bonds, GYMS[0][g].leader.team, diff, 1000 + k * 7919, foeLv, riv, nullptr, BW_NONE, rs);
+            battleGymInit(s, a, lvs, bonds, GYMS[0][g].leader.team, diff, 1000 + k * 7919, foeLv, riv, nullptr, BW_NONE, rs,
+                          simRivalMovesEnabled());
             if (rs && L == 30 && k == 0)
-              for (int i = 0; i < 3; ++i) { ++rivalMons; rivalStatusMons += battleStatusOfEffect(battleSlot(s, 3 + i).support) != BS_NONE; }
+              for (int i = 0; i < 3; ++i) {
+                const BattleMon& mon = battleSlot(s, 3 + i);
+                bool hasStatus = false;
+                for (uint8_t move : mon.moves)
+                  hasStatus |= move < BMOVE_COUNT && battleStatusOfEffect(BMOVES[move].eff) != BS_NONE;
+                if (!simRivalMovesEnabled()) hasStatus = battleStatusOfEffect(mon.support) != BS_NONE;
+                ++rivalMons;
+                rivalStatusMons += hasStatus;
+              }
             battleRun(s, log);
             if (log.n > g_maxEv) g_maxEv = log.n;
             g_over += log.overflow;
@@ -121,8 +142,8 @@ int main() {
           }
       pct[rs] = 100.0 * win / n;
     }
-    std::printf("  Nv%-3u  sin status %5.1f%%   con status %5.1f%%  (%+.1f)%s\n", L, pct[0], pct[1], pct[1] - pct[0],
-                pct[1] < 30 || pct[1] > 60 ? "  <-- fuera de 30-60" : "");
+    std::printf("  Nv%-3u  sin status %5.2f%%   con status %5.2f%%  (%+.2f)%s\n", L, pct[0], pct[1], pct[1] - pct[0],
+                pct[0] < 39 || pct[0] > 50 || pct[1] < 39 || pct[1] > 50 ? "  <-- fuera de 39-50" : "");
   }
   std::printf("  rivales de los ginasios de Kanto con suporte de status (por equipo x ginasio): %d de %d\n", rivalStatusMons, rivalMons);
   // cuantas especies recibirian status como rival

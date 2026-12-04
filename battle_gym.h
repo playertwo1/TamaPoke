@@ -1,5 +1,5 @@
 #pragma once
-#include "battle.h"
+#include "battle_moveset.h"
 #include "gym.h"
 
 static inline uint8_t battleFoeLevel(uint8_t difficulty) {
@@ -25,7 +25,8 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
                                  const Athlete* foeTeam = nullptr,    // nullptr = leaderAthlete
                                  const uint16_t* startHp = nullptr,    // HP inicial del jugador (Copa)
                                  uint8_t wx = BW_NONE,                 // clima de la lucha (battle_wx.h)
-                                 bool rivalStatus = false) {           // los rivales usan suportes de status (FASE6-STATUS.md 4)
+                                 bool rivalStatus = false,            // los rivales usan suportes de status (FASE6-STATUS.md 4)
+                                 bool rivalMoves = false) {
   Athlete team[2][3];
   uint8_t levels[2][3];
   for (int i = 0; i < 3; ++i) {
@@ -34,6 +35,15 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
     // Conserva el nivel al pasarlo a un byte; el motor aplica su propio limite.
     levels[0][i] = playerLevels[i] > UINT8_MAX ? UINT8_MAX : playerLevels[i];
     levels[1][i] = foeLevel ? foeLevel : battleFoeLevel(difficulty);
+    if (rivalMoves && team[1][i].dex > 0 && team[1][i].dex <= BATTLE_COUNT) {
+      const uint8_t saved[4] = {};
+      athleteApplyMoves(team[1][i], battleClamp(levels[1][i], 1, 100), saved);
+      // El conjunto automatico puede aprender status por nivel, aunque no use el suporte legado.
+      if (!rivalStatus) {
+        for (uint8_t& move : team[1][i].moves)
+          if (move && battleStatusOfEffect(BMOVES[move - 1].eff) != BS_NONE) move = 0;
+      }
+    }
   }
   battleInit(state, team, levels, seed, startHp, wx, rivalStatus);
   for (int i = 0; i < 3; ++i) battleSetBoost(state, i, battleHighBond(bonds[i]));

@@ -5,6 +5,7 @@
 #include "../idle_battle.h"
 #include "../battle_gym.h"
 #include "../fun.h"
+#include "sim_player_moves.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -47,19 +48,24 @@ int main(int argc, char **argv) {
       int pa = 0, pr = 0, pg = 0, pq = 0;
       for (int i = 0; i < AUTO_FIGHTS_DAY; ++i) {
         p.energy = 100;  // en la mesa el bicho duerme y recupera: no corta la ruta
-        IdleFight f = idleFightRun(s, p, c.region, t0 + i * 7200u, true, 0, st, lg);
+        simApplyPlayerMoves(p.team, p.levels);
+        IdleFight f = idleFightRun(s, p, c.region, t0 + i * 7200u, true, 0, st, lg, simRivalMovesEnabled());
         pa += f.points;
       }
       for (int i = 0; i < ROUTE_NOW_DAY; ++i) {
         p.energy = 100;
-        IdleFight f = idleFightRun(s, p, c.region, t0 + 40000u + i * 600u, true, rnd(), st, lg);
+        simApplyPlayerMoves(p.team, p.levels);
+        IdleFight f = idleFightRun(s, p, c.region, t0 + 40000u + i * 600u, true, rnd(), st, lg, simRivalMovesEnabled());
         pr += f.points;
       }
       if (d % 2 == 0 && d / 2 < GYM_DAYS) {
         const uint8_t diff = (uint8_t)(c.region * 8 + 4 + d / 2);
         int16_t foes[3] = {1, 4, 7};
+        simApplyPlayerMoves(p.team, p.levels);
         for (int f = 0; f < 3; ++f) {
-          battleGymInit(st, p.team, p.levels, p.bonds, foes, diff, rnd());
+          // Rivales fijos para comparar las semanas con el mismo modelo de ingresos.
+          battleGymInit(st, p.team, p.levels, p.bonds, foes, diff, rnd(), 0, nullptr, nullptr, BW_NONE, true,
+                        simRivalMovesEnabled());
           battleRun(st, lg);
           if (st.winner != 0) break;
           pg += battleReward(diff, rnd()).points;
