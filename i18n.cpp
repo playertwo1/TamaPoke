@@ -378,6 +378,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Water Berry",  // S_ITEM_BERRY_RESIST_WATER
     "Grass Berry",  // S_ITEM_BERRY_RESIST_GRASS
     "Halves one super effective hit",  // S_BERRY_RESIST_FX
+    "Prize: %s",  // S_LEADER_PRIZE_FMT
+    "Prize: %s - got",  // S_LEADER_PRIZE_GOT_FMT
+    "Prize: %s",  // S_LEADER_PRIZE_WON_FMT
+    "Prizes: %u",  // S_LEADER_PRIZES_WON_FMT
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1045,6 +1049,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Baga de Agua",  // S_ITEM_BERRY_RESIST_WATER
     "Baga de Planta",  // S_ITEM_BERRY_RESIST_GRASS
     "Corta um golpe super efetivo",  // S_BERRY_RESIST_FX
+    "Premio: %s",  // S_LEADER_PRIZE_FMT
+    "Premio: %s - recebido",  // S_LEADER_PRIZE_GOT_FMT
+    "Premio: %s",  // S_LEADER_PRIZE_WON_FMT
+    "Premios: %u",  // S_LEADER_PRIZES_WON_FMT
   },
 };
 

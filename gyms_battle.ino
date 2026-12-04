@@ -117,6 +117,8 @@ static void beginGymBattle() {
   }
   gyRewardPts = 0;
   gyRewardEgg = false;
+  gyRewardsN = 0;
+  gyRewardLast = 0xFF;
   gyXpEach = 0;
   gyEvoFrom = gyEvoTo = 0;
   for (int i = 0; i < 2; ++i) gyFarmDex[i] = farmAt(farmPick[i]).speciesId;
@@ -188,6 +190,7 @@ static void renderGymBattleResult() {
   }
   gfx->setTextColor(UI_HINT);
   gymBattleLabel(372, T(S_TAP_NEXT));
+  drawToast();
 }
 
 static void gymBattleResultTap() {
@@ -208,6 +211,10 @@ static void gymBattleResultTap() {
       pet.markDirty();
       gyRewardEgg = true;
     }
+  }
+  if (gyLeague) {  // 7.14: premio del miembro de la liga que se acaba de vencer (solo la primera vez)
+    const uint8_t ri = rewardOnLeagueWin(pet, gyRegion, lgMember, won, gyPractice);
+    if (ri != 0xFF) { ++gyRewardsN; gyRewardLast = ri; rewardNote(ri); }
   }
   if (won && gymAdvanceLeague()) {
     startGymBattle();
@@ -665,4 +672,5 @@ static void renderGymReplay() {
   if (gyReplay.view.trickRoom) gymReplayText(258, gymReplayEffect(EFF_TRICK_ROOM), UI_HINT, 1);
   gymReplayActionText(actor, target, color);
   gymReplayText(SCR_H - 32, T(S_REPLAY_HINT), UI_HINT, 1);
+  drawToast();  // 7.14: "Premio: ..." al vencer a un miembro de la liga (la proxima lucha ya empezo)
 }

@@ -20,6 +20,9 @@ static int gyOrderN = 0;
 static bool gyWon = false;
 static uint8_t gyItem = 0xFF;            // regalo con la medalla, o el premio de la Copa
 static bool gyNewBadge = false;
+static uint8_t gyRewardItem = 0xFF;     // 7.14: premio de lider de este gimnasio (0xFF: ninguno, ya lo tenia)
+static uint8_t gyRewardsN = 0, gyRewardLast = 0xFF;  // 7.14: Copa: cuantos premios de lider cayeron en este intento y el ultimo
+static char gyRewardMsg[48];            // el aviso "Premio: ..." (toast guarda el puntero)
 static uint32_t gyEndAt = 0;
 static bool gyPractice = false;         // consola GYM: sin gastar el intento ni ganar nada
 static int16_t gyFoeTeam[3];            // los rivales de la lucha de ahora (gimnasio, Copa o Rota)
@@ -68,6 +71,26 @@ void openCup() {
 }
 
 static void closeGyms() { gymsOpen = false; }
+
+// 7.14: aviso al ganar un premio de lider
+static void rewardNote(uint8_t item) {
+  if (item >= ITEM_COUNT) return;
+  snprintf(gyRewardMsg, sizeof(gyRewardMsg), T(S_LEADER_PRIZE_WON_FMT), T(ITEM_NAME[item]));
+  toast(gyRewardMsg);
+}
+
+// 7.14: el premio de un lider en la ficha: "Premio: Placa de Fogo" (a ganar) o "... - recebido" (entregado)
+static void drawRewardLine(uint8_t idx, uint8_t item, int y) {
+  if (item >= ITEM_COUNT) return;
+  const bool got = pet.rewardGiven(idx);
+  char t[48];
+  snprintf(t, sizeof(t), T(got ? S_LEADER_PRIZE_GOT_FMT : S_LEADER_PRIZE_FMT), T(ITEM_NAME[item]));
+  const int ts = textW(t, 2) <= UI_TEXT_W ? 2 : 1;
+  gfx->setTextColor(got ? UI_BAR_OK : UI_INK);
+  setSize(ts);
+  setCur(centerX(t, ts), y);
+  printT(t);
+}
 
 // a donde se vuelve desde la ficha, el equipo o el final
 // el XP de la lucha puede haber subido al companero a su nivel de evolucion (XP.md): en la hora, sale a la
@@ -148,8 +171,16 @@ static void renderGymList() {
     const char *n = gymLeaderName(gyRegion, k);
     int ts = textW(n, 2) <= GL_CARD_W - 58 ? 2 : 1;  // "Professor Kukui", "Crasher Wake"...
     setSize(ts);
-    setCur(x + 50, y + (ts == 2 ? 16 : 20));
+    setCur(x + 50, y + (ts == 2 ? 8 : 12));
     printT(n);
+    const uint8_t ri = rewardGymItem(gyRegion, k);  // 7.14: su premio: en verde si ya se entrego, gris si falta
+    if (ri < ITEM_COUNT) {
+      const char *rn = T(ITEM_NAME[ri]);
+      gfx->setTextColor(pet.rewardGiven(rewardGymIndex(gyRegion, k)) ? UI_BAR_OK : UI_HINT);
+      setSize(1);
+      setCur(x + 50, y + 30);
+      printT(rn);
+    }
   }
   gfx->setTextColor(UI_HINT);
   setSize(2);
@@ -223,6 +254,7 @@ static void renderGymDetail() {
   setCur(CX - 68, 132);
   printT(gymBadgeName(gyRegion, gySel));
   drawTeamThumbs(p.team, 176);
+  drawRewardLine(rewardGymIndex(gyRegion, gySel), rewardGymItem(gyRegion, gySel), 262);  // 7.14
   const char *no = gymBlocked();
   bool repetir = won;
   gfx->fillRoundRect(UI_M, GY_DETAIL_Y, GY_ACTION_W, GY_ACTION_H, 14, no ? UI_TRACK : UI_BAR_OK);
@@ -295,8 +327,15 @@ static void renderCup() {
     printT(n);
     const char *role = T(m < 4 ? S_ELITE : S_CHAMP_ROLE);
     setSize(1);
-    setCur(SCR_W - UI_M - 8 - textW(role, 1), y + 14);
+    setCur(SCR_W - UI_M - 8 - textW(role, 1), y + 7);
     printT(role);
+    const uint8_t ri = rewardLeagueItem(gyRegion, m);  // 7.14: su premio: en verde si ya se entrego
+    if (ri < ITEM_COUNT) {
+      const char *rn = T(ITEM_NAME[ri]);
+      gfx->setTextColor(pet.rewardGiven(rewardLeagueIndex(gyRegion, m)) ? UI_BAR_OK : UI_HINT);
+      setCur(SCR_W - UI_M - 8 - textW(rn, 1), y + 21);
+      printT(rn);
+    }
   }
   const char *no = gymBlocked();
   gfx->fillRoundRect(UI_M, CUP_BTN_Y, GY_ACTION_W, GY_ACTION_H, 14, no ? UI_TRACK : UI_BAR_OK);
@@ -457,9 +496,14 @@ static void finishGym(bool won) {
   gyWon = won;
   gyItem = 0xFF;
   gyNewBadge = false;
+  gyRewardItem = 0xFF;
   if (!gyPractice && gyWon) {
-    if (gyLeague) pet.winLeague(gyRegion, esp_random(), gyItem);  // cada Copa ganada da un premio
-    else gyNewBadge = pet.winGym(gyRegion, gySel, gyItem);
+    if (gyLeague) pet.winLeague(gyRegion, esp_random(), gyItem);  // cada Copa ganada da un premio (los de lider se dieron en cada lucha)
+    else {
+      gyNewBadge = pet.winGym(gyRegion, gySel, gyItem);
+      gyRewardItem = rewardOnGymWin(pet, gyRegion, gySel, gyNewBadge);  // 7.14: solo con la medalla nueva
+      rewardNote(gyRewardItem);
+    }
   }
   if (!gyPractice) {
     for (int i = 0; i < 2; ++i) idleFarmEvolve(gyFarmDex[i]);  // los de la granja que llegaron a su nivel (XP.md)
@@ -488,6 +532,14 @@ static void renderGymEnd() {
     setSize(3);
     setCur(centerX(T(S_LEAGUE_WON), 3), 220);
     printT(T(S_LEAGUE_WON));
+    if (gyRewardsN) {  // 7.14: premios de lider de este intento (el del ultimo, o cuantos)
+      if (gyRewardsN == 1) snprintf(t, sizeof(t), T(S_LEADER_PRIZE_WON_FMT), T(ITEM_NAME[gyRewardLast]));
+      else snprintf(t, sizeof(t), T(S_LEADER_PRIZES_WON_FMT), (unsigned)gyRewardsN);
+      gfx->setTextColor(0xBC23);
+      setSize(2);
+      setCur(centerX(t, 2), 248);
+      printT(t);
+    }
     if (gyItem != 0xFF) {  // el premio sorteado de esta Copa
       gfx->setTextColor(UI_BAR_OK);
       setSize(2);
@@ -504,6 +556,13 @@ static void renderGymEnd() {
     setSize(ts);
     setCur(centerX(t, ts), 220);
     printT(t);
+    if (gyRewardItem != 0xFF) {  // 7.14: el premio del lider, junto a la medalla nueva
+      snprintf(t, sizeof(t), T(S_LEADER_PRIZE_WON_FMT), T(ITEM_NAME[gyRewardItem]));
+      gfx->setTextColor(0xBC23);
+      setSize(2);
+      setCur(centerX(t, 2), 248);
+      printT(t);
+    }
     if (gyItem != 0xFF) {
       snprintf(t, sizeof(t), T(S_ALSO_GOT_FMT), T(ITEM_NAME[gyItem]));
       gfx->setTextColor(UI_BAR_OK);
@@ -517,6 +576,7 @@ static void renderGymEnd() {
   setSize(2);
   setCur(centerX(T(S_TAP_NEXT), 2), 372);
   printT(T(S_TAP_NEXT));
+  drawToast();
 }
 
 // consola: la ficha de un gimnasio (k = 8: la liga) para probar, sin requisitos ni premios

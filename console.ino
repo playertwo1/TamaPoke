@@ -413,6 +413,17 @@ void handleSerial() {
     int r = line.substring(4).toInt(), sp = line.indexOf(' ', 4);
     if (sp > 0) gymsPractice((uint8_t)r, (uint8_t)line.substring(sp + 1).toInt());
     Serial.println("DONE");
+  } else if (line.startsWith("BADGES ")) {  // BADGES r: las 8 medallas de la region r, sin premio de lider (pruebas de la Copa)
+    const int r = line.substring(7).toInt();
+    if (r < 0 || r >= REGION_COUNT) {
+      Serial.println("Uso: BADGES r");
+    } else {
+      uint8_t it;
+      for (uint8_t k = 0; k < GYMS_PER_REGION; k++) pet.winGym((uint8_t)r, k, it);
+      pet.markDirty();
+      Serial.printf("medallas region %d: %u\n", r, (unsigned)pet.badgeCount((uint8_t)r));
+    }
+    Serial.println("DONE");
   } else if (line.startsWith("MEGA ")) {  // se ve megaevolucionado n segundos (0 = ya no), sin gastar piedra (pruebas)
     long s = line.substring(5).toInt();
     pet.megaUntil = s > 0 && pet.lastSeenEpoch ? pet.lastSeenEpoch + s : 0;
