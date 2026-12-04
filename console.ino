@@ -486,6 +486,7 @@ void handleSerial() {
     int n = line.substring(7).toInt();
     if (n == 1) {  // subir de nivel
       levelUpShow = pet.level() + 1;
+      { uint8_t nm[40]; levelUpNewN = battleNewMoves(pet.speciesId, pet.level(), levelUpShow, nm); memcpy(levelUpNew, nm, 2); }
       levelUpUntil = millis() + 3000;
     } else if (n == 3) {  // animacion de evolucion (sin evolucionar de verdad)
       pet.previewEvolveFx(millis());

@@ -43,7 +43,7 @@ static void statusRow(int y, const char *label, uint8_t eff, uint8_t nOpt, bool 
 static const char *statusMoveName(uint8_t idx) { return gLang == LANG_PT ? BMOVE_NAME_PT[idx] : BMOVE_NAME_EN[idx]; }
 
 // una casilla de golpe: nombre, y debajo su tipo y poder (o solo el tipo si es de estado); vacia = guion
-static void statusMoveCell(int x, int y, uint8_t idx, bool editable) {
+static void statusMoveCell(int x, int y, uint8_t idx, bool editable, bool isNew = false) {
   gfx->fillRoundRect(x, y, ST_MV_W, ST_MV_H, 8, UI_WHITE);
   gfx->drawRoundRect(x, y, ST_MV_W, ST_MV_H, 8, UI_TRACK);
   if (idx >= BMOVE_COUNT) {
@@ -68,6 +68,11 @@ static void statusMoveCell(int x, int y, uint8_t idx, bool editable) {
   gfx->setTextColor(TYPE_COL[m.type]);
   setCur(x + 8, y + 24);
   printT(l);
+  if (isNew) {  // 8.8: golpe aprendido en una subida de esta sesion
+    gfx->setTextColor(UI_BAR_OK);
+    setCur(x + ST_MV_W - 8 - textW(T(S_MOVE_NEW_TAG), 1), y + 24);
+    printT(T(S_MOVE_NEW_TAG));
+  }
   if (editable) gfx->fillTriangle(x + ST_MV_W - 14, y + 11, x + ST_MV_W - 14, y + 23, x + ST_MV_W - 6, y + 17, UI_BAR_OK);
 }
 
@@ -166,7 +171,7 @@ static void renderStatusView(const StatusView &v) {
 
   // los 4 golpes y la pasiva en uso
   for (int k = 0; k < 4; ++k)
-    statusMoveCell(UI_M + (k % 2) * (ST_MV_W + ST_MV_GAP), ST_MV_Y + (k / 2) * (ST_MV_H + ST_MV_GAP), v.mv[k], v.editable);
+    statusMoveCell(UI_M + (k % 2) * (ST_MV_W + ST_MV_GAP), ST_MV_Y + (k / 2) * (ST_MV_H + ST_MV_GAP), v.mv[k], v.editable, battleIsNewMove(dex, v.mv[k]));
   uint8_t opt[SKILL_OPT_MAX];
   const uint8_t nPas = skillPassiveOptions(dex, v.disc, opt);
   statusRow(ST_PAS_Y, T(S_SK_PASSIVE), skillResolvePassive(dex, v.passiveSel, v.disc), nPas, v.editable);

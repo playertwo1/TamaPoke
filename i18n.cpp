@@ -399,6 +399,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BRED EGG",  // S_ITEM_EGG_BRED
     "Need 2 on the farm",  // S_BREED_NEED_FARM
     "Bred eggs: %u",  // S_BREED_STOCK_FMT
+    "%s learned %s!",  // S_MOVE_LEARNED_FMT
+    "NEW",  // S_MOVE_NEW_TAG
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1087,6 +1089,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "OVO CRIADO",  // S_ITEM_EGG_BRED
     "Faltam 2 na fazenda",  // S_BREED_NEED_FARM
     "Ovos criados: %u",  // S_BREED_STOCK_FMT
+    "%s aprendeu %s!",  // S_MOVE_LEARNED_FMT
+    "NOVO",  // S_MOVE_NEW_TAG
   },
 };
 

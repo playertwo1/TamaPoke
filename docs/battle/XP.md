@@ -43,3 +43,13 @@ Decisões: [questionário da apresentação da batalha](../questionario/2026-12-
 - Calibração (`make econ`, `sim_battle.sh`): ginásios 39–50 % (alvo 30–60), economia 44/67/99 pts/dia (alvo 30–103), rota 56–82 %.
 - Camadas de dados: ver `docs/battle/DADOS.md`.
 - Não feito: confete/sprite saltando (arte: fica com o Codex; o prompt foi entregue no chat); XP sem rota automática/RTC; XP por Pokémon da granja que não estava no time; golpes por espécie (última camada de D5).
+
+## Aviso de golpe novo (8.8)
+
+Subir de nível avisa os golpes que a espécie aprende na subida: "Charmander aprendeu Slash!" / "Charmander learned Slash!".
+
+- **Cálculo:** `battleNewMoves(dex, nívelAntigo, nívelNovo, out)` (`battle_moveset.h`, puro, testado em `test/test_moveset.cpp`) = `battleLearned(novo)` menos `battleLearned(antigo)`, em ordem de aprendizado. Vale para saltos (29 para 31), respeita o teto de 40 da lista da ficha e não repete golpe já sabido. Sem subida, dex inválido ou espécie sem tabela: 0. Nada novo no save.
+- **Regra do texto:** os 2 primeiros golpes e "+N" com o resto ("Slash", "Slash, Flamethrower", "Slash, Flamethrower +2"; `battleNewMovesText`). Tamanho 2; se a linha não cabe nos 440 px, só o primeiro ("... Slash +2!") e, se ainda assim não couber, tamanho 1. String `S_MOVE_LEARNED_FMT` ("%s learned %s!" / "%s aprendeu %s!").
+- **Onde aparece:** (1) resultado de uma Rota: linha verde sob a fila de atributos de cada um que subiu e aprendeu algo (o bloco sobe se precisar de mais linhas); (2) comemoração de nível do companheiro na tela principal: linha dourada sob "Lv.N!", que cobre também as subidas por ginásio / Copa, que não têm tela de nível própria. Os da fazenda que sobem fora da tela não avisam.
+- **Ficha (página 1):** as casas de golpe aprendidos numa subida desta sessão levam a marca "NEW" / "NOVO". A lista vive na RAM (`BNewMoveLog`, 16 pares, o mais velho sai primeiro); some ao reiniciar e não muda o save.
+- **Capturas:** `docs/battle/img/golpe-novo-8-8/` (`golpe-novo-8-8.txt` e `-pt.txt`).

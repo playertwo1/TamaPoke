@@ -1,4 +1,5 @@
 #pragma once
+#include <stdio.h>
 #include <string.h>
 #include "battle.h"
 #include "battle_moves.h"
@@ -69,6 +70,63 @@ static inline int battleLearned(uint16_t dex, uint16_t level, uint8_t out[40]) {
     out[count++] = entry.move;
   }
   return count;
+}
+
+// 8.8: golpes que la especie aprende al subir de oldLevel a newLevel (salta niveles sin problema). Es la
+// diferencia de battleLearned(newLevel) menos battleLearned(oldLevel): respeta el tope de la lista y
+// no repite lo ya sabido. Orden de aprendizaje; devuelve cuantos (0 si no sube, dex sin tabla...).
+static inline int battleNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLevel, uint8_t out[40]) {
+  if (newLevel <= oldLevel) return 0;
+  uint8_t before[40], after[40];
+  const int nb = battleLearned(dex, oldLevel, before);
+  const int na = battleLearned(dex, newLevel, after);
+  int n = 0;
+  for (int i = 0; i < na; ++i) {
+    bool known = false;
+    for (int j = 0; j < nb && !known; ++j) known = before[j] == after[i];
+    if (!known) out[n++] = after[i];
+  }
+  return n;
+}
+
+// Texto de la lista de golpes nuevos: regla 8.8 = los 2 primeros, y "+N" con el resto
+// ("Slash" / "Slash, Flamethrower" / "Slash, Flamethrower +2"). maxShown 1 deja solo el primero ("Slash +2").
+static inline void battleNewMovesText(char *out, size_t cap, const uint8_t moves[], int count, bool pt, int maxShown = 2) {
+  out[0] = 0;
+  if (!cap) return;
+  const int shown = count < maxShown ? count : maxShown;
+  size_t len = 0;
+  for (int i = 0; i < shown && moves[i] < BMOVE_COUNT; ++i) {
+    const int w = snprintf(out + len, cap - len, "%s%s", i ? ", " : "", pt ? BMOVE_NAME_PT[moves[i]] : BMOVE_NAME_EN[moves[i]]);
+    if (w < 0 || size_t(w) >= cap - len) return;
+    len += w;
+  }
+  if (count > shown) snprintf(out + len, cap - len, " +%d", count - shown);
+}
+
+// Golpes nuevos de la sesion (RAM; no se guardan, no cambian el save): la ficha los marca. 16 pares, el mas viejo sale primero.
+struct BNewMoveLog { uint16_t dex[16]; uint8_t move[16]; uint8_t count, head; };
+static inline BNewMoveLog &battleNewMoveLog() { static BNewMoveLog log; return log; }
+
+static inline bool battleIsNewMove(uint16_t dex, uint8_t move) {
+  const BNewMoveLog &l = battleNewMoveLog();
+  for (int i = 0; i < l.count; ++i)
+    if (l.dex[i] == dex && l.move[i] == move) return true;
+  return false;
+}
+
+// Calcula los golpes nuevos de la subida, los anota para la ficha y los devuelve (como battleNewMoves).
+static inline int battleNoteNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLevel, uint8_t out[40]) {
+  const int n = battleNewMoves(dex, oldLevel, newLevel, out);
+  BNewMoveLog &l = battleNewMoveLog();
+  for (int i = 0; i < n; ++i) {
+    if (battleIsNewMove(dex, out[i])) continue;
+    l.dex[l.head] = dex;
+    l.move[l.head] = out[i];
+    l.head = (l.head + 1) % 16;
+    if (l.count < 16) ++l.count;
+  }
+  return n;
 }
 
 static inline void battleAutoMoves(uint16_t dex, uint16_t level, uint8_t supportSel, uint8_t out[4]) {

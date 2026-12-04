@@ -208,3 +208,101 @@ TEST(moveset, athleteApplyMoves_monta_el_padrao_y_respeta_lo_guardado) {
   athleteApplyMoves(b, 36, guardado);
   CHECK_EQ((int)b.moves[0], (int)guardado[0]);
 }
+
+// ---------- 8.8: aviso de golpe nuevo al subir de nivel ----------
+
+TEST(moveset88, un_golpe_nuevo_en_el_nivel_exacto) {
+  uint8_t nm[40];
+  CHECK_EQ(battleNewMoves(4, 23, 24, nm), 1);  // Charmander aprende Slash al 24
+  CHECK_EQ(nm[0], idxDe("Slash"));
+  CHECK_EQ(battleNewMoves(4, 24, 25, nm), 0);
+}
+
+TEST(moveset88, sin_golpe_nuevo_o_sin_subida) {
+  uint8_t nm[40];
+  CHECK_EQ(battleNewMoves(4, 5, 6, nm), 0);
+  CHECK_EQ(battleNewMoves(4, 30, 30, nm), 0);   // mismo nivel
+  CHECK_EQ(battleNewMoves(4, 30, 20, nm), 0);   // nivel que baja: nada
+  CHECK_EQ(battleNewMoves(4, 100, 100, nm), 0);
+}
+
+TEST(moveset88, varios_golpes_y_nivel_saltado) {
+  uint8_t nm[40];
+  CHECK_EQ(battleNewMoves(4, 29, 31, nm), 1);  // salto 29 -> 31 cruza el 30
+  CHECK_EQ(nm[0], idxDe("Flamethrower"));
+  CHECK_EQ(battleNewMoves(4, 11, 30, nm), 4);  // en orden de aprendizaje
+  CHECK_EQ(nm[0], idxDe("Dragon Breath"));
+  CHECK_EQ(nm[1], idxDe("Fire Fang"));
+  CHECK_EQ(nm[2], idxDe("Slash"));
+  CHECK_EQ(nm[3], idxDe("Flamethrower"));
+  CHECK_EQ(battleNewMoves(4, 0, 1, nm), 1);    // el nivel 1 trae Tackle
+  CHECK_EQ(nm[0], idxDe("Tackle"));
+}
+
+TEST(moveset88, nivel_100_y_especie_sin_tabla) {
+  uint8_t nm[40];
+  CHECK_EQ(battleNewMoves(4, 41, 100, nm), 1);
+  CHECK_EQ(nm[0], idxDe("Dragon Rush"));
+  CHECK_EQ(battleNewMoves(4, 99, 100, nm), 0);
+  CHECK_EQ(battleNewMoves(0, 1, 100, nm), 0);                  // dex invalido
+  CHECK_EQ(battleNewMoves(BMOVE_SPECIES + 1, 1, 100, nm), 0);
+  CHECK_EQ(battleNewMoves(52, 1, 1, nm), 0);                   // Meowth: sin golpes al nivel 1
+}
+
+TEST(moveset88, coincide_con_la_diferencia_de_la_ficha_en_todas_las_especies) {
+  // para cualquier especie y salto: lo nuevo = lo de battleLearned(nuevo) que no estaba en battleLearned(viejo)
+  for (int dex = 1; dex <= BMOVE_SPECIES; dex += 7) {
+    for (int from = 1; from <= 99; from += 11) {
+      uint8_t nm[40], a[40], b[40];
+      const int n = battleNewMoves(dex, from, from + 1, nm);
+      const int nb = battleLearned(dex, from, a), na = battleLearned(dex, from + 1, b);
+      CHECK(n <= na);
+      CHECK(na - nb <= n);
+      for (int i = 0; i < n; ++i) {
+        bool inNew = false, inOld = false;
+        for (int j = 0; j < na; ++j) inNew |= b[j] == nm[i];
+        for (int j = 0; j < nb; ++j) inOld |= a[j] == nm[i];
+        CHECK(inNew);
+        CHECK(!inOld);
+      }
+    }
+  }
+}
+
+TEST(moveset88, texto_dos_primeros_y_mas_n) {
+  char t[64];
+  const uint8_t m[] = {(uint8_t)idxDe("Slash"), (uint8_t)idxDe("Flamethrower"), (uint8_t)idxDe("Fire Fang"), (uint8_t)idxDe("Tackle")};
+  battleNewMovesText(t, sizeof(t), m, 0, false);
+  CHECK_EQ(std::string(t), std::string(""));
+  battleNewMovesText(t, sizeof(t), m, 1, false);
+  CHECK_EQ(std::string(t), std::string("Slash"));
+  battleNewMovesText(t, sizeof(t), m, 2, false);
+  CHECK_EQ(std::string(t), std::string("Slash, Flamethrower"));
+  battleNewMovesText(t, sizeof(t), m, 4, false);
+  CHECK_EQ(std::string(t), std::string("Slash, Flamethrower +2"));
+  battleNewMovesText(t, sizeof(t), m, 4, false, 1);
+  CHECK_EQ(std::string(t), std::string("Slash +3"));
+  battleNewMovesText(t, sizeof(t), m, 1, true);
+  CHECK_EQ(std::string(t), std::string("Talho"));
+  char pequeno[8];  // buffer corto: corta sin desbordar
+  battleNewMovesText(pequeno, sizeof(pequeno), m, 4, false);
+  CHECK(strlen(pequeno) < sizeof(pequeno));
+}
+
+TEST(moveset88, el_registro_de_la_ficha_marca_sin_repetir_y_da_la_vuelta) {
+  BNewMoveLog &log = battleNewMoveLog();
+  log = BNewMoveLog{};
+  uint8_t nm[40];
+  CHECK_EQ(battleNoteNewMoves(4, 23, 24, nm), 1);
+  CHECK(battleIsNewMove(4, idxDe("Slash")));
+  CHECK(!battleIsNewMove(6, idxDe("Slash")));       // otra especie no
+  CHECK(!battleIsNewMove(4, idxDe("Flamethrower")));
+  CHECK_EQ(battleNoteNewMoves(4, 23, 24, nm), 1);  // repetir no duplica
+  CHECK_EQ((int)log.count, 1);
+  CHECK_EQ(battleNoteNewMoves(4, 29, 31, nm), 1);
+  CHECK(battleIsNewMove(4, idxDe("Flamethrower")));
+  CHECK(battleIsNewMove(4, idxDe("Slash")));
+  for (int dex = 1; dex <= 40; ++dex) battleNoteNewMoves(dex, 0, 100, nm);  // desborda los 16: no revienta
+  CHECK_EQ((int)log.count, 16);
+  log = BNewMoveLog{};
+}

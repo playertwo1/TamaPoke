@@ -157,6 +157,12 @@ static void routeFight(uint8_t region) {
     gyXpPct[i] = span ? (uint8_t)(100 * into / span) : 100;
     gyXpDexOf[i] = p.team[i].dex;
     memset(gyXpDelta[i], 0, sizeof(gyXpDelta[i]));
+    gyXpNewN[i] = 0;
+    if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // 8.8: golpes nuevos de la subida (tambien los anota para la ficha)
+      uint8_t nm[40];
+      gyXpNewN[i] = battleNoteNewMoves(p.team[i].dex, lvBefore[i], p.levels[i], nm);
+      memcpy(gyXpNew[i], nm, 2);
+    }
     if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // lo que cambia con los niveles que subio (la misma cuenta de las luchas)
       uint16_t a[5], b[5];
       const int hpA = battleStatsOf(p.team[i], lvBefore[i], a), hpB = battleStatsOf(p.team[i], p.levels[i], b);

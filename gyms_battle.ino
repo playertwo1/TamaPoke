@@ -20,6 +20,7 @@ static uint8_t gyRouteTrain[3];          // Rotas: el entrenamiento ganado en la
 static uint32_t gyXpEach;                // XP que gano cada uno de los 3 en la lucha de ahora (0 = no se muestra)
 static uint8_t gyXpLvBefore[3], gyXpLvAfter[3], gyXpPct[3];  // nivel antes/despues y % hacia el siguiente
 static int16_t gyXpDelta[3][6];                 // lo que subieron al subir de nivel: HP, Atq, Def, AtqE, DefE, Vel
+static uint8_t gyXpNewN[3], gyXpNew[3][2];       // 8.8: golpes nuevos de la subida (cuantos y los 2 primeros)
 static int16_t gyXpDexOf[3];                    // su especie, para el nombre
 #define GY_REPLAY_CELL 120  // casilla de cada miniatura (40x40 a 3x)
 static Replay gyReplay;
@@ -255,8 +256,15 @@ static void renderXpBars() {
     gymBattleLabel(93, t);
   }
   // lo que cambia en los atributos de quien subio (comemoracion): hasta 3 lineas, icono + cambio de cada atributo
+  int rows = 0, learnRows = 0;  // 8.8: cada uno que aprendio golpes gana una linea mas; si no cabe, el bloque sube
+  for (int i = 0; i < 3; ++i) {
+    if (gyXpLvAfter[i] <= gyXpLvBefore[i] || !gyXpLvBefore[i] || !gyXpDexOf[i]) continue;
+    ++rows;
+    if (gyXpNewN[i]) ++learnRows;
+  }
   int ly = 412;
-  for (int i = 0; i < 3 && ly <= 440; ++i) {
+  if (ly + rows * 14 + learnRows * 18 > SCR_H - 4) ly = SCR_H - 4 - rows * 14 - learnRows * 18;
+  for (int i = 0; i < 3; ++i) {
     if (gyXpLvAfter[i] <= gyXpLvBefore[i] || !gyXpLvBefore[i] || !gyXpDexOf[i]) continue;
     char head[48], num[6][8];
     snprintf(head, sizeof(head), "%s %u>%u", dexName(gyXpDexOf[i]), (unsigned)gyXpLvBefore[i], (unsigned)gyXpLvAfter[i]);
@@ -279,6 +287,22 @@ static void renderXpBars() {
       cx += 14 + textW(num[k], 1) + 6;
     }
     ly += 14;
+    if (gyXpNewN[i]) {  // "Charmander aprendeu Slash!": los 2 primeros golpes y "+N" (battleNewMovesText); si no cabe, solo el primero
+      char list[40], line[96];
+      int sz = 2;
+      for (int shown = 2; shown >= 1; --shown) {
+        battleNewMovesText(list, sizeof(list), gyXpNew[i], gyXpNewN[i], gLang == LANG_PT, shown);
+        snprintf(line, sizeof(line), T(S_MOVE_LEARNED_FMT), dexName(gyXpDexOf[i]), list);
+        setSize(2);
+        if (textW(line, 2) <= UI_TEXT_W) break;
+        if (shown == 1) sz = 1;  // ni con uno cabe a tamano 2
+      }
+      gfx->setTextColor(UI_BAR_OK);
+      setSize(sz);
+      setCur(centerX(line, sz), ly);
+      printT(line);
+      ly += 18;
+    }
   }
 }
 

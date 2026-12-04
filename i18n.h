@@ -286,6 +286,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_BERRY_RESIST_FX,  // texto de la baya de resistencia al comprarla
   S_LEADER_PRIZE_FMT, S_LEADER_PRIZE_GOT_FMT, S_LEADER_PRIZE_WON_FMT, S_LEADER_PRIZES_WON_FMT,  // 7.14: premio de lider (a ganar, ya entregado, aviso, varios)
   S_BREED_BTN, S_BREED_TITLE, S_BREED_PICK, S_BREED_PICKED_FMT, S_BREED_START, S_BREED_LEFT_FMT, S_BREED_STARTED, S_BREED_EGG_SAY, S_BREED_LIMIT, S_BREED_FULL, S_BREED_NO_CLOCK, S_BREED_NEED_TWO, S_BREED_HINT, S_ITEM_EGG_BRED, S_BREED_NEED_FARM, S_BREED_STOCK_FMT,  // 7.15: criacion en la granja
+  S_MOVE_LEARNED_FMT,  // 8.8: "%s learned %s!" (nombre, golpes nuevos)
+  S_MOVE_NEW_TAG,      // 8.8: marca de golpe nuevo en la ficha
   STR_COUNT
 };
 
