@@ -374,6 +374,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Physical damage x0.8",  // S_HELD_FX_GUARD_PHYS
     "Special damage x0.8",  // S_HELD_FX_GUARD_SPEC
     "Holds",  // S_HELD_LABEL
+    "Fire Berry",  // S_ITEM_BERRY_RESIST_FIRE
+    "Water Berry",  // S_ITEM_BERRY_RESIST_WATER
+    "Grass Berry",  // S_ITEM_BERRY_RESIST_GRASS
+    "Halves one super effective hit",  // S_BERRY_RESIST_FX
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1037,6 +1041,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Dano fisico x0.8",  // S_HELD_FX_GUARD_PHYS
     "Dano especial x0.8",  // S_HELD_FX_GUARD_SPEC
     "Leva",  // S_HELD_LABEL
+    "Baga de Fogo",  // S_ITEM_BERRY_RESIST_FIRE
+    "Baga de Agua",  // S_ITEM_BERRY_RESIST_WATER
+    "Baga de Planta",  // S_ITEM_BERRY_RESIST_GRASS
+    "Corta um golpe super efetivo",  // S_BERRY_RESIST_FX
   },
 };
 

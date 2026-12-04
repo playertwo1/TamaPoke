@@ -67,8 +67,8 @@ void drawItemIcon(int item, int x, int y) {
       gfx->drawRoundRect(x + 6, y + 16, 36, 18, 9, UI_INK);
       break;
     }
-    case ITEM_BERRY_HEAL: case ITEM_BERRY_CURE:  // baya: bola con hoja
-      gfx->fillCircle(x + 24, y + 28, 13, item == ITEM_BERRY_HEAL ? 0xF9A0 : 0x4EC0);
+    case ITEM_BERRY_HEAL: case ITEM_BERRY_CURE: case ITEM_BERRY_RESIST_FIRE: case ITEM_BERRY_RESIST_WATER: case ITEM_BERRY_RESIST_GRASS:  // baya: bola con hoja
+      gfx->fillCircle(x + 24, y + 28, 13, item == ITEM_BERRY_HEAL ? 0xF9A0 : item == ITEM_BERRY_RESIST_FIRE ? 0xFB20 : item == ITEM_BERRY_RESIST_WATER ? 0x3C9F : item == ITEM_BERRY_RESIST_GRASS ? 0x2E40 : 0x4EC0);
       gfx->drawCircle(x + 24, y + 28, 13, UI_INK);
       gfx->fillTriangle(x + 24, y + 15, x + 33, y + 8, x + 30, y + 17, 0x4EC0);
       gfx->fillCircle(x + 19, y + 24, 3, UI_WHITE);
@@ -316,9 +316,9 @@ void useItem(int item) {
       if (pet.isEgg()) return;
       toast(pet.useVitamin(item) ? T(S_USED) : T(S_MAXED));
       break;
-    case ITEM_BERRY_HEAL: case ITEM_BERRY_CURE: case ITEM_X_ATTACK:  // van (o no) a la proxima lucha manual
-      toast(pet.toggleKit(item) ? T((pet.battleKit & (item == ITEM_BERRY_HEAL ? KIT_BERRY_HEAL : item == ITEM_BERRY_CURE ? KIT_BERRY_CURE : KIT_X_ATTACK))
-                                    ? S_KIT_ON : S_KIT_OFF)
+    case ITEM_BERRY_HEAL: case ITEM_BERRY_CURE: case ITEM_X_ATTACK: case ITEM_BERRY_RESIST_FIRE: case ITEM_BERRY_RESIST_WATER:
+    case ITEM_BERRY_RESIST_GRASS:  // van (o no) a la proxima lucha manual
+      toast(pet.toggleKit(item) ? T((pet.battleKit & kitBitOfItem(item)) ? S_KIT_ON : S_KIT_OFF)
                                 : T(S_CANT_USE));
       break;
     case ITEM_HELD_POWER: case ITEM_HELD_SASH: case ITEM_HELD_LEFTOVERS: case ITEM_HELD_PLATE_FIRE: case ITEM_HELD_PLATE_WATER:
@@ -527,7 +527,7 @@ void renderShop() {
     gfx->setTextColor(UI_INK);
     setCur(x + SHOP_W - 8 - textW(own, 2), y + 31);
     printT(own);
-    const uint8_t kitBit = i == ITEM_BERRY_HEAL ? KIT_BERRY_HEAL : i == ITEM_BERRY_CURE ? KIT_BERRY_CURE : i == ITEM_X_ATTACK ? KIT_X_ATTACK : 0;
+    const uint8_t kitBit = kitBitOfItem(i);
     if ((kitBit && (pet.battleKit & kitBit)) || (heldOfItem(i) && pet.heldItem == heldOfItem(i))) {  // va a la lucha / la lleva
       gfx->fillCircle(x + SHOP_W - 14, y + 12, 6, UI_BAR_OK);
       gfx->drawCircle(x + SHOP_W - 14, y + 12, 6, UI_INK);
@@ -543,7 +543,14 @@ void renderShop() {
     char l2[40];
     snprintf(l2, sizeof(l2), T(S_BUY_FOR_FMT), (unsigned)(shopAskAcc ? ACC_PRICE[shopAsk] : ITEM_PRICE[shopAsk]));
     drawAskBox(shopAskAcc ? T((StrId)(S_ACC_BOW + shopAsk)) : T(ITEM_NAME[shopAsk]), l2);
-    if (!shopAskAcc && heldOfItem(shopAsk)) {  // un objeto que se lleva: lo que hace, bajo el precio
+    if (!shopAskAcc && kitBitOfItem(shopAsk) >= KIT_BERRY_RESIST_FIRE) {  // 7.11: bayas de resistencia
+      const char *fx = T(S_BERRY_RESIST_FX);
+      const int fs = textW(fx, 2) <= ASK_BOX_W - 16 ? 2 : 1;
+      setSize(fs);
+      gfx->setTextColor(UI_HINT);
+      setCur(centerX(fx, fs), 233);
+      printT(fx);
+    } else if (!shopAskAcc && heldOfItem(shopAsk)) {  // un objeto que se lleva: lo que hace, bajo el precio
       const char *fx = T((StrId)(S_HELD_FX_POWER + heldOfItem(shopAsk) - 1));
       const int fs = textW(fx, 2) <= ASK_BOX_W - 16 ? 2 : 1;
       setSize(fs);

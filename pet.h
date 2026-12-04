@@ -97,11 +97,13 @@ enum : uint8_t {
   ITEM_HELD_SASH, ITEM_HELD_LEFTOVERS,                                                              // faja focal, sobras
   ITEM_HELD_PLATE_FIRE, ITEM_HELD_PLATE_WATER, ITEM_HELD_PLATE_GRASS, ITEM_HELD_PLATE_ELECTRIC,  // placas: +20 % a su tipo
   ITEM_HELD_GUARD_PHYS, ITEM_HELD_GUARD_SPEC,                                                      // chalecos: -20 % fisico / especial
+  ITEM_BERRY_RESIST_FIRE, ITEM_BERRY_RESIST_WATER, ITEM_BERRY_RESIST_GRASS,  // 7.11: bayas de resistencia (un golpe superefectivo a la mitad)
   ITEM_COUNT
 };
 // el objeto de mochila de un HELD_* (0 = ninguno -> 0xFF) y al reves (0 = no es de los que se llevan)
 static inline uint8_t heldBagItem(uint8_t held) { return held >= 1 && held < HELD_COUNT ? (uint8_t)(ITEM_HELD_POWER + held - 1) : (uint8_t)0xFF; }
 static inline uint8_t heldOfItem(uint8_t item) { return item >= ITEM_HELD_POWER && item <= ITEM_HELD_GUARD_SPEC ? (uint8_t)(item - ITEM_HELD_POWER + 1) : (uint8_t)HELD_NONE; }
+uint8_t kitBitOfItem(uint8_t item);  // KIT_* de una baya / del X de ataque (0 = no va al kit de luta)
 static_assert(ITEM_HELD_GUARD_SPEC - ITEM_HELD_POWER + 1 == HELD_COUNT - 1, "un objeto de mochila por cada HELD_*");
 // lo que se vende, en el orden de la tienda y de la pagina de la mochila (6 filas de 2)
 static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
@@ -116,7 +118,8 @@ static const uint8_t SHOP2_LIST[] = { ITEM_STONE_FIRE, ITEM_STONE_WATER, ITEM_ST
 // la tercera tienda (paginas 7 y 8): los objetos que se llevan (7.10), en el orden de HELD_*
 static const uint8_t SHOP3_LIST[] = { ITEM_HELD_POWER, ITEM_HELD_SASH, ITEM_HELD_LEFTOVERS, ITEM_HELD_PLATE_FIRE,
                                       ITEM_HELD_PLATE_WATER, ITEM_HELD_PLATE_GRASS, ITEM_HELD_PLATE_ELECTRIC,
-                                      ITEM_HELD_GUARD_PHYS, ITEM_HELD_GUARD_SPEC };
+                                      ITEM_HELD_GUARD_PHYS, ITEM_HELD_GUARD_SPEC,
+                                      ITEM_BERRY_RESIST_FIRE, ITEM_BERRY_RESIST_WATER, ITEM_BERRY_RESIST_GRASS };
 #define SHOP3_COUNT ((int)(sizeof(SHOP3_LIST) / sizeof(SHOP3_LIST[0])))
 // la pagina "cosecha" de la mochila: lo del ocio (frutas ... pocion de resistencia) y los premios de la Copa
 #define FUN_ITEMS (ITEM_POTION_END + 1 - ITEM_FRUIT_STA + 2)  // la menta y el caramelo shiny no: van con la tienda
@@ -136,7 +139,8 @@ static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 400, 10, 30, 350, 300, 450,  
                                        15, 15, 25, 250,                        // bayas, X de ataque, faja de poder
                                        250, 300,                               // faja focal, sobras
                                        200, 200, 200, 200,                     // placas
-                                       200, 200 };                             // chalecos
+                                       200, 200,                               // chalecos
+                                       20, 20, 20 };                           // bayas de resistencia
 static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
 // premios escondidos en la hierba de la principal: uno al dia (poco), uno a la semana (de lunes
 // a domingo, algo mejor) y uno al mes (bueno). Sale el de mas valor que quede; no dan puntos

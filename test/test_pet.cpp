@@ -1356,7 +1356,7 @@ TEST(shop, los_precios_son_los_acordados) {
 TEST(shop, solo_lo_de_la_lista_tiene_precio) {
   CHECK_EQ(SHOP_COUNT, 12);
   CHECK_EQ(SHOP2_COUNT, 11);  // la segunda tienda: piedras, vitaminas, bayas y X de ataque (los objetos que se llevan, en la tercera)
-  CHECK_EQ(SHOP3_COUNT, 9);   // la tercera: los 9 objetos que se llevan (7.10)
+  CHECK_EQ(SHOP3_COUNT, 12);  // la tercera: los 9 objetos que se llevan (7.10) + 3 bayas de resistencia (7.11)
   CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 2], (int)ITEM_MINT);
   CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 1], (int)ITEM_SHINY_CANDY);
   for (int i = 0; i < ITEM_COUNT; i++) {
@@ -1399,7 +1399,7 @@ TEST(shop, la_menta_no_esta_en_la_cosecha) {
   CHECK_EQ((int)ITEM_ABILITY_DISC, (int)ITEM_MINT + 2);
   CHECK_EQ((int)ITEM_EGG_SHINY, (int)ITEM_MINT + 3);   // premios de la Copa: no se venden
   CHECK_EQ((int)ITEM_STONE_FIRE, (int)ITEM_EGG_SHINY + 1);  // lo nuevo, detras de todo
-  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_HELD_GUARD_SPEC + 1);  // los de levar (7.10), detras de todo
+  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_BERRY_RESIST_GRASS + 1);  // las bayas de resistencia (7.11), detras de todo
   CHECK_EQ(ITEM_PRICE[ITEM_ABILITY_DISC], (uint16_t)0);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_SHINY], (uint16_t)0);
 }

@@ -173,7 +173,7 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.dex = a.dex;
       m.lv = battleClamp(lv[side][i], 1, 100);
       m.support = m.passive = EFF_NONE;
-      m.item = a.kit & (KIT_BERRY_HEAL | KIT_BERRY_CURE);
+      m.item = a.kit & KIT_BERRIES_IN_BATTLE;
       m.held = heldSane(a.held);  // fuera de rango = ninguno
       for (int k = 0; k < 4; ++k)
         if (a.moves[k] >= 1 && a.moves[k] <= BMOVE_COUNT) m.moves[k] = a.moves[k] - 1;
@@ -699,6 +699,15 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   int damage = battleDamage(a, d, defenders.reflectT != 0, roll, fxn, fxd);
   if (crit) damage = damage * 3 / 2;
   damage = battlePositionDamage(damage, atk.physical, defenders, target % 3);
+  // 7.11: baya de resistencia: un golpe superefectivo del tipo de la baya hace la mitad (minimo 1) y la baya se gasta
+  if (d.item & (KIT_BERRY_RESIST_FIRE | KIT_BERRY_RESIST_WATER | KIT_BERRY_RESIST_GRASS)) {
+    const uint8_t bit = atk.type == TY_FIRE ? KIT_BERRY_RESIST_FIRE : atk.type == TY_WATER ? KIT_BERRY_RESIST_WATER
+                      : atk.type == TY_GRASS ? KIT_BERRY_RESIST_GRASS : 0;
+    if (bit && (d.item & bit) && battleEffectivenessT(atk.type, d) > 4) {
+      d.item &= ~bit;
+      damage = damage / 2 ? damage / 2 : 1;
+    }
+  }
   a.helped = false;
   const bool sturdy = damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
   if (sturdy) damage = d.hp - 1;
