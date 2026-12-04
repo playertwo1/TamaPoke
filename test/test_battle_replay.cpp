@@ -196,3 +196,117 @@ TEST(battle_replay, final_hp_and_status_match_engine_with_status_fights) {
     CHECK_EQ(r.pos, log.n);
   }
 }
+
+// ---- 8.7: el replay conoce el golpe de cada accion (BE_MOVE) ----
+
+TEST(battle_replay, move_event_joins_the_action_of_its_hit) {
+  const BattleLog log = {{
+    {0, 0xff, BE_START, 0},
+    {1, 0x30, BE_ATTACK + 4, 80},
+    {1, 0x30, BE_MOVE, 12},
+    {1, 0x30, BE_CRIT, 0},
+    {1, 0x03, BE_MISS, 0},
+    {1, 0x03, BE_MOVE, 3},
+    {2, 0x30, BE_BLOCK, EFF_PROTECT},
+    {2, 0x30, BE_MOVE, 5},
+    {2, 0xff, BE_END, 0},
+  }, 9, false};
+  const bool present[] = {true, true, true, true, true, true};
+  Replay r;
+  replayInit(r, log, present);
+  CHECK_EQ(r.actions, 5);  // start, golpe+move+crit, fallo+move, bloqueo+move, fin
+  const uint16_t heads[] = {0, 1, 4, 6, 8};
+  uint16_t head = 0;
+  for (int i = 0; i < 5; ++i) {
+    CHECK(replayNext(r, head));
+    CHECK_EQ(head, heads[i]);
+  }
+  CHECK_EQ(r.view.hp[3], 80);  // BE_MOVE no toca la vista
+  CHECK(!replayNext(r, head));
+}
+
+static void moveTestFight(uint32_t seed, BattleState& s, BattleLog& log, bool prefill) {
+  uint32_t rng = seed;
+  Athlete team[2][3];
+  uint8_t levels[2][3];
+  for (int slot = 0; slot < 6; ++slot) {
+    team[slot / 3][slot % 3] = athleteOf(1 + battleRandom(rng) % BATTLE_COUNT);
+    levels[slot / 3][slot % 3] = 30 + battleRandom(rng) % 40;
+  }
+  battleInit(s, team, levels, seed);
+  for (int slot = 0; slot < 6; ++slot)  // los golpes se eligen por separado: no gastan la rng de la lucha
+    for (int k = 0; k < 4; ++k) battleSlot(s, slot).moves[k] = (seed * 7 + slot * 13 + k * 31) % BMOVE_COUNT;
+  log.n = prefill ? BATTLE_LOG_MAX : 0;  // lleno: cada battleEmit desborda y no escribe
+  log.overflow = false;
+  battleRun(s, log);
+}
+
+TEST(battle_replay, every_hit_names_a_move_the_actor_knows) {
+  int named = 0, hits = 0;
+  for (uint32_t seed = 1; seed <= 300; ++seed) {
+    BattleState s;
+    BattleLog log = {};
+    moveTestFight(seed, s, log, false);
+    CHECK(!log.overflow);
+    for (int i = 0; i < log.n; ++i) {
+      const BattleEvent& e = log.ev[i];
+      const bool head = (e.type >= BE_ATTACK && e.type < BE_HEAL) || e.type == BE_MISS || e.type == BE_BLOCK;
+      if (head) {
+        ++hits;
+        if (i + 1 < log.n && log.ev[i + 1].type == BE_MOVE) {
+          const BattleEvent& m = log.ev[i + 1];
+          CHECK_EQ(m.actor, e.actor);  // mismo actor y blanco
+          CHECK_EQ(m.turn, e.turn);
+          bool known = false;
+          for (uint8_t mv : battleSlot(s, e.actor & 15).moves) known |= mv == m.value;
+          CHECK(known);
+          CHECK(m.value < BMOVE_COUNT);
+          ++named;
+        }
+      }
+      if (e.type == BE_MOVE) {  // nunca suelto: siempre tras el golpe de su accion
+        CHECK(i > 0);
+        const uint8_t before = log.ev[i - 1].type;
+        CHECK((before >= BE_ATTACK && before < BE_HEAL) || before == BE_MISS || before == BE_BLOCK);
+      }
+    }
+    Replay r;
+    bool present[6] = {true, true, true, true, true, true};
+    replayInit(r, log, present);
+    uint16_t head;
+    while (replayNext(r, head)) {}
+    CHECK_EQ(r.pos, log.n);
+    for (int slot = 0; slot < 6; ++slot) CHECK_EQ(r.view.hp[slot], battleHpValue(battleSlot(s, slot)));
+  }
+  CHECK(named > 0);
+  CHECK(named * 10 > hits * 5);  // la mayoria de los golpes llevan nombre
+}
+
+TEST(battle_replay, move_events_do_not_change_the_fight) {
+  // Con el log lleno (nada se escribe) la lucha acaba igual: el log no gasta rng ni decide nada.
+  for (uint32_t seed = 1; seed <= 300; ++seed) {
+    BattleState a, b;
+    BattleLog la = {}, lb = {};
+    moveTestFight(seed, a, la, false);
+    moveTestFight(seed, b, lb, true);
+    CHECK(lb.overflow);
+    CHECK_EQ(a.winner, b.winner);
+    CHECK_EQ(a.turn, b.turn);
+    CHECK_EQ(a.rng, b.rng);
+    CHECK(memcmp(&a, &b, sizeof a) == 0);
+  }
+}
+
+TEST(battle_replay, overflowed_log_still_replays) {
+  BattleState s;
+  BattleLog log = {};
+  moveTestFight(7, s, log, false);
+  BattleLog cut = log;  // un log cortado en mitad de una accion: el replay llega al final sin salirse
+  cut.n = log.n / 2;
+  const bool present[] = {true, true, true, true, true, true};
+  Replay r;
+  replayInit(r, cut, present);
+  uint16_t head;
+  while (replayNext(r, head)) CHECK(head < cut.n);
+  CHECK_EQ(r.pos, cut.n);
+}

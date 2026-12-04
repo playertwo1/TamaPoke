@@ -59,7 +59,8 @@ enum BattleEventType : uint8_t {
   BE_STATUS_DMG,   // actor perdio vida por veneno o quemadura; value = battleHpValue (0 = cayo)
   BE_PASSIVE,      // la pasiva value (EFF_*) de actor actuo; solo informa, sigue al evento de la accion (replay)
   BE_CRIT,         // el golpe de actor (bajo) a target (alto) fue critico (x1.5); sigue al evento del golpe
-  BE_MISS          // el golpe de actor (bajo) a target (alto) fallo: no hace dano; es la cabeza de su accion
+  BE_MISS,         // el golpe de actor (bajo) a target (alto) fallo: no hace dano; es la cabeza de su accion
+  BE_MOVE          // 8.7: value = indice en BMOVES del golpe elegido; sigue al evento del golpe/fallo/bloqueo (solo informa, replay)
 };
 struct BattleEvent { uint8_t turn, actor, type, value; };
 constexpr int BATTLE_LOG_MAX = 511;
@@ -672,12 +673,19 @@ static inline void battleHealAbs(BattleState& s, BattleLog& log, int slot, int a
   battleEmit(s, log, slot, slot, BE_HEAL, battleHpValue(m));
 }
 
+// 8.7: que golpe lanzo actor, tras el evento de su accion. Sin golpe elegido (estandar) no hay evento: el log no crece.
+static inline void battleNoteMove(BattleState& s, BattleLog& log, int actor, int target) {
+  const uint8_t move = battleSlot(s, actor).move;
+  if (move < BMOVE_COUNT) battleEmit(s, log, actor, target, BE_MOVE, move);
+}
+
 static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int target) {
   BattleMon& a = battleSlot(s, actor);
   BattleMon& d = battleSlot(s, target);
   if (d.protectT) {  // Proteger: el golpe no entra (no gasta rng)
     a.helped = false;
     battleEmit(s, log, actor, target, BE_BLOCK, EFF_PROTECT);
+    battleNoteMove(s, log, actor, target);
     return;
   }
   const uint32_t draw = battleRandom(s.rng);
@@ -690,6 +698,7 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   if (miss) {  // no entra
     a.helped = false;
     battleEmit(s, log, actor, target, BE_MISS, 0);
+    battleNoteMove(s, log, actor, target);
     return;
   }
   const bool crit = luck < BATTLE_CRIT_PCT;
@@ -720,6 +729,7 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
   int effectiveness = battleEffectiveness(a, d);
   battleEmit(s, log, actor, target, (d.hp ? BE_ATTACK : BE_FAINT) + effectiveness, battleHpValue(d));
+  battleNoteMove(s, log, actor, target);
   if (crit && effectiveness) battleEmit(s, log, actor, target, BE_CRIT, 0);  // sin efecto no hay golpe que sea critico
   if (sturdy) battlePassiveNote(s, log, target, EFF_STURDY);
   if (a.passive == EFF_POWER) battlePassiveNote(s, log, actor, EFF_POWER, true);

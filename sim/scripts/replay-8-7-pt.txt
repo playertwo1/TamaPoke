@@ -1,0 +1,25 @@
+# Fase 8.7 (PT): el replay muestra el nombre del golpe ("X usou Ember"). Version EN: replay-8-7.txt.
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\replay-8-7.txt --shots DIR   (imagenes: docs/battle/img/replay-8-7/)
+WAIT 1200
+DEMO
+WAIT 500
+LANG 1
+GYMBATTLE 0 0
+WAIT 1500
+CLICK 240 240
+WAIT 700
+SHOT pt-01
+WAIT 700
+SHOT pt-02
+WAIT 700
+SHOT pt-03
+WAIT 700
+SHOT pt-04
+WAIT 700
+SHOT pt-05
+WAIT 700
+SHOT pt-06
+WAIT 700
+SHOT pt-07
+WAIT 700
+SHOT pt-08

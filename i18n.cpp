@@ -329,6 +329,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s evolved into %s!",  // S_FARM_EVOLVED_FMT
     "Critical hit!",  // S_REPLAY_CRIT
     "{1} missed {2}!",  // S_REPLAY_MISS
+    "{1} used {2}, missed!",  // S_REPLAY_MOVE_MISS
     "Miss!",  // S_MISS_TAG
     "Fire Stone",  // S_ITEM_STONE_FIRE
     "Water Stone",  // S_ITEM_STONE_WATER
@@ -1016,6 +1017,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s evoluiu para %s!",  // S_FARM_EVOLVED_FMT
     "Critico!",  // S_REPLAY_CRIT
     "{1} errou {2}!",  // S_REPLAY_MISS
+    "{1} usou {2} e errou!",  // S_REPLAY_MOVE_MISS
     "Errou!",  // S_MISS_TAG
     "Pedra de Fogo",  // S_ITEM_STONE_FIRE
     "Pedra da Agua",  // S_ITEM_STONE_WATER
