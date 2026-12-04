@@ -72,6 +72,7 @@ Los de `console.ino` van tal cual al juego (`WAKE`, `TAP x y`, `SWIPE`, `STATS`,
 | `FRAMES nombre` ... `FRAMES off` | guarda cada fotograma que dibuje el juego (p. ej. un replay) como `nombre-NNN.png` |
 | `ADVANCE n[s\|m\|h\|d]` | adelanta el RTC (para probar la ruta de 2 en 2 h) |
 | `DEMO` | deja una partida de ejemplo: Charmander nv. 25 y 4 mas en la granja (los gimnasios piden 2) |
+| `BADGES r` | (consola del juego) las 8 medallas de la region r sin premio de lider, para probar la Copa |
 | `SIMHELP`, `QUIT` | ayuda / salir |
 
 Se ejecutan en orden: cada uno empieza cuando termino el anterior. En modo ventana tambien se pueden teclear

@@ -866,6 +866,33 @@ bool Pet::winGym(uint8_t region, uint8_t gym, uint8_t &item) {
   return true;
 }
 
+uint8_t Pet::rewardCountGiven() const {
+  uint8_t n = 0;
+  for (uint8_t i = 0; i < PET_REWARD_COUNT; i++) n += rewardGiven(i);
+  return n;
+}
+
+// 7.14: un premio de lider, una sola vez. El objeto va a la mochila sin tope de 999 (es 1 unidad y no se vuelve a dar)
+uint8_t Pet::claimReward(uint8_t idx, uint8_t item) {
+  if (idx >= PET_REWARD_COUNT || item >= ITEM_COUNT || rewardGiven(idx)) return 0xFF;
+  rewardDone[idx >> 3] |= (uint8_t)(1u << (idx & 7));
+  bag[item]++;
+  pendingSave = true;
+  return item;
+}
+
+// 7.14, save de antes (sin "rwd"): NO hay premio retroactivo. Las medallas y los titulos que ya tenia cuentan
+// como premio entregado (los 8 gimnasios; y, como campeon, los 4 del alto mando y el campeon de esa region)
+void Pet::migrateRewards() {
+  memset(rewardDone, 0, sizeof(rewardDone));
+  for (uint8_t r = 0; r < 9; r++) {
+    for (uint8_t k = 0; k < 8; k++)
+      if (hasBadge(r, k)) { uint8_t i = (uint8_t)(r * 8 + k); rewardDone[i >> 3] |= (uint8_t)(1u << (i & 7)); }
+    if (leagueChampion(r))
+      for (uint8_t m = 0; m < 5; m++) { uint8_t i = (uint8_t)(72 + r * 5 + m); rewardDone[i >> 3] |= (uint8_t)(1u << (i & 7)); }
+  }
+}
+
 bool Pet::startLeague(uint8_t region) {
   uint16_t d = (uint16_t)today();
   if (!d || !leagueOpen(region) || leagueTry[region] == d) return false;
@@ -1762,6 +1789,7 @@ void Pet::save() {
   prefs.putBytes("gymb", badges, sizeof(badges));
   prefs.putUShort("gyml", leagueWon);
   prefs.putBytes("gymt", gymTry, sizeof(gymTry));
+  prefs.putBytes("rwd", rewardDone, sizeof(rewardDone));
   prefs.putBytes("leagt", leagueTry, sizeof(leagueTry));
   prefs.putBool("stpj", stepJoy);
   prefs.putUChar("nat", nature);
@@ -1869,6 +1897,8 @@ void Pet::load() {
   prefs.getBytes("gymb", badges, sizeof(badges));
   leagueWon = prefs.getUShort("gyml", 0);
   prefs.getBytes("gymt", gymTry, sizeof(gymTry));
+  if (prefs.getBytesLength("rwd") == sizeof(rewardDone)) prefs.getBytes("rwd", rewardDone, sizeof(rewardDone));
+  else migrateRewards();  // save de antes de la 7.14 (o clave rota): lo ya ganado cuenta como entregado
   prefs.getBytes("leagt", leagueTry, sizeof(leagueTry));
   stepJoy = prefs.getBool("stpj", false);
   nature = prefs.getUChar("nat", NAT_EASY);

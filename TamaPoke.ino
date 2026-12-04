@@ -35,6 +35,7 @@
 #include "sport.h"
 #include "gym.h"
 #include "gyms.h"   // lideres, medallas y equipos (tools/gen_gyms.py)
+#include "reward.h"  // 7.14: premio de lider (regla y ganchos)
 #include "fun.h"    // ocio: actividades segun el tipo
 #include "sdmon.h"
 #include "rtcbat.h"

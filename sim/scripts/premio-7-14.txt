@@ -1,0 +1,53 @@
+# Fase 7.14: premio de lider. Gana el 1o gimnasio de Kanto de verdad (Garchomp Nv100 + 2 de la granja), con el aviso
+# "Premio: ..." y la ficha/lista con el premio entregado. Primero en ingles, despues en portugues.
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\premio-7-14.txt --shots DIR   (imagenes: docs/battle/img/premio-7-14/)
+WAIT 1200
+DEMO
+WAIT 500
+SPEC 445
+WAIT 200
+LVL 100
+WAIT 300
+DRAG 400 240 80 240
+WAIT 800
+SHOT 00-hub
+CLICK 240 250
+WAIT 600
+CLICK 240 250
+WAIT 800
+SHOT 01-lista-por-ganar
+CLICK 100 120
+WAIT 600
+SHOT 02-ficha-por-ganar
+CLICK 240 324
+WAIT 800
+SHOT 03-equipo
+CLICK 150 190
+WAIT 300
+CLICK 240 190
+WAIT 300
+SHOT 03b-equipo-elegido
+CLICK 240 364
+WAIT 800
+HOLD 240 420 880
+WAIT 2600
+SHOT 04-resultado
+CLICK 240 240
+WAIT 1800
+SHOT 05-premio
+CLICK 240 240
+WAIT 1800
+SHOT 06-lista-entregado
+CLICK 100 120
+WAIT 600
+SHOT 07-ficha-entregado
+LANG 1
+WAIT 400
+SHOT 08-ficha-entregado-pt
+DRAG 80 240 400 240
+WAIT 600
+SHOT 09-lista-pt
+GYM 0 8
+WAIT 800
+SHOT 10-copa-pt
+QUIT

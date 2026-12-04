@@ -152,6 +152,8 @@ struct GrassPrize {
 // megaevolucion (mega.h): una piedra la da durante un dia y luego vuelve a su forma
 #define VITAMIN_GAIN 10  // puntos de entrenamiento por vitamina (como una pocion)
 #define LEAGUE_NEW_BIT (1u << 14)    // en leagueWon: ya hubo una Copa con el firmware nuevo (lo anterior es de saves antiguos)
+#define PET_REWARD_COUNT 117  // 7.14: 72 gimnasios + 36 alto mando + 9 campeones (reward.h)
+#define PET_REWARD_BYTES ((PET_REWARD_COUNT + 7) / 8)
 #define LEAGUE_CHARM_BIT (1u << 15)  // en leagueWon: el amuleto shiny de la Copa ya se dio (una sola vez)
 #define MEGA_SECONDS (24UL * 3600)
 enum : uint8_t { MEGA_OK = 0, MEGA_NO_FORM, MEGA_ALREADY, MEGA_NO_STONE, MEGA_BUSY };
@@ -530,6 +532,12 @@ public:
   void setLeagueWon(uint16_t v) { leagueWon = v; }  // para las pruebas (un save antiguo)
   bool leagueCharmGiven() const { return leagueWon & LEAGUE_CHARM_BIT; }  // la Copa ya dio el amuleto
   bool eggIsShiny() const { return eggShiny; }  // el huevo de ahora saldra shiny
+  // 7.14 premio de lider (reward.h): un bit por lider (72 gimnasios, 36 alto mando, 9 campeones), NVS "rwd"
+  bool rewardGiven(uint8_t idx) const { return idx < PET_REWARD_COUNT && (rewardDone[idx >> 3] >> (idx & 7)) & 1; }
+  uint8_t rewardCountGiven() const;  // cuantos ya entregados
+  // entrega 1 `item` a la mochila la primera vez que se llama con ese idx; devuelve el objeto, o 0xFF si ya se
+  // entrego antes / idx o item fuera de rango (nunca da dos veces)
+  uint8_t claimReward(uint8_t idx, uint8_t item);
   // Copa ganada (repetible): un premio sorteado (battle_menu.h) en item (0xFF = la mochila estaba llena)
   bool winLeague(uint8_t region, uint32_t rnd, uint8_t &item);
   uint8_t collectGrass(GrassPrize &g);  // lo coge: a la mochila; devuelve cual era (GRASS_NONE: nada)
@@ -737,6 +745,7 @@ private:
   uint32_t stoneDay = 0;       // dia (today()) de la ultima piedra ganada en las pruebas
   uint32_t grassDay = 0, grassWeek = 0, grassMonth = 0;  // ultimo premio de la hierba cogido de cada clase
   uint8_t badges[9] = {};       // medallas de gimnasio: un bit por gimnasio de cada region
+  uint8_t rewardDone[PET_REWARD_BYTES] = {};  // 7.14: premios de lider ya entregados (bit idx de reward.h)
   uint16_t leagueWon = 0;       // ligas ganadas: un bit por region (0..8); LEAGUE_CHARM_BIT: la Copa ya dio el amuleto
   uint16_t gymTry[72] = {};     // dia (today()) del ultimo intento en cada gimnasio
   uint16_t leagueTry[9] = {};
@@ -757,6 +766,7 @@ private:
   void registerSpecies(int16_t dex);
   void save();
   void load();
+  void migrateRewards();
   static uint8_t clamp100(int v) { return v < 0 ? 0 : (v > 100 ? 100 : v); }
 };
 

@@ -284,6 +284,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_HELD_LABEL,  // ficha: "Leva" / "Holds"
   S_ITEM_BERRY_RESIST_FIRE, S_ITEM_BERRY_RESIST_WATER, S_ITEM_BERRY_RESIST_GRASS,  // 7.11
   S_BERRY_RESIST_FX,  // texto de la baya de resistencia al comprarla
+  S_LEADER_PRIZE_FMT, S_LEADER_PRIZE_GOT_FMT, S_LEADER_PRIZE_WON_FMT, S_LEADER_PRIZES_WON_FMT,  // 7.14: premio de lider (a ganar, ya entregado, aviso, varios)
   STR_COUNT
 };
 

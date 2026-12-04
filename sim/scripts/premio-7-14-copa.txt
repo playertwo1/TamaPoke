@@ -1,0 +1,54 @@
+# Fase 7.14: premio de lider en la Copa. Kanto con las 8 medallas (consola BADGES 0, sin premio) y Garchomp Nv100:
+# vence a Lorelei, Bruno... con el aviso "Premio: ..." en cada primera victoria; al final el resumen del intento.
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\premio-7-14-copa.txt --shots DIR   (imagenes: docs/battle/img/premio-7-14/)
+WAIT 1200
+DEMO
+WAIT 500
+SPEC 445
+WAIT 200
+LVL 100
+WAIT 300
+BADGES 0
+WAIT 300
+DRAG 400 240 80 240
+WAIT 800
+CLICK 240 380
+WAIT 800
+SHOT 10-copa-por-ganar
+CLICK 240 364
+WAIT 800
+CLICK 150 190
+WAIT 300
+CLICK 240 190
+WAIT 300
+CLICK 240 364
+WAIT 500
+HOLD 240 420 880
+WAIT 2600
+SHOT 11-copa-lucha1-resultado
+CLICK 240 240
+WAIT 700
+SHOT 12-copa-lucha2-aviso
+HOLD 240 420 880
+WAIT 2600
+CLICK 240 240
+WAIT 400
+HOLD 240 420 880
+WAIT 2600
+CLICK 240 240
+WAIT 400
+HOLD 240 420 880
+WAIT 2600
+CLICK 240 240
+WAIT 400
+HOLD 240 420 880
+WAIT 2600
+SHOT 13-copa-campeon-resultado
+CLICK 240 240
+WAIT 1000
+SHOT 14-copa-fin
+WAIT 1700
+CLICK 240 240
+WAIT 800
+SHOT 15-copa-entregado
+QUIT
