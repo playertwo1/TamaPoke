@@ -1,0 +1,48 @@
+# Itens segurados (fatia 7.10): loja 3 (comprar), mochila 3 (por) e a ficha com o item. EN primeiro, PT depois.
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 0
+PTS 2000
+BAG 35 1
+BAG 36 1
+BAG 37 1
+BAG 38 2
+BAG 39 1
+BAG 40 0
+BAG 41 1
+BAG 42 1
+BAG 43 1
+SHOPPG 7
+WAIT 600
+SHOT h-01-loja3-en
+CLICK 330 170
+WAIT 400
+SHOT h-02-confirmar-placa-en
+CLICK 330 170
+WAIT 300
+SHOPPG 8
+WAIT 600
+SHOT h-03-mochila3-en
+CLICK 330 170
+WAIT 400
+SHOT h-04-placa-posta-en
+CLICK 130 120
+WAIT 400
+CLICK 330 285
+WAIT 400
+SHOT h-05-colete-troca-en
+SHOP
+WAIT 400
+CARD 1
+WAIT 600
+SHOT h-06-ficha-en
+LANG 1
+WAIT 400
+SHOT h-07-ficha-pt
+SHOPPG 7
+WAIT 600
+SHOT h-08-loja3-pt
+CLICK 330 110
+WAIT 400
+SHOT h-09-confirmar-faixa-pt

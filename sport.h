@@ -17,7 +17,17 @@ enum : uint8_t {
 #define HU_N 5  // vallas en la pista
 static inline float hurdlePos(int i) { return 0.15f + i * 0.16f; }  // 0.15 .. 0.79
 
-enum : uint8_t { HELD_NONE = 0, HELD_POWER = 1 };
+// Objetos que se llevan (Fase 7.10): uno por bicho, no se gastan. HELD_POWER = 1 como en los guardados de antes; el byte
+// heldItem solo gana valores nuevos. Efectos (battle.h): POWER +10 % Atq/AtqEsp; SASH sobrevive con 1 PS si estaba lleno
+// (1 vez por lucha); LEFTOVERS cura 1/16 al final del turno; PLATE_*: +20 % a los golpes de ese tipo; GUARD_*: -20 % al
+// dano fisico / especial recibido.
+enum : uint8_t {
+  HELD_NONE = 0, HELD_POWER = 1, HELD_SASH, HELD_LEFTOVERS,
+  HELD_PLATE_FIRE, HELD_PLATE_WATER, HELD_PLATE_GRASS, HELD_PLATE_ELECTRIC,
+  HELD_GUARD_PHYS, HELD_GUARD_SPEC, HELD_COUNT
+};
+// un valor guardado fuera de rango (ficha rota o de una version futura) cuenta como ninguno
+static inline uint8_t heldSane(uint8_t h) { return h < HELD_COUNT ? h : (uint8_t)HELD_NONE; }
 enum : uint8_t { KIT_BERRY_HEAL = 1, KIT_BERRY_CURE = 2, KIT_X_ATTACK = 4 };
 
 struct Athlete {
@@ -28,7 +38,7 @@ struct Athlete {
   // genes de los otros 3 atributos (HP, AtqEsp, DefEsp): 0 = el del par de antes (Def, Atq, Def), como siempre fue
   uint8_t geneHp = 0, geneSpA = 0, geneSpD = 0;
   uint8_t trHp = 0, trSpA = 0, trSpD = 0;  // entrenamiento 0..100: todo el HP; AtqEsp/DefEsp suman al de Atq/Def (0 = como antes)
-  uint8_t held = 0;  // objeto que lleva (HELD_*: 1 = faja de poder, +10 % de Atq y AtqEsp); no se gasta
+  uint8_t held = 0;  // objeto que lleva (HELD_*, 0 = ninguno); no se gasta
   uint8_t kit = 0;   // objetos de un solo uso para ESTA lucha (KIT_*): solo "Luchar ya" y gimnasio (D11)
   uint8_t nat = 0;  // naturaleza real (nature.h): 1..25; 0 = neutra
   uint8_t supportSel = 0, passiveSel = 0;  // STATUS.md C1: 0 = el de la especie; n = efecto n-1

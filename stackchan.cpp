@@ -47,7 +47,9 @@ static const char *const ITEM_EN[] = { "candy", "medicine", "strength potion", "
                                        "water egg", "fossil egg", "stamina potion", "mint", "shiny candy",
                                        "ability disc", "shiny egg",
                                        "fire stone", "water stone", "thunder stone", "leaf stone", "moon stone", "HP vitamin", "Sp.Atk vitamin", "Sp.Def vitamin",
-                                       "heal berry", "cure berry", "X Attack", "power band" };
+                                       "heal berry", "cure berry", "X Attack", "power band",
+                                       "focus sash", "leftovers", "fire plate", "water plate", "grass plate", "electric plate",
+                                       "sturdy vest", "special vest" };
 static_assert(sizeof(ITEM_EN) / sizeof(ITEM_EN[0]) == ITEM_COUNT, "falta el nombre de algun objeto");
 static const char *const NAT_EN[NAT_COUNT] = { "easygoing", "glutton", "playful", "tidy", "lazy" };
 static const char *const REGION_EN[REGION_COUNT] = { "Kanto", "Johto", "Hoenn", "Sinnoh", "Unova",
