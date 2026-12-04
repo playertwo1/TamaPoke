@@ -375,6 +375,12 @@ static void renderGymTeam() {
     if (th) drawThumbIn(th, x + (FT_CELL - FT_CELL_H) / 2, y, 2, false, FT_CELL_H - 6);
     drawFitMarks(farmAt(idx).speciesId, x, y, FT_CELL - 6);
     drawTeamHint(farmAt(idx).speciesId, x + FT_CELL - 26, y + 10);
+    if (farmPick[1] == idx) {  // 7.9: el segundo elegido va atras (la mitad del dano fisico)
+      setSize(1);
+      gfx->setTextColor(UI_INK);
+      setCur(x + 8, y + FT_CELL_H - 22);
+      printT(T(S_POS_BACK));
+    }
     if (pet.isFav(farmAt(idx).speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
   }
   bool listo = farmPick[0] >= 0 && farmPick[1] >= 0;

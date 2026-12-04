@@ -32,6 +32,112 @@ static bool logsIguales(const BattleLog& a, const BattleLog& b) {
   return a.n == b.n && a.overflow == b.overflow && !memcmp(a.ev, b.ev, a.n * sizeof(BattleEvent));
 }
 
+TEST(battle, solo_el_tercer_puesto_vivo_queda_atras_con_un_aliado_del_frente) {
+  BattleSide side = {};
+  side.mon[0] = side.mon[1] = side.mon[2] = mon(TY_NORMAL);
+  CHECK(!battleIsBack(side, 0));
+  CHECK(!battleIsBack(side, 1));
+  CHECK(battleIsBack(side, 2));
+  for (int front : {0, 1}) {
+    BattleSide oneLeft = side;
+    oneLeft.mon[front].hp = 0;
+    CHECK(battleIsBack(oneLeft, 2));
+  }
+  side.mon[0].hp = side.mon[1].hp = 0;
+  CHECK(!battleIsBack(side, 2));
+  side.mon[0].hp = 1;
+  side.mon[2].hp = 0;
+  CHECK(!battleIsBack(side, 2));
+}
+
+TEST(battle, el_dano_real_respeta_la_posicion_en_ambos_lados) {
+  const uint8_t physical = idxDe("Tackle"), special = idxDe("Water Gun");
+  CHECK_EQ(BMOVES[physical].cat, 0);
+  CHECK_EQ(BMOVES[special].cat, 1);
+  for (int side : {0, 1}) {
+    const int actor = side * 3 + 2, front = (1 - side) * 3, back = front + 2;
+    BattleState s = duelo();
+    battleSlot(s, actor) = battleSlot(s, back) = mon(TY_NORMAL);
+    CHECK(battleIsBack(s.side[side], 2));  // Tambien se puede atacar desde atras.
+    for (uint8_t move : {physical, special, uint8_t(BATTLE_MOVE_STD)}) {
+      BattleMon& a = battleSlot(s, actor);
+      a.move = move;
+      const auto hit = [&](int target) {
+        s.rng = 17;  // Tirada del 85 %, sin critico ni fallo.
+        BattleLog log = {};
+        BattleMon& d = battleSlot(s, target);
+        const int hp = d.hp;
+        battleAttackAt(s, log, actor, target);
+        const int damage = hp - d.hp;
+        d.hp = hp;
+        return damage;
+      };
+      const int damage = hit(front);
+      CHECK(damage > 1);
+      if (move == BATTLE_MOVE_STD) CHECK_EQ(damage % 2, 1);
+      const int expected = move == special ? damage : (damage + 1) / 2;
+      CHECK_EQ(hit(back), expected);
+      battleSlot(s, front).hp = 0;
+      CHECK_EQ(hit(back), damage);
+      battleSlot(s, front).hp = battleSlot(s, front).maxHp;
+    }
+  }
+}
+
+TEST(battle, la_posicion_conserva_el_dano_minimo_y_la_inmunidad) {
+  BattleState s = duelo();
+  BattleMon& a = battleSlot(s, 0);
+  BattleMon& d = battleSlot(s, 5);
+  a.st[0] = a.st[2] = 1;
+  for (uint8_t type : {uint8_t(TY_ROCK), uint8_t(TY_GHOST)}) {
+    d = mon(type);
+    s.rng = 17;
+    BattleLog log = {};
+    const int expected = type == TY_ROCK ? 1 : 0;
+    CHECK_EQ(battleEstimateDamage(s, a, 5), expected);
+    battleAttackAt(s, log, 0, 5);
+    CHECK_EQ(d.maxHp - d.hp, expected);
+  }
+}
+
+TEST(battle_ai, estima_el_dano_real_y_no_elige_un_ko_falso_atras) {
+  BattleState s = duelo();
+  BattleMon& a = battleSlot(s, 0);
+  battleSlot(s, 5) = mon(TY_NORMAL);
+  battleSlot(s, 5).st[1] = 80;
+  battleSlot(s, 5).hp = 25;
+  for (uint8_t move : {idxDe("Tackle"), uint8_t(BATTLE_MOVE_STD)}) {
+    a.move = a.moves[0] = move;
+    CHECK(battleDamage(a, battleSlot(s, 5), false, 85) >= 25);
+    const int estimate = battleEstimateDamage(s, a, 5);
+    CHECK(estimate < 25);
+    BattleAction action = {};
+    battleChooseAttack(s, action);
+    CHECK_EQ(action.target, 3);
+    CHECK_EQ(action.move, move);
+    BattleState actual = s;
+    actual.rng = 17;
+    BattleLog log = {};
+    battleAttackAt(actual, log, 0, 5);
+    CHECK_EQ(25 - battleSlot(actual, 5).hp, estimate);
+  }
+}
+
+TEST(battle, un_golpe_de_estado_alcanza_al_blanco_de_atras) {
+  BattleState s = duelo();
+  battleSlot(s, 5) = mon(TY_NORMAL);
+  BattleMon& a = battleSlot(s, 0);
+  a.moves[0] = idxDe("Will-O-Wisp");
+  battleSlot(s, 3).type1 = TY_FIRE;  // El unico blanco que puede quemarse es el de atras.
+  const BattleAction action = battleChoose(s, 0);
+  CHECK_EQ(action.target, 5);
+  CHECK_EQ(action.effect, EFF_BURN);
+  BattleLog log = {};
+  battleSupportAction(s, log, action);
+  CHECK_EQ(battleSlot(s, 5).status, BS_BURN);
+  CHECK_EQ(battleSlot(s, 5).hp, battleSlot(s, 5).maxHp);
+}
+
 TEST(battle_ai, elige_el_par_superefectivo_frente_a_un_golpe_neutro_del_mismo_poder) {
   BattleState s = duelo();
   BattleMon& a = battleSlot(s, 0);

@@ -480,14 +480,15 @@ TEST(team, simulacion_inflacion_de_nivel_8_semanas) {
 
 // tabla de victorias de la ruta en 7 dias: nivel del equipo x region (equipo de 3, sin entrenar)
 TEST(team, tabla_victorias_ruta_7_dias) {
-  printf("  %% victorias en 7 dias (media de 12 semillas): region 0 / 1 / 2\n");
+  constexpr uint32_t seeds = 192;  // Reduce la variacion del escenario inicial de Johto cerca del 56 %.
+  printf("  %% victorias en 7 dias (media de %u semillas): region 0 / 1 / 2\n", (unsigned)seeds);
   for (int evo = 0; evo < 2; ++evo)
   for (uint16_t lv : {2, 30, 60}) {
     double r[3] = {};
     const double minWin = !evo && lv == 2 ? 56.0 : 70.0;  // margem da Rota para iniciantes no Nv2
     for (uint8_t region = 0; region < 3; ++region) {
       uint32_t lutas = 0, vit = 0;
-      for (uint32_t k = 0; k < 12; ++k) {
+      for (uint32_t k = 0; k < seeds; ++k) {
         IdleState s;
         idleDefaults(s);
         const uint32_t base = T0 + k * 9 * DIA;

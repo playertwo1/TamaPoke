@@ -527,6 +527,12 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
       gfx->drawRoundRect(x - half + 1, y + 1, 2 * half - 2, GY_REPLAY_CELL - 2, 9, color);
     }
   }
+  if (slot % 3 == 2 && gyReplay.view.hp[slot - 2] + gyReplay.view.hp[slot - 1] > 0) {  // 7.9: atras mientras haya alguien al frente
+    setSize(1);
+    gfx->setTextColor(UI_INK);
+    setCur(x - GY_REPLAY_CELL / 2 + 2, y + 2);
+    printT(T(S_POS_BACK));
+  }
   const int barY = y + GY_REPLAY_CELL + 4;
   gfx->fillRect(x - 60, barY, 120, 10, UI_TRACK);
   if (animated > 0) {
