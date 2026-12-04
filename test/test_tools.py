@@ -139,8 +139,8 @@ class TestToolsCompile(unittest.TestCase):
             path = os.path.join(TOOLS, name)
             if not os.access(path, os.X_OK):
                 continue
-            with open(path) as fh:
-                self.assertTrue(fh.readline().startswith('#!'),
+            with open(path, 'rb') as fh:
+                self.assertTrue(fh.readline().startswith(b'#!'),
                                 f'{name} es ejecutable pero no tiene shebang')
 
 
@@ -258,7 +258,7 @@ class TestGeneratedFiles(unittest.TestCase):
                 tabla = re.search(r'\bMEGA_FORMS\[\]\s*=\s*\{(.*?)\};', fh.read(), re.S)
             self.assertIsNotNone(tabla, 'no se encontro MEGA_FORMS en mega.h')
             formas = sum(linea.lstrip().startswith('{') for linea in tabla.group(1).splitlines())
-            entradas = sum(linea.lstrip().startswith(b'{ dex:') for linea in generado.splitlines())
+            entradas = sum(linea.lstrip().startswith('{ dex:') for linea in generado.splitlines())
             self.assertEqual(entradas, formas, f'{archivo} debe incluir una entrada por forma de MEGA_FORMS')
 
     def test_gen_gyms_reproduce_gyms_h(self):
@@ -418,7 +418,12 @@ class TestFondosDeLucha(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import struct
-        from PIL import Image
+        try:
+            from PIL import Image
+        except ModuleNotFoundError as exc:
+            if exc.name != 'PIL':
+                raise
+            raise unittest.SkipTest('Pillow is required for battle background checks') from exc
         import make_fightbg
         cls.mk, cls.struct, cls.Image = make_fightbg, struct, Image
 
