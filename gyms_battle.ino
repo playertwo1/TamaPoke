@@ -443,25 +443,43 @@ static bool gymReplayCrit() {
   return false;
 }
 
+// 8.7: el golpe que lanzo esta accion (BE_MOVE tras el evento del golpe); 255 = el estandar, sin nombre
+static uint8_t gymReplayMove() {
+  const uint16_t end = replayActionEnd(gyBattleLog, gyReplayHead);
+  for (uint16_t i = gyReplayHead; i < end; ++i)
+    if (gyBattleLog.ev[i].type == BE_MOVE && gyBattleLog.ev[i].value < BMOVE_COUNT) return gyBattleLog.ev[i].value;
+  return BATTLE_MOVE_STD;
+}
+
 static void gymReplayActionText(int actor, int target, uint16_t color) {
   const BattleEvent &event = gyBattleLog.ev[gyReplayHead];
   char line[160];
   const char *a = actor < 6 ? dexName(battleSlot(gyBattleState, actor).dex) : "";
   const char *b = target < 6 ? dexName(battleSlot(gyBattleState, target).dex) : "";
+  char tail[48] = "";  // eficacia + critico: si con el nombre del golpe no cabe en una linea, va en una segunda
   if (event.type >= BE_ATTACK && event.type < BE_FAINT) {
     const int quarters = event.type - BE_ATTACK;
-    gymReplayFormat(line, sizeof(line), S_REPLAY_ATTACK, a, b);
-    const size_t len = strlen(line);
-    if (quarters != 4) {
-      const char *suffix = T(!quarters ? S_REPLAY_IMMUNE : quarters < 4 ? S_REPLAY_WEAK : S_REPLAY_SUPER);
-      snprintf(line + len, sizeof(line) - len, "%s", suffix);
-    }
+    const uint8_t move = gymReplayMove();
+    if (move == BATTLE_MOVE_STD) gymReplayFormat(line, sizeof(line), S_REPLAY_ATTACK, a, b);
+    else gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gLang == LANG_PT ? BMOVE_NAME_PT[move] : BMOVE_NAME_EN[move]);
+    if (quarters != 4) snprintf(tail, sizeof(tail), "%s", T(!quarters ? S_REPLAY_IMMUNE : quarters < 4 ? S_REPLAY_WEAK : S_REPLAY_SUPER) + 1);
     if (gymReplayCrit()) {
-      const size_t used = strlen(line);
-      snprintf(line + used, sizeof(line) - used, " %s", T(S_REPLAY_CRIT));
+      const size_t used = strlen(tail);
+      snprintf(tail + used, sizeof(tail) - used, "%s%s", used ? " " : "", T(S_REPLAY_CRIT));
+    }
+    if (*tail && textW(line, 2) + textW(" ", 2) + textW(tail, 2) <= UI_TEXT_W) {  // cabe todo junto
+      const size_t len = strlen(line);
+      snprintf(line + len, sizeof(line) - len, " %s", tail);
+      *tail = 0;
+    } else if (*tail && textW(line, 1) + textW(" ", 1) + textW(tail, 1) <= UI_TEXT_W) {
+      const size_t len = strlen(line);
+      snprintf(line + len, sizeof(line) - len, " %s", tail);
+      *tail = 0;
     }
   } else if (event.type == BE_MISS) {
-    gymReplayFormat(line, sizeof(line), S_REPLAY_MISS, a, b);
+    const uint8_t move = gymReplayMove();
+    if (move == BATTLE_MOVE_STD) gymReplayFormat(line, sizeof(line), S_REPLAY_MISS, a, b);
+    else gymReplayFormat(line, sizeof(line), S_REPLAY_MOVE_MISS, a, gLang == LANG_PT ? BMOVE_NAME_PT[move] : BMOVE_NAME_EN[move]);
   } else if (event.type >= BE_FAINT && event.type < BE_HEAL) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_KO, a, b);
   } else if (event.type == BE_SUPPORT || event.type == BE_INTIMIDATE) {
@@ -491,6 +509,11 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
     snprintf(line, sizeof(line), "%s", T(S_REPLAY_START));
   }
   const int size = textW(line, 2) <= UI_TEXT_W ? 2 : 1;
+  if (*tail) {  // dos lineas (nombre largo): la segunda debajo
+    gymReplayText(CY - 4 * size - 6, line, color, size);
+    gymReplayText(CY - 4 * size + 6 + 8 * size, tail, color, 1);
+    return;
+  }
   gymReplayText(CY - 4 * size, line, color, size);
 }
 

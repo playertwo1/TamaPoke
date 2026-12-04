@@ -30,7 +30,7 @@ Base: [questionário da Fase 8](../questionario/2026-12-04-fase8.md), decisões 
 
 | Fatia | Resultado | Pronto quando | Depende de |
 |---|---|---|---|
-| 8.7 Nome do golpe no replay | A luta mostra "Charmander usou Ember" | O log da luta passa a guardar o golpe (formato novo do evento, sem estourar `BattleLog`, replay antigo continua legível ou é invalidado de forma explícita); replay mostra o nome em EN e PT; testes de log e replay; capturas | 8.6 |
+| 8.7 Nome do golpe no replay (**feita 2026-12-04**: evento `BE_MOVE` depois do golpe; 768 testes; firmware 65%; capturas em `docs/battle/img/replay-8-7/`; KO ainda sem nome do golpe) | A luta mostra "Charmander usou Ember" | O log da luta passa a guardar o golpe (formato novo do evento, sem estourar `BattleLog`, replay antigo continua legível ou é invalidado de forma explícita); replay mostra o nome em EN e PT; testes de log e replay; capturas | 8.6 |
 | 8.8 Aviso de golpe novo | Subir de nível mostra "Charmander aprendeu Slash!" | O resultado da luta e a ficha avisam os golpes novos aprendidos no nível; testes com a tabela de aprendizado; capturas EN e PT | 8.7 |
 | 8.9 Item e baga visíveis | Faixa Focal que salva, Sobras que curam e baga que corta o golpe aparecem na luta | Eventos novos no replay (item gasto, cura de Sobras, baga usada) com texto EN e PT; testes; capturas de cada caso | 8.7 |
 | 8.10 Arte do Codex ligada | Fundos das lutas, coroas e comemoração de evolução do Codex aparecem no jogo | Só começa quando a arte chega (`docs/arte/fundos`, `docs/arte/xp`); cabe na flash (relatório de tamanho); capturas no simulador. Se a arte não chegar, esta fatia vai para o Later | 8.9 |
