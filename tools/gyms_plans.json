@@ -390,7 +390,7 @@
    "index": 8,
    "leader": "Lorelei",
    "type": "ice",
-   "plan": "atacante de Gelo com Faixa de Poder e Baga de Fogo",
+   "plan": "De controle de Gelo: Dewgong (Raio Aurora, Sobras) e Jynx (Pancada, Faixa de Poder) abrem; Cloyster fica atr\u00e1s (prepara o campo) com Presa de Gelo e Sobras e Baga de Planta",
    "team": [
     {
      "dex": 87,
@@ -398,12 +398,29 @@
      "moves": [
       20,
       8,
-      0,
-      0
+      17,
+      15
      ],
      "passive": 24,
      "held": 3,
-     "kit": 32
+     "kit": 32,
+     "signature": 20,
+     "fragile": 0
+    },
+    {
+     "dex": 124,
+     "role": "atacante",
+     "moves": [
+      1,
+      10,
+      34,
+      107
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8,
+     "signature": 1,
+     "fragile": 0
     },
     {
      "dex": 91,
@@ -412,24 +429,13 @@
       109,
       15,
       20,
-      0
+      107
      ],
      "passive": 0,
      "held": 3,
-     "kit": 32
-    },
-    {
-     "dex": 124,
-     "role": "atacante",
-     "moves": [
-      1,
-      0,
-      0,
-      0
-     ],
-     "passive": 0,
-     "held": 1,
-     "kit": 8
+     "kit": 32,
+     "signature": 109,
+     "fragile": 0
     }
    ]
   },
@@ -438,21 +444,8 @@
    "index": 9,
    "leader": "Bruno",
    "type": "fighting",
-   "plan": "atacante de Lutador com Faixa de Poder",
+   "plan": "Ofensiva de Lutador: Hitmonchan (Esfera de Aura, Faixa de Poder) e Machamp (Quebra-Tijolo, Faixa de Poder) abrem; Onix fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Guincho e Colete Especial e Baga de \u00c1gua",
    "team": [
-    {
-     "dex": 95,
-     "role": "parede",
-     "moves": [
-      31,
-      56,
-      9,
-      39
-     ],
-     "passive": 0,
-     "held": 9,
-     "kit": 16
-    },
     {
      "dex": 107,
      "role": "atacante",
@@ -460,11 +453,13 @@
       93,
       65,
       37,
-      0
+      49
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 93,
+     "fragile": 0
     },
     {
      "dex": 68,
@@ -477,7 +472,24 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 73,
+     "fragile": 0
+    },
+    {
+     "dex": 95,
+     "role": "parede",
+     "moves": [
+      31,
+      56,
+      9,
+      39
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 16,
+     "signature": 39,
+     "fragile": 0
     }
    ]
   },
@@ -486,21 +498,8 @@
    "index": 10,
    "leader": "Agatha",
    "type": "ghost",
-   "plan": "atacante de Fantasma com Faixa de Poder",
+   "plan": "Ofensiva de Fantasma: Haunter (Bola Sombria, Faixa Focal) e Gengar (Garra Sombria, Faixa de Poder) abrem; Golbat fica atr\u00e1s (prepara o campo) com Hipnose e Sobras e Baga Antiestado",
    "team": [
-    {
-     "dex": 42,
-     "role": "apoyo",
-     "moves": [
-      5,
-      22,
-      12,
-      36
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 2
-    },
     {
      "dex": 93,
      "role": "atacante",
@@ -512,20 +511,39 @@
      ],
      "passive": 0,
      "held": 2,
-     "kit": 0
+     "kit": 0,
+     "signature": 64,
+     "fragile": 1
     },
     {
      "dex": 94,
      "role": "atacante",
      "moves": [
+      108,
       64,
       95,
-      108,
       34
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 108,
+     "fragile": 0
+    },
+    {
+     "dex": 42,
+     "role": "apoyo",
+     "moves": [
+      5,
+      22,
+      12,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2,
+     "signature": 36,
+     "fragile": 0
     }
    ]
   },
@@ -534,7 +552,7 @@
    "index": 11,
    "leader": "Lance",
    "type": "dragon",
-   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "plan": "Ofensiva de Drag\u00e3o: Gyarados (Mastigada, Faixa de Poder) e Dragonite (Investida do Dragao, Faixa de Poder) abrem; Dragonair fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Giro Brutal e Faixa de Poder",
    "team": [
     {
      "dex": 130,
@@ -547,20 +565,9 @@
      ],
      "passive": 12,
      "held": 1,
-     "kit": 0
-    },
-    {
-     "dex": 148,
-     "role": "atacante",
-     "moves": [
-      102,
-      140,
-      9,
-      30
-     ],
-     "passive": 0,
-     "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 62,
+     "fragile": 0
     },
     {
      "dex": 149,
@@ -573,7 +580,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 102,
+     "fragile": 0
+    },
+    {
+     "dex": 148,
+     "role": "atacante",
+     "moves": [
+      140,
+      102,
+      9,
+      30
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 0,
+     "signature": 140,
+     "fragile": 0
     }
    ]
   },
@@ -582,7 +606,7 @@
    "index": 12,
    "leader": "Blue",
    "type": "mixed",
-   "plan": "parede de \u00c1gua com Colete S\u00f3lido e Baga de Planta",
+   "plan": "Muralha de v\u00e1rios tipos: Umbreon (Derrubar, Sobras) e Arcanine (Explosao de Chamas, Placa de Fogo) abrem; Blastoise fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Hidro Bomba e Colete S\u00f3lido e Baga de Planta",
    "team": [
     {
      "dex": 197,
@@ -595,7 +619,9 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 1
+     "kit": 1,
+     "signature": 74,
+     "fragile": 0
     },
     {
      "dex": 59,
@@ -603,12 +629,14 @@
      "moves": [
       121,
       13,
-      0,
-      0
+      110,
+      12
      ],
      "passive": 0,
      "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 121,
+     "fragile": 0
     },
     {
      "dex": 9,
@@ -621,7 +649,9 @@
      ],
      "passive": 23,
      "held": 8,
-     "kit": 32
+     "kit": 32,
+     "signature": 16,
+     "fragile": 0
     }
    ]
   },
@@ -1014,7 +1044,7 @@
    "index": 8,
    "leader": "Will",
    "type": "psychic",
-   "plan": "atacante de Ps\u00edquico com Faixa de Poder",
+   "plan": "Ofensiva de Ps\u00edquico: Jynx (Pancada Corporal, Faixa de Poder) e Xatu (Psiquico, Faixa de Poder) abrem; Slowbro fica atr\u00e1s (prepara o campo) com Raio Psiquico e Sobras e Baga de Planta",
    "team": [
     {
      "dex": 124,
@@ -1022,25 +1052,14 @@
      "moves": [
       10,
       1,
-      0,
-      0
+      34,
+      107
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
-    },
-    {
-     "dex": 80,
-     "role": "apoyo",
-     "moves": [
-      35,
-      85,
-      18,
-      111
-     ],
-     "passive": 23,
-     "held": 3,
-     "kit": 32
+     "kit": 8,
+     "signature": 10,
+     "fragile": 0
     },
     {
      "dex": 178,
@@ -1049,11 +1068,28 @@
       35,
       99,
       21,
-      0
+      88
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 35,
+     "fragile": 0
+    },
+    {
+     "dex": 80,
+     "role": "apoyo",
+     "moves": [
+      18,
+      35,
+      85,
+      111
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 32,
+     "signature": 18,
+     "fragile": 0
     }
    ]
   },
@@ -1062,7 +1098,7 @@
    "index": 9,
    "leader": "Koga",
    "type": "poison",
-   "plan": "suporte de Veneno com Sobras e Baga Antiestado",
+   "plan": "De controle de Veneno: Venomoth (Raio Psiquico, Faixa de Poder) e Crobat (Hipnose, Sobras) abrem; Muk fica atr\u00e1s (prepara o campo) com Golpe Envenenado e Sobras e Baga Antiestado",
    "team": [
     {
      "dex": 49,
@@ -1071,24 +1107,13 @@
       18,
       9,
       25,
-      0
+      26
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
-    },
-    {
-     "dex": 89,
-     "role": "apoyo",
-     "moves": [
-      94,
-      1,
-      11,
-      0
-     ],
-     "passive": 30,
-     "held": 3,
-     "kit": 2
+     "kit": 8,
+     "signature": 18,
+     "fragile": 0
     },
     {
      "dex": 169,
@@ -1101,7 +1126,24 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 2
+     "kit": 2,
+     "signature": 36,
+     "fragile": 0
+    },
+    {
+     "dex": 89,
+     "role": "apoyo",
+     "moves": [
+      94,
+      1,
+      11,
+      39
+     ],
+     "passive": 30,
+     "held": 3,
+     "kit": 2,
+     "signature": 94,
+     "fragile": 0
     }
    ]
   },
@@ -1110,7 +1152,7 @@
    "index": 10,
    "leader": "Bruno",
    "type": "fighting",
-   "plan": "atacante de Lutador com Faixa de Poder",
+   "plan": "Ofensiva de Lutador: Hitmontop (Combate Corpo a Corpo, Faixa de Poder) e Machamp (Quebra-Tijolo, Faixa de Poder) abrem; Hitmonchan fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Esfera de Aura e Faixa de Poder",
    "team": [
     {
      "dex": 237,
@@ -1123,20 +1165,9 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
-    },
-    {
-     "dex": 107,
-     "role": "atacante",
-     "moves": [
-      93,
-      65,
-      37,
-      0
-     ],
-     "passive": 22,
-     "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 89,
+     "fragile": 0
     },
     {
      "dex": 68,
@@ -1149,7 +1180,24 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 73,
+     "fragile": 0
+    },
+    {
+     "dex": 107,
+     "role": "atacante",
+     "moves": [
+      93,
+      65,
+      37,
+      49
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 0,
+     "signature": 93,
+     "fragile": 0
     }
    ]
   },
@@ -1158,7 +1206,7 @@
    "index": 11,
    "leader": "Karen",
    "type": "dark",
-   "plan": "atacante de Sombrio com Faixa de Poder e Baga de \u00c1gua",
+   "plan": "Ofensiva de Sombrio: Umbreon (Guincho, Sobras) e Houndoom (Pulso Sombrio, Faixa de Poder) abrem; Murkrow fica atr\u00e1s (fr\u00e1gil, recebe metade do dano f\u00edsico) com Jogo Sujo e Faixa Focal",
    "team": [
     {
      "dex": 197,
@@ -1171,20 +1219,9 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 1
-    },
-    {
-     "dex": 198,
-     "role": "atacante",
-     "moves": [
-      125,
-      5,
-      91,
-      21
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 0
+     "kit": 1,
+     "signature": 39,
+     "fragile": 0
     },
     {
      "dex": 229,
@@ -1197,7 +1234,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 16
+     "kit": 16,
+     "signature": 95,
+     "fragile": 0
+    },
+    {
+     "dex": 198,
+     "role": "atacante",
+     "moves": [
+      125,
+      5,
+      91,
+      21
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0,
+     "signature": 125,
+     "fragile": 1
     }
    ]
   },
@@ -1206,7 +1260,7 @@
    "index": 12,
    "leader": "Lance",
    "type": "dragon",
-   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "plan": "Ofensiva de Drag\u00e3o: Druddigon (Garra de Dragao, Faixa de Poder) e Dragonite (Investida do Dragao, Faixa de Poder) abrem; Gyarados fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Hidro Bomba e Placa de \u00c1gua e Baga de Cura",
    "team": [
     {
      "dex": 621,
@@ -1219,20 +1273,9 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
-    },
-    {
-     "dex": 130,
-     "role": "atacante",
-     "moves": [
-      16,
-      131,
-      62,
-      116
-     ],
-     "passive": 12,
-     "held": 5,
-     "kit": 0
+     "kit": 1,
+     "signature": 81,
+     "fragile": 0
     },
     {
      "dex": 149,
@@ -1245,7 +1288,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 102,
+     "fragile": 0
+    },
+    {
+     "dex": 130,
+     "role": "atacante",
+     "moves": [
+      16,
+      131,
+      62,
+      116
+     ],
+     "passive": 12,
+     "held": 5,
+     "kit": 1,
+     "signature": 16,
+     "fragile": 0
     }
    ]
   },
@@ -1638,7 +1698,7 @@
    "index": 8,
    "leader": "Sidney",
    "type": "dark",
-   "plan": "atacante de Sombrio com Faixa de Poder",
+   "plan": "Ofensiva de Sombrio: Mightyena (Mastigada, Faixa de Poder) e Absol (Corte Noturno, Faixa de Poder) abrem; Shiftry fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Troco e Faixa de Poder e Baga de Fogo",
    "team": [
     {
      "dex": 262,
@@ -1651,20 +1711,9 @@
      ],
      "passive": 12,
      "held": 1,
-     "kit": 0
-    },
-    {
-     "dex": 275,
-     "role": "atacante",
-     "moves": [
-      90,
-      84,
-      131,
-      0
-     ],
-     "passive": 0,
-     "held": 1,
-     "kit": 8
+     "kit": 0,
+     "signature": 62,
+     "fragile": 0
     },
     {
      "dex": 359,
@@ -1677,7 +1726,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 96,
+     "fragile": 0
+    },
+    {
+     "dex": 275,
+     "role": "atacante",
+     "moves": [
+      90,
+      84,
+      131,
+      61
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 8,
+     "signature": 90,
+     "fragile": 0
     }
    ]
   },
@@ -1686,21 +1752,8 @@
    "index": 9,
    "leader": "Phoebe",
    "type": "ghost",
-   "plan": "parede de Fantasma com Colete S\u00f3lido e Baga de Cura",
+   "plan": "De controle de Fantasma: Banette (Garra Sombria, Faixa de Poder) e Dusclops (Chama Fatua, Colete S\u00f3lido) abrem; Sableye fica atr\u00e1s (prepara o campo) com Bola Sombria e Faixa Focal e Baga Antiestado",
    "team": [
-    {
-     "dex": 302,
-     "role": "apoyo",
-     "moves": [
-      108,
-      96,
-      74,
-      64
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 2
-    },
     {
      "dex": 354,
      "role": "atacante",
@@ -1712,7 +1765,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 108,
+     "fragile": 0
     },
     {
      "dex": 356,
@@ -1725,7 +1780,24 @@
      ],
      "passive": 0,
      "held": 8,
-     "kit": 1
+     "kit": 1,
+     "signature": 68,
+     "fragile": 0
+    },
+    {
+     "dex": 302,
+     "role": "apoyo",
+     "moves": [
+      64,
+      108,
+      96,
+      74
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2,
+     "signature": 64,
+     "fragile": 1
     }
    ]
   },
@@ -1734,8 +1806,38 @@
    "index": 10,
    "leader": "Glacia",
    "type": "ice",
-   "plan": "parede de Gelo com Sobras e Baga de Planta",
+   "plan": "Muralha de Gelo: Sealeo (Raio de Gelo, Sobras) e Walrein (Pulso d'Agua, Sobras) abrem; Glalie fica atr\u00e1s (prepara o campo) com Estalactite e Sobras e Baga de Fogo",
    "team": [
+    {
+     "dex": 364,
+     "role": "parede",
+     "moves": [
+      17,
+      85,
+      52,
+      15
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 32,
+     "signature": 17,
+     "fragile": 0
+    },
+    {
+     "dex": 365,
+     "role": "parede",
+     "moves": [
+      85,
+      17,
+      52,
+      15
+     ],
+     "passive": 24,
+     "held": 3,
+     "kit": 32,
+     "signature": 85,
+     "fragile": 0
+    },
     {
      "dex": 362,
      "role": "apoyo",
@@ -1747,33 +1849,9 @@
      ],
      "passive": 23,
      "held": 3,
-     "kit": 8
-    },
-    {
-     "dex": 364,
-     "role": "parede",
-     "moves": [
-      17,
-      85,
-      52,
-      0
-     ],
-     "passive": 24,
-     "held": 3,
-     "kit": 32
-    },
-    {
-     "dex": 365,
-     "role": "parede",
-     "moves": [
-      17,
-      85,
-      52,
-      0
-     ],
-     "passive": 24,
-     "held": 3,
-     "kit": 32
+     "kit": 8,
+     "signature": 132,
+     "fragile": 0
     }
    ]
   },
@@ -1782,7 +1860,7 @@
    "index": 11,
    "leader": "Drake",
    "type": "dragon",
-   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "plan": "Ofensiva de Drag\u00e3o: Shelgon (Garra de Dragao, Faixa de Poder) e Salamence (Sopro do Dragao, Faixa de Poder) abrem; Altaria fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Investida do Dragao e Colete S\u00f3lido e Baga de Cura",
    "team": [
     {
      "dex": 372,
@@ -1795,7 +1873,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 81,
+     "fragile": 0
+    },
+    {
+     "dex": 373,
+     "role": "atacante",
+     "moves": [
+      56,
+      81,
+      14,
+      62
+     ],
+     "passive": 12,
+     "held": 1,
+     "kit": 1,
+     "signature": 56,
+     "fragile": 0
     },
     {
      "dex": 334,
@@ -1808,20 +1903,9 @@
      ],
      "passive": 23,
      "held": 8,
-     "kit": 1
-    },
-    {
-     "dex": 373,
-     "role": "atacante",
-     "moves": [
-      81,
-      14,
-      62,
-      111
-     ],
-     "passive": 12,
-     "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 102,
+     "fragile": 0
     }
    ]
   },
@@ -1830,7 +1914,7 @@
    "index": 12,
    "leader": "Steven",
    "type": "steel",
-   "plan": "atacante de A\u00e7o com Faixa de Poder e Baga de Fogo",
+   "plan": "De controle de A\u00e7o: Cradily (Poder Ancestral, Colete S\u00f3lido) e Metagross (Cabeca de Ferro, Faixa de Poder) abrem; Aggron fica atr\u00e1s (prepara o campo) com Guincho e Sobras e Baga de \u00c1gua",
    "team": [
     {
      "dex": 346,
@@ -1843,20 +1927,9 @@
      ],
      "passive": 0,
      "held": 8,
-     "kit": 1
-    },
-    {
-     "dex": 306,
-     "role": "apoyo",
-     "moves": [
-      116,
-      78,
-      58,
-      39
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 16
+     "kit": 1,
+     "signature": 63,
+     "fragile": 0
     },
     {
      "dex": 376,
@@ -1869,7 +1942,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 116,
+     "fragile": 0
+    },
+    {
+     "dex": 306,
+     "role": "apoyo",
+     "moves": [
+      116,
+      78,
+      58,
+      39
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 16,
+     "signature": 39,
+     "fragile": 0
     }
    ]
   },
@@ -2262,7 +2352,7 @@
    "index": 8,
    "leader": "Aaron",
    "type": "bug",
-   "plan": "suporte de Inseto com Sobras e Baga Antiestado",
+   "plan": "De controle de Inseto: Beautifly (Zumbido de Inseto, Faixa Focal) e Vespiquen (Toxico, Colete S\u00f3lido) abrem; Drapion fica atr\u00e1s (prepara o campo) com Danca da Espada e Sobras e Baga Antiestado",
    "team": [
     {
      "dex": 267,
@@ -2275,7 +2365,9 @@
      ],
      "passive": 0,
      "held": 2,
-     "kit": 8
+     "kit": 8,
+     "signature": 100,
+     "fragile": 1
     },
     {
      "dex": 416,
@@ -2284,11 +2376,13 @@
       118,
       99,
       44,
-      86
+      33
      ],
      "passive": 0,
      "held": 8,
-     "kit": 8
+     "kit": 8,
+     "signature": 33,
+     "fragile": 0
     },
     {
      "dex": 452,
@@ -2301,7 +2395,9 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 2
+     "kit": 2,
+     "signature": 3,
+     "fragile": 0
     }
    ]
   },
@@ -2310,7 +2406,7 @@
    "index": 9,
    "leader": "Bertha",
    "type": "ground",
-   "plan": "suporte de Terra com Sobras e Baga de \u00c1gua",
+   "plan": "De controle de Terra: Gliscor (Danca da Espada, Sobras) e Golem (Terremoto, Faixa de Poder) abrem; Hippowdon fica atr\u00e1s (prepara o campo) com Mastigada e Sobras e Baga de \u00c1gua",
    "team": [
     {
      "dex": 472,
@@ -2323,7 +2419,9 @@
      ],
      "passive": 23,
      "held": 3,
-     "kit": 16
+     "kit": 16,
+     "signature": 3,
+     "fragile": 0
     },
     {
      "dex": 76,
@@ -2332,24 +2430,28 @@
       32,
       31,
       9,
-      0
+      78
      ],
      "passive": 0,
      "held": 1,
-     "kit": 16
+     "kit": 16,
+     "signature": 32,
+     "fragile": 0
     },
     {
      "dex": 450,
      "role": "apoyo",
      "moves": [
-      32,
       62,
+      32,
       12,
       9
      ],
      "passive": 0,
      "held": 3,
-     "kit": 16
+     "kit": 16,
+     "signature": 62,
+     "fragile": 0
     }
    ]
   },
@@ -2358,8 +2460,38 @@
    "index": 10,
    "leader": "Flint",
    "type": "fire",
-   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "plan": "Ofensiva de Fogo: Magmortar (Lanca-chamas, Placa de Fogo) e Infernape (Brasa, Placa de Fogo) abrem; Flareon fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Presa de Fogo e Placa de Fogo e Baga de \u00c1gua",
    "team": [
+    {
+     "dex": 467,
+     "role": "atacante",
+     "moves": [
+      14,
+      13,
+      61,
+      46
+     ],
+     "passive": 30,
+     "held": 4,
+     "kit": 16,
+     "signature": 14,
+     "fragile": 0
+    },
+    {
+     "dex": 392,
+     "role": "atacante",
+     "moves": [
+      13,
+      89,
+      2,
+      123
+     ],
+     "passive": 22,
+     "held": 4,
+     "kit": 16,
+     "signature": 13,
+     "fragile": 0
+    },
     {
      "dex": 136,
      "role": "atacante",
@@ -2371,33 +2503,9 @@
      ],
      "passive": 22,
      "held": 4,
-     "kit": 16
-    },
-    {
-     "dex": 467,
-     "role": "atacante",
-     "moves": [
-      14,
-      13,
-      61,
-      0
-     ],
-     "passive": 30,
-     "held": 4,
-     "kit": 16
-    },
-    {
-     "dex": 392,
-     "role": "atacante",
-     "moves": [
-      13,
-      89,
-      2,
-      0
-     ],
-     "passive": 22,
-     "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 110,
+     "fragile": 0
     }
    ]
   },
@@ -2406,7 +2514,7 @@
    "index": 11,
    "leader": "Lucian",
    "type": "psychic",
-   "plan": "suporte de Ps\u00edquico com Sobras e Baga de Fogo",
+   "plan": "Ofensiva de Ps\u00edquico: Alakazam (Psiquico, Faixa de Poder) e Girafarig (Raio Psiquico, Faixa de Poder) abrem; Bronzong fica atr\u00e1s (prepara o campo) com Hipnose e Sobras e Baga de Fogo",
    "team": [
     {
      "dex": 65,
@@ -2415,24 +2523,28 @@
       35,
       18,
       41,
-      0
+      40
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 35,
+     "fragile": 0
     },
     {
      "dex": 203,
      "role": "atacante",
      "moves": [
+      18,
       35,
       7,
-      18,
       37
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 18,
+     "fragile": 0
     },
     {
      "dex": 437,
@@ -2445,7 +2557,9 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 8
+     "kit": 8,
+     "signature": 36,
+     "fragile": 0
     }
    ]
   },
@@ -2454,7 +2568,7 @@
    "index": 12,
    "leader": "Cynthia",
    "type": "mixed",
-   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "plan": "De controle de v\u00e1rios tipos: Spiritomb (Hipnose, Sobras) e Garchomp (Garra de Dragao, Faixa de Poder) abrem; Milotic fica atr\u00e1s (prepara o campo) com Hidro Bomba e Sobras e Baga de Planta",
    "team": [
     {
      "dex": 442,
@@ -2467,20 +2581,9 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 2
-    },
-    {
-     "dex": 350,
-     "role": "apoyo",
-     "moves": [
-      16,
-      133,
-      85,
-      36
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 32
+     "kit": 2,
+     "signature": 36,
+     "fragile": 0
     },
     {
      "dex": 445,
@@ -2493,7 +2596,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 81,
+     "fragile": 0
+    },
+    {
+     "dex": 350,
+     "role": "apoyo",
+     "moves": [
+      16,
+      133,
+      85,
+      36
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 32,
+     "signature": 16,
+     "fragile": 0
     }
    ]
   },
@@ -2886,21 +3006,8 @@
    "index": 8,
    "leader": "Shauntal",
    "type": "ghost",
-   "plan": "atacante de Fantasma com Faixa de Poder e Baga de \u00c1gua",
+   "plan": "De controle de Fantasma: Jellicent (Bola Sombria, Sobras) e Chandelure (Lanca-chamas, Placa de Fogo) abrem; Cofagrigus fica atr\u00e1s (prepara o campo) com Chama Fatua e Sobras e Baga Antiestado",
    "team": [
-    {
-     "dex": 563,
-     "role": "apoyo",
-     "moves": [
-      64,
-      95,
-      108,
-      68
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 2
-    },
     {
      "dex": 593,
      "role": "parede",
@@ -2912,20 +3019,39 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 32
+     "kit": 32,
+     "signature": 64,
+     "fragile": 0
     },
     {
      "dex": 609,
      "role": "atacante",
      "moves": [
-      64,
       14,
+      64,
       13,
       68
      ],
      "passive": 30,
-     "held": 1,
-     "kit": 16
+     "held": 4,
+     "kit": 16,
+     "signature": 14,
+     "fragile": 0
+    },
+    {
+     "dex": 563,
+     "role": "apoyo",
+     "moves": [
+      64,
+      95,
+      108,
+      68
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2,
+     "signature": 68,
+     "fragile": 0
     }
    ]
   },
@@ -2934,21 +3060,8 @@
    "index": 9,
    "leader": "Grimsley",
    "type": "dark",
-   "plan": "atacante de Sombrio com Faixa de Poder e Baga de Fogo",
+   "plan": "Ofensiva de Sombrio: Krookodile (Mastigada, Faixa de Poder) e Bisharp (Corte Noturno, Faixa de Poder) abrem; Liepard fica atr\u00e1s (fr\u00e1gil, recebe metade do dano f\u00edsico) com Mordida e Faixa Focal",
    "team": [
-    {
-     "dex": 510,
-     "role": "atacante",
-     "moves": [
-      96,
-      134,
-      38,
-      12
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 0
-    },
     {
      "dex": 553,
      "role": "atacante",
@@ -2960,7 +3073,9 @@
      ],
      "passive": 12,
      "held": 1,
-     "kit": 16
+     "kit": 16,
+     "signature": 62,
+     "fragile": 0
     },
     {
      "dex": 625,
@@ -2973,7 +3088,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 96,
+     "fragile": 0
+    },
+    {
+     "dex": 510,
+     "role": "atacante",
+     "moves": [
+      12,
+      96,
+      134,
+      38
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0,
+     "signature": 12,
+     "fragile": 1
     }
    ]
   },
@@ -2982,21 +3114,8 @@
    "index": 10,
    "leader": "Caitlin",
    "type": "psychic",
-   "plan": "suporte de Ps\u00edquico com Sobras e Baga Antiestado",
+   "plan": "De controle de Ps\u00edquico: Reuniclus (Psiquico, Faixa de Poder) e Gothitelle (Hipnose, Sobras) abrem; Musharna fica atr\u00e1s (prepara o campo) com Charme e Sobras e Baga Antiestado",
    "team": [
-    {
-     "dex": 518,
-     "role": "apoyo",
-     "moves": [
-      35,
-      135,
-      18,
-      36
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 2
-    },
     {
      "dex": 579,
      "role": "atacante",
@@ -3008,7 +3127,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 35,
+     "fragile": 0
     },
     {
      "dex": 576,
@@ -3021,7 +3142,24 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 2
+     "kit": 2,
+     "signature": 36,
+     "fragile": 0
+    },
+    {
+     "dex": 518,
+     "role": "apoyo",
+     "moves": [
+      35,
+      135,
+      18,
+      51
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2,
+     "signature": 51,
+     "fragile": 0
     }
    ]
   },
@@ -3030,21 +3168,8 @@
    "index": 11,
    "leader": "Marshal",
    "type": "fighting",
-   "plan": "atacante de Lutador com Faixa de Poder",
+   "plan": "Ofensiva de Lutador: Sawk (Combate Corpo a Corpo, Faixa de Poder) e Conkeldurr (Superpoder, Faixa de Poder) abrem; Throh fica atr\u00e1s (prepara o campo) com Quebra-Tijolo e Sobras e Baga Antiestado",
    "team": [
-    {
-     "dex": 538,
-     "role": "apoyo",
-     "moves": [
-      73,
-      140,
-      52,
-      0
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 2
-    },
     {
      "dex": 539,
      "role": "atacante",
@@ -3056,7 +3181,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 89,
+     "fragile": 0
     },
     {
      "dex": 534,
@@ -3069,7 +3196,24 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 72,
+     "fragile": 0
+    },
+    {
+     "dex": 538,
+     "role": "apoyo",
+     "moves": [
+      73,
+      140,
+      52,
+      45
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2,
+     "signature": 73,
+     "fragile": 0
     }
    ]
   },
@@ -3078,21 +3222,8 @@
    "index": 12,
    "leader": "Alder",
    "type": "mixed",
-   "plan": "atacante de Inseto com Faixa de Poder e Baga de \u00c1gua",
+   "plan": "Ofensiva de v\u00e1rios tipos: Escavalier (Zumbido de Inseto, Faixa de Poder) e Volcarona (Picada de Inseto, Faixa de Poder) abrem; Bouffalant fica atr\u00e1s (prepara o campo) com Danca da Espada e Sobras e Baga Antiestado",
    "team": [
-    {
-     "dex": 626,
-     "role": "apoyo",
-     "moves": [
-      9,
-      55,
-      3,
-      0
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 2
-    },
     {
      "dex": 589,
      "role": "atacante",
@@ -3104,20 +3235,39 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 100,
+     "fragile": 0
     },
     {
      "dex": 637,
      "role": "atacante",
      "moves": [
+      118,
       100,
       13,
-      131,
-      118
+      131
      ],
      "passive": 30,
      "held": 1,
-     "kit": 16
+     "kit": 16,
+     "signature": 118,
+     "fragile": 0
+    },
+    {
+     "dex": 626,
+     "role": "apoyo",
+     "moves": [
+      9,
+      55,
+      3,
+      46
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2,
+     "signature": 3,
+     "fragile": 0
     }
    ]
   },
@@ -3510,7 +3660,7 @@
    "index": 8,
    "leader": "Malva",
    "type": "fire",
-   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "plan": "Ofensiva de Fogo: Pyroar (Lanca-chamas, Placa de Fogo) e Houndoom (Presa de Fogo, Placa de Fogo) abrem; Talonflame fica atr\u00e1s (prepara o campo) com Agilidade e Sobras e Baga de \u00c1gua",
    "team": [
     {
      "dex": 668,
@@ -3523,7 +3673,24 @@
      ],
      "passive": 0,
      "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 14,
+     "fragile": 0
+    },
+    {
+     "dex": 229,
+     "role": "atacante",
+     "moves": [
+      110,
+      14,
+      95,
+      62
+     ],
+     "passive": 0,
+     "held": 4,
+     "kit": 16,
+     "signature": 110,
+     "fragile": 0
     },
     {
      "dex": 663,
@@ -3536,20 +3703,9 @@
      ],
      "passive": 30,
      "held": 3,
-     "kit": 16
-    },
-    {
-     "dex": 229,
-     "role": "atacante",
-     "moves": [
-      14,
-      95,
-      62,
-      110
-     ],
-     "passive": 0,
-     "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 37,
+     "fragile": 0
     }
    ]
   },
@@ -3558,7 +3714,7 @@
    "index": 9,
    "leader": "Siebold",
    "type": "water",
-   "plan": "parede de \u00c1gua com Colete S\u00f3lido e Baga de Planta",
+   "plan": "Ofensiva de \u00c1gua: Clawitzer (Hidro Bomba, Placa de \u00c1gua) e Barbaracle (Raio de Bolhas, Placa de \u00c1gua) abrem; Blastoise fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Revolver d'Agua e Colete S\u00f3lido e Baga de Planta",
    "team": [
     {
      "dex": 693,
@@ -3571,7 +3727,9 @@
      ],
      "passive": 0,
      "held": 5,
-     "kit": 32
+     "kit": 32,
+     "signature": 16,
+     "fragile": 0
     },
     {
      "dex": 689,
@@ -3584,20 +3742,24 @@
      ],
      "passive": 22,
      "held": 5,
-     "kit": 32
+     "kit": 32,
+     "signature": 19,
+     "fragile": 0
     },
     {
      "dex": 9,
      "role": "parede",
      "moves": [
+      15,
       16,
       112,
-      19,
-      15
+      19
      ],
      "passive": 23,
      "held": 8,
-     "kit": 32
+     "kit": 32,
+     "signature": 15,
+     "fragile": 0
     }
    ]
   },
@@ -3606,7 +3768,7 @@
    "index": 10,
    "leader": "Wikstrom",
    "type": "steel",
-   "plan": "parede de A\u00e7o com Colete S\u00f3lido e Baga de Fogo",
+   "plan": "Ofensiva de A\u00e7o: Scizor (Cabeca de Ferro, Faixa de Poder) e Escavalier (Zumbido de Inseto, Faixa de Poder) abrem; Aegislash fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Danca da Espada e Colete S\u00f3lido e Baga de Fogo",
    "team": [
     {
      "dex": 212,
@@ -3619,20 +3781,24 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 116,
+     "fragile": 0
     },
     {
      "dex": 589,
      "role": "atacante",
      "moves": [
-      116,
       100,
+      116,
       8,
       3
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 100,
+     "fragile": 0
     },
     {
      "dex": 681,
@@ -3645,7 +3811,9 @@
      ],
      "passive": 0,
      "held": 8,
-     "kit": 8
+     "kit": 8,
+     "signature": 3,
+     "fragile": 0
     }
    ]
   },
@@ -3654,7 +3822,7 @@
    "index": 11,
    "leader": "Drasna",
    "type": "dragon",
-   "plan": "parede de Drag\u00e3o com Colete S\u00f3lido e Baga de Cura",
+   "plan": "De controle de Drag\u00e3o: Dragalge (Toxico, Sobras) e Altaria (Investida do Dragao, Colete S\u00f3lido) abrem; Noivern fica atr\u00e1s (prepara o campo) com Guincho e Sobras e Baga Antiestado",
    "team": [
     {
      "dex": 691,
@@ -3667,20 +3835,9 @@
      ],
      "passive": 30,
      "held": 3,
-     "kit": 2
-    },
-    {
-     "dex": 715,
-     "role": "apoyo",
-     "moves": [
-      101,
-      131,
-      136,
-      39
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 2
+     "kit": 2,
+     "signature": 33,
+     "fragile": 0
     },
     {
      "dex": 334,
@@ -3693,7 +3850,24 @@
      ],
      "passive": 23,
      "held": 8,
-     "kit": 1
+     "kit": 1,
+     "signature": 102,
+     "fragile": 0
+    },
+    {
+     "dex": 715,
+     "role": "apoyo",
+     "moves": [
+      101,
+      131,
+      136,
+      39
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2,
+     "signature": 39,
+     "fragile": 0
     }
    ]
   },
@@ -3702,7 +3876,7 @@
    "index": 12,
    "leader": "Diantha",
    "type": "mixed",
-   "plan": "atacante de Ps\u00edquico com Faixa de Poder",
+   "plan": "De controle de v\u00e1rios tipos: Aurorus (Onda de Choque, Sobras) e Gardevoir (Psiquico, Faixa de Poder) abrem; Goodra fica atr\u00e1s (prepara o campo) com Charme e Sobras e Baga Antiestado",
    "team": [
     {
      "dex": 699,
@@ -3715,20 +3889,9 @@
      ],
      "passive": 21,
      "held": 3,
-     "kit": 16
-    },
-    {
-     "dex": 706,
-     "role": "apoyo",
-     "moves": [
-      101,
-      82,
-      56,
-      51
-     ],
-     "passive": 23,
-     "held": 3,
-     "kit": 2
+     "kit": 16,
+     "signature": 30,
+     "fragile": 0
     },
     {
      "dex": 282,
@@ -3741,7 +3904,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 35,
+     "fragile": 0
+    },
+    {
+     "dex": 706,
+     "role": "apoyo",
+     "moves": [
+      101,
+      82,
+      56,
+      51
+     ],
+     "passive": 23,
+     "held": 3,
+     "kit": 2,
+     "signature": 51,
+     "fragile": 0
     }
    ]
   },
@@ -4134,21 +4314,8 @@
    "index": 8,
    "leader": "Molayne",
    "type": "steel",
-   "plan": "atacante de A\u00e7o com Faixa Focal e Baga de \u00c1gua",
+   "plan": "Ofensiva de A\u00e7o: Magnezone (Canhao de Flash, Faixa de Poder) e Dugtrio (Terremoto, Faixa Focal) abrem; Klefki fica atr\u00e1s (prepara o campo) com Garra de Metal e Sobras e Baga de Fogo",
    "team": [
-    {
-     "dex": 707,
-     "role": "apoyo",
-     "moves": [
-      112,
-      134,
-      59,
-      133
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 8
-    },
     {
      "dex": 462,
      "role": "atacante",
@@ -4160,7 +4327,9 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 112,
+     "fragile": 0
     },
     {
      "dex": 51,
@@ -4169,11 +4338,28 @@
       32,
       44,
       2,
-      0
+      48
      ],
      "passive": 0,
      "held": 2,
-     "kit": 16
+     "kit": 16,
+     "signature": 32,
+     "fragile": 1
+    },
+    {
+     "dex": 707,
+     "role": "apoyo",
+     "moves": [
+      59,
+      112,
+      134,
+      133
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 8,
+     "signature": 59,
+     "fragile": 0
     }
    ]
   },
@@ -4182,7 +4368,7 @@
    "index": 9,
    "leader": "Olivia",
    "type": "rock",
-   "plan": "atacante de Pedra com Faixa de Poder e Baga de \u00c1gua",
+   "plan": "Ofensiva de Pedra: Golem (Lancamento de Rocha, Faixa de Poder) e Lycanroc (Gume de Pedra, Faixa de Poder) abrem; Probopass fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Onda de Choque e Colete S\u00f3lido e Baga de \u00c1gua",
    "team": [
     {
      "dex": 76,
@@ -4191,24 +4377,13 @@
       31,
       32,
       9,
-      0
+      78
      ],
      "passive": 0,
      "held": 1,
-     "kit": 16
-    },
-    {
-     "dex": 476,
-     "role": "parede",
-     "moves": [
-      117,
-      106,
-      43,
-      30
-     ],
-     "passive": 0,
-     "held": 8,
-     "kit": 16
+     "kit": 16,
+     "signature": 31,
+     "fragile": 0
     },
     {
      "dex": 745,
@@ -4221,7 +4396,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 16
+     "kit": 16,
+     "signature": 117,
+     "fragile": 0
+    },
+    {
+     "dex": 476,
+     "role": "parede",
+     "moves": [
+      117,
+      106,
+      43,
+      30
+     ],
+     "passive": 0,
+     "held": 8,
+     "kit": 16,
+     "signature": 30,
+     "fragile": 0
     }
    ]
   },
@@ -4230,7 +4422,7 @@
    "index": 10,
    "leader": "Acerola",
    "type": "ghost",
-   "plan": "suporte de Fantasma com Sobras e Baga de \u00c1gua",
+   "plan": "Ofensiva de Fantasma: Mimikyu (Garra Sombria, Faixa de Poder) e Dhelmise (Bola Sombria, Faixa de Poder) abrem; Palossand fica atr\u00e1s (prepara o campo) com Hipnose e Sobras e Baga de \u00c1gua",
    "team": [
     {
      "dex": 778,
@@ -4243,7 +4435,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 108,
+     "fragile": 0
     },
     {
      "dex": 781,
@@ -4256,7 +4450,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 64,
+     "fragile": 0
     },
     {
      "dex": 770,
@@ -4269,7 +4465,9 @@
      ],
      "passive": 0,
      "held": 3,
-     "kit": 16
+     "kit": 16,
+     "signature": 36,
+     "fragile": 0
     }
    ]
   },
@@ -4278,21 +4476,8 @@
    "index": 11,
    "leader": "Kahili",
    "type": "flying",
-   "plan": "atacante de Voador com Faixa de Poder",
+   "plan": "Ofensiva de Voador: Oricorio (Furacao, Faixa de Poder) e Toucannon (Bicada, Faixa de Poder) abrem; Skarmory fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Ataque de Asa e Colete Especial e Baga de Fogo",
    "team": [
-    {
-     "dex": 227,
-     "role": "parede",
-     "moves": [
-      5,
-      59,
-      44,
-      96
-     ],
-     "passive": 0,
-     "held": 9,
-     "kit": 8
-    },
     {
      "dex": 741,
      "role": "atacante",
@@ -4304,7 +4489,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 16
+     "kit": 16,
+     "signature": 131,
+     "fragile": 0
     },
     {
      "dex": 733,
@@ -4317,7 +4504,24 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 21,
+     "fragile": 0
+    },
+    {
+     "dex": 227,
+     "role": "parede",
+     "moves": [
+      5,
+      59,
+      44,
+      96
+     ],
+     "passive": 0,
+     "held": 9,
+     "kit": 8,
+     "signature": 5,
+     "fragile": 0
     }
    ]
   },
@@ -4326,21 +4530,8 @@
    "index": 12,
    "leader": "Professor Kukui",
    "type": "mixed",
-   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "plan": "Ofensiva de v\u00e1rios tipos: Empoleon (Hidro Bomba, Placa de \u00c1gua) e Incineroar (Lanca-chamas, Placa de Fogo) abrem; Braviary fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Talho e Faixa de Poder e Baga de Cura",
    "team": [
-    {
-     "dex": 628,
-     "role": "atacante",
-     "moves": [
-      44,
-      5,
-      72,
-      80
-     ],
-     "passive": 22,
-     "held": 1,
-     "kit": 0
-    },
     {
      "dex": 395,
      "role": "atacante",
@@ -4352,7 +4543,9 @@
      ],
      "passive": 0,
      "held": 5,
-     "kit": 0
+     "kit": 1,
+     "signature": 16,
+     "fragile": 0
     },
     {
      "dex": 727,
@@ -4365,7 +4558,24 @@
      ],
      "passive": 0,
      "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 14,
+     "fragile": 0
+    },
+    {
+     "dex": 628,
+     "role": "atacante",
+     "moves": [
+      44,
+      5,
+      72,
+      80
+     ],
+     "passive": 22,
+     "held": 1,
+     "kit": 1,
+     "signature": 44,
+     "fragile": 0
     }
    ]
   },
@@ -4758,21 +4968,8 @@
    "index": 8,
    "leader": "Marnie",
    "type": "dark",
-   "plan": "atacante de Sombrio com Faixa de Poder",
+   "plan": "Ofensiva de Sombrio: Morpeko (Mastigada, Faixa Focal) e Grimmsnarl (Jogo Sujo, Faixa de Poder) abrem; Liepard fica atr\u00e1s (fr\u00e1gil, recebe metade do dano f\u00edsico) com Corte Noturno e Faixa Focal",
    "team": [
-    {
-     "dex": 510,
-     "role": "atacante",
-     "moves": [
-      96,
-      134,
-      38,
-      12
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 0
-    },
     {
      "dex": 877,
      "role": "atacante",
@@ -4784,7 +4981,9 @@
      ],
      "passive": 0,
      "held": 2,
-     "kit": 0
+     "kit": 0,
+     "signature": 62,
+     "fragile": 1
     },
     {
      "dex": 861,
@@ -4797,7 +4996,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 125,
+     "fragile": 0
+    },
+    {
+     "dex": 510,
+     "role": "atacante",
+     "moves": [
+      96,
+      134,
+      38,
+      12
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0,
+     "signature": 96,
+     "fragile": 1
     }
    ]
   },
@@ -4806,33 +5022,22 @@
    "index": 9,
    "leader": "Hop",
    "type": "normal",
-   "plan": "suporte de Normal com Sobras e Baga Antiestado",
+   "plan": "De controle de Normal: Snorlax (Pancada Corporal, Sobras) e Dubwool (Cabecada, Sobras) abrem; Cramorant fica atr\u00e1s (prepara o campo) com Bicada e Sobras e Baga Antiestado",
    "team": [
-    {
-     "dex": 845,
-     "role": "apoyo",
-     "moves": [
-      21,
-      16,
-      15,
-      0
-     ],
-     "passive": 0,
-     "held": 3,
-     "kit": 2
-    },
     {
      "dex": 143,
      "role": "parede",
      "moves": [
       10,
       8,
-      0,
-      0
+      9,
+      45
      ],
      "passive": 24,
      "held": 3,
-     "kit": 1
+     "kit": 1,
+     "signature": 10,
+     "fragile": 0
     },
     {
      "dex": 832,
@@ -4840,12 +5045,29 @@
      "moves": [
       8,
       9,
-      0,
-      0
+      52,
+      45
      ],
      "passive": 0,
      "held": 3,
-     "kit": 2
+     "kit": 2,
+     "signature": 8,
+     "fragile": 0
+    },
+    {
+     "dex": 845,
+     "role": "apoyo",
+     "moves": [
+      21,
+      16,
+      15,
+      85
+     ],
+     "passive": 0,
+     "held": 3,
+     "kit": 2,
+     "signature": 21,
+     "fragile": 0
     }
    ]
   },
@@ -4854,33 +5076,22 @@
    "index": 10,
    "leader": "Bede",
    "type": "fairy",
-   "plan": "atacante de Fada com Faixa de Poder",
+   "plan": "Ofensiva de Fada: Rapidash (Brasa, Placa de Fogo) e Gardevoir (Explosao Lunar, Faixa de Poder) abrem; Impidimp fica atr\u00e1s (prepara o campo) com Brincadeira Bruta e Faixa Focal e Baga Antiestado",
    "team": [
-    {
-     "dex": 859,
-     "role": "apoyo",
-     "moves": [
-      134,
-      95,
-      125,
-      92
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 2
-    },
     {
      "dex": 78,
      "role": "atacante",
      "moves": [
       13,
       7,
-      37,
-      0
+      123,
+      37
      ],
      "passive": 30,
      "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 13,
+     "fragile": 0
     },
     {
      "dex": 282,
@@ -4893,7 +5104,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 135,
+     "fragile": 0
+    },
+    {
+     "dex": 859,
+     "role": "apoyo",
+     "moves": [
+      134,
+      95,
+      125,
+      92
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 2,
+     "signature": 134,
+     "fragile": 1
     }
    ]
   },
@@ -4902,7 +5130,7 @@
    "index": 11,
    "leader": "Allister",
    "type": "ghost",
-   "plan": "atacante de Fantasma com Faixa de Poder",
+   "plan": "Ofensiva de Fantasma: Mimikyu (Garra Sombria, Faixa de Poder) e Gengar (Bola Sombria, Faixa de Poder) abrem; Cursola fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Susto e Faixa de Poder e Baga de Cura",
    "team": [
     {
      "dex": 778,
@@ -4915,20 +5143,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
-    },
-    {
-     "dex": 864,
-     "role": "atacante",
-     "moves": [
-      76,
-      63,
-      9,
-      0
-     ],
-     "passive": 0,
-     "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 108,
+     "fragile": 0
     },
     {
      "dex": 94,
@@ -4941,7 +5158,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 64,
+     "fragile": 0
+    },
+    {
+     "dex": 864,
+     "role": "atacante",
+     "moves": [
+      76,
+      63,
+      9,
+      85
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 1,
+     "signature": 76,
+     "fragile": 0
     }
    ]
   },
@@ -4950,21 +5184,8 @@
    "index": 12,
    "leader": "Leon",
    "type": "mixed",
-   "plan": "atacante de Fogo com Placa de Fogo e Baga de \u00c1gua",
+   "plan": "Ofensiva de v\u00e1rios tipos: Cinderace (Carga de Chamas, Placa de Fogo) e Charizard (Lanca-chamas, Placa de Fogo) abrem; Dragapult fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Investida do Dragao e Faixa de Poder e Baga de Cura",
    "team": [
-    {
-     "dex": 887,
-     "role": "atacante",
-     "moves": [
-      102,
-      76,
-      56,
-      37
-     ],
-     "passive": 0,
-     "held": 1,
-     "kit": 0
-    },
     {
      "dex": 815,
      "role": "atacante",
@@ -4976,7 +5197,9 @@
      ],
      "passive": 0,
      "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 123,
+     "fragile": 0
     },
     {
      "dex": 6,
@@ -4989,7 +5212,24 @@
      ],
      "passive": 0,
      "held": 4,
-     "kit": 16
+     "kit": 16,
+     "signature": 14,
+     "fragile": 0
+    },
+    {
+     "dex": 887,
+     "role": "atacante",
+     "moves": [
+      102,
+      76,
+      56,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 1,
+     "signature": 102,
+     "fragile": 0
     }
    ]
   },
@@ -5382,7 +5622,7 @@
    "index": 8,
    "leader": "Rika",
    "type": "ground",
-   "plan": "parede de Terra com Sobras e Baga de \u00c1gua",
+   "plan": "Muralha de Terra: Whiscash (Terremoto, Sobras) e Clodsire (Toxico, Sobras) abrem; Dugtrio fica atr\u00e1s (fr\u00e1gil, recebe metade do dano f\u00edsico) com Talho e Faixa Focal e Baga de \u00c1gua",
    "team": [
     {
      "dex": 340,
@@ -5395,20 +5635,9 @@
      ],
      "passive": 23,
      "held": 3,
-     "kit": 32
-    },
-    {
-     "dex": 51,
-     "role": "atacante",
-     "moves": [
-      32,
-      44,
-      2,
-      0
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 16
+     "kit": 32,
+     "signature": 32,
+     "fragile": 0
     },
     {
      "dex": 980,
@@ -5421,7 +5650,24 @@
      ],
      "passive": 24,
      "held": 3,
-     "kit": 16
+     "kit": 16,
+     "signature": 33,
+     "fragile": 0
+    },
+    {
+     "dex": 51,
+     "role": "atacante",
+     "moves": [
+      44,
+      32,
+      2,
+      48
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16,
+     "signature": 44,
+     "fragile": 1
     }
    ]
   },
@@ -5430,7 +5676,7 @@
    "index": 9,
    "leader": "Poppy",
    "type": "steel",
-   "plan": "parede de A\u00e7o com Colete S\u00f3lido e Baga de Fogo",
+   "plan": "Ofensiva de A\u00e7o: Magnezone (Canhao de Flash, Faixa de Poder) e Copperajah (Cabeca de Ferro, Faixa de Poder) abrem; Tinkaton fica atr\u00e1s (parede, recebe metade do dano f\u00edsico) com Guincho e Colete S\u00f3lido e Baga de Fogo",
    "team": [
     {
      "dex": 462,
@@ -5443,7 +5689,9 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 112,
+     "fragile": 0
     },
     {
      "dex": 879,
@@ -5456,7 +5704,9 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 116,
+     "fragile": 0
     },
     {
      "dex": 959,
@@ -5469,7 +5719,9 @@
      ],
      "passive": 0,
      "held": 8,
-     "kit": 8
+     "kit": 8,
+     "signature": 39,
+     "fragile": 0
     }
    ]
   },
@@ -5478,21 +5730,8 @@
    "index": 10,
    "leader": "Larry",
    "type": "flying",
-   "plan": "atacante de Voador com Faixa de Poder",
+   "plan": "Ofensiva de Voador: Staraptor (Ataque de Asa, Faixa de Poder) e Flamigo (Corte de Ar, Faixa de Poder) abrem; Oricorio fica atr\u00e1s (defesa baixa, recebe metade do dano f\u00edsico) com Furacao e Faixa de Poder e Baga de \u00c1gua",
    "team": [
-    {
-     "dex": 741,
-     "role": "atacante",
-     "moves": [
-      131,
-      1,
-      99,
-      37
-     ],
-     "passive": 0,
-     "held": 1,
-     "kit": 16
-    },
     {
      "dex": 398,
      "role": "atacante",
@@ -5504,20 +5743,39 @@
      ],
      "passive": 22,
      "held": 1,
-     "kit": 0
+     "kit": 0,
+     "signature": 5,
+     "fragile": 0
     },
     {
      "dex": 973,
      "role": "atacante",
      "moves": [
+      99,
       5,
       73,
-      99,
       140
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 99,
+     "fragile": 0
+    },
+    {
+     "dex": 741,
+     "role": "atacante",
+     "moves": [
+      131,
+      1,
+      99,
+      37
+     ],
+     "passive": 0,
+     "held": 1,
+     "kit": 16,
+     "signature": 131,
+     "fragile": 0
     }
    ]
   },
@@ -5526,21 +5784,8 @@
    "index": 11,
    "leader": "Hassel",
    "type": "dragon",
-   "plan": "atacante de Drag\u00e3o com Faixa de Poder",
+   "plan": "Ofensiva de Drag\u00e3o: Applin (Pulso do Dragao, Colete Especial) e Baxcalibur (Garra de Dragao, Faixa de Poder) abrem; Gible fica atr\u00e1s (fr\u00e1gil, recebe metade do dano f\u00edsico) com Investida do Dragao e Faixa Focal",
    "team": [
-    {
-     "dex": 443,
-     "role": "atacante",
-     "moves": [
-      81,
-      128,
-      102,
-      44
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 0
-    },
     {
      "dex": 840,
      "role": "parede",
@@ -5548,11 +5793,13 @@
       101,
       22,
       76,
-      0
+      45
      ],
      "passive": 24,
      "held": 9,
-     "kit": 1
+     "kit": 1,
+     "signature": 101,
+     "fragile": 1
     },
     {
      "dex": 998,
@@ -5565,7 +5812,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 0
+     "kit": 1,
+     "signature": 81,
+     "fragile": 0
+    },
+    {
+     "dex": 443,
+     "role": "atacante",
+     "moves": [
+      102,
+      81,
+      128,
+      44
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 0,
+     "signature": 102,
+     "fragile": 1
     }
    ]
   },
@@ -5574,21 +5838,8 @@
    "index": 12,
    "leader": "Geeta",
    "type": "mixed",
-   "plan": "atacante de Pedra com Faixa de Poder e Baga de \u00c1gua",
+   "plan": "Ofensiva de v\u00e1rios tipos: Kingambit (Corte Noturno, Faixa de Poder) e Glimmora (Poder Ancestral, Faixa de Poder) abrem; Glimmet fica atr\u00e1s (fr\u00e1gil, recebe metade do dano f\u00edsico) com Lancamento de Rocha e Faixa Focal e Baga de \u00c1gua",
    "team": [
-    {
-     "dex": 969,
-     "role": "atacante",
-     "moves": [
-      63,
-      122,
-      124,
-      31
-     ],
-     "passive": 0,
-     "held": 2,
-     "kit": 16
-    },
     {
      "dex": 983,
      "role": "atacante",
@@ -5600,7 +5851,9 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 8
+     "kit": 8,
+     "signature": 96,
+     "fragile": 0
     },
     {
      "dex": 970,
@@ -5613,7 +5866,24 @@
      ],
      "passive": 0,
      "held": 1,
-     "kit": 16
+     "kit": 16,
+     "signature": 63,
+     "fragile": 0
+    },
+    {
+     "dex": 969,
+     "role": "atacante",
+     "moves": [
+      31,
+      63,
+      122,
+      124
+     ],
+     "passive": 0,
+     "held": 2,
+     "kit": 16,
+     "signature": 31,
+     "fragile": 1
     }
    ]
   }

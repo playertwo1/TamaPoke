@@ -9,7 +9,7 @@
 struct GymPerson {
   const char *en;
   uint8_t type;      // TY_* (0xFF: de varios tipos)
-  int16_t team[3];   // el mas fuerte, el ultimo
+  int16_t team[3];   // gimnasios: el mas fuerte, el ultimo; liga (7.13): el 3o queda atras (apoyo/fragil)
 };
 struct GymInfo {
   GymPerson leader;
@@ -112,67 +112,67 @@ static const GymInfo GYMS[9][8] = {
 // alto mando (4) y campeon de cada region
 static const GymPerson LEAGUE[9][5] = {
   {  // kanto
-    { "Lorelei", TY_ICE, { 87, 91, 124 } },
-    { "Bruno", TY_FIGHTING, { 95, 107, 68 } },
-    { "Agatha", TY_GHOST, { 42, 93, 94 } },
-    { "Lance", TY_DRAGON, { 130, 148, 149 } },
+    { "Lorelei", TY_ICE, { 87, 124, 91 } },
+    { "Bruno", TY_FIGHTING, { 107, 68, 95 } },
+    { "Agatha", TY_GHOST, { 93, 94, 42 } },
+    { "Lance", TY_DRAGON, { 130, 149, 148 } },
     { "Blue", 0xFF, { 197, 59, 9 } },
   },
   {  // johto
-    { "Will", TY_PSYCHIC, { 124, 80, 178 } },
-    { "Koga", TY_POISON, { 49, 89, 169 } },
-    { "Bruno", TY_FIGHTING, { 237, 107, 68 } },
-    { "Karen", TY_DARK, { 197, 198, 229 } },
-    { "Lance", TY_DRAGON, { 621, 130, 149 } },
+    { "Will", TY_PSYCHIC, { 124, 178, 80 } },
+    { "Koga", TY_POISON, { 49, 169, 89 } },
+    { "Bruno", TY_FIGHTING, { 237, 68, 107 } },
+    { "Karen", TY_DARK, { 197, 229, 198 } },
+    { "Lance", TY_DRAGON, { 621, 149, 130 } },
   },
   {  // hoenn
-    { "Sidney", TY_DARK, { 262, 275, 359 } },
-    { "Phoebe", TY_GHOST, { 302, 354, 356 } },
-    { "Glacia", TY_ICE, { 362, 364, 365 } },
-    { "Drake", TY_DRAGON, { 372, 334, 373 } },
-    { "Steven", TY_STEEL, { 346, 306, 376 } },
+    { "Sidney", TY_DARK, { 262, 359, 275 } },
+    { "Phoebe", TY_GHOST, { 354, 356, 302 } },
+    { "Glacia", TY_ICE, { 364, 365, 362 } },
+    { "Drake", TY_DRAGON, { 372, 373, 334 } },
+    { "Steven", TY_STEEL, { 346, 376, 306 } },
   },
   {  // sinnoh
     { "Aaron", TY_BUG, { 267, 416, 452 } },
     { "Bertha", TY_GROUND, { 472, 76, 450 } },
-    { "Flint", TY_FIRE, { 136, 467, 392 } },
+    { "Flint", TY_FIRE, { 467, 392, 136 } },
     { "Lucian", TY_PSYCHIC, { 65, 203, 437 } },
-    { "Cynthia", 0xFF, { 442, 350, 445 } },
+    { "Cynthia", 0xFF, { 442, 445, 350 } },
   },
   {  // unova
-    { "Shauntal", TY_GHOST, { 563, 593, 609 } },
-    { "Grimsley", TY_DARK, { 510, 553, 625 } },
-    { "Caitlin", TY_PSYCHIC, { 518, 579, 576 } },
-    { "Marshal", TY_FIGHTING, { 538, 539, 534 } },
-    { "Alder", 0xFF, { 626, 589, 637 } },
+    { "Shauntal", TY_GHOST, { 593, 609, 563 } },
+    { "Grimsley", TY_DARK, { 553, 625, 510 } },
+    { "Caitlin", TY_PSYCHIC, { 579, 576, 518 } },
+    { "Marshal", TY_FIGHTING, { 539, 534, 538 } },
+    { "Alder", 0xFF, { 589, 637, 626 } },
   },
   {  // kalos
-    { "Malva", TY_FIRE, { 668, 663, 229 } },
+    { "Malva", TY_FIRE, { 668, 229, 663 } },
     { "Siebold", TY_WATER, { 693, 689, 9 } },
     { "Wikstrom", TY_STEEL, { 212, 589, 681 } },
-    { "Drasna", TY_DRAGON, { 691, 715, 334 } },
-    { "Diantha", 0xFF, { 699, 706, 282 } },
+    { "Drasna", TY_DRAGON, { 691, 334, 715 } },
+    { "Diantha", 0xFF, { 699, 282, 706 } },
   },
   {  // alola
-    { "Molayne", TY_STEEL, { 707, 462, 51 } },
-    { "Olivia", TY_ROCK, { 76, 476, 745 } },
+    { "Molayne", TY_STEEL, { 462, 51, 707 } },
+    { "Olivia", TY_ROCK, { 76, 745, 476 } },
     { "Acerola", TY_GHOST, { 778, 781, 770 } },
-    { "Kahili", TY_FLYING, { 227, 741, 733 } },
-    { "Professor Kukui", 0xFF, { 628, 395, 727 } },
+    { "Kahili", TY_FLYING, { 741, 733, 227 } },
+    { "Professor Kukui", 0xFF, { 395, 727, 628 } },
   },
   {  // galar
-    { "Marnie", TY_DARK, { 510, 877, 861 } },
-    { "Hop", TY_NORMAL, { 845, 143, 832 } },
-    { "Bede", TY_FAIRY, { 859, 78, 282 } },
-    { "Allister", TY_GHOST, { 778, 864, 94 } },
-    { "Leon", 0xFF, { 887, 815, 6 } },
+    { "Marnie", TY_DARK, { 877, 861, 510 } },
+    { "Hop", TY_NORMAL, { 143, 832, 845 } },
+    { "Bede", TY_FAIRY, { 78, 282, 859 } },
+    { "Allister", TY_GHOST, { 778, 94, 864 } },
+    { "Leon", 0xFF, { 815, 6, 887 } },
   },
   {  // paldea
-    { "Rika", TY_GROUND, { 340, 51, 980 } },
+    { "Rika", TY_GROUND, { 340, 980, 51 } },
     { "Poppy", TY_STEEL, { 462, 879, 959 } },
-    { "Larry", TY_FLYING, { 741, 398, 973 } },
-    { "Hassel", TY_DRAGON, { 443, 840, 998 } },
-    { "Geeta", 0xFF, { 969, 983, 970 } },
+    { "Larry", TY_FLYING, { 398, 973, 741 } },
+    { "Hassel", TY_DRAGON, { 840, 998, 443 } },
+    { "Geeta", 0xFF, { 983, 970, 969 } },
   },
 };
 

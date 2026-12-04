@@ -25,6 +25,20 @@ Las reglas, en una frase cada una (la regla manda; ver `monta_miembro`):
   baya    la de resistencia al tipo (Fuego/Agua/Planta) al que mas flojea (x2 o mas); si no
           flojea a ninguno: pared = Baya de Cura, apoyo = Baya Antiestado, atacante = ninguna.
   pasiva  la primera de la lista del papel que la especie permite (la de la especie = 0).
+
+Fase 7.13 (alto mando y campeones, `monta_liga`): las mismas reglas con una capa de personalidad, sin azar:
+  firma   un golpe fijo por Pokemon: atacante = su mejor golpe del tema (o de su tipo); pared y apoyo = el golpe de
+          estado del tema (el primero de THEME_STATUS que aprende); si no hay, su mejor golpe de dano. Ni el mismo
+          golpe ni el mismo efecto de estado en dos Pokemon del mismo entrenador. Va en el equipo (siempre entre sus 4).
+  objeto  como arriba, mirando la firma (Placa del tipo de la firma). El campeon lleva el mas fuerte del catalogo para
+          el papel, medido en la simulacion (la pared de mucho HP rinde mas con Sobras que con Colete).
+  baya    como arriba, y un atacante sin baya de resistencia lleva Baya de Cura si es el as del equipo (mayor suma de
+          stats base) o del campeon (todos sus atacantes): ajuste de equilibrio de la Copa (docs/battle/ELITE-7-13.md).
+  pasiva  por papel y por firma: fragil = Potencia antes que Moxie; apoyo con firma de clima = Invocador; sin Robustez
+          si lleva Faixa Focal (el motor la gasta antes).
+  orden   el 3o del equipo queda atras (recibe la mitad del dano fisico): apoyo > fragil > pared > atacante; a igual
+          clase, el de menor Defensa base; el resto mantiene el orden original (el mas fuerte, el ultimo del frente).
+  plan    una frase: arquetipo (ofensiva / muralha / controle / equilibrada), quien abre con que, y quien queda atras.
 """
 import os
 import re
@@ -119,6 +133,12 @@ class Datos:
         self.skill = list(map(int, re.findall(r'^\s*(\d+),  // \d+$', re.search(
             r'BATTLE_SKILL_MASK\[BATTLE_COUNT \+ 1\][^{]*\{(.*?)\};', bd, re.S).group(1), re.M)))
         assert len(self.skill) == self.n_species + 1
+        # nombres de especie (solo para los textos del plan): dex.h, en mayusculas, sin acentos
+        dx = os.path.join(root, 'dex.h')
+        self.dex_name = {}
+        if os.path.exists(dx):
+            for i, nm in enumerate(re.findall(r'^  \{ "([^"]*)", \d+, \d+, R_\w+', open(dx, encoding='utf-8').read(), re.M), 1):
+                self.dex_name[i] = " ".join("-".join(w.capitalize() for w in p.split("-")) for p in nm.split(" "))
 
     # --- especie ---
     def types(self, dex):
@@ -342,4 +362,173 @@ def plan_linea(d, tema, miembros):
     s = f"{ROLES_PT[ace['role']]} de {TYPES_PT[ty]} com {HELD_PT[ace['held']]}"
     if ace['kit']:
         s += f" e {BERRY_PT[ace['kit']]}"
+    return s
+
+
+
+# ---------------------------------------------------------------- alto mando y campeones (7.13)
+
+CLASE_ATRAS = {'apoyo': 4, 'fragil': 3, 'parede': 2, 'atacante': 1}
+ARQUETIPO_PT = {'ofensiva': 'Ofensiva', 'muralha': 'Muralha', 'controle': 'De controle', 'equilibrada': 'Equilibrada'}
+WEATHER_EFFECTS = (E_RAIN, E_SUN, E_SNOW)
+
+
+# Completa os learnsets curtos da Liga com pares de espécie e golpe do catálogo.
+LEAGUE_MOVE_NAMES = {
+    51: ('Mud-Slap',), 59: ('Fire Fang', 'Bite'), 76: ('Rock Tomb',),
+    78: ('Flame Charge',), 87: ('Water Gun',), 91: ('Ice Shard',),
+    107: ('Detect',), 124: ('Confusion', 'Ice Shard'), 143: ('Tackle', 'Protect'),
+    364: ('Water Gun',), 365: ('Water Gun',), 392: ('Flame Charge',), 538: ('Protect',),
+    832: ('Protect', 'Rollout'), 840: ('Protect',), 845: ('Water Pulse',), 864: ('Water Pulse',),
+}
+
+
+def movimentos_curados(d):
+    return {dex: tuple(d.name_en.index(name) for name in names) for dex, names in LEAGUE_MOVE_NAMES.items()}
+
+
+def clase_atras(d, dex, papel):
+    """Cuanto sirve un Pokemon para quedar atras (recibe la mitad del dano fisico): apoyo > fragil > pared > atacante."""
+    if papel == 'apoyo':
+        return 'apoyo'
+    return 'fragil' if fragil(d, dex) else papel
+
+
+def ordena_liga(d, equipo):
+    """Reordena un equipo de la liga: el 3o (queda atras) es el que mas sirve para eso; los otros dos mantienen el orden
+    original. A igual clase, el de menor Defensa base (el atras solo recibe la mitad del dano fisico); a igual todo, el
+    de menor indice original. Determinista."""
+    puntos = []
+    for i, dex in enumerate(equipo):
+        papel = papel_de(d, dex)
+        puntos.append((-CLASE_ATRAS[clase_atras(d, dex, papel)], d.base(dex)[2], i))
+    atras = min(range(3), key=lambda i: puntos[i])
+    return [equipo[i] for i in range(3) if i != atras] + [equipo[atras]]
+
+
+def _firma(d, dex, tema, papel, cands, cat_pref, usadas, efectos_usados):
+    t1, t2 = d.types(dex)
+    tema_t = TYPES.index(tema) if tema in TYPES else None
+    atk_type = tema_t if tema_t in (t1, t2) else t1
+    if papel != 'atacante':
+        prefs = THEME_STATUS.get(tema if tema in TYPES else TYPES[t1], []) + STATUS_ANY
+        for eff in prefs:
+            if eff in efectos_usados:
+                continue
+            sel = [mv for mv in cands if mv not in usadas and d.is_status(mv) and d.moves[mv][6] == eff]
+            if sel:
+                return min(sel, key=lambda mv: (-(d.moves[mv][3] or 101), mv))
+    for pred in (lambda mv: d.moves[mv][0] == atk_type, lambda mv: d.moves[mv][0] in (t1, t2), None):
+        mv = _best(d, dex, cands, cat_pref, usadas, pred=pred)
+        if mv is not None:
+            return mv
+    return None
+
+
+def _pasiva_liga(d, dex, papel, held, firma):
+    prefs = {
+        'atacante': [E_POWER, E_MOXIE, E_INTIMIDATE, E_CONTACT] if fragil(d, dex) else
+                    [E_MOXIE, E_POWER, E_INTIMIDATE, E_CONTACT],
+        'parede': [E_ARMOR, E_REGEN, E_STURDY, E_INTIMIDATE],
+        'apoyo': [E_INTIMIDATE, E_REGEN, E_WEATHER_ABILITY, E_CONTACT],
+    }[papel]
+    if d.moves[firma][6] in WEATHER_EFFECTS and papel != 'atacante':
+        prefs = [E_WEATHER_ABILITY] + prefs
+    if held == HELD_SASH:  # la Faixa Focal no se gasta si ya aguanta Robustez: la pasiva no puede ser esa
+        prefs = [e for e in prefs if e != E_STURDY]
+    allowed = d.passives_allowed(dex)
+    for eff in prefs:
+        if eff in allowed:
+            return 0 if eff == d.passive_default(dex) else eff + 1
+    return 0
+
+
+def personaliza(d, base, dex, tema, dificultad, campeon, usadas, efectos_usados, as_, curados):
+    """La capa de la 7.13 sobre un miembro de monta_miembro: firma, objeto, pasiva."""
+    papel = base['role']
+    hp, atk, df, spa, spd, _ = d.base(dex)
+    cat_pref = 0 if atk >= spa else 1
+    cands = d.learned(dex, nivel_ref(dificultad))
+    if not any(d.is_damage(m) for m in cands):
+        cands = d.learned(dex, 100)
+    firma = _firma(d, dex, tema, papel, cands, cat_pref, usadas, efectos_usados)
+    if firma is None:
+        firma = _firma(d, dex, tema, papel, d.learned(dex, 100), cat_pref, usadas, efectos_usados)
+    assert firma is not None, (dex, usadas)
+    moves = [firma] + [m for m in base['moves'] if m != firma]
+    moves = moves[:4]
+    if not any(d.is_damage(m) for m in moves):
+        moves[-1] = next(m for m in base['moves'] if d.is_damage(m))
+    aprendidos = [mv for mv in d.learned(dex, 100) if d.is_damage(mv) or d.is_status(mv)]
+    moves = list(dict.fromkeys(moves + aprendidos + list(curados)))[:4]
+    dano = [m for m in moves if d.is_damage(m)]
+    estado = [m for m in moves if not d.is_damage(m)]
+    if firma in dano:
+        dano.remove(firma)
+        dano.insert(0, firma)
+    moves = dano + estado
+    assert len(moves) == len(set(moves)) == 4 and any(d.is_damage(m) for m in moves) and firma in moves, dex
+
+    # objeto
+    stab_t = d.moves[firma][0] if d.is_damage(firma) else d.moves[moves[0]][0]
+    if papel == 'atacante':
+        held = HELD_SASH if fragil(d, dex) else (PLATE_OF_TYPE[stab_t] if stab_t in PLATE_OF_TYPE else HELD_POWER)
+    elif papel == 'parede':
+        guard = HELD_GUARD_PHYS if df <= spd else HELD_GUARD_SPEC
+        held = guard if hp < 90 else HELD_LEFTOVERS
+    else:
+        held = HELD_SASH if fragil(d, dex) else HELD_LEFTOVERS
+    # baya: la de resistencia de monta_miembro; un atacante sin ella lleva Baya de Cura si es el as del equipo (el de
+    # mayor suma de stats base) o si es del campeon (7.13; docs/battle/ELITE-7-13.md, tabla de intentos)
+    kit = base['kit']
+    if not kit and papel == 'atacante' and (campeon or as_):
+        kit = KIT_BERRY_HEAL
+    out = dict(base)
+    out['kit'] = kit
+    out.update({'moves': moves, 'held': held, 'signature': firma, 'fragile': fragil(d, dex),
+                'passive': _pasiva_liga(d, dex, papel, held, firma), 'stab': stab_t,
+                'status': any(not d.is_damage(m) for m in moves)})
+    return out
+
+
+def monta_liga(d, tema, dificultad, equipo, campeon, curados):
+    """El equipo de un miembro del alto mando / campeon: el equipo reordenado (el 3o queda atras), sus tres Pokemon con
+    la personalidad de la 7.13 y el plan en una frase."""
+    equipo = ordena_liga(d, equipo)
+    miembros, usadas, efectos = [], set(), set()
+    bst = lambda x: sum(d.base(x))
+    as_dex = max(equipo, key=lambda x: (bst(x), -equipo.index(x)))
+    for dex in equipo:
+        m = personaliza(d, monta_miembro(d, dex, tema, dificultad), dex, tema, dificultad, campeon,
+                        usadas, efectos, dex == as_dex, curados.get(dex, ()))
+        usadas.add(m['signature'])
+        if not d.is_damage(m['signature']):
+            efectos.add(d.moves[m['signature']][6])
+        miembros.append(m)
+    return equipo, miembros, plan_liga(d, tema, miembros)
+
+
+def arquetipo(miembros):
+    atac = sum(m['role'] == 'atacante' for m in miembros)
+    pared = sum(m['role'] == 'parede' for m in miembros)
+    if atac >= 2:
+        return 'ofensiva'
+    if pared >= 2:
+        return 'muralha'
+    return 'controle' if atac <= 1 and any(m['role'] == 'apoyo' for m in miembros) else 'equilibrada'
+
+
+def plan_liga(d, tema, miembros):
+    """Una frase: arquetipo y tipo, quien abre con que firma y quien queda atras (con su objeto)."""
+    n = lambda m: d.dex_name.get(m['dex'], '#%d' % m['dex'])
+    a, b, c = miembros
+    tipo = TYPES_PT[TYPES.index(tema)] if tema in TYPES else 'vários tipos'
+    motivo = {'apoyo': 'prepara o campo', 'fragil': 'frágil, recebe metade do dano físico',
+              'parede': 'parede, recebe metade do dano físico',
+              'atacante': 'defesa baixa, recebe metade do dano físico'}[clase_atras(d, c['dex'], c['role'])]
+    s = (f"{ARQUETIPO_PT[arquetipo(miembros)]} de {tipo}: {n(a)} ({nombre(d, a['signature'])}, {HELD_PT[a['held']]}) e "
+         f"{n(b)} ({nombre(d, b['signature'])}, {HELD_PT[b['held']]}) abrem; {n(c)} fica atrás "
+         f"({motivo}) com {nombre(d, c['signature'])} e {HELD_PT[c['held']]}")
+    if c['kit']:
+        s += f" e {BERRY_PT[c['kit']]}"
     return s
