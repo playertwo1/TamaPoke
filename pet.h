@@ -8,6 +8,7 @@
 #include "nature.h"
 #include "evo_cond.h"
 #include "sport.h"  // HELD_* (objetos que se llevan)
+#include "breed.h"  // 7.15: criacion en la granja
 
 // 1 tick = 1 minuto de juego. Baja este valor para probar mas rapido
 // (p. ej. 5000UL = las estadisticas caen 12x mas rapido).
@@ -316,6 +317,7 @@ static inline bool petRecFromBytes(const uint8_t *buf, size_t n, PetRec &r) {
 }
 
 bool recIsMega(const PetRec &r, uint32_t now);
+BreedParent breedParentOf(const PetRec &r);  // 7.15: lo que cuenta de uno de la granja para criar (genes resueltos)
 
 // En la granja tambien crece, sano, pero FARM_GROWTH_DIV veces mas despacio que
 // criado por el jugador (y sin evolucionar: eso lo ve el jugador al sacarlo).
@@ -538,6 +540,18 @@ public:
   // entrega 1 `item` a la mochila la primera vez que se llama con ese idx; devuelve el objeto, o 0xFF si ya se
   // entrego antes / idx o item fuera de rango (nunca da dos veces)
   uint8_t claimReward(uint8_t idx, uint8_t item);
+  // 7.15 criacion en la granja (breed.h; NVS "brd" y "ebr"): 2 de la granja, 12 h, 1 huevo que hereda natureza y 3 genes
+  uint8_t breedStart(const PetRec &a, const PetRec &b);  // BREED_*; guarda ya
+  bool breedActive() const { return breed.active; }
+  uint32_t breedRemainingSec() const { return breedRemaining(breed, lastSeenEpoch); }
+  bool breedIsParentOf(int16_t dex) const { return dex > 0 && breedIsParent(breed, (uint16_t)dex); }  // marcado: uno de los 2 padres
+  bool breedPairUsed(int16_t d1, int16_t d2) const { return d1 > 0 && d2 > 0 && lastSeenEpoch && breedPairUsedToday(breed, (uint16_t)d1, (uint16_t)d2, lastSeenEpoch / 86400); }
+  uint8_t breedEggCount() const { return breed.stockN; }  // huevos criados esperando (se abren sin compañero)
+  const BreedState &breedState() const { return breed; }
+  bool hatchBredEgg();           // sin compañero: abre el huevo criado mas antiguo (con lo heredado)
+  bool takeBreedEvent();         // acaba de llegar un huevo criado: true una vez, para enseñarlo
+  bool eggIsBred() const { return eggInh.dex != 0; }  // el huevo de ahora trae natureza y genes heredados
+  void breedUpdate();            // pasadas las 12 h, el huevo llega al stock (lo llaman tick y syncClock)
   // Copa ganada (repetible): un premio sorteado (battle_menu.h) en item (0xFF = la mochila estaba llena)
   bool winLeague(uint8_t region, uint32_t rnd, uint8_t &item);
   uint8_t collectGrass(GrassPrize &g);  // lo coge: a la mochila; devuelve cual era (GRASS_NONE: nada)
@@ -746,6 +760,9 @@ private:
   uint32_t grassDay = 0, grassWeek = 0, grassMonth = 0;  // ultimo premio de la hierba cogido de cada clase
   uint8_t badges[9] = {};       // medallas de gimnasio: un bit por gimnasio de cada region
   uint8_t rewardDone[PET_REWARD_BYTES] = {};  // 7.14: premios de lider ya entregados (bit idx de reward.h)
+  BreedState breed = {};        // 7.15: criacion activa, huevos criados esperando y limite por pareja (NVS "brd")
+  BredEgg eggInh = {};          // 7.15: lo heredado por el huevo de ahora (dex 0 = huevo comun; NVS "ebr")
+  bool breedEv = false;         // llego un huevo criado, sin enseñar aun
   uint16_t leagueWon = 0;       // ligas ganadas: un bit por region (0..8); LEAGUE_CHARM_BIT: la Copa ya dio el amuleto
   uint16_t gymTry[72] = {};     // dia (today()) del ultimo intento en cada gimnasio
   uint16_t leagueTry[9] = {};

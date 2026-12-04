@@ -97,7 +97,7 @@ static void doShot(const std::string &name) {
 }
 
 // ---------------------------------------------------------------- eventos con hora
-enum EvKind { EV_DEMO, EV_REC, EV_SERIAL, EV_DOWN, EV_MOVE, EV_UP, EV_SHOT, EV_SKIP, EV_QUIT, EV_NOP };
+enum EvKind { EV_DEMO, EV_REC, EV_SERIAL, EV_DOWN, EV_MOVE, EV_UP, EV_SHOT, EV_SKIP, EV_SKIPTO, EV_QUIT, EV_NOP };
 struct Ev {
   uint32_t at;
   EvKind k;
@@ -129,6 +129,7 @@ static void runEvent(const Ev &e) {
     case EV_UP: ptr(false, e.x, e.y); break;
     case EV_SHOT: doShot(e.s); break;
     case EV_SKIP: simClockSkip(e.n); printf("reloj +%lld s\n", (long long)e.n); fflush(stdout); break;
+    case EV_SKIPTO: simClockSkipTo((int)e.n); printf("reloj: proxima %02d:%02d\n", (int)(e.n / 3600), (int)(e.n % 3600 / 60)); fflush(stdout); break;
     case EV_QUIT: sQuit = true; break;
     case EV_DEMO: simDemo(); break;
     case EV_REC: sRec = e.n != 0; sRecName = e.s; sRecN = 0; break;
@@ -200,6 +201,13 @@ static void enqueueCommand(const std::string &raw) {
     if (!parseSpan(t, s)) { printf("uso: ADVANCE <n>[s|m|h|d]   (adelanta el RTC; p. ej. ADVANCE 2h)\n"); fflush(stdout); return; }
     push(EV_SKIP, sTail, 0, 0, "", s);
     push(EV_NOP, sTail + 100);
+  } else if (cmd == "ADVANCETO") {  // ADVANCETO HH:MM: adelanta el RTC hasta la proxima vez que sean esas HH:MM
+    int hh = -1, mm = 0;
+    std::string t;
+    is >> t;
+    if (sscanf(t.c_str(), "%d:%d", &hh, &mm) < 1 || hh < 0 || hh > 23 || mm < 0 || mm > 59) { printf("uso: ADVANCETO HH:MM\n"); fflush(stdout); return; }
+    push(EV_SKIPTO, sTail, 0, 0, "", hh * 3600 + mm * 60);
+    push(EV_NOP, sTail + 100);
   } else if (cmd == "DEMO") {
     push(EV_DEMO, sTail);
     push(EV_NOP, sTail + 200);
@@ -209,7 +217,7 @@ static void enqueueCommand(const std::string &raw) {
   } else if (cmd == "QUIT" || cmd == "EXIT") {
     push(EV_QUIT, sTail);
   } else if (cmd == "SIMHELP") {
-    puts("simulador: WAIT ms | CLICK x y [ms] | HOLD x y ms | DRAG x1 y1 x2 y2 [ms] | SHOT [nombre] | FRAMES nombre|off | DEMO | ADVANCE n[s|m|h|d] | QUIT");
+    puts("simulador: WAIT ms | CLICK x y [ms] | HOLD x y ms | DRAG x1 y1 x2 y2 [ms] | SHOT [nombre] | FRAMES nombre|off | DEMO | ADVANCE n[s|m|h|d] | ADVANCETO HH:MM | QUIT");
     puts("ademas, todos los de console.ino (WAKE, TAP, SWIPE, STATS, IDLE, IDLESIM h, TEAM, GYMBATTLE r k...)");
     fflush(stdout);
   } else {

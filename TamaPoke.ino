@@ -286,6 +286,7 @@ void toast(const char *m) { toastMsg = m; toastUntil = millis() + 2500; }
 // granja (compañeros guardados en la SD)
 bool farmOpen = false;
 bool hubOpen = false;    // a la izquierda de la principal: el menu de actividades
+bool breedOpen = false;  // 7.15: criacion (se abre desde la granja; farm_ui_breed.ino)
 bool gymsOpen = false;   // gimnasios (gyms.ino)
 bool funOpen = false;    // ocio: huerto, pesca, mina, expedicion (fun.ino)
 uint32_t grassFxUntil = 0;  // consola GRASSFX: la mata de la hierba se ve un rato (solo se ve)
@@ -713,6 +714,11 @@ void loop() {
     bubbleText = T(S_SAY_SELFMED);
     bubbleUntil = now + 4000;
     sfxPlay(SFX_EAT);
+  }
+  // 7.15: llego el huevo de la criacion (sale en un aviso: vale para cualquier pantalla)
+  if (pet.takeBreedEvent()) {
+    toast(T(S_BREED_EGG_SAY));
+    sfxPlay(SFX_MEDAL);
   }
   // megaevoluciono (piedra) o volvio a su forma (paso el dia)
   bool megaOn;

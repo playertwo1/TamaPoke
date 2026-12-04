@@ -54,6 +54,8 @@ int16_t evoPickTarget(const Pet &p, int16_t dex, uint8_t bond) {
 
 void Pet::begin() {
   prefs.begin("tamapoke", false);
+  breedStateInit(breed);  // 7.15: sin criacion hasta que load() lea la de la NVS
+  memset(&eggInh, 0, sizeof(eggInh));
   if (!prefs.getBool("init", false)) {
     prefs.putBool("init", true);
     newEgg();
@@ -67,6 +69,7 @@ void Pet::newEgg(uint8_t kind) {
   if (kind >= EGG_KINDS) kind = EGG_COMMON;
   lvFloor = 0;
   xp = 0;  // individuo nuevo: nivel 1
+  memset(&eggInh, 0, sizeof(eggInh));  // 7.15: un huevo nuevo es comun hasta que hatchBredEgg le ponga lo heredado
   vacant = false;
   ceremony = CER_NONE;
   neglectTicks = 0;
@@ -121,6 +124,7 @@ void Pet::syncClock(uint32_t nowEpoch) {
   uint32_t seen = prefs.getUInt("seen", 0);
   lastSeenEpoch = nowEpoch;
   if (nowEpoch == 0) return;
+  breedUpdate();  // 7.15: si se apago con una criacion, el huevo llega al encender
   uint32_t mins = (seen && nowEpoch > seen) ? (nowEpoch - seen) / 60 : 0;
   if (mins < 2 || ceremony != CER_NONE || starterPick || vacant) {
     save();  // primera vez, sin tiempo que aplicar o aun eligiendo inicial
@@ -164,6 +168,7 @@ void Pet::update(uint32_t nowMs) {
 }
 
 void Pet::tick() {
+  breedUpdate();  // 7.15: la criacion corre aunque no haya compañero
   if (megaUntil && lastSeenEpoch >= megaUntil) {  // paso el dia: vuelve a su forma
     megaUntil = 0;
     megaEvent = 2;
@@ -427,7 +432,7 @@ void Pet::farmLoaded(const uint8_t *farmShiny) {
     cambio |= !isRegistered(d) || (sh && !isShinyRegistered(d));
     registerSpecies(d, sh);
   }
-  if (isEgg() && !vacant && inFarm(eggTarget)) {  // otra nueva como al poner el huevo (eggNew)
+  if (isEgg() && !vacant && !eggIsBred() && inFarm(eggTarget)) {  // otra nueva como al poner el huevo (eggNew); el criado no cambia de especie
     uint8_t tier = DEX_TBL[eggTarget].rarity;
     if (tier < R_COMUN || tier > R_LEGENDARIO) tier = R_COMUN;
     int16_t maxDex = REGIONS[unlockedRegions() - 1].last;
@@ -1122,6 +1127,13 @@ void Pet::hatch() {
   geneSpD = 90 + random(21);
   trHp = trSpA = trSpD = 0;
   heldItem = 0;
+  if (eggInh.dex == eggTarget && breedEggOk(eggInh)) {  // 7.15: huevo criado: la natureza y 3 genes de los padres; el resto, lo sorteado arriba
+    natReal = eggInh.nat;
+    uint8_t *g[BREED_GENES] = { &geneAtk, &geneDef, &geneSpe, &geneHp, &geneSpA, &geneSpD };
+    for (int i = 0; i < BREED_GENES; i++)
+      if ((eggInh.mask >> i) & 1) *g[i] = eggInh.gene[i];
+  }
+  memset(&eggInh, 0, sizeof(eggInh));
   bond = 0;          // vinculo, medallas y nombre son del individuo
   bondToday = 0;
   medals = 0;
@@ -1443,6 +1455,56 @@ bool Pet::hatchEgg(uint8_t kind) {
   if (!vacant || kind >= EGG_KINDS || bag[eggItem(kind)] == 0) return false;
   bag[eggItem(kind)]--;
   newEgg(kind);
+  return true;
+}
+
+// ---------- 7.15: criacion en la granja ----------
+
+// lo que cuenta de uno de la granja: su natureza real y sus 6 genes ya resueltos (un 0 es "el del par de antes": v8)
+BreedParent breedParentOf(const PetRec &r) {
+  auto cl = [](int v) -> uint8_t { return (uint8_t)(v < 90 || v > 110 ? 100 : v); };
+  BreedParent p;
+  memset(&p, 0, sizeof(p));
+  p.dex = (uint16_t)r.speciesId;
+  p.nat = (r.natReal >= 1 && r.natReal <= NATURE_COUNT) ? r.natReal : natRealLegacy(r.speciesId, r.geneAtk, r.geneDef, r.geneSpe, r.bornEpoch);
+  p.gene[GEN_ATK] = cl(r.geneAtk);
+  p.gene[GEN_DEF] = cl(r.geneDef);
+  p.gene[GEN_SPE] = cl(r.geneSpe);
+  p.gene[GEN_HP] = cl(r.geneHp ? r.geneHp : r.geneDef);
+  p.gene[GEN_SPA] = cl(r.geneSpA ? r.geneSpA : r.geneAtk);
+  p.gene[GEN_SPD] = cl(r.geneSpD ? r.geneSpD : r.geneDef);
+  return p;
+}
+
+uint8_t Pet::breedStart(const PetRec &a, const PetRec &b) {
+  const uint8_t r = breedBegin(breed, breedParentOf(a), breedParentOf(b), lastSeenEpoch);
+  if (r == BREED_OK) save();  // un corte no pierde la criacion
+  return r;
+}
+
+// pasadas las 12 h el huevo llega al stock. No guarda aqui (tick corre mientras se anima): lo hace flushSave; si se corta
+// antes, la criacion sigue activa en la NVS y el huevo (que sale de la pareja y la hora de inicio) llega igual al encender
+void Pet::breedUpdate() {
+  if (!breedFinish(breed, lastSeenEpoch)) return;
+  breedEv = true;
+  pendingSave = true;
+}
+
+bool Pet::takeBreedEvent() {
+  if (!breedEv) return false;
+  breedEv = false;
+  return true;
+}
+
+bool Pet::hatchBredEgg() {
+  if (!vacant || breed.stockN == 0) return false;
+  const BredEgg e = breed.stock[0];
+  newEgg(EGG_COMMON);  // como un huevo comun (shiny incluido); el amuleto se gasta igual
+  eggTarget = e.dex;
+  eggInh = e;
+  BredEgg gone;
+  breedTakeEgg(breed, gone);  // hasta aqui el huevo seguia en el stock: un corte no lo pierde
+  save();
   return true;
 }
 
@@ -1790,6 +1852,8 @@ void Pet::save() {
   prefs.putUShort("gyml", leagueWon);
   prefs.putBytes("gymt", gymTry, sizeof(gymTry));
   prefs.putBytes("rwd", rewardDone, sizeof(rewardDone));
+  prefs.putBytes("brd", &breed, sizeof(breed));  // 7.15
+  prefs.putBytes("ebr", &eggInh, sizeof(eggInh));
   prefs.putBytes("leagt", leagueTry, sizeof(leagueTry));
   prefs.putBool("stpj", stepJoy);
   prefs.putUChar("nat", nature);
@@ -1984,6 +2048,19 @@ void Pet::load() {
   // partidas de antes de contarlo: al menos el que hay
   if (raisedCount == 0 && speciesId >= 1) raisedCount = 1;
   eggTaps = prefs.getUChar("crack", 0);
+  // 7.15: criacion y lo heredado por el huevo de ahora. Sin clave (save de antes) o rota = ninguna criacion, nada perdido
+  breedStateInit(breed);
+  if (prefs.getBytesLength("brd") == sizeof(BreedState)) {
+    BreedState t;
+    prefs.getBytes("brd", &t, sizeof(t));
+    if (breedStateOk(t)) breed = t;
+  }
+  memset(&eggInh, 0, sizeof(eggInh));
+  if (prefs.getBytesLength("ebr") == sizeof(BredEgg)) {
+    BredEgg t;
+    prefs.getBytes("ebr", &t, sizeof(t));
+    if (speciesId < 0 && breedEggOk(t) && t.dex == eggTarget) eggInh = t;
+  }
   careMistakes = prefs.getUChar("mist", 0);
   sleeping = prefs.getBool("sleep", false);
   lastEnd = prefs.getUChar("lend", CER_NONE);
