@@ -7,7 +7,7 @@
 #include "battle_status.h"
 
 // Golpe estandar (lo de antes de la Fase 7): poder 60, el tipo principal, fisico o especial segun su mejor ataque,
-// sin STAB y sin precision propia (falla solo por BATTLE_MISS_PCT). Las lutas viejas siguen identicas con el.
+// sin STAB y sin precision propia (falla solo por BATTLE_MISS_PCT).
 enum : uint8_t { BATTLE_MOVE_STD = 255, BATTLE_STD_POWER = 60 };
 
 struct BattleMon {
@@ -30,6 +30,11 @@ struct BattleSide {
   BattleMon mon[3];
   uint8_t reflectT, tailwindT, followIdx, followT;
 };
+
+// El puesto 2 queda atras mientras siga en pie algun aliado del frente.
+static inline bool battleIsBack(const BattleSide& side, int slot) {
+  return slot == 2 && side.mon[2].hp && (side.mon[0].hp || side.mon[1].hp);
+}
 
 struct BattleState {
   BattleSide side[2];
@@ -304,10 +309,18 @@ static inline int battleFollowTarget(const BattleState& s, int enemySide) {
   return -1;
 }
 
-static inline int battleEstimateDamage(const BattleState& s, const BattleMon& a, const BattleMon& d, bool barrier) {
+static inline int battlePositionDamage(int damage, bool physical, const BattleSide& defenders, int slot) {
+  return physical && battleIsBack(defenders, slot) ? (damage + 1) / 2 : damage;
+}
+
+static inline int battleEstimateDamage(const BattleState& s, const BattleMon& a, int target) {
+  const BattleSide& defenders = s.side[target / 3];
+  const int slot = target % 3;
+  const BattleMon& d = defenders.mon[slot];
   int fxn, fxd;
   battleFx(s, a, d, fxn, fxd);
-  return battleDamage(a, d, barrier, 85, fxn, fxd);
+  const int damage = battleDamage(a, d, defenders.reflectT != 0, 85, fxn, fxd);
+  return battlePositionDamage(damage, battleAtkOf(a).physical, defenders, slot);
 }
 
 static inline int battleAttackTarget(BattleState& s, int actor, const BattleMon& a) {
@@ -320,7 +333,7 @@ static inline int battleAttackTarget(BattleState& s, int actor, const BattleMon&
   for (int i = 0; i < 3; ++i) {
     const BattleMon& d = enemies.mon[i];
     if (!d.hp) continue;
-    int damage = battleEstimateDamage(s, a, d, enemies.reflectT != 0);
+    int damage = battleEstimateDamage(s, a, enemySide * 3 + i);
     bool ko = damage >= d.hp;
     if ((ko && !bestKo) || (ko == bestKo && damage > bestDamage)) {
       best = enemySide * 3 + i;
@@ -338,7 +351,6 @@ static inline int battleAttackTarget(BattleState& s, int actor) {
 static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
   BattleMon a = battleSlot(s, action.actor);
   const int enemySide = 1 - action.actor / 3;
-  const BattleSide& enemies = s.side[enemySide];
   const int follow = battleFollowTarget(s, enemySide);
   int64_t bestDamage = -1;
   bool bestKo = false;
@@ -353,7 +365,7 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
     for (int slot = enemySide * 3; slot < enemySide * 3 + 3; ++slot) {
       const BattleMon& d = battleSlot(s, slot);
       if (!d.hp || (follow >= 0 && follow != slot)) continue;
-      const int damage = battleEstimateDamage(s, a, d, enemies.reflectT != 0);
+      const int damage = battleEstimateDamage(s, a, slot);
       const bool ko = damage >= d.hp;
       const int64_t expected = int64_t(damage) * accuracy;
       if (ko == bestKo) {
@@ -465,7 +477,6 @@ static inline void battleStatusTick(BattleState& s, BattleLog& log, int slot) {
 
 static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
   int side = actor / 3, own = side * 3, enemy = (1 - side) * 3;
-  const BattleSide& allies = s.side[side];
   const BattleMon& a = battleSlot(s, actor);
   int target = -1;
   int weakest = -1, lowest = 1001, strongest = -1;
@@ -521,7 +532,7 @@ static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
       for (int i = enemy; i < enemy + 3 && target < 0; ++i) {
         const BattleMon& e = battleSlot(s, i);
         if (!e.hp) continue;
-        if (battleEstimateDamage(s, e, a, allies.reflectT != 0) >= a.hp) target = actor;
+        if (battleEstimateDamage(s, e, actor) >= a.hp) target = actor;
       }
       break;
     case EFF_RAIN:
@@ -664,10 +675,12 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     return;
   }
   const bool crit = luck < BATTLE_CRIT_PCT;
+  const BattleSide& defenders = s.side[target / 3];
   int fxn, fxd;
   battleFx(s, a, d, fxn, fxd);
-  int damage = battleDamage(a, d, s.side[target / 3].reflectT != 0, roll, fxn, fxd);
+  int damage = battleDamage(a, d, defenders.reflectT != 0, roll, fxn, fxd);
   if (crit) damage = damage * 3 / 2;
+  damage = battlePositionDamage(damage, atk.physical, defenders, target % 3);
   a.helped = false;
   const bool sturdy = damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
   if (sturdy) damage = d.hp - 1;
