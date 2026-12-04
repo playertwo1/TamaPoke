@@ -14,6 +14,7 @@
 #define ST_DISC_Y 340
 #define ST_DISC_W 230
 #define ST_DISC_H 28
+#define ST_HELD_Y 158    // 7.10: el objeto que lleva (nombre y lo que hace, en una linea pequena entre los atributos y los genes)
 
 static bool statusDiscReady(const StatusView &v) { return v.editable && !v.disc && pet.bag[ITEM_ABILITY_DISC] > 0; }
 
@@ -129,6 +130,27 @@ static void renderStatusView(const StatusView &v) {
   statusCell(40, 140, S_SK_SPD, s.spd);
   statusCell(250, 140, S_SK_SPE, s.spe);
 
+  // objeto que lleva (si lleva): "Leva Placa de Fogo: +20% nos golpes de Fogo", en pequeno
+  const uint8_t held = heldSane(v.a.held);
+  if (held) {
+    setSize(1);
+    const char *lab = T(S_HELD_LABEL), *nm = T(ITEM_NAME[heldBagItem(held)]), *fx = T((StrId)(S_HELD_FX_POWER + held - 1));
+    const int w = textW(lab, 1) + 6 + textW(nm, 1) + 6 + textW(fx, 1);
+    int hx = CX - w / 2;
+    gfx->setTextColor(UI_HINT);
+    setCur(hx, ST_HELD_Y);
+    printT(lab);
+    hx += textW(lab, 1) + 6;
+    gfx->setTextColor(UI_INK);
+    setCur(hx, ST_HELD_Y);
+    printT(nm);
+    hx += textW(nm, 1) + 6;
+    gfx->setTextColor(UI_HINT);
+    setCur(hx, ST_HELD_Y);
+    printT(fx);
+  }
+  setSize(2);
+
   // genes, vinculo y entrenamiento
   char l[64];
   snprintf(l, sizeof(l), T(S_SK_GENES_FMT), v.a.geneAtk, v.a.geneDef, v.a.geneSpe);
@@ -164,6 +186,7 @@ static void renderStatusView(const StatusView &v) {
     setCur(centerX(m, 2), ST_DISC_Y + 7);
     printT(m);
   }
+
 }
 
 // 4..7 = casilla del golpe 0..3, 2 = fila de la pasiva, 3 = boton del disco, 0 = otro sitio

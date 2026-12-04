@@ -356,6 +356,24 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Battle & Evolution",  // S_SHOP2_TITLE
     "Green: good matchup  Red: risky",  // S_TEAM_HINT
     "Back",  // S_POS_BACK
+    "Focus Sash",  // S_ITEM_HELD_SASH
+    "Leftovers",  // S_ITEM_HELD_LEFTOVERS
+    "Fire Plate",  // S_ITEM_HELD_PLATE_FIRE
+    "Water Plate",  // S_ITEM_HELD_PLATE_WATER
+    "Grass Plate",  // S_ITEM_HELD_PLATE_GRASS
+    "Electric Plate",  // S_ITEM_HELD_PLATE_ELECTRIC
+    "Sturdy Vest",  // S_ITEM_HELD_GUARD_PHYS
+    "Special Vest",  // S_ITEM_HELD_GUARD_SPEC
+    "Atk and Sp.Atk x1.1",  // S_HELD_FX_POWER
+    "Survives KO at 1 HP (once)",  // S_HELD_FX_SASH
+    "Heals 1/16 HP every turn",  // S_HELD_FX_LEFTOVERS
+    "Fire moves x1.2",  // S_HELD_FX_PLATE_FIRE
+    "Water moves x1.2",  // S_HELD_FX_PLATE_WATER
+    "Grass moves x1.2",  // S_HELD_FX_PLATE_GRASS
+    "Electric moves x1.2",  // S_HELD_FX_PLATE_ELECTRIC
+    "Physical damage x0.8",  // S_HELD_FX_GUARD_PHYS
+    "Special damage x0.8",  // S_HELD_FX_GUARD_SPEC
+    "Holds",  // S_HELD_LABEL
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1001,6 +1019,24 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Batalha e Evolucao",  // S_SHOP2_TITLE
     "Verde: boa vantagem  Vermelho: risco",  // S_TEAM_HINT
     "Tras",  // S_POS_BACK
+    "Faixa Focal",  // S_ITEM_HELD_SASH
+    "Sobras",  // S_ITEM_HELD_LEFTOVERS
+    "Placa de Fogo",  // S_ITEM_HELD_PLATE_FIRE
+    "Placa de Agua",  // S_ITEM_HELD_PLATE_WATER
+    "Placa de Planta",  // S_ITEM_HELD_PLATE_GRASS
+    "Placa Eletrica",  // S_ITEM_HELD_PLATE_ELECTRIC
+    "Colete Solido",  // S_ITEM_HELD_GUARD_PHYS
+    "Colete Especial",  // S_ITEM_HELD_GUARD_SPEC
+    "Atq e AtqEsp x1.1",  // S_HELD_FX_POWER
+    "Sobrevive com 1 HP (1 vez)",  // S_HELD_FX_SASH
+    "Cura 1/16 do HP por turno",  // S_HELD_FX_LEFTOVERS
+    "Golpes de Fogo x1.2",  // S_HELD_FX_PLATE_FIRE
+    "Golpes de Agua x1.2",  // S_HELD_FX_PLATE_WATER
+    "Golpes de Planta x1.2",  // S_HELD_FX_PLATE_GRASS
+    "Golpes Eletricos x1.2",  // S_HELD_FX_PLATE_ELECTRIC
+    "Dano fisico x0.8",  // S_HELD_FX_GUARD_PHYS
+    "Dano especial x0.8",  // S_HELD_FX_GUARD_SPEC
+    "Leva",  // S_HELD_LABEL
   },
 };
 

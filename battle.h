@@ -13,6 +13,7 @@ enum : uint8_t { BATTLE_MOVE_STD = 255, BATTLE_STD_POWER = 60 };
 struct BattleMon {
   int16_t dex;
   uint8_t lv;
+  uint8_t held;  // Fase 7.10: objeto que lleva (HELD_*); ocupa el relleno que ya habia (el tamano no cambia). La Faixa Focal lo vacia al usarse
   uint16_t hp, maxHp, st[5];  // Atq, Def, Atq Esp, Def Esp, Vel.
   uint8_t type1, type2, support, passive;
   int8_t stage[5];
@@ -80,6 +81,7 @@ constexpr int BATTLE_CRIT_PCT = 8, BATTLE_MISS_PCT = 4;
 constexpr uint8_t BATTLE_NO_SLOT = 15, BATTLE_ONGOING = 2;
 struct BattleLog { BattleEvent ev[BATTLE_LOG_MAX]; uint16_t n; bool overflow; };
 static_assert(sizeof(BattleEvent) == 4 && sizeof(BattleLog) <= 2048, "Tamano del log");
+static_assert(sizeof(BattleMon) == 44, "BattleMon: el test de estado compara bytes");
 
 static inline void battleEmit(BattleState& s, BattleLog& log, int actor, int target,
                               int type, int value) {
@@ -172,6 +174,7 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.lv = battleClamp(lv[side][i], 1, 100);
       m.support = m.passive = EFF_NONE;
       m.item = a.kit & (KIT_BERRY_HEAL | KIT_BERRY_CURE);
+      m.held = heldSane(a.held);  // fuera de rango = ninguno
       for (int k = 0; k < 4; ++k)
         if (a.moves[k] >= 1 && a.moves[k] <= BMOVE_COUNT) m.moves[k] = a.moves[k] - 1;
       if (a.kit & KIT_X_ATTACK) m.stage[0] = 1;  // ataque X: +1 etapa al empezar
@@ -261,12 +264,27 @@ static inline int battleEffectiveness(const BattleMon& a, const BattleMon& d) {
   return battleEffectivenessT(battleAtkOf(a).type, d);
 }
 
-// Factor de dano de clima y pasivas (Fuerza x11/10, Coraza x9/10) como fraccion num/den (1/1 sin nada: mismo redondeo de siempre).
+// tipo que refuerza cada placa (HELD_PLATE_*), o -1 si no es una placa
+static inline int battlePlateType(uint8_t held) {
+  switch (held) {
+    case HELD_PLATE_FIRE: return TY_FIRE;
+    case HELD_PLATE_WATER: return TY_WATER;
+    case HELD_PLATE_GRASS: return TY_GRASS;
+    case HELD_PLATE_ELECTRIC: return TY_ELECTRIC;
+  }
+  return -1;
+}
+
+// Factor de dano de clima, pasivas (Fuerza x11/10, Coraza x9/10) y objetos que se llevan (Placa x12/10 del atacante en su
+// tipo; Colete x8/10 del defensor segun la categoria) como fraccion num/den (1/1 sin nada: mismo redondeo de siempre).
+// Lo usan el golpe y la estimacion de la IA: las dos ven los objetos.
 static inline void battleFx(const BattleState& s, const BattleMon& a, const BattleMon& d, int& num, int& den) {
   const BattleAtk atk = battleAtkOf(a);
   battleWxMul(s.wx, atk.type, num, den);
   if (a.passive == EFF_POWER) { num *= 11; den *= 10; }
   if (d.passive == EFF_ARMOR) { num *= 9; den *= 10; }
+  if (battlePlateType(a.held) == atk.type) { num *= 12; den *= 10; }
+  if (d.held == (atk.physical ? HELD_GUARD_PHYS : HELD_GUARD_SPEC)) { num *= 8; den *= 10; }
   if (a.status == BS_BURN && atk.physical) den *= 2;  // quemado: el ataque fisico va a la mitad
 }
 
@@ -684,6 +702,12 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   a.helped = false;
   const bool sturdy = damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
   if (sturdy) damage = d.hp - 1;
+  // Faixa Focal: con la vida llena, un golpe que lo derribaria lo deja con 1 PS; se gasta (solo en esta lucha).
+  // Sin evento propio: el golpe ya lleva la vida que queda (1) y el replay la muestra
+  if (!sturdy && damage >= d.hp && d.held == HELD_SASH && d.hp == d.maxHp) {
+    damage = d.hp - 1;
+    d.held = HELD_NONE;
+  }
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
   int effectiveness = battleEffectiveness(a, d);
   battleEmit(s, log, actor, target, (d.hp ? BE_ATTACK : BE_FAINT) + effectiveness, battleHpValue(d));
@@ -897,6 +921,8 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       battleTick(s, log, m.tauntT, side * 3 + i, EFF_TAUNT);
       if (m.hp && m.passive == EFF_REGEN && m.hp < m.maxHp) battlePassiveNote(s, log, side * 3 + i, EFF_REGEN);
       if (m.hp && m.passive == EFF_REGEN) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
+      // Sobras: 1/16 (minimo 1) al final de cada turno si sigue vivo; el mismo evento de cura que Regenerar (sin aviso de pasiva)
+      if (m.hp && m.held == HELD_LEFTOVERS) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       battleStatusTick(s, log, side * 3 + i);
       bool expired = false;
       for (uint8_t& timer : m.coaching) {
