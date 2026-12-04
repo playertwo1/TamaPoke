@@ -29,9 +29,7 @@ source (no build step needed) and checks:
   - CJK entries (ZH JA KO) are valid UTF-8 (U8g2 font). That every
     character is in the cut font is checked by test/test_tools.py.
 
-LANGS must list every row of the tables, in the order of enum Lang:
-extract_table() only pulls the first len(LANGS) blocks, so a language
-missing from this list is silently left unchecked.
+Language rows are checked in enum Lang order, including the row count.
 
   python3 tools/test_i18n_formats.py
 """
@@ -42,7 +40,6 @@ import sys
 HERE = os.path.dirname(__file__)
 I18N_CPP = os.path.join(HERE, '..', 'i18n.cpp')
 
-LANGS = ['EN', 'ZH', 'ES', 'FR', 'DE', 'IT', 'PT', 'JA', 'KO']
 CJK = {'ZH', 'JA', 'KO'}
 # one table entry: a string literal or nullptr (line comments are skipped)
 ENTRY_RE = re.compile(r'//[^\n]*|"(?:[^"\\]|\\.)*"|\bnullptr\b')
@@ -70,10 +67,10 @@ def extract_balanced_blocks(text, count):
             depth -= 1
             if depth == 0:
                 blocks.append(text[start + 1:i])
-                if len(blocks) == count:
-                    return blocks
-    raise ValueError(
-        f'expected {count} top-level blocks, found {len(blocks)}')
+    if len(blocks) != count:
+        raise ValueError(
+            f'expected {count} top-level blocks, found {len(blocks)}')
+    return blocks
 
 
 def extract_table(source, var_name, count):
@@ -137,24 +134,24 @@ def utf8_multibyte(data):
                for a, b in zip(data, data[1:]))
 
 
-def check_table(source, var_name, expected_len, label_for):
+def check_table(source, var_name, expected_len, label_for, langs):
     """Validate one [LANG_COUNT][N] table. Returns error strings."""
     errors = []
-    rows = extract_table(source, var_name, len(LANGS))
-    for lang, row in zip(LANGS, rows):
+    rows = extract_table(source, var_name, len(langs))
+    for lang, row in zip(langs, rows):
         if len(row) != expected_len:
             errors.append(
                 f'{var_name}[{lang}] has {len(row)} entries, '
                 f'expected {expected_len}')
     if errors:
         return errors  # zip() below assumes equal-length rows
-    if None in rows[LANGS.index('EN')]:
+    if None in rows[langs.index('EN')]:
         errors.append(f'{var_name}[EN] has a nullptr: English is the fallback')
         return errors
 
     for idx, texts in enumerate(zip(*rows)):
-        ref = SPEC_RE.findall(texts[LANGS.index('EN')])
-        for lang, t in zip(LANGS, texts):
+        ref = SPEC_RE.findall(texts[langs.index('EN')])
+        for lang, t in zip(langs, texts):
             if t is None:
                 continue
             where = f'{var_name}[{lang}][{label_for(idx)}] {t}'
@@ -173,8 +170,8 @@ def check_table(source, var_name, expected_len, label_for):
     return errors
 
 
-def count_enumerators(header_path, enum_name, terminator):
-    """Count comma-separated enumerators before `terminator`."""
+def enum_members(header_path, enum_name, terminator):
+    """Return comma-separated enumerators before `terminator`."""
     src = open(header_path, encoding='utf-8').read()
     m = re.search(
         rf'enum\s+{enum_name}\s*(?::\s*\w+\s*)?\{{(.*?)\}};', src, re.S)
@@ -189,25 +186,27 @@ def count_enumerators(header_path, enum_name, terminator):
     ]
     if terminator not in names:
         raise ValueError(f'{terminator} not found in enum {enum_name}')
-    return names.index(terminator)
+    return names[:names.index(terminator)]
 
 
 def main():
     source = open(I18N_CPP, encoding='utf-8').read()
     i18n_hpp = os.path.join(HERE, '..', 'i18n.h')
 
-    str_count = count_enumerators(i18n_hpp, 'StrId', 'STR_COUNT')
+    langs = [name.removeprefix('LANG_')
+             for name in enum_members(i18n_hpp, 'Lang', 'LANG_COUNT')]
+    str_count = len(enum_members(i18n_hpp, 'StrId', 'STR_COUNT'))
     med_count = 15  # MED_COUNT, #define'd in pet.h
 
     errors = []
     errors += check_table(
-        source, 'STRINGS', str_count, lambda i: f'StrId {i}')
+        source, 'STRINGS', str_count, lambda i: f'StrId {i}', langs)
     errors += check_table(
-        source, 'MED_NAME', med_count, lambda i: f'medal {i}')
+        source, 'MED_NAME', med_count, lambda i: f'medal {i}', langs)
     errors += check_table(
-        source, 'MED_LBL', med_count, lambda i: f'medal {i}')
+        source, 'MED_LBL', med_count, lambda i: f'medal {i}', langs)
     errors += check_table(
-        source, 'MED_DSC', med_count, lambda i: f'medal {i}')
+        source, 'MED_DSC', med_count, lambda i: f'medal {i}', langs)
 
     if errors:
         print(f'{len(errors)} i18n consistency error(s):')
@@ -218,7 +217,7 @@ def main():
     print(
         f'OK: STRINGS ({str_count} ids) and the 3 medal tables '
         f'({med_count} medals) are consistent across all '
-        f'{len(LANGS)} languages.')
+        f'{len(langs)} languages.')
     return 0
 
 

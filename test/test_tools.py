@@ -135,13 +135,20 @@ class TestToolsCompile(unittest.TestCase):
                     self.fail(f'{name} no compila: {e}')
 
     def test_los_scripts_ejecutables_declaran_shebang(self):
-        for name in sorted(f for f in os.listdir(TOOLS) if f.endswith('.py')):
-            path = os.path.join(TOOLS, name)
-            if not os.access(path, os.X_OK):
-                continue
-            with open(path) as fh:
-                self.assertTrue(fh.readline().startswith('#!'),
-                                f'{name} es ejecutable pero no tiene shebang')
+        if os.name == 'nt':
+            # Windows does not expose the Git executable bit through os.access.
+            entries = subprocess.check_output(
+                ['git', 'ls-files', '--stage', '-z', '--', 'tools/*.py'], cwd=ROOT)
+            paths = [os.path.join(ROOT, entry.split(b'\t', 1)[1].decode('utf-8'))
+                     for entry in entries.split(b'\0') if entry.startswith(b'100755 ')]
+        else:
+            paths = [os.path.join(TOOLS, name) for name in sorted(os.listdir(TOOLS))
+                     if name.endswith('.py')]
+            paths = [path for path in paths if os.access(path, os.X_OK)]
+        for path in paths:
+            with open(path, 'rb') as fh:
+                self.assertTrue(fh.readline().startswith(b'#!'),
+                                f'{os.path.basename(path)} es ejecutable pero no tiene shebang')
 
 
 class TestDexData(unittest.TestCase):
@@ -418,7 +425,12 @@ class TestFondosDeLucha(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import struct
-        from PIL import Image
+        try:
+            from PIL import Image
+        except ModuleNotFoundError as exc:
+            if exc.name != 'PIL':
+                raise
+            raise unittest.SkipTest('Pillow is required for battle background checks') from exc
         import make_fightbg
         cls.mk, cls.struct, cls.Image = make_fightbg, struct, Image
 

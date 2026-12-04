@@ -142,7 +142,7 @@ def main():
             '  const GymNames *n = gymNames();',
             '  return n && n->league[r][m] ? n->league[r][m] : LEAGUE[r][m].en;',
             '}', '']
-    with open(os.path.join(ROOT, 'gyms.h'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(ROOT, 'gyms.h'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(out))
     print('gyms.h:', sum(len(regiones[n]['gyms']) for n in ORDER), 'gimnasios,',
           sum(len(regiones[n]['elite_four']) + 1 for n in ORDER), 'de liga; nombres propios:',
