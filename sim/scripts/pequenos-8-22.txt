@@ -1,0 +1,26 @@
+# Fase 8.22: Bolsa a partir do ovo e icone de evolucao nas fichas da fazenda (ingles).
+WAIT 1500
+LANG 0
+WAKE
+SHOT en-00-inicial
+CLICK 240 170
+WAIT 800
+CLICK 240 170
+WAIT 800
+SHOT en-01-ovo-com-bolsa
+CLICK 240 416
+WAIT 600
+SHOT en-02-bolsa-do-ovo
+CLICK 240 20
+WAIT 500
+DEMO
+WAIT 800
+FARMFILL 6
+FARM
+WAIT 1500
+FARMTAP 0
+WAIT 800
+SHOT en-03-ficha-estado-evolui
+CLICK 120 415
+WAIT 600
+SHOT en-04-ficha-cuidar-evolui

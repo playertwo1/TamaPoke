@@ -50,6 +50,8 @@ Base: [questionário da Fase 8](../questionario/2026-12-04-fase8.md), decisões 
 
 | 8.21 Evolução manual com cena estilo FireRed (**feita 2026-12-05**: ícone ao lado do parceiro e dos da fazenda, cena `evo_scene.ino`, fim da evolução automática da fazenda; 866 testes; firmware 69%, RAM 27%; `EVOLUCAO-8-21.md`; falta teste na placa) | O dono escolhe quando evoluir | — | 8.20 |
 
+| 8.22 Pendências pequenas (**feita 2026-12-05**: botão da Bolsa na tela do ovo; ícone de evolução nas fichas de estado e de cuidar da fazenda; 866 testes; firmware 69%; capturas em `docs/battle/img/pequenos-8-22/`; falta teste na placa) | Bolsa com parceiro ovo; ícone nas fichas | — | 8.21 |
+
 ## Later
 
 - Armadilhas de entrada (a luta 3v3 não troca de Pokémon, pouco efeito) — D9.

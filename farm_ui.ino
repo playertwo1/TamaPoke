@@ -201,6 +201,22 @@ void farmSceneReset() { farmMvN = -1; farmDirty = true; }
 static int16_t farmEvoX[FS_PER_PAGE], farmEvoY[FS_PER_PAGE];
 static bool farmEvoOn[FS_PER_PAGE];
 #define FARM_EVO_R 18
+// 8.22: el mismo icono en las fichas de la granja (estado y cuidar), arriba a la derecha
+#define FD_EVO_X (SCR_W - UI_M - 26)
+#define FD_EVO_Y 46
+#define FD_EVO_R 22
+static bool farmDetailCanEvolve() { return farmDetail >= 0 && farmDetail < farmCount() && farmEvoReady(farmAt(farmDetail)); }
+void farmDetailEvoDraw() {
+  if (farmDetailCanEvolve()) drawEvoIcon(FD_EVO_X, FD_EVO_Y, FD_EVO_R, millis());
+}
+// true si el toque cayo en el icono (y abre la escena de evolucion)
+bool farmDetailEvoTap(int x, int y) {
+  if (!farmDetailCanEvolve()) return false;
+  const int dx = x - FD_EVO_X, dy = y - FD_EVO_Y;
+  if (dx * dx + dy * dy > (FD_EVO_R + 14) * (FD_EVO_R + 14)) return false;
+  evoSceneStartFarm(farmDetail);
+  return true;
+}
 
 void openFarm() {
   if (pet.ceremony) return;
@@ -363,6 +379,7 @@ void farmTap(int16_t x, int16_t y) {
     farmDirty = true;
     return;
   }
+  if (farmDetail >= 0 && farmDetailEvoTap(x, y)) return;  // 8.22: el icono de evolucion de las dos fichas
   if (farmDetail >= 0 && !farmCare) {  // pantalla de estado (status_ui.ino)
     if (statusFarmTap(x, y)) return;
     farmDetail = -1;  // fuera de las filas y del boton: volver a la rejilla
@@ -612,6 +629,7 @@ void renderFarm() {
         setCur(fruitRowX(k) + 8, FF_Y - 7);
         printT(n);
       }
+    farmDetailEvoDraw();  // 8.22
     gfx->fillRoundRect(FARM_BTN_X, FARM_BTN_Y, FARM_BTN_W, FARM_BTN_H, 12, UI_BAR_OK);
     gfx->setTextColor(UI_WHITE);
     setSize(2);

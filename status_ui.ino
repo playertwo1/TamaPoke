@@ -333,6 +333,7 @@ void renderFarmStatus() {
   setCur(ST_CARE_X + (ST_CARE_W - textW(T(S_SK_CARE), 2)) / 2, ST_CARE_Y + 16);
   printT(T(S_SK_CARE));
   if (farmRecOk) statusItemButton(ST_ITEM_FARM_X, ST_BTN_Y, ST_BTN_W);
+  farmDetailEvoDraw();  // 8.22: icono de evolucion
   drawToast();
   gfx->flush();
 }
