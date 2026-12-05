@@ -18,7 +18,8 @@
 #else
 #define PHASE_OF(m,region) ((m)==4?(region):-1)
 #endif
-static Athlete trained(int16_t dex, uint8_t tr){ Athlete a=athleteOf(dex); a.trAtk=a.trDef=a.trSpe=tr; return a;}
+// 9.B: SIM_COL=n (decimas de %) da el bonus de coleccion a los 3 del jugador (50 = 12 del tipo, el peor caso); sin la variable = 0, como siempre
+static Athlete trained(int16_t dex, uint8_t tr){ Athlete a=athleteOf(dex); a.trAtk=a.trDef=a.trSpe=tr; const char* c=getenv("SIM_COL"); if(c) a.col=(uint8_t)atoi(c); return a;}
 struct Tm { int16_t d[3]; };
 static const Tm EQ[] = {{{9,3,6}},{{65,94,149}},{{143,130,59}},{{68,131,135}},{{130,196,248}},{{445,448,373}},{{3,143,26}},{{6,12,15}},{{94,208,68}},{{149,87,135}}};
 static double gymMean(int region,int L,int base,int step,int semi){

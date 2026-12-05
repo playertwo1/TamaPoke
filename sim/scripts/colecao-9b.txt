@@ -1,0 +1,18 @@
+# Fase 9.B: pagina de colecao por tipo e linha na ficha (ingles).
+WAIT 1500
+LANG 0
+WAKE
+DEMO
+WAIT 800
+FARMFILL 30
+FARM
+WAIT 1500
+SHOT en-01-fazenda-botao-tipos
+CLICK 55 440
+WAIT 800
+SHOT en-02-colecao
+CLICK 240 20
+WAIT 600
+FARMTAP 0
+WAIT 800
+SHOT en-03-ficha-bonus

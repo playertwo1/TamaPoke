@@ -45,6 +45,8 @@ static const ExpectedFmt EXPECTED[] = {
   { S_EVOS_IS_FMT,     "%s" },
   { S_FARM_OVER_FMT,   "%u" },
   { S_RELEASED_FMT,    "%s" },
+  { S_COL_TAG_FMT,     "%s" },
+  { S_COL_LV_FMT,      "%d" },
   { S_POKEDEX_FMT,     "%u" },
   { S_NAME_FMT,        "%s,%s,%u" },
   { S_RELEASE_FMT,     "%s" },

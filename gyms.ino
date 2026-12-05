@@ -429,11 +429,27 @@ static void renderGymTeam() {
   drawToast();
 }
 
+// 9.B: la cuenta de la coleccion de la granja (por tipo principal, nivel >= COL_MIN_LEVEL) y el bonus de una especie
+void collectionCount(uint8_t n[TY_COUNT]) {
+  int16_t dex[FARM_MAX + 8];
+  uint16_t lv[FARM_MAX + 8];
+  int c = farmCount();
+  if (c > FARM_MAX + 8) c = FARM_MAX + 8;
+  for (int i = 0; i < c; ++i) { dex[i] = farmAt(i).speciesId; lv[i] = farmLevel(farmAt(i), pet.lastSeenEpoch); }
+  colCount(n, dex, lv, c);
+}
+uint8_t collectionTenths(int16_t dex) {
+  uint8_t n[TY_COUNT];
+  collectionCount(n);
+  return colBonusOf(n, dex);
+}
+
 // el atleta de uno de la granja: sus genes y su entrenamiento (de su ficha en la SD)
 static Athlete farmAthlete(int idx, uint8_t *bond) {
   if (bond) *bond = 0;
   PetRec r;
   Athlete a = athleteOf(farmAt(idx).speciesId);
+  a.col = collectionTenths(a.dex);  // 9.B
   if (farmPeek(farmAt(idx).speciesId, r)) {
     if (bond) *bond = r.bond;
     a.geneAtk = r.geneAtk;

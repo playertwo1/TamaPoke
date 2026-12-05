@@ -3,6 +3,7 @@
 #include "battle_moves.h"
 #include "sport.h"
 #include "nature.h"
+#include "collection.h"  // 9.B: bonus de coleccion (colApply)
 #include "battle_wx.h"
 #include "battle_status.h"
 #include "gyms_plans.h"  // 8.14: CHAMPION_PHASES (la fase 2 de los 9 campeones)
@@ -189,10 +190,11 @@ static inline uint16_t battleStatsOf(const Athlete& a, int lv, uint16_t st[5]) {
     int trained = (base * lv / 100 + 5) * (200 + battleClamp(training[stat], 0, 100)) / 200;
     trained = trained * natureMulPct(a.nat, stat) / 100;  // naturaleza real: +10 % / -10 % (D9)
     if (a.held == HELD_POWER && (stat == 0 || stat == 2)) trained = trained * 110 / 100;  // faja de poder
-    st[stat] = a.mega ? trained * 115 / 100 : trained;
+    if (a.mega) trained = trained * 115 / 100;
+    st[stat] = colApply(trained, a.col);  // 9.B: bonus de coleccion (decimas de %)
   }
   const int geneHp = a.geneHp ? a.geneHp : a.geneDef;
-  return (2 * battleBase(a.dex, BATTLE_HP) * battleClamp(geneHp, 90, 110) / 100) * lv / 100 * (200 + battleClamp(a.trHp, 0, 100)) / 200 + lv + 10;
+  return colApply((2 * battleBase(a.dex, BATTLE_HP) * battleClamp(geneHp, 90, 110) / 100) * lv / 100 * (200 + battleClamp(a.trHp, 0, 100)) / 200 + lv + 10, a.col);
 }
 
 // startHp (opcional, 3 valores): HP inicial del lado 0, para la Copa (el dano pasa de una lucha a la

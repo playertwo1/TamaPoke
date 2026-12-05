@@ -34,6 +34,7 @@ int main(int argc, char **argv) {
     IdlePet p = {};
     p.energy = 100;
     p.team[0] = athleteOf(4); p.team[1] = athleteOf(25); p.team[2] = athleteOf(74);
+    if (const char* c = getenv("SIM_COL")) for (int k = 0; k < 3; ++k) p.team[k].col = (uint8_t)atoi(c);  // 9.B: bonus de coleccion (decimas de %)
     p.levels[0] = p.levels[1] = p.levels[2] = c.level;
     p.bonds[0] = p.bonds[1] = p.bonds[2] = 60;
     IdleState s;
