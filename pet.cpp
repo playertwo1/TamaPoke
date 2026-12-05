@@ -922,8 +922,12 @@ bool Pet::winLeague(uint8_t region, uint32_t rnd, uint8_t &item) {
   // 0..8 sin LEAGUE_NEW_BIT: el firmware antiguo daba el amuleto al primer campeon) recibe un huevo shiny
   const bool charmWon = (leagueWon & LEAGUE_CHARM_BIT) || ((leagueWon & 0x1FF) && !(leagueWon & LEAGUE_NEW_BIT));
   leagueWon |= (uint16_t)((1u << region) | LEAGUE_NEW_BIT);
-  static const uint8_t ITEMS[] = { ITEM_EGG_LEGEND, ITEM_MEGA_STONE, ITEM_ABILITY_DISC, ITEM_SHINY_CHARM, ITEM_EGG_SHINY };
-  const CupPrize prize = menuCupPrize(rnd, charmWon);
+  static const uint8_t ITEMS[] = { ITEM_EGG_LEGEND, ITEM_MEGA_STONE, ITEM_ABILITY_DISC, ITEM_SHINY_CHARM, ITEM_EGG_SHINY,
+                                   ITEM_HELD_UMBRELLA, ITEM_HELD_CRYSTAL, ITEM_HELD_CAPE_RAIN, ITEM_HELD_CAPE_SUN, ITEM_HELD_CAPE_SNOW,
+                                   ITEM_HELD_CAPE_STORM };
+  CupPrize prize = menuCupPrize(rnd, charmWon);
+  // 9.C: un objeto de campo que ya tienes (en la mochila o puesto a alguien) se sortea de nuevo una sola vez
+  if (menuCupPrizeIsField(prize) && (bag[ITEMS[prize]] > 0 || heldItem == heldOfItem(ITEMS[prize]))) prize = menuCupPrize(rnd / CUP_SLOTS, charmWon);
   const uint8_t it = ITEMS[prize];
   if (bag[it] < 999) {
     bag[it]++;

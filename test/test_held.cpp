@@ -53,20 +53,24 @@ static bool logsIguales(const BattleLog& a, const BattleLog& b) {
 TEST(held, el_catalogo_son_9_ids_y_la_faja_de_poder_sigue_siendo_1) {
   CHECK_EQ((int)HELD_NONE, 0);
   CHECK_EQ((int)HELD_POWER, 1);  // los guardados de antes lo llevan como 1
-  CHECK_EQ((int)HELD_COUNT, 10);
+  CHECK_EQ((int)HELD_UMBRELLA, 10);  // 9.C: los de campo van detras (sin tienda: premios de la Copa)
+  CHECK_EQ((int)HELD_COUNT, 16);
   CHECK_EQ(SHOP3_COUNT, 12);  // 9 objetos que se llevan + 3 bayas de resistencia (7.11)
   for (int h = 1; h < HELD_COUNT; ++h) {
     const uint8_t item = heldBagItem(h);
     CHECK_EQ((int)heldOfItem(item), h);
+    if (h >= HELD_UMBRELLA) { CHECK_EQ((int)ITEM_PRICE[item], 0); continue; }  // los de campo no se venden
     CHECK_EQ((int)SHOP3_LIST[h - 1], (int)item);
     CHECK_MSG(ITEM_PRICE[item] > 0, std::to_string(h));
   }
   CHECK_EQ((int)heldBagItem(0), 0xFF);
   CHECK_EQ((int)heldOfItem(ITEM_CANDY), 0);
   CHECK_EQ((int)heldOfItem(ITEM_X_ATTACK), 0);
-  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_BERRY_RESIST_GRASS + 1);
+  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_HELD_CAPE_STORM + 1);
+  CHECK_EQ((int)ITEM_HELD_UMBRELLA, (int)ITEM_BERRY_RESIST_GRASS + 1);
   CHECK_EQ((int)heldSane(9), 9);
-  CHECK_EQ((int)heldSane(10), 0);
+  CHECK_EQ((int)heldSane(15), 15);
+  CHECK_EQ((int)heldSane(16), 0);
   CHECK_EQ((int)heldSane(255), 0);
 }
 
@@ -327,7 +331,7 @@ TEST(held, las_sobras_no_curan_con_la_vida_llena_ni_a_uno_caido) {
 
 // ---------------------------------------------------------------- valores raros
 TEST(held, un_valor_de_objeto_fuera_de_rango_cuenta_como_ninguno_en_el_motor) {
-  for (uint8_t raro : {(uint8_t)10, (uint8_t)11, (uint8_t)128, (uint8_t)255}) {
+  for (uint8_t raro : {(uint8_t)HELD_COUNT, (uint8_t)(HELD_COUNT + 1), (uint8_t)128, (uint8_t)255}) {
     Athlete team[2][3] = {{athleteOf(6)}, {athleteOf(4)}};
     uint8_t lv[2][3] = {{50}, {50}};
     team[0][0].held = raro;
@@ -346,7 +350,7 @@ TEST(held, un_valor_de_objeto_fuera_de_rango_cuenta_como_ninguno_en_el_motor) {
 }
 
 TEST(held, un_valor_fuera_de_rango_en_la_nvs_o_en_la_ficha_se_carga_como_ninguno) {
-  for (uint8_t raro : {(uint8_t)10, (uint8_t)99, (uint8_t)255}) {
+  for (uint8_t raro : {(uint8_t)HELD_COUNT, (uint8_t)99, (uint8_t)255}) {
     mockNvsReset();
     Pet p;
     p.begin();
@@ -467,7 +471,7 @@ TEST(held, los_objetos_se_compran_y_vuelven_a_la_mochila_al_acabar_el_ciclo) {
   p.chooseStarter(25);
   p.eggTap(); p.eggTap(); p.eggTap();
   p.points = 10000;
-  for (int h = 1; h < HELD_COUNT; ++h) {
+  for (int h = 1; h < HELD_UMBRELLA; ++h) {  // los de campo no se compran
     const int32_t antes = p.points;
     CHECK(p.buy(heldBagItem(h)));
     CHECK_EQ((int)(antes - p.points), (int)ITEM_PRICE[heldBagItem(h)]);

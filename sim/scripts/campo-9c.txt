@@ -1,0 +1,24 @@
+# Fase 9.C: objetos de campo (Sombrinha, Cristal, 4 Capas) na Bolsa e na ficha (ingles).
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 0
+WAKE
+PTS 2000
+BAG 47 1
+BAG 48 1
+BAG 49 1
+BAG 50 1
+BAG 51 1
+BAG 52 1
+WAIT 400
+CLICK 432 428
+WAIT 300
+CLICK 432 428
+WAIT 500
+CLICK 80 122
+WAIT 500
+SHOT en-01-bolsa-segurados
+CLICK 130 215
+WAIT 500
+SHOT en-02-sombrinha-alvo

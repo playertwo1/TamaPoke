@@ -72,6 +72,7 @@ static inline void battleWxMul(uint8_t wx, uint8_t moveType, int& num, int& den)
 // Duracion fija de 5 turnos (el de uso incluido), igual que BATTLE_WX_TURNS.
 enum : uint8_t { BT_NONE = 0, BT_ELECTRIC, BT_GRASSY, BT_MISTY, BT_PSYCHIC, BT_COUNT };
 constexpr uint8_t BATTLE_TERRAIN_TURNS = 5;
+constexpr uint8_t BATTLE_TERRAIN_CRYSTAL_TURNS = 8;  // 9.C: el terreno que crea quien lleva el cristal
 
 // Factor multiplicativo del terreno sobre num/den ya inicializados:
 // Electrico: Electrico +30 %; Relvado: Planta +30 %; Nevoa: Dragao -50 %; Psiquico: Psiquico +30 %.

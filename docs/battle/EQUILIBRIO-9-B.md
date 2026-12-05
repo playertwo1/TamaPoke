@@ -24,3 +24,6 @@ Com 12 do tipo a Copa chega a ~55 % só nas condições mais favoráveis (treino
 
 ## Não medido
 Taxa de vitória nas Rotas (`sim_trail`) com o bônus: a economia mostra efeito pequeno, mas a taxa exata não foi rodada.
+
+## 9.C — capas (nota)
+A Capa do tempo (+10% só no clima certo, no tipo do clima) vale metade de uma Placa (+20% sempre, equilibrada na 7.10) e depende do clima real. Não foi simulada com clima ligado (`sim_region_adj` e `econ_week` rodam sem clima); o limite superior é o efeito já medido do +5% de coleção em todos os atributos. **Não medido**: medir com `BW_*` ligado se a Copa/Rotas passarem das faixas na placa.

@@ -13,7 +13,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | F9-0 | Fase 8 aceita (3 dias sem travar nem perder save) | CP0 | Em andamento | [F9-0 — Aceite da Fase 8](fase9/F9-0-ACEITE.md) |
 | F9-A | Fazenda de 30, soltar e migração do save | CP1 | Implementada no PC | [F9-A — Fazenda de 30](fase9/F9-A-FAZENDA-30.md) |
 | F9-B | Bônus de coleção por tipo, telas e medição | CP2 | Implementada no PC | [F9-B — Bônus de coleção](fase9/F9-B-BONUS-COLECAO.md) |
-| F9-C | Itens de campo no sorteio da Copa | CP3 | Condicional a CP2 | [F9-C — Itens de campo](fase9/F9-C-ITENS-CAMPO.md) |
+| F9-C | Itens de campo no sorteio da Copa | CP3 | Implementada no PC | [F9-C — Itens de campo](fase9/F9-C-ITENS-CAMPO.md) |
 
 ## Regras da etapa
 - Cada fase = uma branch por fatia, `fechar-etapa` no fim, e teste do dono na placa no checkpoint (D12 da Fase 8); soltar Pokémon é irreversível, então `BACKUP` antes de gravar F9-A.

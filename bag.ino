@@ -226,6 +226,8 @@ void useItem(int item) {
       break;
     case ITEM_HELD_POWER: case ITEM_HELD_SASH: case ITEM_HELD_LEFTOVERS: case ITEM_HELD_PLATE_FIRE: case ITEM_HELD_PLATE_WATER:
     case ITEM_HELD_PLATE_GRASS: case ITEM_HELD_PLATE_ELECTRIC: case ITEM_HELD_GUARD_PHYS: case ITEM_HELD_GUARD_SPEC:  // se lleva uno a la vez
+    case ITEM_HELD_UMBRELLA: case ITEM_HELD_CRYSTAL: case ITEM_HELD_CAPE_RAIN: case ITEM_HELD_CAPE_SUN: case ITEM_HELD_CAPE_SNOW:
+    case ITEM_HELD_CAPE_STORM:
       if (!pet.toggleHeld(item)) toast(T(S_CANT_USE));
       else toast(pet.heldItem == heldOfItem(item) ? T((StrId)(S_HELD_FX_POWER + heldOfItem(item) - 1)) : T(S_HELD_OFF));  // al ponerselo, lo que hace
       break;

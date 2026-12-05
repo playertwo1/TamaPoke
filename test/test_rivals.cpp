@@ -281,7 +281,7 @@ TEST(rivals, el_juego_carga_lo_que_genera_el_generador) {
 
 TEST(rivals, constantes_que_el_generador_copia_del_motor) {
   // tools/gym_plans.py duplica estos numeros: si el motor los cambia, el test avisa
-  CHECK_EQ((int)HELD_COUNT, 10);
+  CHECK_EQ((int)HELD_UMBRELLA, 10);  // el generador cuenta 10 objetos (los de campo, 9.C, no los lleva ningun rival)
   CHECK_EQ((int)HELD_SASH, 2);
   CHECK_EQ((int)HELD_LEFTOVERS, 3);
   CHECK_EQ((int)HELD_PLATE_FIRE, 4);

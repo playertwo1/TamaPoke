@@ -100,13 +100,24 @@ enum : uint8_t {
   ITEM_HELD_PLATE_FIRE, ITEM_HELD_PLATE_WATER, ITEM_HELD_PLATE_GRASS, ITEM_HELD_PLATE_ELECTRIC,  // placas: +20 % a su tipo
   ITEM_HELD_GUARD_PHYS, ITEM_HELD_GUARD_SPEC,                                                      // chalecos: -20 % fisico / especial
   ITEM_BERRY_RESIST_FIRE, ITEM_BERRY_RESIST_WATER, ITEM_BERRY_RESIST_GRASS,  // 7.11: bayas de resistencia (un golpe superefectivo a la mitad)
+  // 9.C: objetos de campo que se llevan (en el orden de HELD_UMBRELLA..HELD_CAPE_STORM); premios de la Copa, no se venden
+  ITEM_HELD_UMBRELLA, ITEM_HELD_CRYSTAL, ITEM_HELD_CAPE_RAIN, ITEM_HELD_CAPE_SUN, ITEM_HELD_CAPE_SNOW, ITEM_HELD_CAPE_STORM,
   ITEM_COUNT
 };
 // el objeto de mochila de un HELD_* (0 = ninguno -> 0xFF) y al reves (0 = no es de los que se llevan)
-static inline uint8_t heldBagItem(uint8_t held) { return held >= 1 && held < HELD_COUNT ? (uint8_t)(ITEM_HELD_POWER + held - 1) : (uint8_t)0xFF; }
-static inline uint8_t heldOfItem(uint8_t item) { return item >= ITEM_HELD_POWER && item <= ITEM_HELD_GUARD_SPEC ? (uint8_t)(item - ITEM_HELD_POWER + 1) : (uint8_t)HELD_NONE; }
+static inline uint8_t heldBagItem(uint8_t held) {
+  if (held >= 1 && held <= HELD_GUARD_SPEC) return (uint8_t)(ITEM_HELD_POWER + held - 1);
+  if (held >= HELD_UMBRELLA && held < HELD_COUNT) return (uint8_t)(ITEM_HELD_UMBRELLA + held - HELD_UMBRELLA);  // 9.C
+  return (uint8_t)0xFF;
+}
+static inline uint8_t heldOfItem(uint8_t item) {
+  if (item >= ITEM_HELD_POWER && item <= ITEM_HELD_GUARD_SPEC) return (uint8_t)(item - ITEM_HELD_POWER + 1);
+  if (item >= ITEM_HELD_UMBRELLA && item <= ITEM_HELD_CAPE_STORM) return (uint8_t)(HELD_UMBRELLA + item - ITEM_HELD_UMBRELLA);  // 9.C
+  return (uint8_t)HELD_NONE;
+}
 uint8_t kitBitOfItem(uint8_t item);  // KIT_* de una baya / del X de ataque (0 = no va al kit de luta)
-static_assert(ITEM_HELD_GUARD_SPEC - ITEM_HELD_POWER + 1 == HELD_COUNT - 1, "un objeto de mochila por cada HELD_*");
+static_assert(ITEM_HELD_GUARD_SPEC - ITEM_HELD_POWER + 1 == HELD_UMBRELLA - 1, "un objeto de mochila por cada HELD_*");
+static_assert(ITEM_HELD_CAPE_STORM - ITEM_HELD_UMBRELLA + 1 == HELD_COUNT - HELD_UMBRELLA, "un objeto de mochila por cada HELD_* de campo");
 // lo que se vende, en el orden de la tienda y de la pagina de la mochila (6 filas de 2)
 static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
                                      ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_EVO,
@@ -142,7 +153,8 @@ static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 400, 10, 30, 350, 300, 450,  
                                        250, 300,                               // faja focal, sobras
                                        200, 200, 200, 200,                     // placas
                                        200, 200,                               // chalecos
-                                       20, 20, 20 };                           // bayas de resistencia
+                                       20, 20, 20,                             // bayas de resistencia
+                                       0, 0, 0, 0, 0, 0 };                     // 9.C: objetos de campo (premio de la Copa)
 static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
 // premios escondidos en la hierba de la principal: uno al dia (poco), uno a la semana (de lunes
 // a domingo, algo mejor) y uno al mes (bueno). Sale el de mas valor que quede; no dan puntos

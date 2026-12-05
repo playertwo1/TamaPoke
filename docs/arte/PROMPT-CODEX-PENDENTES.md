@@ -51,6 +51,11 @@ Para `terreno_eletrico`, `terreno_relvado`, `terreno_nevoa`, `terreno_psiquico`:
 
 ## 6. (já está no grupo 7: coroa_evolucao e evo_final_cintilar)
 
+## 7. Fase 9: itens de campo e coleção, pasta docs/arte/fase9/
+- Seis ícones 48×48 (mesma gramática dos itens da Bolsa, contorno escuro, fundo transparente): `sombrinha` (guarda-chuva vermelho aberto), `cristal_terreno` (cristal azul-claro facetado), `capa_chuva` (capa azul), `capa_sol` (capa laranja), `capa_neve` (capa azul-gelo com flocos), `capa_tempestade` (capa amarela com raio). Hoje existem ícones provisórios desenhados por código (`shop.ino`).
+- `colecao_fundo` 480×480: fundo da página "Tipos" da fazenda (campo calmo, topo livre para o título e 18 faixas de linhas por cima; baixo contraste para o texto continuar legível).
+- `colecao_degrau` 16×16 × 4: selo dos degraus (1, 2, 3,5 e 5%) para pôr ao lado da barra de cada tipo.
+
 ## Entrega
 1. Um commit por pasta no branch `arte-fase8`; não commite em `mods`.
 2. Rode `python tools/arte_fase8.py --validar` e cole o resultado.
