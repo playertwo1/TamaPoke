@@ -178,6 +178,47 @@ def detalhar_fazenda(base):
                 d.line([(x, y), (x+1, y+2), (x+3, y-1)], 3)
             elif im.getpixel((x, y)) == 9:
                 d.point((x, y), 8)
+    # Cancela aberta e pedras na entrada, com o caminho livre.
+    for x, largura, direcao in [(166, 29, 1), (282, 29, -1)]:
+        fim = x + largura * direcao
+        for y in (433, 446):
+            d.line([(x, y), (fim, y+4)], 6, width=5)
+            d.line([(x, y-1), (fim, y+3)], 7)
+        d.line([(x, 430), (fim, 451)], 6, width=3)
+        for px, dy in [(x, 0), (fim, 4)]:
+            d.polygon([(px-3, 453+dy), (px-3, 425+dy), (px, 422+dy),
+                       (px+3, 425+dy), (px+3, 453+dy)], 7, outline=6)
+            d.line((px-1, 427+dy, px-1, 443+dy), 9)
+            d.point((px+1, 435+dy), 5)
+    for x, y in [(201, 470), (247, 469), (232, 440), (213, 456), (253, 434)]:
+        d.polygon([(x-3, y), (x-1, y-2), (x+2, y-2), (x+4, y),
+                   (x+1, y+2), (x-2, y+1)], 8)
+        d.line((x-1, y-1, x+1, y-1), 7)
+
+    # Canteiros baixos, pedras e folhas junto aos limites da clareira.
+    for x, y in [(57, 251), (83, 297), (104, 373), (148, 409),
+                 (339, 411), (381, 354), (415, 302), (367, 195)]:
+        d.ellipse((x-12, y+1, x+13, y+7), 3)
+        for dx, dy in [(-8, 2), (-2, -1), (5, 1), (9, 3)]:
+            px, py = x+dx, y+dy
+            d.line([(px-2, py+3), (px, py+5), (px+2, py+2)], 4)
+        for dx, dy in [(-6, 0), (0, -3), (6, -1)]:
+            d.line((x+dx, y+dy, x+dx, y+dy+4), 4)
+            d.line((x+dx-1, y+dy, x+dx+1, y+dy), 15)
+            d.point((x+dx, y+dy-1), 14)
+    for x, y in [(90, 157), (111, 181), (397, 280), (404, 276),
+                 (117, 337), (370, 376)]:
+        d.polygon([(x-4, y+1), (x-2, y-2), (x+2, y-2), (x+5, y),
+                   (x+2, y+2)], 8, outline=4)
+        d.line((x-1, y-1, x+2, y-1), 7)
+
+    # Mezanino do celeiro com caixilho e luz quente ao anoitecer.
+    d.rectangle((239, 99, 255, 112), 5)
+    d.rectangle((241, 101, 253, 110), 7)
+    d.rectangle((242, 102, 252, 109), 14)
+    d.line((247, 101, 247, 110), 6)
+    d.line((241, 106, 253, 106), 6)
+    d.line((238, 112, 256, 112), 11)
     return im
 
 
@@ -204,6 +245,11 @@ def arvore_sprite(vento):
         c.line([(x, y+1), (x+1, y), (x+3, y)], "#B8D781")
         c.point((x+4, y+3), "#527F56")
         c.line([(x-1, y+4), (x, y+5), (x+2, y+5)], "#527F56")
+    for x, y in [(11, 17), (19, 8), (26, 14), (35, 13), (16, 24), (29, 29)]:
+        c.line([(x, y), (x+2, y-1), (x+4, y)], "#B8D781")
+        c.point((x+2, y+1), "#527F56")
+    d.point((25, 39), "#D7AE75")
+    d.line((23, 40, 22, 43), MARINHO)
     im.alpha_composite(copa, (int(vento), 0))
     return im
 
@@ -221,12 +267,19 @@ def aderecos():
                   cor, outline=MARINHO)
         d.rectangle((7, 5, 8, 6), AMBAR)
         d.point((6, 4), CREME)
+        d.point((8, 5), "#FFF0A5")
+        d.point((10, 7), CREME)
+        d.line((5, 10, 6, 11), "#A3D982")
+        d.point((11, 11), "#A3D982")
         yield f"prop_flor_{variante}", im, "Flor decorativa."
     im, d = sprite(16, 16)
     d.ellipse((2, 2, 13, 13), "#E8503A", outline=MARINHO)
     d.arc((2, 2, 13, 13), 18, 155, "#AA4A58", width=2)
     d.line([(3, 10), (6, 10), (10, 6), (11, 4)], "#FFF078", width=2)
     d.line((5, 5, 7, 4), CREME)
+    d.line([(7, 11), (9, 10), (11, 8)], "#AA4A58")
+    d.point((10, 11), "#F47B63")
+    d.point((8, 3), "#F47B63")
     d.ellipse((2, 2, 13, 13), outline=MARINHO)
     yield "prop_bola", im, "Brinquedo de chão."
     im, d = sprite(32, 24)
@@ -240,12 +293,19 @@ def aderecos():
     for p in [(9, 9), (13, 10), (16, 9), (20, 10), (22, 9)]:
         d.point(p, "#D7AE75")
     d.line((10, 17, 16, 17), "#9CE8F0")
+    d.line((11, 18, 15, 18), "#9CE8F0")
+    d.line((22, 16, 21, 19), "#4C98B8")
+    d.point((24, 17), CREME)
+    d.point((7, 15), "#9CE8F0")
+    d.point((10, 10), "#F0CA83")
+    d.point((18, 9), "#F0CA83")
     yield "prop_comedouro", im, "Tigela com ração."
     im, d = sprite(32, 12)
     for y in range(1, 11):
         for x in range(1, 31):
             if (x+y) % 2 == 0 and ((x-15.5)/15)**2 + ((y-5.5)/5)**2 <= 1:
-                d.point((x, y), MARINHO)
+                cor = MARINHO if ((x-15.5)/12)**2 + ((y-5.5)/3)**2 <= 1 else "#3D626E"
+                d.point((x, y), cor)
     yield "prop_sombra", im, "Sombra elíptica em xadrez de pixels."
 
 
@@ -281,6 +341,12 @@ def mochila(aberta=False, pressionada=False):
         d.line((26, 11, 32, 10), "#75645F")
         d.rectangle((24, 35, 27, 37), AMBAR, outline=MARINHO)
         d.line([(38, 31), (37, 37), (35, 40)], sombra)
+        d.line([(11, 17), (17, 16), (30, 14), (34, 12)], luz)
+        for ponto in [(15, 14), (18, 13), (21, 13), (24, 12), (27, 12)]:
+            d.point(ponto, "#FFDCAE")
+        d.line([(16, 29), (24, 27), (31, 27)], "#92756A")
+        d.point((25, 36), CREME)
+        d.line((20, 38, 23, 38), luz)
         return im
 
     forma([(8, 6), (8, 3), (10, 2), (13, 2), (15, 3), (15, 6),
@@ -295,6 +361,12 @@ def mochila(aberta=False, pressionada=False):
     forma([(8, 16), (15, 16), (16, 17), (16, 19), (8, 19)], sombra)
     d.line((9, 17, 13, 17), luz)
     d.rectangle((10, 11, 13, 14), AMBAR, outline=MARINHO)
+    d.line((6, 13, 6, 17), luz)
+    d.line((17, 13, 17, 18), sombra)
+    d.point((11, 12), CREME)
+    d.point((8, 15), luz)
+    d.point((15, 15), luz)
+    d.point((16, 18), AMBAR)
     if pressionada:
         deslocada, _ = sprite(24, 24)
         deslocada.alpha_composite(im, (0, 1))
@@ -310,6 +382,7 @@ def simbolo_aba(tipo):
         d.polygon([(8, 4), (11, 6), (8, 8), (5, 7)], "#9CE8F0")
         d.line((8, 8, 7, 11), "#9CE8F0")
         d.point((7, 5), CREME)
+        d.line((10, 8, 9, 10), "#367795")
     elif tipo == "treino":
         d.line((4, 11, 11, 4), MARINHO, width=4)
         d.line((5, 10, 10, 5), AMBAR)
@@ -317,30 +390,36 @@ def simbolo_aba(tipo):
             d.polygon([(x, y+1), (x+1, y), (x+4, y+3), (x+3, y+4)],
                       "#8F63C4", outline=MARINHO)
             d.point((x+2, y+2), "#D7BDF2")
+        d.point((8, 8), CREME)
     elif tipo == "bagas":
         d.polygon([(7, 6), (7, 4), (9, 3), (12, 3), (11, 5), (9, 6)],
                   VERDE, outline=MARINHO)
         d.ellipse((3, 6, 12, 13), "#E8503A", outline=MARINHO)
         d.line((5, 8, 7, 8), "#FFC0AC")
         d.line((8, 11, 10, 11), "#B94055")
+        d.point((9, 4), "#A3D982")
+        d.point((7, 9), "#FFC0AC")
     elif tipo == "segurados":
         d.polygon([(3, 5), (6, 5), (8, 8), (12, 5), (11, 9), (12, 12),
                    (8, 11), (6, 12), (3, 11)], "#ED8AA8", outline=MARINHO)
         d.line((4, 7, 6, 7), CREME)
         d.line((4, 10, 6, 10), "#BD5E83")
         d.rectangle((7, 8, 9, 10), AMBAR, outline=MARINHO)
+        d.point((10, 7), CREME)
     elif tipo == "ovos":
         d.polygon([(7, 3), (9, 3), (11, 6), (12, 9), (11, 12), (9, 13),
                    (6, 13), (4, 11), (4, 8), (5, 5)], CREME, outline=MARINHO)
         d.polygon([(5, 8), (6, 7), (7, 8), (7, 9), (5, 9)], VERDE)
         d.point((8, 5), VERDE)
         d.line((9, 11, 10, 10), "#9AC483")
+        d.point((10, 8), "#C5DDB1")
     else:
         d.polygon([(8, 3), (9, 6), (13, 6), (10, 9), (11, 12),
                    (8, 10), (5, 12), (6, 9), (3, 6), (7, 6)],
                   AMBAR, outline=MARINHO)
         d.line((6, 7, 10, 7), "#FFF078")
         d.point((8, 6), "#FFF078")
+        d.point((8, 8), CREME)
     return im
 
 
@@ -357,6 +436,7 @@ def bolsa():
                                 fill="#FFF4CC" if ativa else "#D2D4D5", outline=MARINHO)
             if ativa:
                 d.rounded_rectangle((1, 1, 14, 14), radius=2, outline=AMBAR)
+                d.line((5, 14, 10, 14), "#FFE5A2")
                 im.alpha_composite(icone)
             else:
                 cinza = ImageOps.grayscale(icone).point(
@@ -371,6 +451,8 @@ def bolsa():
     d.polygon([(1, 4), (4, 1), (14, 1), (14, 4), (5, 4), (4, 5),
                (4, 14), (1, 14)], AMBAR, outline=MARINHO)
     d.line((5, 2, 12, 2), "#FFF078")
+    d.line((2, 5, 2, 12), "#FFF078")
+    d.point((3, 3), CREME)
     im, _ = sprite(48, 48)
     for giro in (0, 90, 180, 270):
         im.alpha_composite(canto.rotate(giro))
@@ -379,6 +461,8 @@ def bolsa():
     d.polygon([(2, 7), (8, 2), (8, 5), (13, 5), (13, 10), (8, 10),
                (8, 13), (2, 8)], AMBAR, outline=MARINHO)
     d.line([(4, 7), (7, 4), (7, 6), (11, 6)], "#FFF078")
+    d.line((9, 9, 12, 9), "#BE783D")
+    d.point((6, 7), CREME)
     yield "alvo_setas_esq", seta, "Alvo anterior."
     yield "alvo_setas_dir", ImageOps.mirror(seta), "Próximo alvo."
 
