@@ -21,6 +21,7 @@ static void idleLoad() {
     uint8_t b[IDLE_V1_SIZE];
     if (p.getBytes("st", b, sizeof(b)) == sizeof(b) && idleMigrateV1(s, b) && idleValid(s)) gIdle = s;
   }
+  if (p.isKey("rt") && p.getBytesLength("rt") == sizeof(routeTeamDex)) p.getBytes("rt", routeTeamDex, sizeof(routeTeamDex));  // 10.A
   if (p.isKey("wx")) battleWxLoaded(p.getULong64("wx", 0));  // ultimo clima conocido (FASE6-EFEITOS.md 2.5)
   p.end();
 }
@@ -35,6 +36,14 @@ void idleSave() {
   }
   p.end();
   idleDirty = false;
+}
+
+// 10.A: guarda el equipo elegido de las Rotas (0,0 = automatico)
+void routeTeamSave() {
+  Preferences p;
+  if (!p.begin("tpidle", false)) return;
+  p.putBytes("rt", routeTeamDex, sizeof(routeTeamDex));
+  p.end();
 }
 
 static bool idleEligible() {
@@ -60,22 +69,11 @@ static void idleBuildPet(IdlePet &p) {
     memcpy(p.farmReg, pet.farmReg, sizeof(p.farmReg));
   }
   if (!farmReady()) return;
-  int pick[2] = { -1, -1 }, n = 0;
-  for (int i = 0; i < farmCount() && n < 2; i++)
-    if (pet.isFav(farmAt(i).speciesId)) pick[n++] = i;
-  while (n < 2) {
-    int best = -1, bestLv = -1;
-    for (int i = 0; i < farmCount(); i++) {
-      if (i == pick[0] || i == pick[1]) continue;
-      int lv = farmLevel(farmAt(i), pet.lastSeenEpoch);
-      if (lv > bestLv) {
-        best = i;
-        bestLv = lv;
-      }
-    }
-    if (best < 0) break;
-    pick[n++] = best;
-  }
+  RtCand cand[FARM_MAX + 8];
+  int nc = farmCount() < FARM_MAX + 8 ? farmCount() : FARM_MAX + 8;
+  for (int i = 0; i < nc; i++) cand[i] = { farmAt(i).speciesId, farmLevel(farmAt(i), pet.lastSeenEpoch), pet.isFav(farmAt(i).speciesId) };
+  int pick[2];
+  const int n = rtResolve(routeTeamDex, cand, nc, pet.speciesId, pick, &p.teamMissing);  // 10.A: el elegido o el automatico de siempre
   for (int k = 0; k < n; k++) {
     p.team[k + 1] = farmAthlete(pick[k], &p.bonds[k + 1]);
     p.levels[k + 1] = farmLevel(farmAt(pick[k]), pet.lastSeenEpoch);

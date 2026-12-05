@@ -48,6 +48,7 @@
 #include "power.h"
 #include "farm.h"
 #include "farm_scene.h"  // 8.19: la fazenda viva (paseo, paginas, toque): logica pura
+#include "routeteam.h"  // 10.A: equipo de las Rotas: logica pura
 #include "collection.h"  // 9.B: bonus de coleccion por tipo: logica pura
 #include "bag.h"   // 8.17: la Bolsa (pestañas, blancos, huevos): logica pura
 #include "regions.h"
@@ -310,6 +311,8 @@ bool farmDirty = false;
 int farmPage = 0;
 int farmDetail = -1;  // indice en la granja en vista detalle, -1 = rejilla
 bool farmCare = false;  // en detalle: false = pantalla de estado y habilidades (status_ui.ino), true = cuidarlo (frutas, favorito, sacarlo)
+int16_t routeTeamDex[2] = {0, 0};  // 10.A: equipo elegido para las Rotas (especies de la granja; 0,0 = automatico)
+bool routePicking = false;       // 10.A: la pantalla de equipo (gyms.ino) elige para las Rotas, no para un gimnasio
 bool colOpen = false;    // 9.B: pagina de la coleccion por tipo (dentro de la granja)
 bool albumOpen = false;  // album de recuerdos (dentro de la granja)
 int albumPage = 0;

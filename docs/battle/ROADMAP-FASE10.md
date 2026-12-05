@@ -11,7 +11,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | Fase | Resultado | Checkpoint | Estado | Documento |
 |---|---|---|---|---|
 | F10-0 | Fase 9 aceita (3 dias) | CP0 | Em andamento | [F10-0 — Aceite da Fase 9](fase10/F10-0-ACEITE.md) |
-| F10-A | Escolher e salvar o time das Rotas (#9) | CP1 | Não iniciada | [F10-A — Time das Rotas](fase10/F10-A-TIME-ROTAS.md) |
+| F10-A | Escolher e salvar o time das Rotas (#9) | CP1 | Implementada no PC | [F10-A — Time das Rotas](fase10/F10-A-TIME-ROTAS.md) |
 | F10-B | Várias rotas por faixa de nível, piloto Kanto (#11) | CP2 | Condicional a CP1 | [F10-B — Várias rotas](fase10/F10-B-VARIAS-ROTAS.md) |
 | F10-C | Energia de Rotas e Lazer, sem lutas offline (#12) | CP3 | Condicional a CP2 | [F10-C — Energia](fase10/F10-C-ENERGIA.md) |
 | F10-D | Golpes: base e Escolher golpe (#6) | CP4 | Condicional a CP3 | [F10-D — Golpes, base](fase10/F10-D-GOLPES-BASE.md) |

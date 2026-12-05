@@ -14,7 +14,12 @@
 #define RT_MARK_STEP 31  // paso entre las 10 marcas de la trilla (FASE6-MAPA.md)
 
 static uint8_t routeHave = 1;   // cuantos del equipo hay (el tamaño de la lucha de la trilla depende de ello)
+static uint8_t routeTeamMiss = 0;  // 10.A: ranuras elegidas cuya ficha ya no esta
 static uint8_t routeFoeLv = 1;  // nivel de los rivales de ahora (leer el equipo toca la SD: solo al abrir y tras luchar)
+
+#define RT_TEAM_Y 40
+#define RT_TEAM_W 150
+#define RT_TEAM_H 30
 
 static void routesRefresh() {
   IdlePet p;
@@ -22,6 +27,7 @@ static void routesRefresh() {
   routeFoeLv = idleFoeLevel(p, gIdle);
   routeHave = 0;
   for (int i = 0; i < 3; ++i) routeHave += p.team[i].dex >= 1;
+  routeTeamMiss = p.teamMissing;
 }
 
 void openRoutes() {
@@ -68,6 +74,17 @@ static void renderRoutes() {
   printT(T(S_ROUTES_TITLE));
   const bool bloqueado = sportsBlocked() != nullptr;
   const int n = pet.unlockedRegions();
+  {  // 10.A: boton del equipo (automatico o elegido)
+    const bool man = rtIsManual(routeTeamDex);
+    const char *tl = T(man ? S_RT_TEAM_SET : S_RT_TEAM_AUTO);
+    gfx->fillRoundRect(UI_M, RT_TEAM_Y, RT_TEAM_W, RT_TEAM_H, 10, routeTeamMiss ? UI_BAR_WARN : man ? UI_BAR_OK : UI_WHITE);
+    if (!man && !routeTeamMiss) gfx->drawRoundRect(UI_M, RT_TEAM_Y, RT_TEAM_W, RT_TEAM_H, 10, UI_TRACK);
+    gfx->setTextColor(man || routeTeamMiss ? UI_WHITE : UI_HINT);
+    const int ts = textW(tl, 2) <= RT_TEAM_W - 12 ? 2 : 1;
+    setSize(ts);
+    setCur(UI_M + (RT_TEAM_W - textW(tl, ts)) / 2, RT_TEAM_Y + (ts == 2 ? 7 : 11));
+    printT(tl);
+  }
   if (routesPages() > 1) {
     char pg[12];
     snprintf(pg, sizeof(pg), "%u/%u", (unsigned)gyPage + 1, (unsigned)routesPages());
@@ -195,6 +212,11 @@ static void routeFight(uint8_t region) {
 }
 
 static void routesTap(int16_t x, int16_t y) {
+  if (x >= UI_M && x < UI_M + RT_TEAM_W && y >= RT_TEAM_Y && y < RT_TEAM_Y + RT_TEAM_H) {  // 10.A: elegir el equipo
+    sfxPlay(SFX_TAP);
+    openRouteTeamPicker();
+    return;
+  }
   if (y < RT_Y0 || x < UI_M || x >= SCR_W - UI_M) return;
   const int i = (y - RT_Y0) / RT_STEP;
   if (i >= RT_PER_PAGE || (y - RT_Y0) % RT_STEP >= RT_H) return;
