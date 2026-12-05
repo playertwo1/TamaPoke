@@ -190,6 +190,10 @@ void onSwipeV(int dir) {
     gallerySwipeV(dir);
     return;
   }
+  if (bagOpen) {
+    bagSwipeV(dir);
+    return;
+  }
   if (farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || kbOpen || pet.ceremony) return;
   if (clockOpen) { clockOpen = statsOpen = false; backupAsk = BK_NONE; bootAsk = BOOT_NONE; return; }
   if (idleOverlayVisible()) return;  // con el relatorio idle visible, solo el toque
@@ -209,6 +213,10 @@ void onSwipeV(int dir) {
 void onSwipe(int dir) {
   if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
   if (kbOpen || clockOpen) return;
+  if (bagOpen) {
+    bagSwipe(dir);
+    return;
+  }
   if (shopOpen) {
     shopSwipe(dir);
     return;
@@ -300,6 +308,10 @@ void onTap(int16_t x, int16_t y) {
   }
   if (wifiPortalActive()) {  // tocar = cancelar la configuracion
     wifiPortalStop();
+    return;
+  }
+  if (bagOpen) {
+    bagTap(x, y);
     return;
   }
   if (shopOpen) {
@@ -438,12 +450,14 @@ void onTap(int16_t x, int16_t y) {
     if (pet.canRunawayNow()) { pet.startRunaway(); return; }
     if (pet.wantFarewellButton()) { choiceKind = 2; choiceUntil = millis() + 12000; return; }
   }
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < BTN_COUNT; i++) {
     int dx = x - buttons[i].cx, dy = y - buttons[i].cy;
     if (dx * dx + dy * dy <= BTN_HIT * BTN_HIT) {
       Serial.printf("BTN %d\n", i);
       sfxPlay(SFX_TAP);
-      if (i == 0) {
+      if (i == 4) {
+        openBag();  // 8.17: la Bolsa (abre aunque duerma: dormido solo no se come ni se juega)
+      } else if (i == 0) {
         if (!pet.sleeping) feedMenuUntil = millis() + 6000;
       } else if (i == 1) {
         if (!pet.sick) pet.play();  // jugar al momento (sin minijuego); enfermo no juega

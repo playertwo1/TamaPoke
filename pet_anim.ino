@@ -606,15 +606,29 @@ void drawBar(int x, int y, const char *label, uint8_t val) {
   if (fw > 0) gfx->fillRoundRect(bx + 2, y + 2, fw, bh - 4, 3, fill);
 }
 
+// icono de la Bolsa (boton 5): una mochila de cuero con solapa y hebilla
+static void drawBagIcon(int cx, int cy) {
+  const uint16_t cuero = C565(0xb0, 0x78, 0x40), osc = C565(0x7c, 0x4c, 0x24), oro = C565(0xf8, 0xc8, 0x40);
+  gfx->fillRoundRect(cx - 17, cy - 10, 34, 28, 8, cuero);
+  gfx->drawRoundRect(cx - 17, cy - 10, 34, 28, 8, UI_INK);
+  gfx->fillRoundRect(cx - 17, cy - 10, 34, 14, 8, osc);  // la solapa
+  gfx->drawRoundRect(cx - 17, cy - 10, 34, 14, 8, UI_INK);
+  gfx->drawRoundRect(cx - 7, cy - 19, 14, 12, 5, UI_INK);  // el asa
+  gfx->drawRoundRect(cx - 6, cy - 18, 12, 10, 4, UI_INK);
+  gfx->fillRect(cx - 4, cy + 1, 8, 7, oro);  // la hebilla
+  gfx->drawRect(cx - 4, cy + 1, 8, 7, UI_INK);
+}
+
 void drawButtons() {
-  for (int i = 0; i < 4; i++) {
-    bool off = (pet.sleeping && i != 2) || (pet.sick && i == 1);  // durmiendo solo LUZ; enfermo no juega
+  for (int i = 0; i < BTN_COUNT; i++) {
+    bool off = (pet.sleeping && i != 2 && i != 4) || (pet.sick && i == 1);  // durmiendo solo LUZ; enfermo no juega
     int bx = buttons[i].cx - BTN_HALF, by = buttons[i].cy - BTN_HALF;
     if (!pet.sleeping) gfx->fillRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, UI_WHITE);
     gfx->drawRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, inkColor());
     const int iconScale = 3;
     const int iconHalf = 16 * iconScale / 2;
-    if (!off) drawMap(buttons[i].icon, 16, buttons[i].cx - iconHalf, buttons[i].cy - iconHalf, iconScale, false);
+    if (i == 4) drawBagIcon(buttons[i].cx, buttons[i].cy);
+    else if (!off) drawMap(buttons[i].icon, 16, buttons[i].cx - iconHalf, buttons[i].cy - iconHalf, iconScale, false);
   }
 }
 

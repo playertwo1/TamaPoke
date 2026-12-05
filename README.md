@@ -327,7 +327,7 @@ laying it face down puts it to sleep, and a hard shake makes it dizzy.
   daytime; night sleep and lights off pause it) and cuts the chance of
   getting sick by up to 60%. The endurance potion isn't sold: it turns up in the
   grass on the main screen and on Fun treasure hunts, and waits on the harvest
-  page of the bag. In battles each one helps where
+  page of the shop and in the Bag. In battles each one helps where
   its stats count: strength with Attack, speed with Speed, endurance with HP and
   Defense.
 
@@ -362,8 +362,15 @@ You start with 10 points. Basic care is free.
 | Common / rare / legendary egg | 10 / 30 / 100 |
 | Accessories (bow, flower, cap, witch hat, top hat, crown) | 15-80 |
 
-Eggs can only be opened when you have no partner. Swipe left in the shop for the
-bag, then the **harvest** (what you get from [Fun](#fun)), then accessories, then the points book.
+Swipe left in the shop for the **harvest** (what you get from [Fun](#fun)), then accessories, the points book and the two other shops.
+
+**Bag.** The bag-shaped button at the right end of the bottom row of the main screen opens the Bag, with tabs by kind:
+Evolution (evolution potion, stones, Mega Stone), Training (potions, vitamins, fruits, X Attack, Mint, Shiny Candy), Berries,
+Held (plates, vests, leftovers, sashes), Eggs and Other. It lists only what you own, with how many. Tap an item and pick who gets it: your
+partner or a Pokémon on the farm (items only your partner can use say so on the screen). From a Pokémon's status screen
+(the **ITEM** button, on the card and on a farm Pokémon) the Bag opens already aimed at that Pokémon. The farm takes fruits, vitamins,
+held items and Mint. **Eggs open any time:** tap one in the Bag; with a partner, it asks to send them to the farm first and the egg becomes the new
+partner. Details: [docs/battle/BOLSA-8-17.md](docs/battle/BOLSA-8-17.md).
 
 Buying asks first (YES / NO), and so does anything in [Fun](#fun) that costs points.
 
@@ -372,7 +379,7 @@ day by day, points earned (green) and spent (orange), where they came from (step
 where they went (shop, fun), and last week. Every Monday the main screen shows a short summary of
 last week.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/shop.png" width="220" alt="Shop"><br>Shop</td><td align="center"><img src="docs/screenshots/en/bag.png" width="220" alt="Bag"><br>Bag</td><td align="center"><img src="docs/screenshots/en/accessories.png" width="220" alt="Accessories"><br>Accessories</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/shop.png" width="220" alt="Shop"><br>Shop</td><td align="center"><img src="docs/battle/img/bolsa-8-17/en-02-bolsa-evolucao.png" width="220" alt="Bag"><br>Bag</td><td align="center"><img src="docs/screenshots/en/accessories.png" width="220" alt="Accessories"><br>Accessories</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/shop_confirm.png" width="220" alt="Confirm before buying"><br>Confirm before buying</td><td align="center"><img src="docs/screenshots/en/points_book.png" width="220" alt="Points book"><br>Points book</td></tr></table>
 
