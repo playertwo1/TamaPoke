@@ -4042,15 +4042,15 @@ TEST(pet_moves, la_ficha_v9_lleva_los_cuatro_golpes_de_ida_y_vuelta) {
   memcpy(p.moves, golpesGuardados, sizeof(p.moves));
   PetRec r;
   p.exportRec(r);
-  CHECK_EQ(r.ver, (uint8_t)9);
+  CHECK_EQ(r.ver, (uint8_t)PET_REC_VER);
   CHECK(memcmp(r.moves, golpesGuardados, sizeof(r.moves)) == 0);
 
   const PetRec guardada = petRecForWrite(r);
-  CHECK_EQ(guardada.ver, (uint8_t)9);
-  CHECK_EQ(sizeof(guardada), (size_t)84);
+  CHECK_EQ(guardada.ver, (uint8_t)PET_REC_VER);
+  CHECK_EQ(sizeof(guardada), (size_t)88);
   PetRec leida;
   const auto *bytes = reinterpret_cast<const uint8_t *>(&guardada);
-  CHECK(!petRecFromBytes(bytes, PET_REC_V8_SIZE, leida));
+  CHECK(!petRecFromBytes(bytes, PET_REC_V8_SIZE, leida));  // v8 (80 B) con ver 10: el byte de version no cuadra
   CHECK(petRecFromBytes(bytes, sizeof(guardada), leida));
   CHECK(memcmp(&leida, bytes, sizeof(leida)) == 0);
 
@@ -4096,7 +4096,7 @@ TEST(pet_moves, las_fichas_v1_a_v8_conservan_sus_bytes_y_usan_golpes_automaticos
       CHECK_EQ(p.heldItem, src.heldItem);
     }
     const PetRec regrabada = petRecForWrite(leida);
-    CHECK_EQ(regrabada.ver, (uint8_t)9);
+    CHECK_EQ(regrabada.ver, (uint8_t)PET_REC_VER);
     CHECK(memcmp(regrabada.moves, golpesAutomaticos, sizeof(regrabada.moves)) == 0);
     CHECK(memcmp(reinterpret_cast<const uint8_t *>(&regrabada) + 1, fichero.data() + 1, n - 1) == 0);
   }

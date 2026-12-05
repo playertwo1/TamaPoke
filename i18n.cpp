@@ -422,6 +422,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Z-Power surges!",  // S_PHASE_ALOLA
     "Dynamax! A champion never falls!",  // S_PHASE_GALAR
     "I changed my style. Take this!",  // S_PHASE_PALDEA
+    "Rare pair: shiny +1/%u",  // S_BREED_RARE_FMT
+    "Move: %s",  // S_BREED_MOVE_FMT
+    "Passive: %s",  // S_BREED_PAS_FMT
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1133,6 +1136,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "O poder Z cresce!",  // S_PHASE_ALOLA
     "Dinamax! Campeao nao cai!",  // S_PHASE_GALAR
     "Mudei de estilo. Aguente!",  // S_PHASE_PALDEA
+    "Par raro: brilho +1/%u",  // S_BREED_RARE_FMT
+    "Golpe: %s",  // S_BREED_MOVE_FMT
+    "Passiva: %s",  // S_BREED_PAS_FMT
   },
 };
 

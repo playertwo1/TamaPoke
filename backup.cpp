@@ -185,7 +185,7 @@ bool backupPetRec(PetRec &r, uint32_t now) {
       { "mist", &r.careMistakes }, { "bond", &r.bond }, { "sick", &r.sick }, { "nat", &r.nature },
       { "evoc", &r.evoCount }, { "evob", &r.evoBoost },
       { "sksup", &r.supportSel }, { "skpas", &r.passiveSel }, { "skdsc", &r.skillDisc },
-      { "mv0", &r.moves[0] }, { "mv1", &r.moves[1] }, { "mv2", &r.moves[2] }, { "mv3", &r.moves[3] },
+      { "mv0", &r.moves[0] }, { "mv1", &r.moves[1] }, { "mv2", &r.moves[2] }, { "mv3", &r.moves[3] }, { "mvx", &r.eggMove },
       { "rnat", &r.natReal }, { "ghp", &r.geneHp }, { "gsa", &r.geneSpA }, { "gsd", &r.geneSpD },
       { "thp", &r.trHp }, { "tsa", &r.trSpA }, { "tsd", &r.trSpD }, { "held", &r.heldItem } };
     for (auto &m : U8)

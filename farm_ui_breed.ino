@@ -10,6 +10,29 @@ static int breedPick = 0;               // pagina de la rejilla de elegir
 #define BREED_START_Y ALBUM_BTN_Y
 #define BREED_START_H ALBUM_BTN_H
 
+// 8.15: lo que el huevo traera (golpe y pasiva heredados; el brillo se ve aparte) como una linea corta; vacia si no hereda nada
+static const char *breedMoveName(uint8_t saved) { return gLang == LANG_PT ? BMOVE_NAME_PT[saved - 1] : BMOVE_NAME_EN[saved - 1]; }
+static const char *breedPasName(uint8_t pas) { return T((StrId)(S_REPLAY_HELPING_HAND + pas - 1)); }
+void breedInheritLine(const BredEgg &e, char *out, size_t cap) {
+  char m[28] = "", p[28] = "";
+  if (e.mv >= 1 && e.mv <= BMOVE_COUNT) snprintf(m, sizeof(m), T(S_BREED_MOVE_FMT), breedMoveName(e.mv));
+  if (e.pas) snprintf(p, sizeof(p), T(S_BREED_PAS_FMT), breedPasName(e.pas));
+  snprintf(out, cap, "%s%s%s", m, m[0] && p[0] ? "  " : "", p);
+}
+
+// bonus de brillo de la pareja elegida (0 = ninguno): lee las 2 fichas una vez por pareja
+static uint8_t breedPickDen() {
+  static int16_t ca = 0, cb = 0;
+  static uint8_t den = 0;
+  if (breedSel[0] != ca || breedSel[1] != cb) {
+    ca = breedSel[0]; cb = breedSel[1];
+    den = 0;
+    PetRec ra, rb;
+    if (ca && cb && farmPeek(ca, ra) && farmPeek(cb, rb)) den = breedShinyDen(breedParentOf(ra), breedParentOf(rb));
+  }
+  return den;
+}
+
 static int breedSelCount() { return (breedSel[0] != 0) + (breedSel[1] != 0); }
 
 void openBreed() {
@@ -137,6 +160,26 @@ void renderBreed() {
       setCur(centerX(s, 2), 330);
       printT(s);
     }
+    // 8.15: lo que traera (sale de los padres y la hora de inicio: el mismo huevo que llegara)
+    const BredEgg egg = breedMakeEgg(b.a, b.b, b.start);
+    const uint8_t den = breedShinyDen(b.a, b.b);
+    char s1[64];
+    setSize(2);
+    gfx->setTextColor(UI_INK);
+    int yy = 362;
+    if (egg.mv >= 1 && egg.mv <= BMOVE_COUNT) {
+      snprintf(s1, sizeof(s1), T(S_BREED_MOVE_FMT), breedMoveName(egg.mv));
+      setCur(centerX(s1, 2), yy); printT(s1); yy += 22;
+    }
+    if (egg.pas) {
+      snprintf(s1, sizeof(s1), T(S_BREED_PAS_FMT), breedPasName(egg.pas));
+      setCur(centerX(s1, 2), yy); printT(s1); yy += 22;
+    }
+    if (den) {
+      gfx->setTextColor(UI_BAR_WARN);
+      snprintf(s1, sizeof(s1), T(S_BREED_RARE_FMT), (unsigned)den);
+      setCur(centerX(s1, 2), yy); printT(s1);
+    }
     gfx->setTextColor(UI_HINT);
     setSize(2);
     setCur(centerX(T(S_SWIPE_R_BACK), 2), SCR_H - UI_M - 20);
@@ -192,6 +235,10 @@ void renderBreed() {
     char st[24];
     snprintf(st, sizeof(st), T(S_BREED_STOCK_FMT), (unsigned)pet.breedEggCount());
     printT(st);
+  } else if (dos && breedPickDen()) {  // 8.15: pareja rara
+    char rr[40];
+    snprintf(rr, sizeof(rr), T(S_BREED_RARE_FMT), (unsigned)breedPickDen());
+    printT(rr);
   } else {
     printT(T(S_BREED_HINT));
   }
