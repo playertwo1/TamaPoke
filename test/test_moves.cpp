@@ -17,7 +17,7 @@ static int nivelDe(int dex, const char *nombre) {
 }
 
 TEST(moves, la_lista_tiene_unos_150_golpes_con_datos_validos) {
-  CHECK(BMOVE_COUNT >= 140 && BMOVE_COUNT <= 160);
+  CHECK(BMOVE_COUNT >= 140 && BMOVE_COUNT <= 170);  // 150 + 8 de recarga (8.12) + 4 de terreno (8.13)
   for (int i = 0; i < BMOVE_COUNT; i++) {
     const BMove &m = BMOVES[i];
     CHECK(m.type < 18);

@@ -48,6 +48,9 @@ struct BattleState {
   uint8_t turn, trickRoomT, winner, wx;
   uint32_t rng;
   uint8_t wxBase, wxT, wxSrc, wxBy;
+  // 8.13 (D9): terreno de campo (BT_*, battle_wx.h): el actual, turnos que quedan (el de uso incluido), el efecto del golpe que lo
+  // puso (para el fin) y quien lo uso (slot + 1). Sin terreno son cuatro ceros: la lucha no cambia ni gasta rng. 4 B, sin relleno.
+  uint8_t terrain, terrainT, terrainSrc, terrainBy;
 };
 
 // Las variantes de ataque y KO codifican eficacia en cuartos: 0, 1, 2, 4, 8, 16.
@@ -66,8 +69,10 @@ enum BattleEventType : uint8_t {
   BE_MISS,         // el golpe de actor (bajo) a target (alto) fallo: no hace dano; es la cabeza de su accion
   BE_MOVE,         // 8.7: value = indice en BMOVES del golpe elegido; sigue al evento del golpe/fallo/bloqueo (solo informa, replay)
   BE_ITEM,         // 8.9: el objeto/baya value (BI_*) de actor actuo; solo informa, se pega a la accion en curso (replay)
-  BE_RECHARGE      // 8.12: actor pierde su accion por la recarga de un golpe fuerte; value = indice en BMOVES de ese golpe. Es la cabeza de
+  BE_RECHARGE,     // 8.12: actor pierde su accion por la recarga de un golpe fuerte; value = indice en BMOVES de ese golpe. Es la cabeza de
                    // su propia accion (como BE_STATUS_SKIP): no va en replayActionEnd. Solo existe en luchas con un golpe de recarga
+  BE_TERRAIN       // 8.13: actor activa el terreno value (BT_*); sigue al BE_SUPPORT de su golpe (va en replayActionEnd, como BE_WEATHER).
+                   // El fin del terreno es un BE_TIMER_END con el EFF_*_TERRAIN. Solo existe en luchas con un golpe de terreno
 };
 // 8.9: que objeto o baya aparece en BE_ITEM (actor = quien lo lleva)
 enum : uint8_t { BI_SASH = 1, BI_LEFTOVERS, BI_BERRY_FIRE, BI_BERRY_WATER, BI_BERRY_GRASS, BI_BERRY_HEAL, BI_BERRY_CURE };
@@ -88,6 +93,10 @@ constexpr uint8_t BATTLE_WX_TURNS = 5;
 // siguiente no cuesta: lo que le queda de vida a todo su equipo (los tres puestos) es <= este % de su maximo y, ademas, entre
 // todos no pueden derribar a quien lo lanza. No gasta rng.
 constexpr int BATTLE_RECHARGE_WEAK_PCT = 35;
+
+// 8.13 (terrenos, D9): la IA solo abre un terreno en los primeros turnos de la lucha (como el clima, que usa turno <= 2) y solo con un
+// puesto al que le cuesta poco gastar su accion (battleIsLowImpact): medido en test/sim_terrain.cpp, ver docs/battle/TERRENOS-8-13.md
+constexpr int BATTLE_TERRAIN_MAX_TURN = 2, BATTLE_TERRAIN_LOWIMPACT_PCT = 25;
 
 // critico y fallo salen de la MISMA tirada del dano (no gastan rng: las demas luchas no cambian de camino):
 // 8 % de critico (x1.5) y 4 % de fallo, que se compensan (+4 % y -4 % de dano medio)
@@ -137,7 +146,8 @@ static inline int battleStatusMoveOfEffect(int effect) {
 }
 
 static inline bool battleIsSupportId(int id) {
-  return (id >= 0 && id <= EFF_INTIMIDATE) || (id >= EFF_PROTECT && id <= EFF_CHARM) || (id >= EFF_POISON && id <= EFF_FREEZE);
+  return (id >= 0 && id <= EFF_INTIMIDATE) || (id >= EFF_PROTECT && id <= EFF_CHARM) || (id >= EFF_POISON && id <= EFF_FREEZE) ||
+         (id >= EFF_ELECTRIC_TERRAIN && id <= EFF_PSYCHIC_TERRAIN);
 }
 static inline bool battleIsPassiveId(int id) {
   return (id >= EFF_INTIMIDATE && id <= EFF_MOXIE) || (id >= EFF_WEATHER_ABILITY && id <= EFF_ARMOR) || id == EFF_CONTACT;
@@ -296,12 +306,13 @@ static inline int battlePlateType(uint8_t held) {
   return -1;
 }
 
-// Factor de dano de clima, pasivas (Fuerza x11/10, Coraza x9/10) y objetos que se llevan (Placa x12/10 del atacante en su
+// Factor de dano de clima, terreno (8.13), pasivas (Fuerza x11/10, Coraza x9/10) y objetos que se llevan (Placa x12/10 del atacante en su
 // tipo; Colete x8/10 del defensor segun la categoria) como fraccion num/den (1/1 sin nada: mismo redondeo de siempre).
 // Lo usan el golpe y la estimacion de la IA: las dos ven los objetos.
 static inline void battleFx(const BattleState& s, const BattleMon& a, const BattleMon& d, int& num, int& den) {
   const BattleAtk atk = battleAtkOf(a);
   battleWxMul(s.wx, atk.type, num, den);
+  battleTerrainMul(s.terrain, atk.type, num, den);  // 8.13: se multiplica con el clima; sin terreno no toca num/den
   if (a.passive == EFF_POWER) { num *= 11; den *= 10; }
   if (d.passive == EFF_ARMOR) { num *= 9; den *= 10; }
   if (battlePlateType(a.held) == atk.type) { num *= 12; den *= 10; }
@@ -335,6 +346,96 @@ static inline int battleHpValue(const BattleMon& m) {
   return battleClamp(255 * m.hp / m.maxHp, 1, 254);
 }
 
+// ---- terrenos (8.13, D9; docs/battle/TERRENOS-8-13.md) ----
+static inline bool battleIsTerrainEffect(int effect) { return effect >= EFF_ELECTRIC_TERRAIN && effect <= EFF_PSYCHIC_TERRAIN; }
+static inline uint8_t battleTerrainOfEffect(int effect) { return battleIsTerrainEffect(effect) ? uint8_t(BT_ELECTRIC + effect - EFF_ELECTRIC_TERRAIN) : uint8_t(BT_NONE); }
+
+// El terreno impide el status: el Electrico solo el sueno; la Nevoa todos. Con BT_NONE nunca (mismo camino de siempre).
+static inline bool battleTerrainBlocksStatus(uint8_t terrain, uint8_t status) {
+  return (terrain == BT_ELECTRIC && status == BS_SLEEP) || terrain == BT_MISTY;
+}
+
+// El Psiquico: los golpes con prioridad (> 0) no entran. Un golpe de la tabla de BMOVES; el estandar no tiene prioridad.
+static inline bool battleTerrainStopsPriority(uint8_t terrain, uint8_t move) {
+  return terrain == BT_PSYCHIC && move < BMOVE_COUNT && BMOVES[move].prio > 0;
+}
+
+// Tipo que refuerza el terreno (TY_*), o BATTLE_TYPE_NONE: el de la regla de la IA ("el equipo tiene 2+ golpes de ese tipo")
+static inline uint8_t battleTerrainBoostType(uint8_t terrain) {
+  return terrain == BT_ELECTRIC ? uint8_t(TY_ELECTRIC) : terrain == BT_GRASSY ? uint8_t(TY_GRASS)
+       : terrain == BT_PSYCHIC ? uint8_t(TY_PSYCHIC) : uint8_t(BATTLE_TYPE_NONE);
+}
+
+// Golpes de dano de tipo type que llevan los puestos en pie de un lado (los suyos, 4 como mucho cada uno)
+static inline int battleSideMovesOfType(const BattleState& s, int side, uint8_t type) {
+  int count = 0;
+  for (const BattleMon& m : s.side[side].mon) {
+    if (!m.hp) continue;
+    for (uint8_t move : m.moves)
+      if (move < BMOVE_COUNT && BMOVES[move].cat != 2 && BMOVES[move].type == type) ++count;
+  }
+  return count;
+}
+
+// Puestos en pie de un lado con un golpe de prioridad o con Susto (la pasiva de suporte Fake Out): lo que corta el terreno Psiquico
+static inline int battleSidePriorityUsers(const BattleState& s, int side) {
+  int count = 0;
+  for (const BattleMon& m : s.side[side].mon) {
+    if (!m.hp) continue;
+    bool prio = m.support == EFF_FAKE_OUT;
+    for (uint8_t move : m.moves)
+      if (move < BMOVE_COUNT && (BMOVES[move].prio > 0 && BMOVES[move].cat != 2)) prio = true;
+    count += prio;
+  }
+  return count;
+}
+
+// Puestos en pie de un lado que pueden dar un status (suporte o golpe de estado con efecto de status); status BS_NONE = cualquiera
+static inline int battleSideStatusUsers(const BattleState& s, int side, uint8_t status = BS_NONE) {
+  int count = 0;
+  for (const BattleMon& m : s.side[side].mon) {
+    if (!m.hp) continue;
+    bool can = battleStatusOfEffect(m.support) != BS_NONE && (status == BS_NONE || battleStatusOfEffect(m.support) == status);
+    for (uint8_t move : m.moves) {
+      const uint8_t st = move < BMOVE_COUNT ? battleStatusOfEffect(BMOVES[move].eff) : uint8_t(BS_NONE);
+      if (st != BS_NONE && (status == BS_NONE || st == status)) can = true;
+    }
+    count += can;
+  }
+  return count;
+}
+
+// el ataque que usa m: 0 (Atq) o 2 (AtqEsp), la misma regla de battleDamage
+static inline int battleAtkStat(const BattleMon& m) { return m.st[0] >= m.st[2] ? 0 : 2; }
+
+// IA (8.13): la regla de valor de un terreno para el lado side, sin mirar si ya esta activo. Simple y medida (TERRENOS-8-13.md):
+//  - Electrico, Relvado, Psiquico: el equipo propio lleva 2+ golpes de dano del tipo reforzado y mas que el rival;
+//  - Electrico (proteccion): algun rival puede dar sueno y el equipo propio menos puestos que pueden darlo;
+//  - Nevoa (proteccion): algun rival puede dar un status (mas puestos que el equipo propio) y el equipo propio no lleva mas golpes de Dragon que el rival;
+//  - Psiquico (proteccion): el rival tiene mas puestos con golpe de prioridad (o Susto) que el equipo propio.
+static inline bool battleTerrainValue(const BattleState& s, int side, uint8_t terrain) {
+  const uint8_t type = battleTerrainBoostType(terrain);
+  if (type != BATTLE_TYPE_NONE) {
+    const int own = battleSideMovesOfType(s, side, type);
+    if (own >= 2 && own > battleSideMovesOfType(s, 1 - side, type)) return true;
+  }
+  switch (terrain) {
+    case BT_ELECTRIC: return battleSideStatusUsers(s, 1 - side, BS_SLEEP) > battleSideStatusUsers(s, side, BS_SLEEP);
+    case BT_MISTY:
+      return battleSideStatusUsers(s, 1 - side) > battleSideStatusUsers(s, side) &&
+             battleSideMovesOfType(s, side, TY_DRAGON) <= battleSideMovesOfType(s, 1 - side, TY_DRAGON);
+    case BT_PSYCHIC: return battleSidePriorityUsers(s, 1 - side) > battleSidePriorityUsers(s, side);
+  }
+  return false;
+}
+
+// Lo usa si la regla se cumple, no esta ya activo (no repite mientras dura) y no pisa un terreno que tambien le conviene
+static inline bool battleTerrainWanted(const BattleState& s, int side, uint8_t terrain) {
+  if (terrain == BT_NONE || s.terrain == terrain) return false;
+  if (s.terrain != BT_NONE && battleTerrainValue(s, side, s.terrain)) return false;
+  return battleTerrainValue(s, side, terrain);
+}
+
 struct BattleAction {
   int actor, target, effect, priority, speed;
   uint32_t tie;
@@ -360,6 +461,42 @@ static inline int battleEstimateDamage(const BattleState& s, const BattleMon& a,
   battleFx(s, a, d, fxn, fxd);
   const int damage = battleDamage(a, d, defenders.reflectT != 0, 85, fxn, fxd);
   return battlePositionDamage(damage, battleAtkOf(a).physical, defenders, slot);
+}
+
+// mejor dano esperado (85 %) de un puesto contra cualquier rival en pie con cualquiera de sus golpes de dano (o el estandar)
+static inline int battleBestDamageOf(const BattleState& s, int slot) {
+  BattleMon a = battleSlot(s, slot);
+  int best = 0;
+  const int foeSide = 1 - slot / 3;
+  for (int f = 0; f < 3; ++f) {
+    if (!s.side[foeSide].mon[f].hp) continue;
+    bool any = false;
+    for (uint8_t mv : battleSlot(s, slot).moves) {
+      if (mv >= BMOVE_COUNT || BMOVES[mv].cat == 2) continue;
+      a.move = mv;
+      any = true;
+      const int d = battleEstimateDamage(s, a, foeSide * 3 + f);
+      if (d > best) best = d;
+    }
+    if (!any) {
+      a.move = BATTLE_MOVE_STD;
+      const int d = battleEstimateDamage(s, a, foeSide * 3 + f);
+      if (d > best) best = d;
+    }
+  }
+  return best;
+}
+
+// 8.13: gastar la accion en el terreno cuesta un turno de ataque (en la simulacion, ~13 puntos de victorias si es el primero de un
+// atacante normal). La IA solo lo hace si su mejor golpe quita menos de BATTLE_TERRAIN_LOWIMPACT_PCT % de la vida media de los rivales en pie.
+static inline bool battleIsLowImpact(const BattleState& s, int actor) {
+  int hp = 0, n = 0;
+  for (const BattleMon& m : s.side[1 - actor / 3].mon)
+    if (m.hp) {
+      hp += m.hp;
+      ++n;
+    }
+  return n && battleBestDamageOf(s, actor) * 100 < BATTLE_TERRAIN_LOWIMPACT_PCT * (hp / n);
 }
 
 static inline int battleAttackTarget(BattleState& s, int actor, const BattleMon& a) {
@@ -415,6 +552,7 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
   action.priority = 0;
   for (uint8_t move : a.moves) {
     if (move >= BMOVE_COUNT || BMOVES[move].cat == 2 || battleIsRechargeMove(move)) continue;  // 8.12: los de recarga, abajo
+    if (battleTerrainStopsPriority(s.terrain, move)) continue;  // 8.13: en el Psiquico no entran los golpes con prioridad
     a.move = move;
     const int accuracy = BMOVES[move].acc ? BMOVES[move].acc : 100;
     for (int slot = enemySide * 3; slot < enemySide * 3 + 3; ++slot) {
@@ -507,12 +645,10 @@ static inline uint8_t battleWxOfEffect(int effect) {
   return effect == EFF_RAIN ? BW_RAIN : effect == EFF_SUN ? BW_SUN : BW_SNOW;
 }
 
-// el ataque que usa m: 0 (Atq) o 2 (AtqEsp), la misma regla de battleDamage
-static inline int battleAtkStat(const BattleMon& m) { return m.st[0] >= m.st[2] ? 0 : 2; }
-
 // ---- status (FASE6-STATUS.md 2.2) ----
-static inline bool battleCanInflict(const BattleMon& m, uint8_t status) {
-  return status != BS_NONE && m.hp && m.status == BS_NONE && !battleStatusImmune(m.type1, m.type2, status);
+static inline bool battleCanInflict(const BattleMon& m, uint8_t status, uint8_t terrain = BT_NONE) {
+  return status != BS_NONE && m.hp && m.status == BS_NONE && !battleStatusImmune(m.type1, m.type2, status) &&
+         !battleTerrainBlocksStatus(terrain, status);  // 8.13: Electrico (sueno) y Nevoa (todos)
 }
 
 // da el status a target (ya comprobado con battleCanInflict); el sueno gasta una rolagem del rng
@@ -606,7 +742,7 @@ static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
       break;
     case EFF_FAKE_OUT:
     case EFF_INTIMIDATE:
-      if (s.turn == 1) {
+      if (s.turn == 1 && !(effect == EFF_FAKE_OUT && s.terrain == BT_PSYCHIC)) {
         int best = -1;
         for (int i = enemy; i < enemy + 3; ++i) {
           const BattleMon& m = battleSlot(s, i);
@@ -650,6 +786,12 @@ static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
         target = actor;
       break;
     }
+    case EFF_ELECTRIC_TERRAIN:
+    case EFF_GRASSY_TERRAIN:
+    case EFF_MISTY_TERRAIN:
+    case EFF_PSYCHIC_TERRAIN:
+      if (s.turn <= BATTLE_TERRAIN_MAX_TURN && battleTerrainWanted(s, side, battleTerrainOfEffect(effect)) && battleIsLowImpact(s, actor)) target = actor;
+      break;
     case EFF_SHARPEN:
       if (s.turn <= 4 && a.stage[battleAtkStat(a)] < 2 && 100 * a.hp > 60 * a.maxHp) target = actor;
       break;
@@ -682,7 +824,7 @@ static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
       int best = 0;
       for (int i = enemy; i < enemy + 3; ++i) {
         const BattleMon& m = battleSlot(s, i);
-        if (!battleCanInflict(m, status) || 2 * m.hp < m.maxHp) continue;
+        if (!battleCanInflict(m, status, s.terrain) || 2 * m.hp < m.maxHp) continue;
         const int power = status == BS_POISON ? m.maxHp : status == BS_PARALYSIS ? m.st[4]
                           : status == BS_BURN ? (m.st[0] >= m.st[2] ? m.st[0] : 0) : m.st[battleAtkStat(m)];
         if (power > best) {
@@ -777,6 +919,12 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     battleNoteMove(s, log, actor, target);
     return;
   }
+  if (battleTerrainStopsPriority(s.terrain, a.move)) {  // 8.13: Terreno Psiquico: un golpe con prioridad no entra (no gasta rng)
+    a.helped = false;
+    battleEmit(s, log, actor, target, BE_BLOCK, EFF_PSYCHIC_TERRAIN);
+    battleNoteMove(s, log, actor, target);
+    return;
+  }
   const uint32_t draw = battleRandom(s.rng);
   int roll = 85 + draw % 16;
   const int luck = draw / 16 % 100;
@@ -845,7 +993,7 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     if (d.status == BS_FREEZE && atk.type == TY_FIRE) battleStatusEnd(s, log, target);  // el fuego descongela
     if (d.passive == EFF_CONTACT) {  // Contagio: el atacante puede recibir un status segun los tipos del dueno
       const uint8_t status = battleContactStatus(d.type1, d.type2);
-      if (battleCanInflict(a, status) && battleRandom(s.rng) % 100 < BATTLE_CONTACT_PCT) {
+      if (battleCanInflict(a, status, s.terrain) && battleRandom(s.rng) % 100 < BATTLE_CONTACT_PCT) {
         battlePassiveNote(s, log, target, EFF_CONTACT);
         battleInflict(s, log, target, actor, status);
       }
@@ -903,7 +1051,9 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
       (effect == EFF_SHARPEN && m.stage[battleAtkStat(m)] >= 2) ||
       (effect == EFF_CHARM && m.stage[battleAtkStat(m)] <= -2) ||
       (effect == EFF_TAUNT && m.tauntT) ||
-      (battleStatusOfEffect(effect) && !battleCanInflict(m, battleStatusOfEffect(effect)))) {
+      (battleStatusOfEffect(effect) && !battleCanInflict(m, battleStatusOfEffect(effect), s.terrain)) ||
+      (battleIsTerrainEffect(effect) && s.terrain == battleTerrainOfEffect(effect)) ||  // 8.13: ya esta ese terreno
+      (effect == EFF_FAKE_OUT && s.terrain == BT_PSYCHIC)) {  // 8.13: Susto (prioridad 3) no entra en el Psiquico
     battleSupportFallback(s, log, action);
     return;
   }
@@ -946,6 +1096,16 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
       s.wxT = BATTLE_WX_TURNS;
       s.wxSrc = effect;
       battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_WEATHER, s.wx);
+      break;
+    case EFF_ELECTRIC_TERRAIN:
+    case EFF_GRASSY_TERRAIN:
+    case EFF_MISTY_TERRAIN:
+    case EFF_PSYCHIC_TERRAIN:  // 8.13: el nuevo reemplaza al anterior; 5 turnos como el clima, el de uso incluido
+      s.terrain = battleTerrainOfEffect(effect);
+      s.terrainT = BATTLE_TERRAIN_TURNS;
+      s.terrainSrc = effect;
+      s.terrainBy = actor + 1;
+      battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_TERRAIN, s.terrain);
       break;
     case EFF_SHARPEN: {
       const int stat = battleAtkStat(a);
@@ -1044,6 +1204,8 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       // 8.9: BE_ITEM solo cuando la cura es efectiva (con la vida llena no hay evento)
       if (m.hp && m.held == HELD_LEFTOVERS && m.hp < m.maxHp) battleEmit(s, log, side * 3 + i, BATTLE_NO_SLOT, BE_ITEM, BI_LEFTOVERS);
       if (m.hp && m.held == HELD_LEFTOVERS) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
+      // 8.13: Terreno Relvado cura 1/16 (minimo 1) a todo el que sigue en pie; el mismo evento de cura que Sobras/Regenerar
+      if (m.hp && s.terrain == BT_GRASSY) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       battleStatusTick(s, log, side * 3 + i);
       bool expired = false;
       for (uint8_t& timer : m.coaching) {
@@ -1060,6 +1222,10 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
   if (s.wxT && !--s.wxT) {  // acaba el clima temporal: vuelve el del mundo
     s.wx = s.wxBase;
     battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_TIMER_END, s.wxSrc);
+  }
+  if (s.terrainT && !--s.terrainT) {  // 8.13: acaba el terreno (el clima sigue su propio plazo)
+    s.terrain = BT_NONE;
+    battleEmit(s, log, BATTLE_NO_SLOT, BATTLE_NO_SLOT, BE_TIMER_END, s.terrainSrc);
   }
   battleFinish(s, log);
   return true;

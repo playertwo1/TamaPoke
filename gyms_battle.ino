@@ -78,10 +78,14 @@ static uint32_t gyRun = 0;  // intento en curso: la comida de otro no vale (meal
 // 8.9 (consola BATFORCE): objeto (HELD_*), baya (KIT_BERRY_*) y semilla que se fuerzan en la proxima practica; 0 = sin forzar
 static uint8_t gyForceHeld, gyForceKit;
 static uint32_t gyForceSeed;
+static uint8_t gyForceMoves[4];  // 8.13 (consola BATMOVES): los 4 golpes (indice de BMOVES + 1; 0 = vacio) de los tres de la proxima practica; todo 0 = sin forzar
 void gymsPracticeForce(uint8_t held, uint8_t kit, uint32_t seed) {
   gyForceHeld = held;
   gyForceKit = kit;
   gyForceSeed = seed;
+}
+void gymsPracticeForceMoves(const uint8_t moves[4]) {
+  for (int k = 0; k < 4; ++k) gyForceMoves[k] = moves[k];
 }
 
 static void startGymBattle() {
@@ -163,11 +167,13 @@ void gymsPracticeBattle(uint8_t region, uint8_t gym) {
       gyBattleBonds[i] = pet.bond;
     }
   }
+  const bool forcedMoves = gyForceMoves[0] || gyForceMoves[1] || gyForceMoves[2] || gyForceMoves[3];
   for (int i = 0; i < 3; ++i) {  // BATFORCE: los tres llevan ese objeto y esa baya
     if (gyForceHeld) teamA[i].held = gyForceHeld;
     if (gyForceKit) teamA[i].kit = gyForceKit;
+    if (forcedMoves) memcpy(teamA[i].moves, gyForceMoves, 4);  // BATMOVES
   }
-  const bool forced = gyForceHeld || gyForceKit || gyForceSeed;
+  const bool forced = gyForceHeld || gyForceKit || gyForceSeed || forcedMoves;
   startGymBattle();
   if (forced) {  // BATFORCE: en que accion del replay sale cada BE_ITEM (para sincronizar las capturas)
     uint16_t action = 0;
@@ -175,12 +181,14 @@ void gymsPracticeBattle(uint8_t region, uint8_t gym) {
       for (uint16_t i = pos; i < replayActionEnd(gyBattleLog, pos); ++i) {
         if (gyBattleLog.ev[i].type == BE_ITEM) Serial.printf("item accion=%u/%u codigo=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
         if (gyBattleLog.ev[i].type == BE_MOVE && battleIsRechargeMove(gyBattleLog.ev[i].value)) Serial.printf("golpe_recarga accion=%u/%u golpe=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
+        if (gyBattleLog.ev[i].type == BE_TERRAIN) Serial.printf("terreno accion=%u/%u terreno=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
         if (gyBattleLog.ev[i].type == BE_RECHARGE) Serial.printf("recarga accion=%u/%u golpe=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
       }
     Serial.printf("ms por accion=%u\n", (unsigned)gyReplayActionMs);
   }
   gyForceHeld = gyForceKit = 0;
   gyForceSeed = 0;
+  memset(gyForceMoves, 0, sizeof(gyForceMoves));
 }
 
 static void renderGymBattleResult() {
@@ -457,6 +465,8 @@ static void finishGymReplay() {
 }
 
 static const char *gymReplayEffect(uint8_t effect) {
+  if (battleIsTerrainEffect(effect))  // 8.13: los terrenos (31..34) no estan en la serie contigua de efectos
+    return T(static_cast<StrId>(S_BT_ELECTRIC + battleTerrainOfEffect(effect) - BT_ELECTRIC));
   return T(static_cast<StrId>(S_REPLAY_HELPING_HAND + effect));
 }
 
@@ -558,6 +568,8 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_KO, a, b);
   } else if (event.type == BE_SUPPORT || event.type == BE_INTIMIDATE) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gymReplayEffect(event.value));
+    if (event.type == BE_SUPPORT && battleIsTerrainEffect(event.value))  // 8.13: "Electric Terrain!" / "Terreno eletrico ativo!"
+      gymReplayFormat(tail, sizeof(tail), S_REPLAY_TERRAIN, gymReplayEffect(event.value), "");
   } else if (event.type == BE_RECHARGE) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_RECHARGE, a, "");
   } else if (event.type == BE_STATUS_SKIP) {
@@ -572,6 +584,8 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gymReplayEffect(event.value));
   } else if (event.type == BE_BLOCK) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_BLOCK, a, b);
+  } else if (event.type == BE_TERRAIN) {  // (solo si una accion empieza por el: no ocurre, BE_TERRAIN sigue al BE_SUPPORT)
+    gymReplayFormat(line, sizeof(line), S_REPLAY_TERRAIN, T(static_cast<StrId>(S_BT_ELECTRIC + (event.value ? event.value - BT_ELECTRIC : 0))), "");
   } else if (event.type == BE_WEATHER) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_WEATHER, T(static_cast<StrId>(S_BW_RAIN + (event.value ? event.value - 1 : 0))), "");
   } else if (event.type == BE_TIMER_END) {
@@ -764,7 +778,7 @@ static void renderGymReplay() {
   const unsigned progress = gyReplayElapsed - (uint32_t)(gyReplay.done - 1) * gyReplayActionMs;
   drawBattleBg();
   gymReplayText(20, gyFoeTitle, UI_INK, 2);
-  char turn[48];
+  char turn[72];
   int tn = snprintf(turn, sizeof(turn), "T%u", (unsigned)event.turn);
   if (gyLeague) {  // Copa: que lucha de las cinco
     tn += snprintf(turn + tn, sizeof(turn) - tn, "  ");
@@ -772,6 +786,8 @@ static void renderGymReplay() {
   }
   if (gyReplay.view.wx)  // el clima de la lucha, junto al turno
     snprintf(turn + strlen(turn), sizeof(turn) - strlen(turn), "  %s", T(static_cast<StrId>(S_BW_RAIN + gyReplay.view.wx - 1)));
+  if (gyReplay.view.terrain)  // 8.13: el terreno activo, tambien junto al turno
+    snprintf(turn + strlen(turn), sizeof(turn) - strlen(turn), "  %s", T(static_cast<StrId>(S_BT_ELECTRIC + gyReplay.view.terrain - BT_ELECTRIC)));
   gymReplayText(47, turn, UI_HINT, 1);
   for (int slot = 0; slot < 6; ++slot) gymReplayMon(slot, actor, target, progress, color);
   gymReplaySide(1, 214);

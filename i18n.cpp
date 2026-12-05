@@ -407,6 +407,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} ate the {2} and recovered HP!",  // S_REPLAY_ITEM_HEAL
     "{1} ate the {2}: status blocked!",  // S_REPLAY_ITEM_CURE
     "{1} must recharge",  // S_REPLAY_RECHARGE
+    "Electric Terrain",  // S_BT_ELECTRIC
+    "Grassy Terrain",  // S_BT_GRASSY
+    "Misty Terrain",  // S_BT_MISTY
+    "Psychic Terrain",  // S_BT_PSYCHIC
+    "{1}!",  // S_REPLAY_TERRAIN
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1103,6 +1108,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} comeu a {2} e recuperou HP!",  // S_REPLAY_ITEM_HEAL
     "{1} comeu a {2}: estado bloqueado!",  // S_REPLAY_ITEM_CURE
     "{1} precisa recarregar",  // S_REPLAY_RECHARGE
+    "Terreno eletrico",  // S_BT_ELECTRIC
+    "Terreno relvado",  // S_BT_GRASSY
+    "Terreno de nevoa",  // S_BT_MISTY
+    "Terreno psiquico",  // S_BT_PSYCHIC
+    "{1} ativo!",  // S_REPLAY_TERRAIN
   },
 };
 

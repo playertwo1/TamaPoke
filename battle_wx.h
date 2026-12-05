@@ -67,3 +67,20 @@ static inline void battleWxMul(uint8_t wx, uint8_t moveType, int& num, int& den)
     case BW_STORM: if (moveType == TY_ELECTRIC) { num = 3; den = 2; } break;
   }
 }
+
+// Fase 8.13 (D9): terrenos de campo. Un terreno activo a la vez, coexistiendo con el clima (BW_*).
+// Duracion fija de 5 turnos (el de uso incluido), igual que BATTLE_WX_TURNS.
+enum : uint8_t { BT_NONE = 0, BT_ELECTRIC, BT_GRASSY, BT_MISTY, BT_PSYCHIC, BT_COUNT };
+constexpr uint8_t BATTLE_TERRAIN_TURNS = 5;
+
+// Factor multiplicativo del terreno sobre num/den ya inicializados:
+// Electrico: Electrico +30 %; Relvado: Planta +30 %; Nevoa: Dragao -50 %; Psiquico: Psiquico +30 %.
+// Con BT_NONE no toca num/den (mismo redondeo exacto en luchas sin terreno).
+static inline void battleTerrainMul(uint8_t terrain, uint8_t moveType, int& num, int& den) {
+  switch (terrain) {
+    case BT_ELECTRIC: if (moveType == TY_ELECTRIC) { num *= 13; den *= 10; } break;
+    case BT_GRASSY: if (moveType == TY_GRASS) { num *= 13; den *= 10; } break;
+    case BT_MISTY: if (moveType == TY_DRAGON) { den *= 2; } break;
+    case BT_PSYCHIC: if (moveType == TY_PSYCHIC) { num *= 13; den *= 10; } break;
+  }
+}

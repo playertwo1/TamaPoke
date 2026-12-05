@@ -36,6 +36,10 @@ RECARGA = ['hyper-beam', 'giga-impact', 'blast-burn', 'hydro-cannon', 'frenzy-pl
            'roar-of-time', 'rock-wrecker', 'prismatic-laser']
 RECARGA_EFEITO = re.compile(r'recharg', re.I)
 
+# Fase 8.13 (D9): golpes de apoio de terreno de campo. Entram NO FIM de BMOVES (depois de RECARGA, indices 158..161)
+# para que nenhum indice existente (0..157) mude no save ou em gyms_plans.h.
+TERRENO = ['electric-terrain', 'grassy-terrain', 'misty-terrain', 'psychic-terrain']
+
 # Apoio FIXO: grupo -> (quantos escolher, golpes da lista)
 APOIO = [
     ('cura-propria', 2, ['recover', 'roost', 'slack-off', 'soft-boiled', 'milk-drink',
@@ -268,12 +272,25 @@ def main():
         x['recharge'] = True
         recarga_linhas.append(x)
     saida.extend(recarga_linhas)
+    # 8.13: golpes de apoio de terreno, ao FIM (indices 158..161), preservando todos os indices anteriores
+    terreno_linhas = []
+    for ident in TERRENO:
+        mid = by_ident.get(ident)
+        if mid is None:
+            raise SystemExit('golpe de terreno nao encontrado: %s' % ident)
+        mv = moves[mid]
+        if mid in escolhidos or int(mv['generation_id']) > 9 or CATEGORIA.get(mv['damage_class_id']) != 'status':
+            raise SystemExit('golpe de terreno invalido: %s' % ident)
+        c = {'id': mid, 'cat': 'status', 'power': None,
+             'type_id': int(mv['type_id']), 'score': len(aprendem.get(mid, ())), 'ident': ident}
+        terreno_linhas.append(linha(c, 'apoio:terreno'))
+    saida.extend(terreno_linhas)
     fora_linhas = [linha(c, 'nao-escolhido') for c in fora]
 
     with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
         f.write(json.dumps(saida, indent=2, ensure_ascii=False) + '\n')
 
-    escrever_md(saida, fora_linhas, tipos, sem_cobertura, motivos_fora, recarga_linhas)
+    escrever_md(saida, fora_linhas, tipos, sem_cobertura, motivos_fora, recarga_linhas, terreno_linhas)
     # Resumo ASCII (o console do Windows pode ser cp1252)
     print('total:', len(saida))
     por_cat = defaultdict(int)
@@ -288,6 +305,7 @@ def main():
     print('candidatos de dano que passam no filtro:', len(dano))
     print('excluidos no filtro 1:', dict(motivos_fora))
     print('golpes de recarga (fim da lista):', ', '.join(x['identifier'] for x in recarga_linhas))
+    print('golpes de terreno (fim da lista):', ', '.join(x['identifier'] for x in terreno_linhas))
     marcas = ['flamethrower', 'thunderbolt', 'ice-beam', 'earthquake', 'protect', 'swords-dance']
     for ident in marcas:
         mid = by_ident[ident]
@@ -295,7 +313,7 @@ def main():
         print('%-14s %s' % (ident, ('SIM, motivo=' + x[0]['reason']) if x else 'NAO'))
 
 
-def escrever_md(saida, fora, tipos, sem_cobertura, motivos_fora, recarga):
+def escrever_md(saida, fora, tipos, sem_cobertura, motivos_fora, recarga, terreno):
     L = []
     L.append('# Golpes escolhidos para a batalha (curadoria automatica)')
     L.append('')
@@ -303,8 +321,8 @@ def escrever_md(saida, fora, tipos, sem_cobertura, motivos_fora, recarga):
              'Lista para revisao humana: o criterio e automatico, o dono decide o que muda.')
     L.append('')
     L.append('Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, '
-             'sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga '
-             'entram a parte, ver o fim da lista); pontuacao = '
+             'sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga e os '
+             'terrenos de campo entram a parte, ver o fim da lista); pontuacao = '
              'especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo '
              '(melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo '
              'por grupo, complemento ate o total.')
@@ -337,15 +355,26 @@ def escrever_md(saida, fora, tipos, sem_cobertura, motivos_fora, recarga):
         L.extend(tab(rows) if rows else ['_nenhum golpe_'])
         L.append('')
 
+    base_n = len(saida) - len(recarga) - len(terreno)
     L.append('## Golpes fortes com recarga (8.12, D8)')
     L.append('')
     L.append('Entram **depois** dos %d golpes acima (indices %d a %d de `BMOVES`: os indices antigos, o save e '
              '`gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon '
              'perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, '
              'por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.' % (
-                 len(saida) - len(recarga), len(saida) - len(recarga), len(saida) - 1))
+                 base_n, base_n, base_n + len(recarga) - 1))
     L.append('')
     L.extend(tab(recarga))
+    L.append('')
+
+    L.append('## Terrenos de campo (8.13, D9)')
+    L.append('')
+    L.append('Entram **no fim** de `BMOVES` (indices %d a %d, depois de recarga: nenhum indice anterior muda). '
+             'Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. '
+             'Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.' % (
+                 base_n + len(recarga), len(saida) - 1))
+    L.append('')
+    L.extend(tab(terreno))
     L.append('')
 
     L.append('## Apoio (status e utilitarios fixos)')
