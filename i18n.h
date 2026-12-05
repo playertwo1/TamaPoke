@@ -299,6 +299,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_PHASE_KANTO, S_PHASE_JOHTO, S_PHASE_HOENN, S_PHASE_SINNOH, S_PHASE_UNOVA, S_PHASE_KALOS, S_PHASE_ALOLA, S_PHASE_GALAR, S_PHASE_PALDEA,
   // 8.15: herencia en la criacion: bonus de brillo de la pareja rara, golpe y pasiva que traera el huevo
   S_BREED_RARE_FMT, S_BREED_MOVE_FMT, S_BREED_PAS_FMT,
+  // 8.17: la Bolsa (pestañas, elegir el blanco, abrir un huevo con compañero)
+  S_BAGTAB_EVO, S_BAGTAB_TRAIN, S_BAGTAB_BERRY, S_BAGTAB_HELD, S_BAGTAB_EGG, S_BAGTAB_OTHER, S_BAG_EMPTY, S_BAG_PICK_TARGET, S_BAG_PARTNER_ONLY, S_BAG_PARTNER_TAG, S_BAG_FOR_FMT, S_BAG_ITEM_BTN, S_BAG_STORE_FMT, S_BAG_OPEN_EGG, S_BAG_STORED_FMT, S_FARM_FULL, S_BAG_NO_ONE,
   STR_COUNT
 };
 

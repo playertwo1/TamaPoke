@@ -288,6 +288,28 @@ static_assert(PET_REC_V8_SIZE == PET_REC_V7_SIZE + 8, "PetRec v8: 8 bytes mas qu
 static_assert(PET_REC_V9_SIZE == PET_REC_V8_SIZE + 4, "PetRec v9: 4 bytes mas que la v8");
 static_assert(sizeof(PetRec) == PET_REC_V9_SIZE + 4, "PetRec v10: 4 bytes mas que la v9");
 
+// 8.17: la Bolsa. Un huevo a abrir: un tipo de la mochila (0..EGG_KINDS-1), el de region o el criado
+enum : uint8_t { EGGSEL_REGION = 100, EGGSEL_BRED = 101 };
+enum : uint8_t { EGGOPEN_OK = 0, EGGOPEN_NONE,  // no queda de ese huevo
+                 EGGOPEN_BUSY,                    // despedida en curso o de expedicion
+                 EGGOPEN_EGG,                     // el compañero aun es un huevo: no se puede guardar
+                 EGGOPEN_NO_SD, EGGOPEN_HAS_ONE,  // sin granja / ya hay uno de su especie alli
+                 EGGOPEN_FULL };                  // la granja no admite mas
+class Pet;
+// lo que hace falta de la granja (la real vive en farm.cpp; los tests ponen una de mentira)
+struct FarmPort {
+  bool ready;
+  int count;
+  bool (*put)(Pet &, const PetRec &);
+};
+// usar un objeto sobre la ficha de uno de la granja (la ficha se cambia; quien llama la graba y luego toca la mochila)
+enum : uint8_t { RU_OK = 0, RU_NO_QTY, RU_CANT, RU_MAXED, RU_FRUIT_FULL };
+struct RecUse {
+  uint8_t res = RU_CANT;
+  uint8_t spend = 0;        // 1: gasta uno del objeto usado
+  uint8_t give = 0xFF;      // objeto que vuelve a la mochila (el que llevaba), 0xFF = ninguno
+};
+
 // Version de una ficha por el largo de su fichero (0 = largo que no es de ninguna).
 static inline uint8_t petRecVersionOfSize(size_t n) {
   switch (n) {
@@ -494,6 +516,11 @@ public:
   bool useShinyCandy();          // sale shiny ya (y en la pokedex shiny); no si ya lo es
   bool hatchEgg(uint8_t kind);   // sin compañero: abre un huevo de la mochila
   bool hatchRegionEgg();         // sin compañero: abre un huevo de region (el de la region mas baja)
+  // 8.17: abrir un huevo a cualquier hora. Con compañero, este va a la granja y el huevo pasa a ser el nuevo.
+  // eggOpenCheck no toca nada (la Bolsa lo usa antes de pedir confirmacion); openEggAnywhere hace el cambio.
+  uint8_t eggOpenCheck(uint8_t sel, const FarmPort &fp) const;
+  uint8_t openEggAnywhere(uint8_t sel, const FarmPort &fp);
+  uint16_t eggQty(uint8_t sel) const;  // cuantos hay de ese huevo (EGGSEL_*)
   // pocion de evolucion: si aun le falta tiempo para evolucionar, ya puede. No
   // se gasta si no sirve (no evoluciona, ya puede, o ya la tomo)
   bool useEvoPotion();
@@ -792,6 +819,12 @@ private:
   void migrateRewards();
   static uint8_t clamp100(int v) { return v < 0 ? 0 : (v > 100 ? 100 : v); }
 };
+
+// 8.17: un objeto de la Bolsa sobre la ficha de uno de la granja. Vale: frutas (la dorada incluida), vitaminas, objetos
+// que se llevan y menta. No toca la mochila ni la SD: devuelve cuanto gastar y que objeto vuelve (ver RecUse)
+RecUse recUseItem(const Pet &p, PetRec &r, uint8_t item, uint16_t today);
+// ¿lo acepta uno de la granja? (la Bolsa solo le ofrece estos)
+bool bagFarmAccepts(uint8_t item);
 
 // a que evoluciona uno de la granja (XP.md): un destino libre, prefiriendo el que falte en la pokedex; 0 = ninguno
 int16_t evoPickTarget(const Pet &p, int16_t dex, uint8_t bond);

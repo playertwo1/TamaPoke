@@ -14,6 +14,10 @@
 #define ST_DISC_Y 340
 #define ST_DISC_W 230
 #define ST_DISC_H 28
+#define ST_BTN_Y 392     // 8.17: botones de abajo (CUIDAR / ITEM), debajo de los puntos de pagina de la ficha
+#define ST_BTN_H 48
+#define ST_BTN_W 212     // dos botones en la granja; en la ficha del compañero, ITEM solo y centrado
+#define ST_BTN_GAP 8
 #define ST_HELD_Y 158    // 7.10: el objeto que lleva (nombre y lo que hace, en una linea pequena entre los atributos y los genes)
 
 static bool statusDiscReady(const StatusView &v) { return v.editable && !v.disc && pet.bag[ITEM_ABILITY_DISC] > 0; }
@@ -234,10 +238,29 @@ static StatusView statusOfPet() {
   return v;
 }
 
-void renderCardStats() { renderStatusView(statusOfPet()); }
+// boton ITEM (8.17): abre la Bolsa ya con este blanco. x, w: su sitio
+static void statusItemButton(int x, int y, int w) {
+  gfx->fillRoundRect(x, y, w, ST_BTN_H, 12, UI_BAR_OK);
+  gfx->setTextColor(UI_WHITE);
+  setSize(2);
+  setCur(x + (w - textW(T(S_BAG_ITEM_BTN), 2)) / 2, y + 16);
+  printT(T(S_BAG_ITEM_BTN));
+}
+#define ST_ITEM_PET_X (CX - ST_BTN_W / 2)
+#define ST_ITEM_PET_Y 424  // la ficha del compañero dibuja "tap: back" sobre y 405: el boton va debajo
+
+void renderCardStats() {
+  renderStatusView(statusOfPet());
+  statusItemButton(ST_ITEM_PET_X, ST_ITEM_PET_Y, ST_BTN_W);
+}
 
 // toque en la pagina 1 de la ficha: true si era una fila o el boton (si no, la ficha se cierra)
 bool statusCardTap(int x, int y) {
+  if (x >= ST_ITEM_PET_X && x < ST_ITEM_PET_X + ST_BTN_W && y >= ST_ITEM_PET_Y && y < ST_ITEM_PET_Y + ST_BTN_H) {
+    sfxPlay(SFX_TAP);
+    openBagForPartner();  // 8.17: la Bolsa con el compañero como blanco
+    return true;
+  }
   const StatusView v = statusOfPet();
   const int hit = statusHit(v, x, y);
   if (!hit) return false;
@@ -262,9 +285,11 @@ bool statusCardTap(int x, int y) {
 
 // ---------- uno de la granja: lo primero que sale al tocarlo en la rejilla ----------
 
-#define ST_CARE_Y 392
-#define ST_CARE_W 200
-#define ST_CARE_H 48
+#define ST_CARE_Y ST_BTN_Y
+#define ST_CARE_W ST_BTN_W
+#define ST_CARE_H ST_BTN_H
+#define ST_CARE_X UI_M                                // CUIDAR a la izquierda, ITEM a la derecha
+#define ST_ITEM_FARM_X (UI_M + ST_BTN_W + ST_BTN_GAP)
 
 static StatusView statusOfFarm() {
   const FarmEntry &e = farmAt(farmDetail);
@@ -298,11 +323,12 @@ static StatusView statusOfFarm() {
 void renderFarmStatus() {
   uiBg(UI_BG_DAY);
   renderStatusView(statusOfFarm());
-  gfx->fillRoundRect(CX - ST_CARE_W / 2, ST_CARE_Y, ST_CARE_W, ST_CARE_H, 12, UI_BAR_OK);
+  gfx->fillRoundRect(ST_CARE_X, ST_CARE_Y, ST_CARE_W, ST_CARE_H, 12, UI_BAR_OK);
   gfx->setTextColor(UI_WHITE);
   setSize(2);
-  setCur(centerX(T(S_SK_CARE), 2), ST_CARE_Y + 16);
+  setCur(ST_CARE_X + (ST_CARE_W - textW(T(S_SK_CARE), 2)) / 2, ST_CARE_Y + 16);
   printT(T(S_SK_CARE));
+  if (farmRecOk) statusItemButton(ST_ITEM_FARM_X, ST_BTN_Y, ST_BTN_W);
   drawToast();
   gfx->flush();
 }
@@ -310,8 +336,13 @@ void renderFarmStatus() {
 // toque en la pantalla de estado de la granja: true si lo uso (fila, disco o boton de cuidar)
 bool statusFarmTap(int x, int y) {
   if (farmDetail < 0 || farmDetail >= farmCount()) return false;
-  if (abs(x - CX) <= ST_CARE_W / 2 && y >= ST_CARE_Y && y < ST_CARE_Y + ST_CARE_H) {
+  if (x >= ST_CARE_X && x < ST_CARE_X + ST_CARE_W && y >= ST_CARE_Y && y < ST_CARE_Y + ST_CARE_H) {
     farmCare = true;  // el detalle de siempre: frutas, favorito y sacarlo
+    return true;
+  }
+  if (farmRecOk && x >= ST_ITEM_FARM_X && x < ST_ITEM_FARM_X + ST_BTN_W && y >= ST_BTN_Y && y < ST_BTN_Y + ST_BTN_H) {
+    sfxPlay(SFX_TAP);
+    openBagForFarm(farmDetail);  // 8.17: la Bolsa con este de la granja como blanco
     return true;
   }
   const StatusView v = statusOfFarm();

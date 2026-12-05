@@ -25,6 +25,10 @@ bool render() {
     renderWifiPortal();
     return true;
   }
+  if (bagOpen) {  // 8.17: la Bolsa va encima de la tienda y de las fichas
+    renderBag();
+    return true;
+  }
   if (shopOpen) {
     renderShop();
     return true;

@@ -10,7 +10,7 @@ BUILD    := build
 BIN      := $(BUILD)/tamapoke_tests
 
 SOURCES := main.cpp shim/shim.cpp test_pet.cpp test_dex.cpp test_i18n.cpp test_blit.cpp test_batcurve.cpp test_power.cpp \
-           test_lazer.cpp test_shake.cpp test_steps.cpp test_sport.cpp test_gym.cpp test_battle_data.cpp test_battle.cpp test_battle_replay.cpp test_idle_trainer.cpp test_idle_trail.cpp test_idle.cpp test_team.cpp test_menu.cpp test_battle_gym.cpp test_fun.cpp test_wifipick.cpp test_weather.cpp test_holiday.cpp test_stackchan.cpp test_walltime.cpp test_skills.cpp test_battle_wx.cpp test_battle_status.cpp test_battle_bg.cpp test_xp.cpp test_moves.cpp test_battle_ai.cpp test_moveset.cpp test_team_hint.cpp test_held.cpp test_berries.cpp test_rivals.cpp test_reward.cpp test_breed.cpp test_item_events.cpp test_recharge.cpp test_terrain.cpp test_phase.cpp $(SRC_DIR)/pet.cpp $(SRC_DIR)/i18n.cpp \
+           test_lazer.cpp test_shake.cpp test_steps.cpp test_sport.cpp test_gym.cpp test_battle_data.cpp test_battle.cpp test_battle_replay.cpp test_idle_trainer.cpp test_idle_trail.cpp test_idle.cpp test_team.cpp test_menu.cpp test_battle_gym.cpp test_fun.cpp test_wifipick.cpp test_weather.cpp test_holiday.cpp test_stackchan.cpp test_walltime.cpp test_skills.cpp test_battle_wx.cpp test_battle_status.cpp test_battle_bg.cpp test_xp.cpp test_moves.cpp test_battle_ai.cpp test_moveset.cpp test_team_hint.cpp test_held.cpp test_berries.cpp test_rivals.cpp test_reward.cpp test_breed.cpp test_item_events.cpp test_recharge.cpp test_terrain.cpp test_phase.cpp test_bag.cpp $(SRC_DIR)/pet.cpp $(SRC_DIR)/i18n.cpp \
            $(SRC_DIR)/weather.cpp $(SRC_DIR)/holiday.cpp $(SRC_DIR)/stackchan.cpp $(SRC_DIR)/walltime.cpp
 
 # ArduinoJson (solo cabeceras): la libreria que instala arduino-cli

@@ -12,7 +12,7 @@ Escrito em 2026-12-05, depois que o dono testou a Fase 8 na placa ("tudo bateu",
 
 | Fatia | Resultado | Pronto quando |
 |---|---|---|
-| 8.17 Bolsa | Botão Bolsa na tela principal; abas; item → alvo; ficha do Pokémon com "Item"; ovos abrem a qualquer momento com confirmação | Telas no simulador (EN e PT) com toque; testes de uso (pedra, menta, vitamina, segurado, baga, ovo com companheiro); o save não muda de formato (ou migra com teste); a antiga página de Bolsa da loja some ou aponta para a nova |
+| 8.17 Bolsa (**feita 2026-12-05**: `bag.h`/`bag.ino`, botão na principal, abas, item→alvo, botão ITEM na ficha, ovos a qualquer momento; 851 testes; firmware 67%; `BOLSA-8-17.md`) | Botão Bolsa na tela principal; abas; item → alvo; ficha do Pokémon com "Item"; ovos abrem a qualquer momento com confirmação | Telas no simulador (EN e PT) com toque; testes de uso (pedra, menta, vitamina, segurado, baga, ovo com companheiro); o save não muda de formato (ou migra com teste); a antiga página de Bolsa da loja some ou aponta para a nova |
 | 8.18 Números legíveis | Status e ficha com números maiores | Capturas antes/depois; tamanho de fonte mínimo definido; nada cortado em 240 px |
 | 8.19 Fazenda viva | Cenário de fundo e Pokémon da fazenda andando | Depende da arte (`docs/arte/fazenda`). Se a arte não chegou: fundo provisório desenhado no código e bichos andando; troca de arte depois |
 

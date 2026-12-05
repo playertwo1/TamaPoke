@@ -1464,6 +1464,87 @@ bool Pet::hatchEgg(uint8_t kind) {
   return true;
 }
 
+// ---------- 8.17: la Bolsa ----------
+
+uint16_t Pet::eggQty(uint8_t sel) const {
+  if (sel < EGG_KINDS) return bag[eggItem(sel)];
+  if (sel == EGGSEL_REGION) return (uint16_t)__builtin_popcount(regionEggs);
+  if (sel == EGGSEL_BRED) return breed.stockN;
+  return 0;
+}
+
+uint8_t Pet::eggOpenCheck(uint8_t sel, const FarmPort &fp) const {
+  if (eggQty(sel) == 0) return EGGOPEN_NONE;
+  if (vacant) return EGGOPEN_OK;  // sin compañero: directo, no hace falta la granja
+  if (isEgg()) return EGGOPEN_EGG;
+  if (ceremony != CER_NONE || questAway()) return EGGOPEN_BUSY;
+  if (!fp.ready) return EGGOPEN_NO_SD;
+  if (inFarm(speciesId)) return EGGOPEN_HAS_ONE;
+  if (fp.count >= PET_DEX_MAX) return EGGOPEN_FULL;
+  return EGGOPEN_OK;
+}
+
+uint8_t Pet::openEggAnywhere(uint8_t sel, const FarmPort &fp) {
+  const uint8_t chk = eggOpenCheck(sel, fp);
+  if (chk != EGGOPEN_OK) return chk;
+  if (!vacant) {
+    PetRec rec;
+    exportRec(rec);
+    if (!fp.put || !fp.put(*this, rec)) return EGGOPEN_NO_SD;  // no se pudo guardar: todo sigue como estaba
+    lastEnd = CER_COLLECT;  // como RECOGER: se lleva su objeto y el huevo no cuenta como despedida
+    noteEnding(CER_COLLECT);
+    becomeVacant();         // guarda
+  }
+  const bool ok = sel < EGG_KINDS ? hatchEgg(sel) : sel == EGGSEL_REGION ? hatchRegionEgg() : hatchBredEgg();
+  return ok ? EGGOPEN_OK : EGGOPEN_NONE;
+}
+
+bool bagFarmAccepts(uint8_t item) {
+  return isFruit(item) || (item >= ITEM_VIT_HP && item <= ITEM_VIT_SPD) || heldOfItem(item) != HELD_NONE || item == ITEM_MINT;
+}
+
+RecUse recUseItem(const Pet &p, PetRec &r, uint8_t item, uint16_t today) {
+  RecUse u;
+  if (item >= ITEM_COUNT || !bagFarmAccepts(item)) return u;  // RU_CANT
+  if (p.bag[item] == 0) { u.res = RU_NO_QTY; return u; }
+  if (isFruit(item)) {
+    const uint8_t hoy = (uint8_t)(today & 0xFF);
+    if (r.fruitDay8 != hoy) { r.fruitDay8 = hoy; r.fruitCnt = 0; }
+    if (r.fruitCnt >= FRUITS_PER_DAY) { u.res = RU_FRUIT_FULL; return u; }
+    if (!fruitRaise(item, r.trAtk, r.trDef, r.trSpe)) { u.res = RU_MAXED; return u; }
+    r.fruitCnt++;
+    u.res = RU_OK;
+    u.spend = 1;
+  } else if (item >= ITEM_VIT_HP && item <= ITEM_VIT_SPD) {
+    uint8_t &tr = item == ITEM_VIT_HP ? r.trHp : item == ITEM_VIT_SPA ? r.trSpA : r.trSpD;
+    if (tr >= 100) { u.res = RU_MAXED; return u; }
+    tr = tr + VITAMIN_GAIN > 100 ? 100 : (uint8_t)(tr + VITAMIN_GAIN);
+    u.res = RU_OK;
+    u.spend = 1;
+  } else if (item == ITEM_MINT) {
+    uint8_t n = (uint8_t)random(NAT_COUNT - 1);  // como useMint: otro caracter al azar, nunca el mismo
+    if (n >= r.nature) n++;
+    r.nature = n;
+    uint8_t q = (uint8_t)(1 + random(NATURE_COUNT - 1));
+    if (q >= r.natReal) q++;
+    r.natReal = q > NATURE_COUNT ? 1 : q;
+    u.res = RU_OK;
+    u.spend = 1;
+  } else {  // un objeto que se lleva: el que llevaba vuelve a la mochila (el mismo: se lo quita y no gasta nada)
+    const uint8_t held = heldOfItem(item);
+    if (r.heldItem == held) {
+      r.heldItem = HELD_NONE;
+      u.give = item;
+    } else {
+      if (r.heldItem) u.give = heldBagItem(r.heldItem);
+      r.heldItem = held;
+      u.spend = 1;
+    }
+    u.res = RU_OK;
+  }
+  return u;
+}
+
 // ---------- 7.15: criacion en la granja ----------
 
 // lo que cuenta de uno de la granja: su natureza real y sus 6 genes ya resueltos (un 0 es "el del par de antes": v8)

@@ -425,6 +425,23 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Rare pair: shiny +1/%u",  // S_BREED_RARE_FMT
     "Move: %s",  // S_BREED_MOVE_FMT
     "Passive: %s",  // S_BREED_PAS_FMT
+    "EVOLUTION",  // S_BAGTAB_EVO
+    "TRAINING",  // S_BAGTAB_TRAIN
+    "BERRIES",  // S_BAGTAB_BERRY
+    "HELD",  // S_BAGTAB_HELD
+    "EGGS",  // S_BAGTAB_EGG
+    "OTHER",  // S_BAGTAB_OTHER
+    "Nothing here",  // S_BAG_EMPTY
+    "Use on who?",  // S_BAG_PICK_TARGET
+    "Only your partner can use this",  // S_BAG_PARTNER_ONLY
+    "PARTNER",  // S_BAG_PARTNER_TAG
+    "Item for %s",  // S_BAG_FOR_FMT
+    "ITEM",  // S_BAG_ITEM_BTN
+    "%s to the farm",  // S_BAG_STORE_FMT
+    "and open the egg?",  // S_BAG_OPEN_EGG
+    "%s went to the farm",  // S_BAG_STORED_FMT
+    "Farm is full",  // S_FARM_FULL
+    "Nobody can use it",  // S_BAG_NO_ONE
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1139,6 +1156,23 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Par raro: brilho +1/%u",  // S_BREED_RARE_FMT
     "Golpe: %s",  // S_BREED_MOVE_FMT
     "Passiva: %s",  // S_BREED_PAS_FMT
+    "EVOLUCAO",  // S_BAGTAB_EVO
+    "TREINO",  // S_BAGTAB_TRAIN
+    "BAGAS",  // S_BAGTAB_BERRY
+    "SEGURADOS",  // S_BAGTAB_HELD
+    "OVOS",  // S_BAGTAB_EGG
+    "OUTROS",  // S_BAGTAB_OTHER
+    "Nada aqui",  // S_BAG_EMPTY
+    "Usar em quem?",  // S_BAG_PICK_TARGET
+    "So o parceiro pode usar",  // S_BAG_PARTNER_ONLY
+    "PARCEIRO",  // S_BAG_PARTNER_TAG
+    "Item para %s",  // S_BAG_FOR_FMT
+    "ITEM",  // S_BAG_ITEM_BTN
+    "%s pra fazenda",  // S_BAG_STORE_FMT
+    "e abrir o ovo?",  // S_BAG_OPEN_EGG
+    "%s foi pra fazenda",  // S_BAG_STORED_FMT
+    "Fazenda cheia",  // S_FARM_FULL
+    "Ninguem pode usar",  // S_BAG_NO_ONE
   },
 };
 

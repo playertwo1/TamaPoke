@@ -1,0 +1,110 @@
+# Fase 8.17: a Bolsa (ingles). Botao BOLSA da principal, abas, escolher o alvo, botao ITEM da ficha e da granja, ovo com confirmacao.
+# Uso: sim/build/tamapoke_sim.exe --headless --script sim/scripts/bolsa-8-17.txt --shots DIR   (imagens: docs/battle/img/bolsa-8-17/en-*)
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 0
+WAKE
+PTS 2000
+BAG 8 1
+BAG 24 1
+BAG 25 2
+BAG 29 3
+BAG 30 1
+BAG 21 1
+BAG 20 2
+BAG 10 4
+BAG 11 2
+BAG 12 1
+BAG 13 1
+BAG 34 5
+BAG 9 1
+BAG 2 2
+BAG 3 1
+BAG 35 1
+BAG 36 1
+BAG 38 2
+BAG 39 1
+BAG 32 3
+BAG 33 2
+BAG 44 1
+BAG 6 2
+BAG 7 1
+BAG 23 1
+BAG 0 4
+BAG 1 1
+BAG 14 2
+BAG 16 7
+BAG 4 1
+BAG 22 1
+WAIT 400
+WAIT 500
+SHOT en-01-principal
+CLICK 432 428
+WAIT 300
+CLICK 432 428
+WAIT 500
+SHOT en-02-bolsa-evolucao
+CLICK 240 85
+WAIT 500
+SHOT en-03-bolsa-treino
+CLICK 430 415
+WAIT 500
+SHOT en-04-bolsa-treino-pag2
+CLICK 80 85
+CLICK 240 292
+WAIT 500
+SHOT en-05-alvo-so-parceiro
+CLICK 240 30
+CLICK 240 85
+CLICK 240 292
+WAIT 500
+SHOT en-06-alvo-parceiro-e-granja
+CLICK 240 30
+CLICK 240 30
+WAIT 300
+CARD 1
+WAIT 500
+SHOT en-07-ficha-botao-item
+CLICK 240 445
+WAIT 500
+SHOT en-08-bolsa-do-parceiro
+CLICK 240 232
+WAIT 500
+SHOT en-09-usou-no-parceiro
+CLICK 240 30
+CARD -1
+WAIT 300
+FARM
+WAIT 600
+CLICK 100 150
+WAIT 500
+SHOT en-10-granja-ficha-item
+CLICK 340 415
+WAIT 500
+SHOT en-11-bolsa-da-granja
+CLICK 240 232
+WAIT 500
+SHOT en-12-usou-na-granja
+CLICK 240 30
+WAIT 200
+CLICK 240 20
+WAIT 300
+CLICK 240 20
+WAIT 300
+CLICK 432 428
+WAIT 300
+CLICK 240 125
+WAIT 500
+SHOT en-13-bolsa-ovos
+CLICK 240 172
+WAIT 500
+SHOT en-14-ovo-confirmacao
+CLICK 385 280
+WAIT 600
+CLICK 240 172
+WAIT 400
+CLICK 125 280
+WAIT 800
+WAIT 500
+SHOT en-15-ovo-novo-companheiro

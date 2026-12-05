@@ -45,6 +45,7 @@
 #include "xp_art.h"   // arte del XP y la comemoracion de nivel (tools/gen_xp_art.py)
 #include "power.h"
 #include "farm.h"
+#include "bag.h"   // 8.17: la Bolsa (pestañas, blancos, huevos): logica pura
 #include "regions.h"
 #include "wifisync.h"
 #include "shake.h"
@@ -156,13 +157,15 @@ struct Btn {
   int16_t cx, cy;
   const char *const *icon;
 };
-#define BTN_X(i) (SCR_W / 8 + (i) * SCR_W / 4)
+#define BTN_COUNT 5
+#define BTN_X(i) (SCR_W / (2 * BTN_COUNT) + (i) * SCR_W / BTN_COUNT)
 #define BTN_Y (SCR_H - 52)
-Btn buttons[4] = {
+Btn buttons[BTN_COUNT] = {
   { BTN_X(0), BTN_Y, SPR_ICON_FOOD },   // comer
   { BTN_X(1), BTN_Y, SPR_ICON_PLAY },   // jugar
   { BTN_X(2), BTN_Y, SPR_ICON_LIGHT },  // luz
   { BTN_X(3), BTN_Y, SPR_ICON_CLEAN },  // bano
+  { BTN_X(4), BTN_Y, nullptr },         // 8.17: la Bolsa (el icono se dibuja en drawButtons)
 };
 #define BTN_HALF 32  // boton de 64x64
 #define BTN_HIT 40   // radio tactil (un poco mas generoso)
@@ -307,6 +310,8 @@ int albumPage = 0;
 
 // tienda (pagina 0: comprar) y mochila (pagina 1: usar)
 bool shopOpen = false;
+bool bagOpen = false;    // 8.17: la Bolsa (bag.ino), encima de la tienda y de las fichas
+bool bagDirty = false;
 bool shopDirty = false;
 int shopPage = 0;
 

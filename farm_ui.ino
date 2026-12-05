@@ -392,6 +392,12 @@ void farmTap(int16_t x, int16_t y) {
   if (mega && !galleryPmd.loaded) galleryPmd.load(e.speciesId, e.shiny);  // sin sprite Mega en la SD: el normal
 }
 
+// 8.17: la Bolsa cambio la ficha del que se esta viendo: se vuelve a leer
+void farmReloadRec() {
+  if (farmDetail < 0 || farmDetail >= farmCount()) return;
+  farmRecOk = farmPeek(farmAt(farmDetail).speciesId, farmRec);
+}
+
 // consola FARMUNDO: deja como estaba al ultimo de la granja al que se le dio una fruta
 bool farmUndoFruit() {
   if (!farmUndoOk) return false;

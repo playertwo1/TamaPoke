@@ -34,13 +34,6 @@ StrId fruitUpMsg(uint8_t item) {
          : item == ITEM_FRUIT_VIT ? S_FRUIT_VIT_UP : S_FRUIT_GOLD_UP;
 }
 
-// tipo de huevo de un objeto (-1: no es un huevo)
-static int eggKindOfItem(int item) {
-  for (int k = 0; k < EGG_KINDS; k++)
-    if (eggItem(k) == item) return k;
-  return -1;
-}
-
 // icono de un objeto en una caja de 48x48
 void drawItemIcon(int item, int x, int y) {
   if (item >= ITEM_FRUIT_STA && item <= ITEM_FRUIT_GOLD) {
@@ -228,16 +221,26 @@ void drawItemIcon(int item, int x, int y) {
 #define SHOP_W (UI_TEXT_W / 2)
 #define SHOP_H ((SCR_H - UI_M - 32 - SHOP_Y0) / 6)
 
-// las tres tiendas (paginas 0, 5 y 7) y sus mochilas (1, 6 y 8): la lista de lo que se vende en cada una
+// las tres tiendas (paginas 0, 5 y 7): la lista de lo que se vende en cada una. Las paginas 1, 6 y 8 eran
+// sus mochilas: desde 8.17 la mochila es la Bolsa (bag.ino) y esas paginas ya no se ven
 static inline bool shopIsBuy(int page) { return page == 0 || page == 5 || page == 7; }
 static const uint8_t *shopListOf(int page) { return page >= 7 ? SHOP3_LIST : page >= 5 ? SHOP2_LIST : SHOP_LIST; }
 static int shopCountOf(int page) { return page >= 7 ? SHOP3_COUNT : page >= 5 ? SHOP2_COUNT : SHOP_COUNT; }
+// las paginas que se ven, en el orden de deslizar: tienda, cosecha (ocio), complementos, libro, tienda 2, tienda 3
+static const uint8_t SHOP_VIS[] = { 0, 2, 3, 4, 5, 7 };
+#define SHOP_VIS_N ((int)sizeof(SHOP_VIS))
+static int shopVisIdx(int page) {
+  for (int i = 0; i < SHOP_VIS_N; i++)
+    if (SHOP_VIS[i] == page) return i;
+  return 0;
+}
 
 static int8_t shopAsk = -1;      // confirmando la compra de esto (objeto o complemento); -1 = nada
 static bool shopAskAcc = false;
 
 void openShop(int page) {
   if (pet.ceremony) return;
+  if (page == 1 || page == 6 || page == 8) { openBag(); return; }  // la antigua mochila: ahora la Bolsa
   shopAsk = -1;
   shopOpen = true;
   shopPage = page;
@@ -248,108 +251,10 @@ void closeShop() { shopOpen = false; }
 
 void shopSwipe(int dir) {
   if (shopAsk >= 0) { shopAsk = -1; shopDirty = true; return; }  // deslizar cancela la compra
-  int np = shopPage - dir;  // a la izquierda: tienda -> mochila -> cosecha (ocio) -> complementos -> libro -> tienda 2 -> mochila 2 -> tienda 3 -> mochila 3
-  if (np < 0) { closeShop(); return; }
-  if (np > 8) np = 8;
-  if (np != shopPage) { shopPage = np; shopDirty = true; }
-}
-
-// usar algo de la mochila
-void useItem(int item) {
-  if (pet.bag[item] == 0) { toast(T(S_NONE_LEFT)); return; }
-  if (pet.questAway() && eggKindOfItem(item) < 0) { toast(T(S_AWAY)); return; }  // de expedicion
-  if (item >= ITEM_FRUIT_STA && item <= ITEM_FRUIT_GOLD) {
-    uint8_t r = pet.eatFruit(item);
-    if (r == FRUIT_UP) sfxPlay(SFX_EAT);
-    toast(r == FRUIT_UP ? T(fruitUpMsg(item)) : r == FRUIT_FULL ? T(S_FRUIT_FULL)
-          : r == FRUIT_MAXED ? T(S_MAXED) : pet.sleeping ? T(S_ASLEEP) : T(S_CANT_USE));
-    shopDirty = true;
-    return;
-  }
-  switch (item) {
-    case ITEM_FISH:
-      if (pet.eatFish()) { sfxPlay(SFX_EAT); toast(T(S_FISH_YUM)); }
-      else toast(pet.sleeping ? T(S_ASLEEP) : T(S_CANT_USE));
-      break;
-    case ITEM_PEARL:
-      toast(pet.usePearl() ? T(S_PEARL_HAPPY) : T(S_CANT_USE));
-      break;
-    case ITEM_MEGA_SHARD:
-      toast(T(S_SHARD_AUTO));
-      break;
-    case ITEM_CANDY:
-      if (pet.isEgg()) return;
-      pet.feedCandy();
-      toast(T(S_USED));
-      break;
-    case ITEM_MEDICINE:
-      if (!pet.sick) { toast(T(S_NOT_SICK)); return; }
-      pet.giveMedicine();
-      toast(T(S_USED));
-      break;
-    case ITEM_POTION_STR:
-    case ITEM_POTION_SPD:
-    case ITEM_POTION_END:
-      if (pet.isEgg()) return;
-      toast(pet.usePotion(item) ? T(S_USED) : T(S_MAXED));
-      break;
-    case ITEM_SHINY_CHARM:
-      toast(T(S_CHARM_AUTO));
-      break;
-    case ITEM_MEGA_STONE: {  // megaevoluciona un dia; si no se puede, dice por que (y no la gasta)
-      uint8_t r = pet.useMegaStone();
-      if (r == MEGA_OK) { closeShop(); return; }  // a la principal, a verlo
-      toast(T(r == MEGA_NO_FORM ? S_MEGA_NO_FORM : r == MEGA_ALREADY ? S_MEGA_ALREADY
-              : pet.sleeping ? S_ASLEEP : S_CANT_USE));
-      break;
-    }
-    case ITEM_POTION_EVO:  // ya puede evolucionar (si le hacia falta)
-      toast(pet.useEvoPotion() ? T(S_EVO_READY) : T(S_CANT_USE));
-      break;
-    case ITEM_STONE_FIRE: case ITEM_STONE_WATER: case ITEM_STONE_THUNDER: case ITEM_STONE_LEAF: case ITEM_STONE_MOON: {
-      const uint8_t r = pet.useStone(item - ITEM_STONE_FIRE);  // evoluciona al momento (D7/D8)
-      if (r == 0) { closeShop(); return; }                      // a la principal, a verlo
-      toast(T(r == 2 ? S_STONE_FARM : r == 3 ? S_CANT_USE : S_STONE_NOTHING));
-      break;
-    }
-    case ITEM_VIT_HP: case ITEM_VIT_SPA: case ITEM_VIT_SPD:
-      if (pet.isEgg()) return;
-      toast(pet.useVitamin(item) ? T(S_USED) : T(S_MAXED));
-      break;
-    case ITEM_BERRY_HEAL: case ITEM_BERRY_CURE: case ITEM_X_ATTACK: case ITEM_BERRY_RESIST_FIRE: case ITEM_BERRY_RESIST_WATER:
-    case ITEM_BERRY_RESIST_GRASS:  // van (o no) a la proxima lucha manual
-      toast(pet.toggleKit(item) ? T((pet.battleKit & kitBitOfItem(item)) ? S_KIT_ON : S_KIT_OFF)
-                                : T(S_CANT_USE));
-      break;
-    case ITEM_HELD_POWER: case ITEM_HELD_SASH: case ITEM_HELD_LEFTOVERS: case ITEM_HELD_PLATE_FIRE: case ITEM_HELD_PLATE_WATER:
-    case ITEM_HELD_PLATE_GRASS: case ITEM_HELD_PLATE_ELECTRIC: case ITEM_HELD_GUARD_PHYS: case ITEM_HELD_GUARD_SPEC:  // se lleva uno a la vez
-      if (!pet.toggleHeld(item)) toast(T(S_CANT_USE));
-      else toast(pet.heldItem == heldOfItem(item) ? T((StrId)(S_HELD_FX_POWER + heldOfItem(item) - 1)) : T(S_HELD_OFF));  // al ponerselo, lo que hace
-      break;
-    case ITEM_MINT:  // otro caracter al azar: el aviso dice cual
-      if (pet.useMint()) { sfxPlay(SFX_EAT); toast(T((StrId)(S_NAT_EASY + pet.nature))); }
-      else toast(T(S_CANT_USE));
-      break;
-    case ITEM_SHINY_CANDY: {  // sale shiny ya; si no puede (o no hay sprite shiny), no se gasta
-      if (pet.isEgg() || pet.vacant || pet.ceremony != CER_NONE) { toast(T(S_CANT_USE)); break; }
-      if (pet.shiny) { toast(T(S_IS_SHINY)); break; }
-      if (!pmdHasShiny(pet.speciesId)) { toast(T(S_NO_SHINY_ART)); break; }  // 10 especies: se veria igual
-      if (!pet.useShinyCandy()) { toast(T(S_CANT_USE)); break; }
-      static char t[64];
-      char nb[24];
-      snprintf(t, sizeof(t), T(S_SHINY_NOW_FMT), petName(nb, sizeof(nb)));
-      toast(t);
-      sfxPlay(SFX_MEDAL);
-      break;
-    }
-    case ITEM_ABILITY_DISC:  // las habilidades llegan en la etapa 2
-      toast(T(S_DISC_SOON));
-      break;
-    default:  // huevos (tambien el shiny): solo con el hueco libre
-      if (!pet.vacant) { toast(T(S_EGG_NEED_EMPTY)); return; }
-      if (pet.hatchEgg(eggKindOfItem(item))) closeShop();
-  }
-  shopDirty = true;
+  int ni = shopVisIdx(shopPage) - dir;  // a la izquierda: tienda -> cosecha (ocio) -> complementos -> libro -> tienda 2 -> tienda 3
+  if (ni < 0) { closeShop(); return; }
+  if (ni >= SHOP_VIS_N) ni = SHOP_VIS_N - 1;
+  if (SHOP_VIS[ni] != shopPage) { shopPage = SHOP_VIS[ni]; shopDirty = true; }
 }
 
 void shopTap(int16_t x, int16_t y) {
@@ -378,7 +283,7 @@ void shopTap(int16_t x, int16_t y) {
   int item = r * 2 + c;
   if (c > 1 || r > 5) return;
   if (shopPage == 2) {  // cosecha: lo del ocio
-    if (item < FUN_ITEMS) useItem(funItem(item));
+    if (item < FUN_ITEMS) bagFromShop(funItem(item));  // usarlo: la Bolsa pregunta a quien
     shopDirty = true;
     return;
   }
@@ -406,9 +311,6 @@ void shopTap(int16_t x, int16_t y) {
     } else {
       toast(T(S_NO_POINTS));
     }
-  } else {
-    if (item == ITEM_MEGA_STONE && !pet.canMega()) return;  // apagada: tocarla no hace nada
-    useItem(item);
   }
   shopDirty = true;
 }
@@ -472,8 +374,7 @@ void renderShop() {
   if (shopPage == 0) snprintf(head, sizeof(head), T(S_SHOP_FMT), (long)pet.points);
   else if (shopPage == 4) snprintf(head, sizeof(head), T(S_BOOK_FMT), (long)pet.points);
   else if (shopPage == 5 || shopPage == 7) snprintf(head, sizeof(head), T(S_SHOP_FMT), (long)pet.points);
-  else if (shopPage == 6 || shopPage == 8) snprintf(head, sizeof(head), "%s %d", T(S_BAG), shopPage == 6 ? 2 : 3);
-  else snprintf(head, sizeof(head), "%s", T(shopPage == 1 ? S_BAG : shopPage == 2 ? S_REAP : S_ACCESSORIES));
+  else snprintf(head, sizeof(head), "%s", T(shopPage == 2 ? S_REAP : S_ACCESSORIES));
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(head, 3), 52);
@@ -496,7 +397,7 @@ void renderShop() {
     setCur(x + 58, y + 31);
     printT(l2);
   }
-  int nItems = shopPage < 2 ? SHOP_COUNT : (shopPage == 2 ? FUN_ITEMS : shopPage >= 5 ? shopCountOf(shopPage) : 0);
+  int nItems = shopPage < 1 ? SHOP_COUNT : (shopPage == 2 ? FUN_ITEMS : shopPage >= 5 ? shopCountOf(shopPage) : 0);
   for (int k = 0; k < nItems; k++) {
     int i = shopPage == 2 ? funItem(k) : shopPage >= 5 ? shopListOf(shopPage)[k] : SHOP_LIST[k];  // la cosecha: los del ocio
     int x = SHOP_X0 + (k % 2) * SHOP_W, y = SHOP_Y0 + (k / 2) * SHOP_H;
@@ -534,10 +435,10 @@ void renderShop() {
     }
   }
   if (shopPage == 4) renderBook();
-  // paginas: tienda / mochila / cosecha / complementos / libro / tienda 2 y 3 con sus mochilas (abajo del todo, bajo la sexta fila)
-  for (int i = 0; i < 9; i++) {
-    if (i == shopPage) gfx->fillCircle(CX - 80 + i * 20, 436, 5, UI_INK);
-    else gfx->drawCircle(CX - 80 + i * 20, 436, 4, UI_INK);
+  // paginas: tienda / cosecha / complementos / libro / tienda 2 / tienda 3 (abajo del todo, bajo la sexta fila)
+  for (int i = 0; i < SHOP_VIS_N; i++) {
+    if (SHOP_VIS[i] == shopPage) gfx->fillCircle(CX - 50 + i * 20, 436, 5, UI_INK);
+    else gfx->drawCircle(CX - 50 + i * 20, 436, 4, UI_INK);
   }
   if (shopAsk >= 0) {  // ¿comprar?
     char l2[40];
