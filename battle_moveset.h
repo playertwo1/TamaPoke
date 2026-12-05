@@ -29,7 +29,7 @@ static inline uint8_t legacySupport(uint8_t supportSel) {
 static inline uint8_t fallbackAttack(uint8_t type) {
   uint8_t weakest = BATTLE_MOVE_STD;
   for (int i = 0; i < BMOVE_COUNT; ++i) {
-    if (BMOVES[i].type != type || !isDamage(i)) continue;
+    if (BMOVES[i].type != type || !isDamage(i) || battleIsRechargeMove(i)) continue;
     if (weakest == BATTLE_MOVE_STD || BMOVES[i].power < BMOVES[weakest].power) weakest = i;
   }
   if (weakest != BATTLE_MOVE_STD) return weakest;
@@ -40,10 +40,12 @@ static inline uint8_t fallbackAttack(uint8_t type) {
 
 // Devuelve la posicion en learned. Los empates conservan el orden de aprendizaje.
 static inline int bestAttack(const uint8_t learned[], const int scores[], int count,
-                             const uint8_t chosen[4], uint8_t skipType = BATTLE_TYPE_NONE) {
+                             const uint8_t chosen[4], uint8_t skipType = BATTLE_TYPE_NONE,
+                             bool allowRecharge = true) {
   int best = -1, bestScore = 0;
   for (int i = 0; i < count; ++i) {
     const uint8_t move = learned[i];
+    if (!allowRecharge && battleIsRechargeMove(move)) continue;
     if (scores[i] <= bestScore || BMOVES[move].type == skipType || contains(chosen, 4, move)) continue;
     best = i;
     bestScore = scores[i];
@@ -143,26 +145,38 @@ static inline void battleAutoMoves(uint16_t dex, uint16_t level, uint8_t support
     if (battleIsSupportId(BMOVES[learned[i]].eff)) support = learned[i];
   }
 
+  const int atkBase = validDex ? battleBase(dex, BATTLE_ATK) : 100;
+  const int spaBase = validDex ? battleBase(dex, BATTLE_SPA) : 100;
+  const int bestStat = atkBase >= spaBase ? atkBase : spaBase;
   int scores[LEARNED_MAX] = {};
   for (int i = 0; i < count; ++i) {
     if (!isDamage(learned[i])) continue;
     const BMove& move = BMOVES[learned[i]];
     const int stab = move.type == type1 || move.type == type2 ? 3 : 2;
-    // Valor multiplicado por 200 para comparar sin perder precision.
-    scores[i] = move.power * stab * (move.acc ? move.acc : 100);
+    // Valor base para comparar sin perder precision. 8.12: un golpe con recarga pierde el turno siguiente (~2/3 de valor
+    // sostenido) y pondera por el ataque que usa frente al mejor de la especie (evita Hyper Beam especial en Gyarados).
+    int s = move.power * stab * (move.acc ? move.acc : 100);
+    if (battleIsRechargeMove(learned[i])) {
+      const int useStat = move.cat == 0 ? atkBase : spaBase;
+      s = int(int64_t(s) * 2 * (useStat > 0 ? useStat : 1) / (3 * (bestStat > 0 ? bestStat : 1)));
+    }
+    scores[i] = s;
   }
 
-  const int primary = bestAttack(learned, scores, count, out);
+  // 8.12: el ataque principal y la cobertura son siempre golpes sin recarga; entra como mucho uno de recarga.
+  const int primary = bestAttack(learned, scores, count, out, BATTLE_TYPE_NONE, false);
   out[0] = primary >= 0 ? learned[primary] : fallbackAttack(type1);
   int used = 1;
   if (primary >= 0) {
-    const int coverage = bestAttack(learned, scores, count, out, BMOVES[out[0]].type);
+    const int coverage = bestAttack(learned, scores, count, out, BMOVES[out[0]].type, false);
     if (coverage >= 0 && 2 * scores[coverage] >= scores[primary]) out[used++] = learned[coverage];
   }
+  bool hasRecharge = false;
   while (used < 4) {
     if (used == 3 && support != BATTLE_MOVE_STD && !contains(out, used, support)) break;
-    const int next = bestAttack(learned, scores, count, out);
+    const int next = bestAttack(learned, scores, count, out, BATTLE_TYPE_NONE, !hasRecharge);
     if (next < 0) break;
+    hasRecharge |= battleIsRechargeMove(learned[next]);
     out[used++] = learned[next];
   }
   if (used < 4 && support != BATTLE_MOVE_STD && !contains(out, used, support)) out[used] = support;

@@ -290,6 +290,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_MOVE_NEW_TAG,      // 8.8: marca de golpe nuevo en la ficha
   // 8.9: lineas del replay para BE_ITEM ({1} = el que lo lleva, {2} = nombre del objeto o baya)
   S_REPLAY_ITEM_SASH, S_REPLAY_ITEM_LEFTOVERS, S_REPLAY_ITEM_RESIST, S_REPLAY_ITEM_HEAL, S_REPLAY_ITEM_CURE,
+  S_REPLAY_RECHARGE,  // 8.12: "{1} must recharge" / "{1} precisa recarregar"
   STR_COUNT
 };
 

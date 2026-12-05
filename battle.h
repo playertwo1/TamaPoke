@@ -25,6 +25,10 @@ struct BattleMon {
   uint8_t item;              // bayas de esta lucha (KIT_BERRY_*): se gastan al actuar
   uint8_t move = BATTLE_MOVE_STD;  // Fase 7: golpe elegido (indice de BMOVES); BATTLE_MOVE_STD = el golpe estandar de siempre
   uint8_t moves[4] = {BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD};
+  // 8.12: golpe fuerte con recarga. recharge = acciones que aun pierde (1 tras usarlo; la pierde en battleStep y vuelve a 0);
+  // rechargeMove = el golpe (indice de BMOVES) que lo causo, para el evento BE_RECHARGE. Los 44 B de antes estaban llenos:
+  // son 2 B mas (46), a proposito sin relleno final para que el test de estado, que compara bytes, siga siendo exacto.
+  uint8_t recharge, rechargeMove;
 };
 
 struct BattleSide {
@@ -61,7 +65,9 @@ enum BattleEventType : uint8_t {
   BE_CRIT,         // el golpe de actor (bajo) a target (alto) fue critico (x1.5); sigue al evento del golpe
   BE_MISS,         // el golpe de actor (bajo) a target (alto) fallo: no hace dano; es la cabeza de su accion
   BE_MOVE,         // 8.7: value = indice en BMOVES del golpe elegido; sigue al evento del golpe/fallo/bloqueo (solo informa, replay)
-  BE_ITEM          // 8.9: el objeto/baya value (BI_*) de actor actuo; solo informa, se pega a la accion en curso (replay)
+  BE_ITEM,         // 8.9: el objeto/baya value (BI_*) de actor actuo; solo informa, se pega a la accion en curso (replay)
+  BE_RECHARGE      // 8.12: actor pierde su accion por la recarga de un golpe fuerte; value = indice en BMOVES de ese golpe. Es la cabeza de
+                   // su propia accion (como BE_STATUS_SKIP): no va en replayActionEnd. Solo existe en luchas con un golpe de recarga
 };
 // 8.9: que objeto o baya aparece en BE_ITEM (actor = quien lo lleva)
 enum : uint8_t { BI_SASH = 1, BI_LEFTOVERS, BI_BERRY_FIRE, BI_BERRY_WATER, BI_BERRY_GRASS, BI_BERRY_HEAL, BI_BERRY_CURE };
@@ -78,6 +84,11 @@ constexpr int BATTLE_RECOVER_PCT = 50;
 // turnos del clima de golpe o de Invocador (el de uso incluido)
 constexpr uint8_t BATTLE_WX_TURNS = 5;
 
+// 8.12 (golpe fuerte con recarga, D8): la IA solo lo usa si derriba al blanco, o si el rival esta tan flojo que perder la accion
+// siguiente no cuesta: lo que le queda de vida a todo su equipo (los tres puestos) es <= este % de su maximo y, ademas, entre
+// todos no pueden derribar a quien lo lanza. No gasta rng.
+constexpr int BATTLE_RECHARGE_WEAK_PCT = 35;
+
 // critico y fallo salen de la MISMA tirada del dano (no gastan rng: las demas luchas no cambian de camino):
 // 8 % de critico (x1.5) y 4 % de fallo, que se compensan (+4 % y -4 % de dano medio)
 constexpr int BATTLE_CRIT_PCT = 8, BATTLE_MISS_PCT = 4;
@@ -85,7 +96,10 @@ constexpr int BATTLE_CRIT_PCT = 8, BATTLE_MISS_PCT = 4;
 constexpr uint8_t BATTLE_NO_SLOT = 15, BATTLE_ONGOING = 2;
 struct BattleLog { BattleEvent ev[BATTLE_LOG_MAX]; uint16_t n; bool overflow; };
 static_assert(sizeof(BattleEvent) == 4 && sizeof(BattleLog) <= 2048, "Tamano del log");
-static_assert(sizeof(BattleMon) == 44, "BattleMon: el test de estado compara bytes");
+static_assert(sizeof(BattleMon) == 46, "BattleMon: el test de estado compara bytes (44 hasta la 8.11; +2 de la recarga, 8.12)");
+
+// 8.12: golpe fuerte tras el que el Pokemon pierde la accion del turno siguiente (BMF_RECHARGE de battle_moves.h)
+static inline bool battleIsRechargeMove(uint8_t move) { return move < BMOVE_COUNT && (BMOVES[move].fl & BMF_RECHARGE); }
 
 static inline void battleEmit(BattleState& s, BattleLog& log, int actor, int target,
                               int type, int value) {
@@ -108,6 +122,9 @@ static inline int battleClamp(int value, int low, int high) {
 }
 
 static inline BattleMon& battleSlot(BattleState& s, int slot) {
+  return s.side[slot / 3].mon[slot % 3];
+}
+static inline const BattleMon& battleSlot(const BattleState& s, int slot) {
   return s.side[slot / 3].mon[slot % 3];
 }
 
@@ -370,6 +387,22 @@ static inline int battleAttackTarget(BattleState& s, int actor) {
   return battleAttackTarget(s, actor, battleSlot(s, actor));
 }
 
+// 8.12: el rival esta tan flojo que perder la accion que sigue a un golpe con recarga no importa: lo que le queda de vida a su
+// equipo es <= BATTLE_RECHARGE_WEAK_PCT % del maximo (cuentan los tres puestos: los caidos suman su maximo y 0 de vida) y
+// los rivales en pie, todos juntos, no pueden derribar a actor (estimacion al 85 %, como la IA del Proteger).
+static inline bool battleRechargeAffordable(const BattleState& s, int actor) {
+  const BattleSide& foes = s.side[1 - actor / 3];
+  int hp = 0, maxHp = 0, threat = 0;
+  for (const BattleMon& m : foes.mon) {
+    hp += m.hp;
+    maxHp += m.maxHp;
+  }
+  if (!maxHp || 100 * hp > BATTLE_RECHARGE_WEAK_PCT * maxHp) return false;
+  for (const BattleMon& m : foes.mon)
+    if (m.hp) threat += battleEstimateDamage(s, m, actor);
+  return threat < battleSlot(s, actor).hp;
+}
+
 static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
   BattleMon a = battleSlot(s, action.actor);
   const int enemySide = 1 - action.actor / 3;
@@ -381,7 +414,7 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
   action.move = BATTLE_MOVE_STD;
   action.priority = 0;
   for (uint8_t move : a.moves) {
-    if (move >= BMOVE_COUNT || BMOVES[move].cat == 2) continue;
+    if (move >= BMOVE_COUNT || BMOVES[move].cat == 2 || battleIsRechargeMove(move)) continue;  // 8.12: los de recarga, abajo
     a.move = move;
     const int accuracy = BMOVES[move].acc ? BMOVES[move].acc : 100;
     for (int slot = enemySide * 3; slot < enemySide * 3 + 3; ++slot) {
@@ -402,6 +435,52 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
       action.priority = BMOVES[move].prio;
       bestDamage = expected;
       bestKo = ko;
+    }
+  }
+  // 8.12: golpes fuertes con recarga (D8). Solo se miran si el mejor golpe normal no derriba ya a nadie, y entran si derriban
+  // al blanco o, sin derribar, si el rival esta flojo (battleRechargeAffordable) y pegan mas que el mejor normal.
+  if (!bestKo) {
+    int64_t chargeDamage = -1;
+    bool chargeKo = false, affordable = false, affordableKnown = false;
+    uint8_t chargeMove = BATTLE_MOVE_STD;
+    int chargeTarget = -1;
+    for (uint8_t move : a.moves) {
+      if (!battleIsRechargeMove(move)) continue;
+      a.move = move;
+      const int accuracy = BMOVES[move].acc ? BMOVES[move].acc : 100;
+      for (int slot = enemySide * 3; slot < enemySide * 3 + 3; ++slot) {
+        const BattleMon& d = battleSlot(s, slot);
+        if (!d.hp || (follow >= 0 && follow != slot)) continue;
+        const int damage = battleEstimateDamage(s, a, slot);
+        const bool ko = damage >= d.hp;
+        const int64_t expected = int64_t(damage) * accuracy;
+        if (!ko) {
+          if (expected <= bestDamage) continue;
+          if (!affordableKnown) {
+            affordable = battleRechargeAffordable(s, action.actor);
+            affordableKnown = true;
+          }
+          if (!affordable) continue;
+        }
+        if (chargeMove != BATTLE_MOVE_STD) {
+          if (ko != chargeKo) {
+            if (!ko) continue;
+          } else if (expected < chargeDamage ||
+                     (expected == chargeDamage && (move > chargeMove || (move == chargeMove && slot >= chargeTarget)))) {
+            continue;
+          }
+        }
+        chargeMove = move;
+        chargeTarget = slot;
+        chargeDamage = expected;
+        chargeKo = ko;
+      }
+    }
+    if (chargeMove != BATTLE_MOVE_STD) {
+      action.target = chargeTarget;
+      action.move = chargeMove;
+      action.priority = BMOVES[chargeMove].prio;
+      return;
     }
   }
   if (action.target < 0) {
@@ -456,9 +535,14 @@ static inline void battleStatusEnd(BattleState& s, BattleLog& log, int slot) {
   m.statusT = 0;
 }
 
-// true si el status le quita la accion a slot en este momento (sueno, congelacion, paralisis)
+// true si la recarga o el status le quitan la accion a slot en este momento (recarga, sueno, congelacion, paralisis)
 static inline bool battleActionBlocked(BattleState& s, BattleLog& log, int slot) {
   BattleMon& m = battleSlot(s, slot);
+  if (m.recharge) {  // 8.12: pierde la accion del turno siguiente al golpe fuerte, sin gastar rng
+    --m.recharge;
+    battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_RECHARGE, m.rechargeMove);
+    return true;
+  }
   switch (m.status) {
     case BS_SLEEP:
       if (m.statusT) {
@@ -554,7 +638,7 @@ static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
     case EFF_PROTECT:  // si algun ataque rival lo derribaria (estimacion al 85%)
       for (int i = enemy; i < enemy + 3 && target < 0; ++i) {
         const BattleMon& e = battleSlot(s, i);
-        if (!e.hp) continue;
+        if (!e.hp || e.recharge) continue;
         if (battleEstimateDamage(s, e, actor) >= a.hp) target = actor;
       }
       break;
@@ -617,6 +701,7 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
   const BattleMon& a = battleSlot(s, actor);
   BattleAction action = {actor, -1, EFF_NONE, 0,
                          a.st[4] * (allies.tailwindT ? 2 : 1) / (a.status == BS_PARALYSIS ? 2 : 1), battleRandom(s.rng)};
+  if (a.recharge) return action;  // 8.12: pierde este turno a prioridad 0
   const bool canSupport = !a.cooldown && !a.tauntT;
   bool hasMoves = false;
   for (uint8_t move : a.moves) {
@@ -735,6 +820,10 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   }
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
   int effectiveness = battleEffectiveness(a, d);
+  if (effectiveness && battleIsRechargeMove(a.move)) {  // 8.12: si entro y hizo dano, recarga el turno siguiente
+    a.recharge = 1;
+    a.rechargeMove = a.move;
+  }
   battleEmit(s, log, actor, target, (d.hp ? BE_ATTACK : BE_FAINT) + effectiveness, battleHpValue(d));
   battleNoteMove(s, log, actor, target);
   if (usedItem) battleEmit(s, log, target, BATTLE_NO_SLOT, BE_ITEM, usedItem);
@@ -932,8 +1021,10 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
     order[pos] = next;
   }
   for (int i = 0; i < count; ++i) {
-    const BattleMon& m = battleSlot(s, order[i].actor);
-    if (m.hp && !m.flinched && !battleActionBlocked(s, log, order[i].actor)) battleSupportAction(s, log, order[i]);
+    BattleMon& m = battleSlot(s, order[i].actor);
+    if (!m.hp) continue;
+    if (m.flinched) { m.recharge = 0; continue; }
+    if (!battleActionBlocked(s, log, order[i].actor)) battleSupportAction(s, log, order[i]);
   }
 
   for (int side = 0; side < 2; ++side) {

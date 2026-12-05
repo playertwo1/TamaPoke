@@ -20,6 +20,12 @@ PA_TYPES = ('normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', '
             'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy')
 CAT = {'physical': 0, 'special': 1, 'status': 2}
 MIN_DANO = 2  # una especie con menos golpes de dano que esto recibe los de su tipo (nivel 1 y 15)
+# 8.12: los golpes fuertes con recarga (curate_moves.py, al final de la lista) llevan el bit BMF_RECHARGE. Aprenden por nivel (CSV),
+# salvo los tres de los iniciales, que en el CSV solo vienen por tutor/maquina/entreno: los finales de los iniciales (en la
+# ultima version donde aparecen) los aprenden a TUTOR_NIVEL.
+TUTOR_RECARGA = ('blast-burn', 'hydro-cannon', 'frenzy-plant')
+TUTOR_METODOS = ('3', '4', '12')  # tutor, maquina, entreno (pokemon_move_methods.csv)
+TUTOR_NIVEL = 50
 
 
 def load(name):
@@ -45,15 +51,20 @@ def main():
     for m in curated:
         eff = eff_de.get(m['identifier'], 255) if (m['category'] == 'status' or m['identifier'] == 'fake-out') else 255
         rows.append((game_type[m['type']], CAT[m['category']], m['power'] or 0, m['accuracy'] or 0,
-                     m['pp'], m['priority'], eff))
+                     m['pp'], m['priority'], eff, 1 if m.get('recharge') else 0))
 
     # que aprende cada especie por nivel, en el ultimo grupo de versiones donde aparece
     por_vg = defaultdict(lambda: defaultdict(list))  # especie -> vg -> [(move_id, nivel)]
+    tutor_id = {m['id'] for m in curated if m['identifier'] in TUTOR_RECARGA}
+    tutor = defaultdict(set)  # especie -> golpes de recarga que le ensena el tutor (no cambian el grupo de versiones de arriba)
     for r in load('pokemon_moves.csv'):
         sp = int(r['pokemon_id'])
-        if sp > COUNT or r['pokemon_move_method_id'] != '1':
+        if sp > COUNT:
             continue
-        por_vg[sp][int(r['version_group_id'])].append((int(r['move_id']), int(r['level'] or 0)))
+        if r['pokemon_move_method_id'] == '1':
+            por_vg[sp][int(r['version_group_id'])].append((int(r['move_id']), int(r['level'] or 0)))
+        elif int(r['move_id']) in tutor_id and r['pokemon_move_method_id'] in TUTOR_METODOS:
+            tutor[sp].add(int(r['move_id']))
     tipos = defaultdict(dict)
     for r in load('pokemon_types.csv'):
         if int(r['pokemon_id']) <= COUNT:
@@ -62,7 +73,7 @@ def main():
     # golpes de dano por tipo, del mas flojo al mas fuerte (para el relleno)
     por_tipo = defaultdict(list)
     for m in curated:
-        if m['category'] != 'status':
+        if m['category'] != 'status' and not m.get('recharge'):  # 8.12: el relleno de las especies sin golpes sigue igual
             por_tipo[m['type']].append(m)
     for t in por_tipo:
         por_tipo[t].sort(key=lambda m: (m['power'], m['id']))
@@ -78,7 +89,9 @@ def main():
                 if mid in idx:
                     lv = max(lv, 1)
                     lst[mid] = min(lv, lst.get(mid, 255))
-        dano = [mid for mid in lst if curated[idx[mid]]['category'] != 'status']
+        for mid in sorted(tutor.get(sp, ())):  # 8.12: finales de los iniciales
+            lst.setdefault(mid, TUTOR_NIVEL)
+        dano = [mid for mid in lst if curated[idx[mid]]['category'] != 'status' and not curated[idx[mid]].get('recharge')]
         if len(dano) < MIN_DANO:
             rellenadas += 1
             for t, nivel in zip((tipos[sp].get(1, 'normal'), tipos[sp].get(2) or tipos[sp].get(1, 'normal')), (1, 15)):
@@ -106,13 +119,15 @@ def main():
            '#define BMOVE_SPECIES %d' % COUNT,
            '',
            '// type = TY_* de battle_data.h; cat: 0 fisico, 1 especial, 2 estado; power 0 si no daña;',
-           '// acc 0 = no falla; prio = prioridad (-7..+5); eff = EFF_* de battle_data.h o 255 (ninguno).',
-           'struct BMove { uint8_t type, cat, power, acc, pp; int8_t prio; uint8_t eff; };',
+           '// acc 0 = no falla; prio = prioridad (-7..+5); eff = EFF_* de battle_data.h o 255 (ninguno);',
+           '// fl = bits BMF_* (8.12: BMF_RECHARGE = golpe fuerte tras el que el Pokemon pierde la accion del turno siguiente).',
+           'enum : uint8_t { BMF_RECHARGE = 1 };',
+           'struct BMove { uint8_t type, cat, power, acc, pp; int8_t prio; uint8_t eff, fl; };',
            'struct BLearn { uint8_t level, move; };  // move = indice en BMOVES',
            '',
            'static const BMove BMOVES[BMOVE_COUNT] = {']
     for m, r in zip(curated, rows):
-        out.append('  { %d, %d, %d, %d, %d, %d, %d },  // %d %s' % (*r, m['id'], m['identifier']))
+        out.append('  { %d, %d, %d, %d, %d, %d, %d, %d },  // %d %s' % (*r, m['id'], m['identifier']))
     out += ['};', '', 'static const char *const BMOVE_NAME_EN[BMOVE_COUNT] = {']
     out += ['  "%s",' % m['name_en'] for m in curated]
     out += ['};', '', '// sin acentos: la fuente del juego es ASCII', 'static const char *const BMOVE_NAME_PT[BMOVE_COUNT] = {']
@@ -127,7 +142,7 @@ def main():
     out += ['};', '']
     (ROOT / 'battle_moves.h').write_text('\n'.join(out), encoding='utf-8', newline='\n')
     print('golpes %d, entradas de aprendizado %d (%d B), especies con relleno %d' % (
-        len(curated), len(flat), len(flat) * 2 + len(start) * 2 + len(curated) * 7, rellenadas))
+        len(curated), len(flat), len(flat) * 2 + len(start) * 2 + len(curated) * 8, rellenadas))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,42 @@
+# Fase 8.12: golpes fortes com recarga (BE_MOVE de golpe BMF_RECHARGE + BE_RECHARGE no turno seguinte). EN e PT.
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\recarga-8-12.txt --shots docs\battle\img\recarga-8-12
+WAIT 1200
+DEMO
+WAIT 400
+# Snorlax Nv65 (Hyper Beam / Hiper Raio na acao 11/21, recarga na acao 14/21, 816 ms por acao)
+SPEC 143
+LVL 65
+LANG 0
+BATFORCE 0 0 1
+GYMBATTLE 0 0
+WAIT 9300
+SHOT en-01-hyper-beam
+WAIT 2520
+SHOT en-02-recharge
+WAIT 300
+# Blastoise Nv65 (Hydro Cannon na acao 10/12, 857 ms por acao)
+SPEC 9
+LVL 65
+BATFORCE 0 0 4
+GYMBATTLE 0 1
+WAIT 8950
+SHOT en-03-hydro-cannon
+WAIT 300
+# Agora em Portugues (PT)
+LANG 1
+SPEC 143
+LVL 65
+BATFORCE 0 0 1
+GYMBATTLE 0 0
+WAIT 9300
+SHOT pt-01-hiper-raio
+WAIT 2520
+SHOT pt-02-recarga
+WAIT 300
+SPEC 9
+LVL 65
+BATFORCE 0 0 4
+GYMBATTLE 0 1
+WAIT 8950
+SHOT pt-03-hidro-canhao
+WAIT 300

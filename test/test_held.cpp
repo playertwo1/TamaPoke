@@ -71,7 +71,7 @@ TEST(held, el_catalogo_son_9_ids_y_la_faja_de_poder_sigue_siendo_1) {
 }
 
 TEST(held, el_bicho_de_lucha_no_cambia_de_tamano_ni_el_log) {
-  CHECK_EQ((int)sizeof(BattleMon), 44);
+  CHECK_EQ((int)sizeof(BattleMon), 46);  // 44 hasta la 8.11; +2 de la recarga (8.12)
   CHECK_EQ((int)sizeof(BattleEvent), 4);
 }
 
