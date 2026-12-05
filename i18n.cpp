@@ -406,6 +406,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} ate the {2} and cut the damage!",  // S_REPLAY_ITEM_RESIST
     "{1} ate the {2} and recovered HP!",  // S_REPLAY_ITEM_HEAL
     "{1} ate the {2}: status blocked!",  // S_REPLAY_ITEM_CURE
+    "{1} must recharge",  // S_REPLAY_RECHARGE
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1101,6 +1102,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} comeu a {2} e reduziu o dano!",  // S_REPLAY_ITEM_RESIST
     "{1} comeu a {2} e recuperou HP!",  // S_REPLAY_ITEM_HEAL
     "{1} comeu a {2}: estado bloqueado!",  // S_REPLAY_ITEM_CURE
+    "{1} precisa recarregar",  // S_REPLAY_RECHARGE
   },
 };
 

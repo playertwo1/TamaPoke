@@ -172,8 +172,11 @@ void gymsPracticeBattle(uint8_t region, uint8_t gym) {
   if (forced) {  // BATFORCE: en que accion del replay sale cada BE_ITEM (para sincronizar las capturas)
     uint16_t action = 0;
     for (uint16_t pos = 0; pos < gyBattleLog.n; pos = replayActionEnd(gyBattleLog, pos), ++action)
-      for (uint16_t i = pos; i < replayActionEnd(gyBattleLog, pos); ++i)
+      for (uint16_t i = pos; i < replayActionEnd(gyBattleLog, pos); ++i) {
         if (gyBattleLog.ev[i].type == BE_ITEM) Serial.printf("item accion=%u/%u codigo=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
+        if (gyBattleLog.ev[i].type == BE_MOVE && battleIsRechargeMove(gyBattleLog.ev[i].value)) Serial.printf("golpe_recarga accion=%u/%u golpe=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
+        if (gyBattleLog.ev[i].type == BE_RECHARGE) Serial.printf("recarga accion=%u/%u golpe=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
+      }
     Serial.printf("ms por accion=%u\n", (unsigned)gyReplayActionMs);
   }
   gyForceHeld = gyForceKit = 0;
@@ -555,6 +558,8 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_KO, a, b);
   } else if (event.type == BE_SUPPORT || event.type == BE_INTIMIDATE) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gymReplayEffect(event.value));
+  } else if (event.type == BE_RECHARGE) {
+    gymReplayFormat(line, sizeof(line), S_REPLAY_RECHARGE, a, "");
   } else if (event.type == BE_STATUS_SKIP) {
     gymReplayFormat(line, sizeof(line), event.value == BS_PARALYSIS ? S_REPLAY_SKIP_PAR
                     : event.value == BS_SLEEP ? S_REPLAY_SKIP_SLEEP : S_REPLAY_SKIP_FREEZE, a, "");

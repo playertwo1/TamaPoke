@@ -2,9 +2,9 @@
 
 Gerado por `tools/curate_moves.py` a partir do CSV do PokeAPI. Lista para revisao humana: o criterio e automatico, o dono decide o que muda.
 
-Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao; pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
+Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
 
-Total: **150 golpes**
+Total: **158 golpes**
 
 ## Por tipo (dano)
 
@@ -216,6 +216,21 @@ Total: **150 golpes**
 | 585 | Moonblast | fairy | special | 95 | 100 | 50 | tipo-faixa |
 | 789 | Spirit Break | fairy | physical | 75 | 100 | 2 | tipo-faixa |
 | 914 | Alluring Voice | fairy | special | 80 | 100 | 0 | tipo-faixa |
+
+## Golpes fortes com recarga (8.12, D8)
+
+Entram **depois** dos 150 golpes acima (indices 150 a 157 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
+
+| id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
+|---|---|---|---|---|---|---|---|
+| 63 | Hyper Beam | normal | special | 150 | 90 | 48 | recarga |
+| 416 | Giga Impact | normal | physical | 150 | 90 | 39 | recarga |
+| 307 | Blast Burn | fire | special | 150 | 90 | 0 | recarga |
+| 308 | Hydro Cannon | water | special | 150 | 90 | 0 | recarga |
+| 338 | Frenzy Plant | grass | special | 150 | 90 | 0 | recarga |
+| 459 | Roar of Time | dragon | special | 150 | 90 | 1 | recarga |
+| 439 | Rock Wrecker | rock | physical | 150 | 90 | 3 | recarga |
+| 711 | Prismatic Laser | psychic | special | 160 | 100 | 1 | recarga |
 
 ## Apoio (status e utilitarios fixos)
 

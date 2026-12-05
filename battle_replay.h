@@ -16,6 +16,7 @@ struct Replay {
   ReplayView view;
 };
 
+// BE_STATUS_SKIP y BE_RECHARGE (8.12) son cabezas de su propia accion, asi que no entran aqui.
 static inline uint16_t replayActionEnd(const BattleLog& log, uint16_t head) {
   uint16_t pos = head + 1;
   while (pos < log.n && log.ev[pos].turn == log.ev[head].turn &&

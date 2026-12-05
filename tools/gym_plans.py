@@ -111,8 +111,8 @@ class Datos:
         bd = open(os.path.join(root, 'battle_data.h'), encoding='utf-8').read()
         bm = open(os.path.join(root, 'battle_moves.h'), encoding='utf-8').read()
         self.moves = [tuple(map(int, m)) for m in re.findall(
-            r'^  \{ (\d+), (\d+), (\d+), (\d+), (\d+), (-?\d+), (\d+) \},', bm, re.M)]
-        # type, cat, power, acc, pp, prio, eff
+            r'^  \{ (\d+), (\d+), (\d+), (\d+), (\d+), (-?\d+), (\d+), (\d+) \},', bm, re.M)]
+        # type, cat, power, acc, pp, prio, eff, fl (fl 1 = golpe con recarga, 8.12)
         self.n_moves = int(re.search(r'#define BMOVE_COUNT (\d+)', bm).group(1))
         self.n_species = int(re.search(r'#define BMOVE_SPECIES (\d+)', bm).group(1))
         assert len(self.moves) == self.n_moves
@@ -179,7 +179,9 @@ class Datos:
 
     # --- golpes ---
     def is_damage(self, mv):
-        return self.moves[mv][1] != 2 and self.moves[mv][2] > 0
+        # 8.12: los golpes con recarga (fl = 1) no entran en los planes de los rivales: los equipos de ginasio, alto mando y campeones
+        # no cambian (RECARGA-8-12.md); la IA los usa solo en los conjuntos automaticos del jugador/aliados y las Rotas
+        return self.moves[mv][1] != 2 and self.moves[mv][2] > 0 and not self.moves[mv][7]
 
     def is_status(self, mv):  # golpe de estado con efecto que el motor usa (battleIsSupportId)
         return self.moves[mv][1] == 2 and self.moves[mv][6] in SUPPORT_IDS
@@ -219,7 +221,7 @@ def nivel_ref(dificultad):
 
 
 def _score(d, mv, dex, cat_pref):
-    t, cat, power, acc, _pp, _prio, _eff = d.moves[mv]
+    t, cat, power, acc, _pp, _prio, _eff, _fl = d.moves[mv]
     t1, t2 = d.types(dex)
     stab = 3 if t in (t1, t2) else 2
     return power * (acc or 100) * stab * (10 if cat == cat_pref else 7)
