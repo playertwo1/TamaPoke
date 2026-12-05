@@ -124,6 +124,60 @@ def fazenda(hora):
             d.point((x, y), cor)
             if borda and im.getpixel((x+2, y+1)) == 2:
                 d.point((x+2, y+1), cor)
+    return detalhar_fazenda(im)
+
+
+def detalhar_fazenda(base):
+    """Acrescenta traços de 1 px sobre a composição ampliada."""
+    im = base.resize((480, 480), Image.Resampling.NEAREST)
+    d = ImageDraw.Draw(im)
+
+    # Fileiras desencontradas de telhas e frisos de madeira.
+    for y, inicio, fim in [(75, 249, 288), (81, 258, 298), (88, 267, 304),
+                           (95, 272, 308), (102, 279, 303)]:
+        for x in range(inicio, fim, 8):
+            if im.getpixel((x, y)) == 10 and im.getpixel((x+3, y)) == 10:
+                d.line((x, y, x+3, y), 11)
+    for x, y in [(222, 125), (225, 139), (231, 131), (269, 129), (274, 139),
+                 (284, 120), (291, 133), (297, 115)]:
+        if all(im.getpixel((x, y+k)) in (10, 11) for k in range(4)):
+            d.line((x, y, x, y+3), 6)
+    d.point((244, 140), 14)
+    d.point((255, 140), 14)
+    d.line((241, 104, 246, 104), 14)
+
+    # Veios e pregos nas travessas, seguindo a madeira existente.
+    rng = random.Random(28)
+    for x0, x1 in [(31, 196), (305, 447)]:
+        for x in range(x0, x1, 6):
+            for y in range(146, 237):
+                if im.getpixel((x, y)) == 6 and im.getpixel((x+3, y)) == 6:
+                    if rng.randrange(4) == 0:
+                        d.line((x, y, x+3, y), 7)
+        for x in range(x0+1, x1, 11):
+            for y in range(148, 236):
+                if im.getpixel((x, y)) == 7 and im.getpixel((x, y-2)) == 7:
+                    if rng.randrange(12) == 0:
+                        d.point((x, y), 5)
+
+    # Ondulações, nenúfares e junco dentro da margem do lago.
+    for x, y, largura in [(398, 246, 9), (414, 240, 5), (433, 253, 10),
+                          (408, 259, 7), (443, 245, 3), (390, 252, 4)]:
+        d.line((x, y, x+largura, y), 13)
+    for x, y in [(409, 250), (432, 244)]:
+        d.polygon([(x-4, y), (x-2, y-2), (x+3, y-2), (x+5, y),
+                   (x+2, y+2), (x-3, y+2)], 4)
+        d.line((x-2, y-1, x+1, y-1), 3)
+        d.point((x+2, y-2), 15)
+
+    # Tufos miúdos ao longo das bordas e cascalho no caminho.
+    for _ in range(220):
+        x, y = rng.randrange(18, 462), rng.randrange(191, 477)
+        if x < 129 or x > 350 or y > 415:
+            if im.getpixel((x, y)) == 2 and im.getpixel((x+3, y)) == 2:
+                d.line([(x, y), (x+1, y+2), (x+3, y-1)], 3)
+            elif im.getpixel((x, y)) == 9:
+                d.point((x, y), 8)
     return im
 
 
@@ -149,6 +203,7 @@ def arvore_sprite(vento):
     for x, y in [(16, 12), (24, 10), (31, 15), (11, 21), (24, 22), (36, 21)]:
         c.line([(x, y+1), (x+1, y), (x+3, y)], "#B8D781")
         c.point((x+4, y+3), "#527F56")
+        c.line([(x-1, y+4), (x, y+5), (x+2, y+5)], "#527F56")
     im.alpha_composite(copa, (int(vento), 0))
     return im
 
@@ -220,6 +275,10 @@ def mochila(aberta=False, pressionada=False):
         forma([(15, 35), (31, 33), (36, 34), (35, 39), (17, 41),
                (15, 39)], sombra)
         d.line((18, 36, 29, 35), luz)
+        for x, y in [(9, 32), (10, 35), (11, 38), (18, 42), (22, 41), (30, 40), (34, 39)]:
+            d.point((x, y), luz)
+        d.line((11, 14, 13, 13), "#75645F")
+        d.line((26, 11, 32, 10), "#75645F")
         d.rectangle((24, 35, 27, 37), AMBAR, outline=MARINHO)
         d.line([(38, 31), (37, 37), (35, 40)], sombra)
         return im
@@ -398,7 +457,7 @@ def main():
         ("bolsa", "Ícones e sprites da Bolsa", list(bolsa()), 4),
     ]
     dimensoes = {
-        "fazenda/fundos": [(240, 240)] * 3,
+        "fazenda/fundos": [(480, 480)] * 3,
         "fazenda/props": [(48, 48)] * 2 + [(16, 16)] * 4 + [(32, 24), (32, 12)],
         "bolsa": [(24, 24)] * 2 + [(16, 16)] * 12 + [(48, 48)] * 2 + [(16, 16)] * 2,
     }
