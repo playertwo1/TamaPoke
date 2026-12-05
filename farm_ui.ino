@@ -613,8 +613,9 @@ void renderAlbum() {
     albumDate(r.endEpoch, d1, sizeof(d1));
     snprintf(l3, sizeof(l3), "%s - %s", d0, d1);
     gfx->setTextColor(0x8410);
-    setSize(1);
-    setCur(ALBUM_X + 76, y + 52);
+    const int ds = textW(l3, 2) <= ALBUM_W - 76 - 8 ? 2 : 1;  // 8.18: las fechas a 2 si caben
+    setSize(ds);
+    setCur(ALBUM_X + 76, y + (ds == 2 ? 50 : 52));
     printT(l3);
   }
   if (albumPages() > 1) {

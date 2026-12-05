@@ -1,0 +1,82 @@
+# Fase 8.18: numeros legiveis. Capturas de fichas, estatisticas, loja, ginasio, replay, granja e pokedex (PT).
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\numeros-8-18.txt --shots DIR   (imagenes: pt-* / pt-*)
+WAIT 1500
+DEMO
+WAIT 2500
+PTS 1234
+LVL 12
+WAKE
+LANG 1
+WAIT 300
+CARD 0
+WAIT 500
+SHOT pt-card0
+CARD 1
+WAIT 500
+SHOT pt-card1
+CARD 2
+WAIT 500
+SHOT pt-card2
+CARD 3
+WAIT 500
+SHOT pt-card3
+CARD 4
+WAIT 500
+SHOT pt-card4
+CARD -1
+STATSPG
+WAIT 500
+SHOT pt-stats
+CLOCK
+SHOP
+WAIT 500
+SHOT pt-shop0
+SHOP
+WAIT 300
+BAG 8 1
+BAG 24 1
+BAG 25 2
+BAG 10 4
+BAG 11 2
+BAG 12 1
+BAG 34 5
+BAG 9 1
+BAG 2 2
+BAG 0 4
+SHOPPG 1
+WAIT 500
+SHOT pt-bag-evo
+CLICK 240 85
+WAIT 500
+SHOT pt-bag-train
+CLICK 240 30
+CLICK 240 30
+WAIT 300
+GYM 0 0
+WAIT 600
+SHOT pt-gym
+GYMBATTLE 0 0
+WAIT 3000
+SHOT pt-replay1
+WAIT 6000
+SHOT pt-replay2
+WAIT 20000
+SHOT pt-replay3
+CLICK 240 240
+WAIT 800
+SHOT pt-gymresult
+CLICK 240 240
+WAIT 500
+FARM
+WAIT 800
+SHOT pt-farm
+FARM
+CLICK 240 240
+WAIT 500
+DEXALL
+REGPAGE 0
+WAIT 600
+SHOT pt-dexregion
+DEXSHOW 25
+WAIT 800
+SHOT pt-dexdetail

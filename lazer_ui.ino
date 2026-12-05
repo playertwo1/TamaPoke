@@ -323,8 +323,9 @@ static void renderCook() {
     printT(t);
     snprintf(t, sizeof(t), "%ux %s (%u)  1x %s (%u)", (unsigned)kitchenFruitQty(rc), T(ITEM_NAME[kitchenFruit(rc)]),
              (unsigned)pet.bag[kitchenFruit(rc)], T(ITEM_NAME[ITEM_FISH]), (unsigned)pet.bag[ITEM_FISH]);
-    setSize(1);
-    setCur(UI_M + 68, y + 40);
+    const int cs = textW(t, 2) <= UI_TEXT_W - 68 - 8 ? 2 : 1;  // 8.18: cantidades a 2 si caben
+    setSize(cs);
+    setCur(UI_M + 68, y + (cs == 2 ? 36 : 40));
     printT(t);
   }
 }
