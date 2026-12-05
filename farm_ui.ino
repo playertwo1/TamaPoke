@@ -419,69 +419,31 @@ bool farmUndoFruit() {
 // fase de la luz: la de la pantalla principal (consola PHASE la fuerza)
 static uint8_t farmPhase() { return gPhaseForce >= 0 ? (uint8_t)gPhaseForce : gPhase; }
 
-// PUNTO DE TROCA DA ARTE: todo el cenario sale de esta funcion (240x240 de fondo ampliado 2x en la arte final,
-// ver docs/battle/FAZENDA-8-19.md). Hoy lo dibuja el codigo con rectangulos; para poner los PNG de
-// docs/arte/fazenda/fundos basta sustituir el cuerpo por el blit del fondo de la fase (dia/tarde/noche) y dejar
-// los botones y los bichos como estan. Dibuja la pantalla ENTERA (no hace falta uiBg antes).
+// 8.20: el cenario es la arte aprobada (docs/arte/fazenda/fundos, 480x480, empaquetada en farm_art.h por tools/gen_farm_art.py):
+// RLE de 16 colores por fase, descomprimido fila a fila y volcado de un golpe con draw16bitRGBBitmap. Encima van los adornos
+// (docs/arte/fazenda/props, a 2x): el arbol que se mece (solo de dia: la arte de tarde/noche tiene otros colores), el comedero
+// y la pelota. Dibuja la pantalla ENTERA (no hace falta uiBg antes). Los botones y los bichos se dibujan despues.
 static void farmDrawBackground(uint8_t phase) {
-  struct Pal { uint16_t sky0, sky1, sky2, hill, gA, gB, gC, gD, wood, trunk, leaf0, leaf1, path, shadow, flowA, flowB; };
-  static const Pal PAL[3] = {
-    // dia
-    { C565(0x9c, 0xd8, 0xf0), C565(0xb4, 0xe2, 0xf4), C565(0xcc, 0xec, 0xf6), C565(0x78, 0xb8, 0x70), C565(0x88, 0xcc, 0x58), C565(0x7c, 0xc0, 0x50),
-      C565(0x70, 0xb4, 0x48), C565(0x5c, 0x9c, 0x40), C565(0xb0, 0x80, 0x48), C565(0x84, 0x58, 0x30), C565(0x48, 0x98, 0x40), C565(0x60, 0xb0, 0x50),
-      C565(0xd8, 0xc0, 0x88), C565(0x4c, 0x8c, 0x38), C565(0xf8, 0xf0, 0x60), C565(0xf8, 0x98, 0xb8) },
-    // tarde
-    { C565(0xf0, 0x98, 0x68), C565(0xf8, 0xb8, 0x80), C565(0xf8, 0xd8, 0xa0), C565(0x90, 0x88, 0x60), C565(0xb0, 0xb8, 0x50), C565(0xa4, 0xac, 0x48),
-      C565(0x98, 0xa0, 0x40), C565(0x80, 0x88, 0x38), C565(0xa8, 0x70, 0x40), C565(0x78, 0x4c, 0x2c), C565(0x78, 0x90, 0x38), C565(0x90, 0xa4, 0x48),
-      C565(0xd0, 0xa8, 0x78), C565(0x6c, 0x74, 0x30), C565(0xf8, 0xd0, 0x58), C565(0xf0, 0x88, 0x90) },
-    // noche
-    { C565(0x10, 0x18, 0x38), C565(0x18, 0x24, 0x4c), C565(0x24, 0x34, 0x60), C565(0x20, 0x38, 0x48), C565(0x2c, 0x5c, 0x48), C565(0x28, 0x54, 0x44),
-      C565(0x24, 0x4c, 0x3c), C565(0x1c, 0x3c, 0x30), C565(0x6c, 0x58, 0x58), C565(0x44, 0x34, 0x34), C565(0x24, 0x4c, 0x44), C565(0x30, 0x5c, 0x50),
-      C565(0x5c, 0x58, 0x58), C565(0x14, 0x30, 0x28), C565(0xc8, 0xc8, 0x90), C565(0xb8, 0x88, 0xa8) },
-  };
-  const Pal &p = PAL[phase > PH_NIGHT ? 0 : phase];
-  const int HZ = 130;  // horizonte
-  // cielo en tres franjas y el sol (o la luna)
-  gfx->fillRect(0, 0, SCR_W, 44, p.sky0);
-  gfx->fillRect(0, 44, SCR_W, 46, p.sky1);
-  gfx->fillRect(0, 90, SCR_W, HZ - 90, p.sky2);
-  if (phase == PH_NIGHT) {
-    gfx->fillCircle(412, 58, 20, C565(0xf0, 0xf0, 0xd0));
-    gfx->fillCircle(420, 52, 18, p.sky0);
-    for (int i = 0; i < 9; i++) gfx->fillRect(30 + i * 53 % 400, 14 + i * 37 % 90, 3, 3, C565(0xf0, 0xf0, 0xd0));
-  } else {
-    gfx->fillCircle(412, phase == PH_TWILIGHT ? 104 : 58, 22, phase == PH_TWILIGHT ? C565(0xff, 0xe0, 0x90) : C565(0xff, 0xf0, 0x90));
+  const uint8_t *rle = FARM_BG_DIA;
+  const uint16_t *pal = FARM_BG_PAL_DIA;
+  size_t n = sizeof(FARM_BG_DIA);
+  if (phase == PH_TWILIGHT) { rle = FARM_BG_TARDE; pal = FARM_BG_PAL_TARDE; n = sizeof(FARM_BG_TARDE); }
+  else if (phase == PH_NIGHT) { rle = FARM_BG_NOITE; pal = FARM_BG_PAL_NOITE; n = sizeof(FARM_BG_NOITE); }
+  static uint16_t row[480];
+  int x = 0, y = 0;
+  for (size_t k = 0; k + 1 < n && y < 480; k += 2) {
+    const uint16_t c = pal[rle[k] & 15];
+    for (int len = rle[k + 1] + 1; len > 0 && y < 480; --len) {
+      row[x] = c;
+      if (++x == 480) {
+        gfx->draw16bitRGBBitmap(0, y++, row, 480, 1);
+        x = 0;
+      }
+    }
   }
-  // colinas lejanas
-  gfx->fillCircle(90, HZ + 30, 70, p.hill);
-  gfx->fillCircle(330, HZ + 40, 90, p.hill);
-  gfx->fillCircle(470, HZ + 26, 56, p.hill);
-  // gramado: franjas de siega (alternan dos tonos) y la zona de botones mas oscura
-  gfx->fillRect(0, HZ, SCR_W, SCR_H - HZ, p.gA);
-  for (int y = HZ + 28, k = 0; y < 416; y += 36, k++)
-    gfx->fillRect(0, y, SCR_W, 36 > 416 - y ? 416 - y : 36, (k & 1) ? p.gB : p.gC);
-  gfx->fillRect(0, 416, SCR_W, SCR_H - 416, p.gD);
-  // camino de tierra: entra por abajo y se estrecha hasta la puerta de la cerca
-  gfx->fillTriangle(CX - 14, HZ + 14, CX + 14, HZ + 14, CX - 90, 416, p.path);  // trapecio: dos triangulos
-  gfx->fillTriangle(CX + 14, HZ + 14, CX + 90, 416, CX - 90, 416, p.path);
-  // cerca de madera en el horizonte
-  gfx->fillRect(0, HZ - 6, SCR_W, 5, p.wood);
-  gfx->fillRect(0, HZ + 8, SCR_W, 5, p.wood);
-  for (int x = 6; x < SCR_W; x += 48) gfx->fillRect(x, HZ - 16, 8, 38, p.wood);
-  // arbol grande a la izquierda y arbusto a la derecha
-  gfx->fillRect(38, HZ - 6, 18, 56, p.trunk);
-  gfx->fillCircle(46, HZ - 42, 40, p.leaf0);
-  gfx->fillCircle(22, HZ - 24, 26, p.leaf1);
-  gfx->fillCircle(72, HZ - 24, 26, p.leaf1);
-  gfx->fillCircle(46, HZ - 52, 22, p.leaf1);
-  gfx->fillCircle(440, HZ + 6, 22, p.leaf0);
-  gfx->fillCircle(458, HZ + 12, 16, p.leaf1);
-  // flores y matas repartidas por los bordes (fijas: no parpadean)
-  static const int16_t FL[][2] = { { 20, 200 }, { 64, 340 }, { 28, 380 }, { 110, 160 }, { 440, 220 }, { 410, 360 }, { 452, 300 }, { 372, 168 }, { 214, 176 }, { 270, 392 } };
-  for (unsigned i = 0; i < sizeof(FL) / sizeof(FL[0]); i++) {
-    gfx->fillRect(FL[i][0], FL[i][1], 4, 4, (i & 1) ? p.flowA : p.flowB);
-    gfx->fillRect(FL[i][0] + 1, FL[i][1] + 4, 2, 4, p.gD);
-  }
+  if (phase == PH_DAY || phase > PH_NIGHT) artDrawP(FA_TREE[(millis() / 700) & 1], FARM_PAL, 40, 90, 2);  // sobre el arbol del fondo (mismo sitio)
+  artDrawP(FA_FEEDER[0], FARM_PAL, 20, 296, 2);
+  artDrawP(FA_BALL[0], FARM_PAL, 262, 380, 2);
 }
 
 // una miniatura de espejo (flip) o normal, por los pies: (cx, footY) = centro y suelo; s = escala. Sin heap ni SD (thumbs.bin ya
@@ -523,13 +485,12 @@ static void farmDrawScene() {
   farmMvT = now;
   uint8_t order[FS_PER_PAGE];
   fsDrawOrder(farmMv, n, order);
-  const uint16_t sombra = farmPhase() == PH_NIGHT ? C565(0x14, 0x30, 0x28) : farmPhase() == PH_TWILIGHT ? C565(0x6c, 0x74, 0x30) : C565(0x4c, 0x8c, 0x38);
   for (int o = 0; o < n; o++) {
     const int i = order[o];
     const FsMover &m = farmMv[i];
     const FarmEntry &e = farmAt(fsPageFirst(farmPage) + i);
     const int x = m.x / FS_FP, y = m.y / FS_FP;
-    gfx->fillEllipse(x, y - 1, 24, 7, sombra);
+    artDrawP(FA_SHADOW[0], FARM_PAL, x - 32, y - 14, 2);  // sombra de la arte: xadrez 32x12 ampliado 2x, pies en el centro
     const uint8_t *t = thumbs.get(e.speciesId);
     int top = y - 40;
     if (t) {

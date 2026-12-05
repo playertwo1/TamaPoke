@@ -331,7 +331,10 @@ static void bagDrawTab(int c, int r, uint8_t tab, bool sel, bool empty) {
   const char *l = T((StrId)(S_BAGTAB_EVO + tab));
   setSize(2);
   gfx->setTextColor(sel ? UI_WHITE : empty ? UI_HINT : UI_INK);
-  setCur(x + (BG_TAB_W - textW(l, 2)) / 2, y + 9);
+  const int tw = textW(l, 2), s = tw + 34 + 8 <= BG_TAB_W ? 2 : 1, iw = 16 * s + 2;  // icono 8.20: 32 px si cabe, si no 16 px
+  const int ix = x + (BG_TAB_W - (iw + tw)) / 2;
+  artDrawP(sel ? FA_TAB_ON[tab] : FA_TAB_OFF[tab], FARM_PAL, ix, y + (BG_TAB_H - 16 * s) / 2, s);
+  setCur(ix + iw, y + 9);
   printT(l);
 }
 
@@ -343,9 +346,9 @@ static void bagDrawNav(int page, int pages) {
   gfx->setTextColor(UI_INK);
   setCur(centerX(l, 3), BG_NAV_Y + 6);
   printT(l);
-  const int cy = BG_NAV_Y + BG_NAV_H / 2;
-  gfx->fillTriangle(UI_M + 44, cy - 14, UI_M + 44, cy + 14, UI_M + 16, cy, page > 0 ? UI_BAR_OK : UI_TRACK);
-  gfx->fillTriangle(SCR_W - UI_M - 44, cy - 14, SCR_W - UI_M - 44, cy + 14, SCR_W - UI_M - 16, cy, page < pages - 1 ? UI_BAR_OK : UI_TRACK);
+  const int cy = BG_NAV_Y + BG_NAV_H / 2;  // flechas de la arte (16x16 a 2x); sin pagina a donde ir, no se dibujan
+  if (page > 0) artDrawP(FA_ARROW[0], FARM_PAL, UI_M + 12, cy - 16, 2);
+  if (page < pages - 1) artDrawP(FA_ARROW[1], FARM_PAL, SCR_W - UI_M - 44, cy - 16, 2);
 }
 
 static void bagDrawTitle(const char *t) {
@@ -371,9 +374,10 @@ static void bagRenderList() {
   if (bgPage >= pages) bgPage = pages - 1;
   if (n == 0) {
     const char *m = T(S_BAG_EMPTY);
+    artDrawP(FA_BAG_EMPTY[0], FARM_PAL, CX - 48, 164, 2);  // la mochila abierta y vacia (arte, 48x48 a 2x)
     setSize(2);
     gfx->setTextColor(UI_HINT);
-    setCur(centerX(m, 2), 240);
+    setCur(centerX(m, 2), 276);
     printT(m);
     return;
   }
@@ -445,13 +449,17 @@ static void bagRenderTargets() {
     gfx->setTextColor(UI_INK);
     setCur(UI_M + UI_TEXT_W - 14 - textW(lv, 2), y + 19);
     printT(lv);
+    // 8.20: la miniatura (40x40) dentro del marco de objetivo de la arte (48x48)
+    const uint8_t *th = thumbs.get(socio ? pet.speciesId : farmAt(bgTgt[k]).speciesId);
+    if (th) drawThumbFeet(th, UI_M + 3 + 24, y + 3 + 44, 1, false);
+    artDrawP(FA_TARGET[0], FARM_PAL, UI_M + 3, y + 3, 1);
     char l[32];
     snprintf(l, sizeof(l), "%s%s", shiny ? "*" : "", nm);
-    setCur(UI_M + 14, socio ? y + 7 : y + 19);
+    setCur(UI_M + 62, socio ? y + 7 : y + 19);
     printT(l);
     if (socio) {  // la etiqueta, debajo del nombre
       gfx->setTextColor(UI_BAR_OK);
-      setCur(UI_M + 14, y + 31);
+      setCur(UI_M + 62, y + 31);
       printT(T(S_BAG_PARTNER_TAG));
     }
   }
