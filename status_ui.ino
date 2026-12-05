@@ -63,18 +63,20 @@ static void statusMoveCell(int x, int y, uint8_t idx, bool editable, bool isNew 
   const int ns = textW(name, 2) <= ST_MV_W - 28 ? 2 : 1;
   setSize(ns);
   gfx->setTextColor(UI_INK);
-  setCur(x + 8, y + (ns == 2 ? 3 : 7));
+  setCur(x + 8, y + (ns == 2 ? 2 : 5));
   printT(name);
   char l[24];
   if (m.power) snprintf(l, sizeof(l), "%s %u", T((StrId)(S_TY_NORMAL + m.type)), (unsigned)m.power);
   else snprintf(l, sizeof(l), "%s", T((StrId)(S_TY_NORMAL + m.type)));
-  setSize(1);
+  // 8.18: tipo y poder a tamano 2 (con el nombre a 2 la casilla de 36 px los lleva en dos lineas de 14); si el nombre
+  // va a 1 (largo), queda mas sitio abajo y el poder sigue a 2
+  setSize(2);
   gfx->setTextColor(TYPE_COL[m.type]);
-  setCur(x + 8, y + 24);
+  setCur(x + 8, y + 18);
   printT(l);
-  if (isNew) {  // 8.8: golpe aprendido en una subida de esta sesion
+  if (isNew && textW(l, 2) + 8 + textW(T(S_MOVE_NEW_TAG), 2) + 8 <= ST_MV_W) {  // 8.8: golpe aprendido en una subida de esta sesion
     gfx->setTextColor(UI_BAR_OK);
-    setCur(x + ST_MV_W - 8 - textW(T(S_MOVE_NEW_TAG), 1), y + 24);
+    setCur(x + ST_MV_W - 8 - textW(T(S_MOVE_NEW_TAG), 2), y + 18);
     printT(T(S_MOVE_NEW_TAG));
   }
   if (editable) gfx->fillTriangle(x + ST_MV_W - 14, y + 11, x + ST_MV_W - 14, y + 23, x + ST_MV_W - 6, y + 17, UI_BAR_OK);
@@ -82,6 +84,7 @@ static void statusMoveCell(int x, int y, uint8_t idx, bool editable, bool isNew 
 
 // a la derecha de x0: etiqueta (hint) y valor
 static void statusCell(int x0, int y, StrId label, unsigned value) {
+  setSize(2);  // 8.18: numeros siempre a tamano 2 (antes heredaban el 1 de la naturaleza)
   char n[8];
   snprintf(n, sizeof(n), "%u", value);
   gfx->setTextColor(UI_HINT);
@@ -124,9 +127,10 @@ static void renderStatusView(const StatusView &v) {
     char nt[40];
     if (natureNeutral(v.a.nat)) snprintf(nt, sizeof(nt), "%s", natureName(v.a.nat));
     else snprintf(nt, sizeof(nt), "%s +%s -%s", natureName(v.a.nat), natureUpTag(v.a.nat), natureDownTag(v.a.nat));
-    setSize(1);
+    const int nts = textW(nt, 2) <= UI_TEXT_W ? 2 : 1;  // 8.18: a 2 si cabe
+    setSize(nts);
     gfx->setTextColor(UI_HINT);
-    setCur(centerX(nt, 1), 73);
+    setCur(centerX(nt, nts), nts == 2 ? 70 : 73);
     printT(nt);
   }
 

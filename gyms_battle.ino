@@ -281,10 +281,10 @@ static void renderXpBars() {
     if (up) snprintf(t, sizeof(t), "%u>%u", (unsigned)gyXpLvBefore[i], (unsigned)gyXpLvAfter[i]);
     else snprintf(t, sizeof(t), "Lv.%u", (unsigned)gyXpLvAfter[i]);
     gfx->setTextColor(up ? UI_BAR_OK : UI_HINT);
-    setSize(1);
-    setCur(x + (64 - textW(t, 1)) / 2, y);
+    setSize(2);  // 8.18: nivel a tamano 2 (cabe: "12>13" son 60 px en 64)
+    setCur(x + (64 - textW(t, 2)) / 2, y);
     printT(t);
-    artXpBar(x, y + 11, gyXpPct[i], up);
+    artXpBar(x, y + 17, gyXpPct[i], up);
   }
   if (gyXpEach) {
     char t[40];
@@ -300,30 +300,31 @@ static void renderXpBars() {
     if (gyXpNewN[i]) ++learnRows;
   }
   int ly = 412;
-  if (ly + rows * 14 + learnRows * 18 > SCR_H - 4) ly = SCR_H - 4 - rows * 14 - learnRows * 18;
+  if (ly + rows * 16 + learnRows * 18 > SCR_H - 4) ly = SCR_H - 4 - rows * 16 - learnRows * 18;
   for (int i = 0; i < 3; ++i) {
     if (gyXpLvAfter[i] <= gyXpLvBefore[i] || !gyXpLvBefore[i] || !gyXpDexOf[i]) continue;
     char head[48], num[6][8];
     snprintf(head, sizeof(head), "%s %u>%u", dexName(gyXpDexOf[i]), (unsigned)gyXpLvBefore[i], (unsigned)gyXpLvAfter[i]);
-    setSize(1);
+    setSize(1);  // 8.18: el nombre a 1 (secundario) y los cambios de atributos (numeros) a 2
     int w = textW(head, 1) + 6;
     for (int k = 0; k < 6; ++k) {
       snprintf(num[k], sizeof(num[k]), "%+d", gyXpDelta[i][k]);
-      w += 14 + textW(num[k], 1) + 6;
+      w += 14 + textW(num[k], 2) + 6;
     }
     int cx = (SCR_W - w) / 2;
     gfx->setTextColor(UI_INK);
-    setCur(cx, ly + 2);
+    setCur(cx, ly + 4);
     printT(head);
     cx += textW(head, 1) + 6;
+    setSize(2);
     for (int k = 0; k < 6; ++k) {
-      artDraw(ART_ATTR[k], cx, ly, 1);
+      artDraw(ART_ATTR[k], cx, ly + 1, 1);
       gfx->setTextColor(gyXpDelta[i][k] > 0 ? UI_BAR_OK : UI_HINT);
-      setCur(cx + 14, ly + 2);
+      setCur(cx + 14, ly);
       printT(num[k]);
-      cx += 14 + textW(num[k], 1) + 6;
+      cx += 14 + textW(num[k], 2) + 6;
     }
-    ly += 14;
+    ly += 16;
     if (gyXpNewN[i]) {  // "Charmander aprendeu Slash!": los 2 primeros golpes y "+N" (battleNewMovesText); si no cabe, solo el primero
       char list[40], line[96];
       int sz = 2;
@@ -694,18 +695,18 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
     printT(T(S_POS_BACK));
   }
   const int barY = y + GY_REPLAY_CELL + 4;
-  gfx->fillRect(x - 60, barY, 120, 10, UI_TRACK);
+  gfx->fillRect(x - 60, barY, 120, 16, UI_TRACK);  // 8.18: barra de 16 px para el HP real a tamano 2
   if (animated > 0) {
     const uint16_t hpColor = animated > 127 ? UI_BAR_OK : animated > 51 ? UI_BAR_WARN : UI_BAR_BAD;
-    gfx->fillRect(x - 60, barY, (120 * animated + 254) / 255, 10, hpColor);
+    gfx->fillRect(x - 60, barY, (120 * animated + 254) / 255, 16, hpColor);
   }
-  setSize(1);
+  setSize(2);
   const int maxHp = battleSlot(gyBattleState, slot).maxHp;
   if (maxHp > 0) {  // HP real dentro de la barra (el log guarda 0..255)
     char hpTxt[16];
     snprintf(hpTxt, sizeof(hpTxt), "%d/%d", (animated * maxHp + 127) / 255, maxHp);
     gfx->setTextColor(UI_INK);
-    setCur(x - textW(hpTxt, 1) / 2, barY + 1);
+    setCur(x - textW(hpTxt, 2) / 2, barY + 1);
     printT(hpTxt);
   }
   const BattleEvent &ev = gyBattleLog.ev[gyReplayHead];
@@ -768,7 +769,7 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
   for (int stat = 0; stat < 5; ++stat) {
     const int stage = gyReplay.view.stage[slot][stat];
     if (!stage) continue;
-    const int sx = x - 57 + stat * 23, sy = barY + 14;
+    const int sx = x - 57 + stat * 23, sy = barY + 20;
     const uint16_t statColor = stage > 0 ? UI_BAR_OK : UI_BAR_BAD;
     gfx->setTextColor(statColor);
     setCur(sx, sy);
