@@ -7,6 +7,7 @@ Documentos relacionados:
 - [EFFECTS.md](EFFECTS.md): efeitos do MVP, suporte padrão por tipo e banco de ideias
 - [DATA.md](DATA.md): dados gerados, formato e orçamento de memória
 - [DECISIONS.md](DECISIONS.md): registro de decisões
+- [ROADMAP-FASE9.md](ROADMAP-FASE9.md): fazenda de 30, bônus de coleção por tipo e itens de campo (depende do aceite da Fase 8)
 
 ## Visão
 
