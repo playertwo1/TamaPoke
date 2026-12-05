@@ -1,0 +1,528 @@
+"""Gera a pixel art da Fase 8 na grade lógica de 240 × 240."""
+import argparse
+from math import cos, pi, sin
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1] / "docs/arte/fase8"
+N = "#29465C"
+O = "#D76D32"
+A = "#E8A23C"
+Y = "#FFF078"
+W = "#FFFFFF"
+G = "#58B868"
+DG = "#347D4C"
+B = "#4C98B8"
+C = "#9CE8F0"
+P = "#ED8AA8"
+V = "#8F63C4"
+R = "#E8503A"
+K = "#F2EFE1"
+S = "#D8D2BD"
+
+
+def tela(w, h):
+    im = Image.new("RGBA", (w, h))
+    return im, ImageDraw.Draw(im)
+
+
+def ponto(cx, cy, raio, angulo):
+    return round(cx + raio*cos(angulo)), round(cy + raio*sin(angulo))
+
+
+def brilho(d, x, y, r, cor, borda=None):
+    d.polygon([(x, y-r), (x+1, y-1), (x+r, y), (x+1, y+1),
+               (x, y+r), (x-1, y+1), (x-r, y), (x-1, y-1)], cor, outline=borda)
+
+
+def quadros(nome, imagens, uso, ms=None):
+    for i, im in enumerate(imagens):
+        ritmo = f" {ms} ms por quadro." if ms else ""
+        yield f"{nome}_f{i}", im, f"{uso} Quadro {i}.{ritmo}"
+
+
+def faixa(w, principal, borda, aviso=False):
+    im, d = tela(w, 32)
+    d.polygon([(1, 8), (8, 2), (w-9, 2), (w-2, 8), (w-2, 23),
+               (w-9, 29), (8, 29), (1, 23)], N)
+    d.polygon([(3, 9), (9, 4), (w-10, 4), (w-4, 9), (w-4, 22),
+               (w-10, 27), (9, 27), (3, 22)], principal)
+    d.rectangle((18, 6, w-19, 25), borda)
+    d.rectangle((21, 8, w-22, 23), "#673649" if aviso else K)
+    d.line((22, 9, w-23, 9), "#A74D50" if aviso else W)
+    for x in (11, w-12):
+        brilho(d, x, 15, 7, borda, N)
+        brilho(d, x, 15, 3, Y)
+    return im
+
+
+def icone_evo(n, f):
+    im, d = tela(n, n)
+    m = n//2
+    d.polygon([(m-4, 2), (m+3, 2), (n-3, m-3), (n-3, m+3),
+               (m+3, n-3), (m-4, n-3), (2, m+3), (2, m-3)], B, outline=N)
+    d.polygon([(m-4, 3), (m+3, 3), (n-4, m-3), (m, m), (3, m-2)], C)
+    d.line((m-3, n-4, m+2, n-4), "#367795")
+    d.polygon([(m, 4), (m+4, m), (m+2, m), (m+2, n-5), (m-2, n-5),
+               (m-2, m), (m-4, m)], Y, outline=N)
+    d.line((m, m-2, m, n-6), W if f in (1, 2) else A)
+    cintilacoes = ((), ((3, 3),), ((3, 3), (n-4, n-4)), ((n-4, n-4),))
+    for x, y in cintilacoes[f]:
+        brilho(d, x, y, 2 if f == 2 else 1, W if f == 2 else Y)
+    return im
+
+
+def raios(f):
+    im, d = tela(96, 96)
+    for i in range(12):
+        a = (i+f/6)*pi/6
+        r = (44, 39, 46)[i % 3]
+        d.polygon([ponto(48, 48, 25, a), ponto(48, 48, r, a-0.095),
+                   ponto(48, 48, r-3, a+0.075)], (W, Y, C)[i % 3])
+        if i % 3 == 0:
+            brilho(d, *ponto(48, 48, 33, a+0.17), 2, W)
+    return im
+
+
+def clarao(f):
+    im, d = tela(120, 120)
+    r = (5, 13, 24, 38, 51, 56)[f]
+    if f == 5:
+        for i in range(16):
+            a = i*pi/8
+            d.line([ponto(59, 59, 31+i%3*5, a), ponto(59, 59, r, a)], (W, Y, C)[i%3], 2)
+        brilho(d, 59, 59, 18, W, C)
+        return im
+    d.polygon([ponto(59, 59, r if i%2 == 0 else round(r*0.73), i*pi/8)
+               for i in range(16)], C)
+    brilho(d, 59, 59, round(r*0.9), Y)
+    d.ellipse((59-r//2, 59-r//2, 59+r//2, 59+r//2), W)
+    return im
+
+
+def confete(f):
+    im, d = tela(8, 8)
+    cor = (P, C, G, A, V, Y)[f]
+    y = 2 + f//2
+    if f%2:
+        d.polygon([(3, y-1), (5, y+1), (3, y+2), (2, y+1)], cor, outline=N)
+        d.point((3, y+1), W)
+    else:
+        brilho(d, 3, y, 2, cor, N)
+        d.point((3, y), cor)
+    return im
+
+
+def cintilar(f):
+    im, d = tela(64, 64)
+    for i in range(8):
+        a = i*pi/4 + f*pi/24
+        x, y = ponto(31, 31, 19 + f*2 + i%2*2, a)
+        r = 3 if (i+f)%3 else 5
+        brilho(d, x, y, r, (Y, C, W)[(i+f)%3])
+        d.point((x, y), W)
+    return im
+
+
+def coroa(n, f=None):
+    im, d = tela(n, n)
+    x = n//2
+    y = 8 if f is None else 4 + f*2
+    d.polygon([(x-10, y), (x-5, y+4), (x, y-3), (x+5, y+4), (x+10, y),
+               (x+8, y+10), (x-8, y+10)], A, outline=N)
+    d.line([(x-8, y+2), (x-5, y+5), (x, y-2), (x+5, y+5), (x+8, y+2)], Y)
+    d.line((x-7, y+8, x+7, y+8), O)
+    d.point((x-5, y+6), C)
+    d.point((x, y+5), W)
+    d.point((x+5, y+6), P)
+    if f is not None:
+        for px, py in [(4, y+7), (27, y+4)]:
+            brilho(d, px, py, 1+f%2, W)
+    return im
+
+
+def evolucao():
+    yield from quadros("evo_icone", [icone_evo(24, f) for f in range(4)], "Insígnia de evolução manual.", 150)
+    yield from quadros("evo_icone_pequeno", [icone_evo(16, f) for f in range(4)], "Insígnia de evolução na fazenda.", 150)
+    yield from quadros("evo_raios", [raios(f) for f in range(6)], "Raios giratórios atrás da silhueta.", 100)
+    yield from quadros("evo_clarao_grande", [clarao(f) for f in range(6)], "Clarão central crescente e estouro.", 100)
+    yield "evo_parabens_faixa", faixa(200, B, A), "Faixa festiva com espaço para texto."
+    yield from quadros("evo_confete", [confete(f) for f in range(6)], "Confete em queda.", 80)
+    yield from quadros("evo_final_cintilar", [cintilar(f) for f in range(4)], "Cintilação da última forma.", 120)
+    yield from quadros("coroa_evolucao", [coroa(32, f) for f in range(6)], "Coroa de luz descendente.", 140)
+
+
+SIMBOLOS = {
+    "fogo": [(0, -5), (2, -2), (3, -3), (4, 1), (3, 4), (0, 5), (-3, 4), (-4, 1), (-2, -2), (-1, 0)],
+    "agua": [(0, -5), (4, 0), (4, 3), (2, 5), (-2, 5), (-4, 3), (-4, 0)],
+    "raio": [(0, -5), (4, -5), (1, -1), (4, -1), (-2, 5), (-1, 1), (-4, 1)],
+    "terra": [(-5, 3), (-1, -4), (1, -1), (3, -3), (5, 3)],
+    "folha": [(-4, 3), (-4, -1), (-1, -4), (5, -5), (4, 1), (1, 4), (-2, 4)],
+    "escudo": [(-4, -4), (0, -5), (4, -4), (4, 1), (2, 4), (0, 5), (-2, 4), (-4, 1)],
+    "coracao": [(0, -1), (-2, -3), (-4, -3), (-5, -1), (-4, 1), (0, 5),
+                (4, 1), (5, -1), (4, -3), (2, -3)],
+}
+
+
+def simbolo(d, tipo, x, y, cor, luz=W):
+    d.polygon([(x+dx, y+dy) for dx, dy in SIMBOLOS[tipo]], cor, outline=N)
+    d.line((x-1, y, x, y-1), luz)
+
+
+def placa(tipo, cor, luz):
+    im, d = tela(16, 16)
+    d.polygon([(4, 1), (11, 1), (14, 4), (14, 12), (11, 14), (4, 14),
+               (1, 11), (1, 4)], cor, outline=N)
+    d.line([(2, 10), (2, 5), (5, 2), (10, 2)], luz)
+    d.line((5, 13, 10, 13), luz)
+    simbolo(d, tipo, 7, 7, luz)
+    return im
+
+
+def baga(tipo, cor, luz):
+    im, d = tela(16, 16)
+    d.polygon([(6, 6), (5, 3), (7, 1), (12, 1), (10, 4), (8, 6)], G, outline=N)
+    desenho = {
+        "fogo": [(3, 7), (6, 4), (10, 5), (12, 8), (10, 11), (7, 14), (4, 13), (2, 10)],
+        "agua": [(7, 4), (10, 6), (13, 10), (12, 12), (9, 14), (5, 14), (2, 12), (2, 9)],
+        "folha": [(4, 6), (7, 5), (10, 6), (13, 6), (14, 9), (12, 12), (8, 13), (4, 12), (1, 9)],
+    }
+    d.polygon(desenho[tipo], cor, outline=N)
+    d.line([(4, 8), (5, 7), (7, 7)], luz)
+    d.point((8, 8), W)
+    d.line((7, 11, 9, 11), N)
+    return im
+
+
+def colete(especial):
+    im, d = tela(16, 16)
+    cor, luz = (V, P) if especial else (B, C)
+    d.polygon([(3, 2), (6, 1), (7, 4), (9, 4), (10, 1), (13, 2),
+               (13, 5), (14, 7), (14, 14), (1, 14), (1, 7), (3, 5)], cor, outline=N)
+    d.line((3, 8, 3, 12), luz)
+    d.line((8, 5, 8, 13), N)
+    if especial:
+        brilho(d, 11, 8, 2, Y, N)
+        d.point((11, 8), W)
+    else:
+        d.rectangle((4, 6, 7, 9), C, outline=N)
+        d.rectangle((9, 6, 12, 9), C, outline=N)
+        d.line((4, 11, 11, 11), N)
+    return im
+
+
+def itens():
+    im, d = tela(16, 16)
+    d.polygon([(2, 5), (11, 4), (14, 6), (14, 11), (11, 13), (2, 12),
+               (1, 10), (1, 7)], R, outline=N)
+    d.line((3, 6, 11, 5), P)
+    d.rectangle((4, 6, 10, 11), A, outline=N)
+    d.rectangle((6, 7, 8, 10), Y)
+    yield "item_power_band", im, "Pulseira reforçada com fivela dourada."
+
+    im, d = tela(16, 16)
+    d.polygon([(1, 10), (4, 6), (9, 6), (12, 2), (14, 4), (13, 7),
+               (10, 10), (6, 10), (5, 14), (3, 11)], C, outline=N)
+    d.line([(3, 9), (5, 7), (10, 7), (12, 4)], W)
+    d.line((7, 7, 8, 9), B)
+    yield "item_focus_sash", im, "Faixa comprida com pontas soltas."
+
+    im, d = tela(16, 16)
+    d.polygon([(3, 4), (5, 2), (10, 2), (12, 4), (12, 8), (10, 11),
+               (9, 14), (6, 14), (5, 11), (3, 8)], R, outline=N)
+    d.polygon([(4, 5), (7, 7), (9, 7), (11, 5), (11, 8),
+               (9, 10), (8, 13), (7, 13), (6, 10), (4, 8)], K)
+    d.line((7, 4, 9, 5), S)
+    d.line((8, 2, 9, 0), N)
+    yield "item_leftovers", im, "Miolo de maçã mordida."
+    for nome, tipo, cor, luz in [
+        ("chama", "fogo", R, A), ("gota", "agua", B, C),
+        ("prisma", "raio", V, Y), ("terra", "terra", O, K),
+    ]:
+        yield f"item_placa_{nome}", placa(tipo, cor, luz), f"Placa elemental de {nome}."
+    yield "item_colete_fisico", colete(False), "Colete físico com duas placas."
+    yield "item_colete_especial", colete(True), "Colete especial com broche."
+    for nome, tipo, cor, luz in [
+        ("fogo", "fogo", R, A), ("agua", "agua", B, C), ("planta", "folha", G, Y),
+    ]:
+        yield f"baga_{nome}", baga(tipo, cor, luz), f"Baga de proteção de {nome}."
+
+
+def selo_terreno(tipo, cor, luz):
+    im, d = tela(16, 16)
+    d.ellipse((1, 1, 14, 14), cor, outline=N)
+    d.arc((2, 2, 13, 13), 185, 285, luz)
+    if tipo in ("raio", "folha"):
+        simbolo(d, tipo, 7, 7, luz)
+    elif tipo == "nevoa":
+        for x, y, comprimento in [(4, 5, 6), (3, 8, 9), (5, 10, 5)]:
+            d.line((x, y, x+comprimento, y), luz)
+    else:
+        d.arc((3, 3, 12, 12), 15, 345, luz)
+        d.arc((5, 5, 10, 10), 175, 450, luz)
+        d.point((8, 7), W)
+    return im
+
+
+def faixa_terreno(tipo, cor, luz, f):
+    im, d = tela(240, 48)
+    for i, (x, y) in enumerate([(8, 28), (22, 15), (38, 35), (57, 27),
+                                (77, 42), (106, 40), (136, 41), (161, 39),
+                                (185, 26), (207, 35), (222, 17), (225, 31)]):
+        pulso = (f+i)%4
+        if tipo == "raio":
+            d.line([(x-4, y+3), (x-1, y), (x+1, y+1), (x+4, y-3)], cor)
+            if pulso in (1, 2):
+                brilho(d, x+4, y-4, 1+pulso, luz)
+        elif tipo == "folha":
+            d.line([(x-4, y), (x-1, y+3), (x+pulso-1, y-4)], cor)
+            d.line([(x-1, y+3), (x+3, y-1)], luz)
+            d.point((x+5, y+3), cor)
+        elif tipo == "nevoa":
+            d.line((x-7+f, y, x+5+f, y), luz)
+            d.line((x-5+f, y+2, x+9+f, y+2), cor)
+            d.line((x+f, y+4, x+8+f, y+4), cor)
+        else:
+            largura = 4+pulso
+            d.arc((x-largura, y-3, x+largura, y+3), 5, 345, cor)
+            d.line((x-2, y-3, x+2, y-3), luz)
+            d.point((x, y), luz)
+    return im
+
+
+def terrenos():
+    for nome, tipo, cor, luz in [
+        ("eletrico", "raio", A, Y), ("relvado", "folha", DG, G),
+        ("nevoa", "nevoa", B, C), ("psiquico", "onda", V, P),
+    ]:
+        prefixo = f"terreno_{nome}"
+        yield f"{prefixo}_icone", selo_terreno(tipo, cor, luz), "Selo de terreno ativo."
+        yield from quadros(f"{prefixo}_faixa", [faixa_terreno(tipo, cor, luz, f) for f in range(4)],
+                           "Efeito de chão com área central livre.", 160)
+
+
+def recarga_icone():
+    im, d = tela(16, 16)
+    d.polygon([(3, 2), (12, 2), (12, 5), (9, 8), (12, 11), (12, 13),
+               (3, 13), (3, 11), (6, 8), (3, 5)], C, outline=N)
+    d.rectangle((2, 1, 13, 3), B, outline=N)
+    d.rectangle((2, 12, 13, 14), B, outline=N)
+    d.polygon([(5, 5), (10, 5), (7, 7)], A)
+    d.polygon([(5, 11), (7, 9), (10, 11)], Y)
+    d.point((7, 8), W)
+    return im
+
+
+def recarga_aura(f):
+    im, d = tela(48, 48)
+    for i, (x, y) in enumerate([(8, 32), (36, 35), (13, 22), (30, 17)]):
+        y -= (i+f)%4 * 3
+        d.polygon([(x-5, y+1), (x-5, y-2), (x-2, y-3), (x, y-5), (x+4, y-4),
+                   (x+6, y), (x+3, y+2), (x-2, y+2)], "#7694AA", outline=N)
+        d.line([(x-3, y-1), (x-1, y-2), (x+2, y-3)], "#B8D1DB")
+        d.point((x+4, y-5), S)
+    return im
+
+
+def efeito16(tipo, f):
+    im, d = tela(16, 16)
+    if tipo == "cura":
+        simbolo(d, "coracao", 7, 9-f*2, G, "#B2E98C")
+        x, y = 12, 5-f
+        d.line((x-1, y, x+1, y), DG)
+        d.line((x, y-1, x, y+1), DG)
+        d.point((x, y), Y)
+    else:
+        brilho(d, 7, 8, (3, 6, 4)[f], (A, Y, C)[f], N)
+        brilho(d, 7, 8, 2, W)
+        d.point((2+f, 4-f), A)
+        d.point((12+f, 12), C)
+    return im
+
+
+def combate():
+    yield "recarga_icone", recarga_icone(), "Ampulheta de turno de recarga."
+    yield from quadros("recarga_aura", [recarga_aura(f) for f in range(4)], "Fumaça de recarga subindo.", 120)
+    im, d = tela(24, 24)
+    d.polygon([ponto(11, 11, 11 if i%2 == 0 else 7, -pi/2+i*pi/5)
+               for i in range(10)], A, outline=N)
+    d.polygon([ponto(11, 11, 9 if i%2 == 0 else 6, -pi/2+i*pi/5)
+               for i in range(10)], Y)
+    d.rectangle((10, 6, 12, 12), N)
+    d.rectangle((10, 14, 12, 16), N)
+    d.point((13, 6), W)
+    yield "golpe_novo", im, "Estrela com exclamação de golpe aprendido."
+    yield from quadros("item_ativado", [efeito16("item", f) for f in range(3)], "Brilho breve de item.", 100)
+    yield from quadros("cura_sobras", [efeito16("cura", f) for f in range(3)], "Coração de cura subindo.")
+
+
+def aura_campeao(f):
+    im, d = tela(96, 96)
+    for i in range(14):
+        a = i*pi/7 + f*pi/42
+        x, y = ponto(48, 51, 39, a)
+        y = round(51+(y-51)*0.79)
+        h = 8+(i+f*2)%8
+        curva = (i+f)%3-1
+        d.polygon([(x-4, y), (x-4, y-4), (x-2, y-6), (x-1+curva, y-h),
+                   (x+2, y-6), (x+4, y-7), (x+4, y-2), (x+2, y+2)], R, outline=N)
+        d.polygon([(x-2, y), (x-2, y-4), (x+curva, y-h+4), (x+1, y-4),
+                   (x+3, y-5), (x+2, y)], A)
+        d.line((x, y-2, x, y-4), W)
+        if (i+f)%3 == 0:
+            d.point((x+2, y-h-2), Y)
+    return im
+
+
+def campeoes():
+    yield from quadros("fase2_aura", [aura_campeao(f) for f in range(6)], "Anel ascendente de chamas.", 120)
+    yield "fase2_banner", faixa(240, R, A, aviso=True), "Faixa de aviso com espaço para texto."
+    yield "coroa_campeao", coroa(24), "Coroa dourada de campeão."
+
+
+def ovo(shiny):
+    im, d = tela(24, 24)
+    cor, luz = (A, Y) if shiny else (G, C)
+    d.polygon([(10, 2), (13, 2), (16, 4), (19, 9), (20, 14), (19, 18),
+               (16, 21), (8, 21), (5, 19), (3, 15), (4, 10), (7, 5)], K, outline=N)
+    d.line([(6, 15), (7, 18), (10, 19), (15, 19), (17, 17)], S)
+    d.polygon([(7, 12), (9, 9), (12, 10), (13, 12), (12, 15), (8, 16)], cor)
+    d.point((10, 11), luz)
+    d.ellipse((13, 6, 15, 8), cor)
+    d.point((16, 15), cor)
+    for x, y, r in [(4, 5, 2), (19, 6, 3), (21, 17, 2)]:
+        brilho(d, x, y, r, A if shiny else B)
+        d.point((x, y), Y if shiny else W)
+    return im
+
+
+def criacao():
+    yield "ovo_herdado", ovo(False), "Ovo com golpe ou passiva herdados."
+    yield "ovo_shiny", ovo(True), "Ovo raro com brilhos dourados."
+    for nome, tipo, cor, luz in [
+        ("golpe", "raio", A, Y), ("passiva", "escudo", B, C),
+    ]:
+        im, d = tela(12, 12)
+        simbolo(d, tipo, 5, 5, cor, luz)
+        d.point((10, 2), Y)
+        d.point((9, 1), A)
+        yield f"heranca_{nome}", im, f"Indicador de {nome} herdado."
+
+
+# Contrato de dimensões independente das rotinas de desenho.
+GRUPOS = [
+    ("evolucao", evolucao, [(24, 24)]*4 + [(16, 16)]*4 + [(96, 96)]*6 +
+     [(120, 120)]*6 + [(200, 32)] + [(8, 8)]*6 + [(64, 64)]*4 + [(32, 32)]*6),
+    ("itens", itens, [(16, 16)]*12),
+    ("combate", combate, [(16, 16)] + [(48, 48)]*4 + [(24, 24)] + [(16, 16)]*6),
+    ("campeoes", campeoes, [(96, 96)]*6 + [(240, 32), (24, 24)]),
+    ("terrenos", terrenos, ([(16, 16)] + [(240, 48)]*4)*4),
+    ("criacao", criacao, [(24, 24)]*2 + [(12, 12)]*2),
+]
+
+
+def indexar(im):
+    pixels = list(im.get_flattened_data())
+    if {p[3] for p in pixels} != {0, 255}:
+        raise ValueError("Sprite deve conter somente alfa 0 e 255 e usar ambos.")
+    cores = [(0, 0, 0, 0)] + sorted({p for p in pixels if p[3]})
+    if len(cores) > 16:
+        raise ValueError("Paleta do sprite excede 16 entradas.")
+    indice = {p: i for i, p in enumerate(cores)}
+    paleta = Image.new("P", im.size)
+    paleta.putpalette([c for p in cores for c in p[:3]])
+    paleta.putdata([indice[p] for p in pixels])
+    paleta.info["transparency"] = 0
+    return paleta
+
+
+def folha(assets):
+    max_w = 1536
+    linhas = []
+    linha = []
+    largura = 0
+    for nome, im, _ in assets:
+        w = max(3*im.width+16, len(nome)*7+16)
+        if largura+w > max_w:
+            linhas.append(linha)
+            linha, largura = [], 0
+        linha.append((nome, im, w))
+        largura += w
+    linhas.append(linha)
+    alturas = [max(im.height for _, im, _ in l)*3+30 for l in linhas]
+    resultado = Image.new("RGB", (max(sum(w for _, _, w in l) for l in linhas),
+                                 sum(alturas)), "#E4E3DB")
+    d = ImageDraw.Draw(resultado)
+    y = 0
+    for linha, altura in zip(linhas, alturas):
+        x = 0
+        for nome, im, w in linha:
+            d.text((x+8, y+4), nome, fill=N)
+            imagem = im.convert("RGBA").resize((im.width*3, im.height*3), Image.Resampling.NEAREST)
+            d.rectangle((x+8, y+22, x+7+imagem.width, y+21+imagem.height), "#C8C7BE")
+            resultado.paste(imagem, (x+8, y+22), imagem)
+            x += w
+        y += altura
+    return resultado
+
+
+def leia_me(grupo, assets):
+    titulo = {"evolucao": "Evolução", "itens": "Itens e bagas", "terrenos": "Terrenos",
+              "combate": "Combate", "campeoes": "Campeões", "criacao": "Criação"}
+    linhas = [f"# Arte da Fase 8 — {titulo[grupo]}", "",
+              "PNG indexados com transparência binária. A folha usa ampliação 3× por nearest-neighbor.",
+              "", "| Arquivo | Tamanho | Uso | Paleta RGB565 / RGB888 |", "|---|---:|---|---|"]
+    for nome, im, uso in assets:
+        paleta = im.getpalette()
+        cores = []
+        for i in range(3, len(paleta), 3):
+            r, g, b = paleta[i:i+3]
+            rgb565 = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+            cores.append(f"`0x{rgb565:04X}` / `#{r:02X}{g:02X}{b:02X}`")
+        linhas.append(f"| `{nome}.png` | {im.width}×{im.height} | {uso} | {', '.join(cores)} |")
+    linhas += ["", "Índice 0 transparente. Gere com `python tools/arte_fase8.py` e confira com `--validar`.", ""]
+    return "\n".join(linhas)
+
+
+def validar(caminho, esperado):
+    with Image.open(caminho) as im:
+        if (im.mode, im.size, im.tobytes()) != (esperado.mode, esperado.size, esperado.tobytes()):
+            raise ValueError(f"Modo, dimensões ou pixels divergentes: {caminho}")
+        if im.mode == "P":
+            paleta = im.getpalette()
+            alfas = {v for _, v in im.convert("RGBA").getchannel("A").getcolors()}
+            if (paleta != esperado.getpalette() or len(paleta) > 48
+                    or im.info.get("transparency") != 0 or alfas != {0, 255}):
+                raise ValueError(f"Paleta física ou transparência inválida: {caminho}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--validar", action="store_true", help="Confere a arte em disco sem gravar.")
+    args = parser.parse_args()
+    total = 0
+    for grupo, produzir, dimensoes in GRUPOS:
+        assets = [(nome, indexar(im), uso) for nome, im, uso in produzir()]
+        if ([im.size for _, im, _ in assets] != dimensoes
+                or len({nome for nome, _, _ in assets}) != len(dimensoes)):
+            raise ValueError(f"Dimensões, contagem ou nomes inválidos em {grupo}.")
+        pasta = ROOT / grupo
+        imagens = [(nome, im) for nome, im, _ in assets] + [("folha", folha(assets))]
+        documento = leia_me(grupo, assets)
+        if not args.validar:
+            pasta.mkdir(parents=True, exist_ok=True)
+            for nome, im in imagens:
+                im.save(pasta / f"{nome}.png")
+            (pasta / "LEIAME.md").write_text(documento, encoding="utf-8", newline="\n")
+        for nome, im in imagens:
+            validar(pasta / f"{nome}.png", im)
+        if (pasta / "LEIAME.md").read_text(encoding="utf-8") != documento:
+            raise ValueError(f"Inventário divergente em {grupo}.")
+        total += len(assets)
+        print(f"{grupo}: {len(assets)} recursos e 1 folha validados.")
+    print(f"Total: {total} recursos e {len(GRUPOS)} folhas validados.")
+
+
+if __name__ == "__main__":
+    main()
