@@ -288,6 +288,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_BREED_BTN, S_BREED_TITLE, S_BREED_PICK, S_BREED_PICKED_FMT, S_BREED_START, S_BREED_LEFT_FMT, S_BREED_STARTED, S_BREED_EGG_SAY, S_BREED_LIMIT, S_BREED_FULL, S_BREED_NO_CLOCK, S_BREED_NEED_TWO, S_BREED_HINT, S_ITEM_EGG_BRED, S_BREED_NEED_FARM, S_BREED_STOCK_FMT,  // 7.15: criacion en la granja
   S_MOVE_LEARNED_FMT,  // 8.8: "%s learned %s!" (nombre, golpes nuevos)
   S_MOVE_NEW_TAG,      // 8.8: marca de golpe nuevo en la ficha
+  // 8.9: lineas del replay para BE_ITEM ({1} = el que lo lleva, {2} = nombre del objeto o baya)
+  S_REPLAY_ITEM_SASH, S_REPLAY_ITEM_LEFTOVERS, S_REPLAY_ITEM_RESIST, S_REPLAY_ITEM_HEAL, S_REPLAY_ITEM_CURE,
   STR_COUNT
 };
 

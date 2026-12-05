@@ -401,6 +401,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Bred eggs: %u",  // S_BREED_STOCK_FMT
     "%s learned %s!",  // S_MOVE_LEARNED_FMT
     "NEW",  // S_MOVE_NEW_TAG
+    "{1} hung on with its {2}!",  // S_REPLAY_ITEM_SASH
+    "{1} restored HP with its {2}",  // S_REPLAY_ITEM_LEFTOVERS
+    "{1} ate the {2} and cut the damage!",  // S_REPLAY_ITEM_RESIST
+    "{1} ate the {2} and recovered HP!",  // S_REPLAY_ITEM_HEAL
+    "{1} ate the {2}: status blocked!",  // S_REPLAY_ITEM_CURE
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1091,6 +1096,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ovos criados: %u",  // S_BREED_STOCK_FMT
     "%s aprendeu %s!",  // S_MOVE_LEARNED_FMT
     "NOVO",  // S_MOVE_NEW_TAG
+    "{1} se segurou com a {2}!",  // S_REPLAY_ITEM_SASH
+    "{1} recuperou HP com as {2}",  // S_REPLAY_ITEM_LEFTOVERS
+    "{1} comeu a {2} e reduziu o dano!",  // S_REPLAY_ITEM_RESIST
+    "{1} comeu a {2} e recuperou HP!",  // S_REPLAY_ITEM_HEAL
+    "{1} comeu a {2}: estado bloqueado!",  // S_REPLAY_ITEM_CURE
   },
 };
 

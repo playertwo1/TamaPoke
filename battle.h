@@ -60,8 +60,11 @@ enum BattleEventType : uint8_t {
   BE_PASSIVE,      // la pasiva value (EFF_*) de actor actuo; solo informa, sigue al evento de la accion (replay)
   BE_CRIT,         // el golpe de actor (bajo) a target (alto) fue critico (x1.5); sigue al evento del golpe
   BE_MISS,         // el golpe de actor (bajo) a target (alto) fallo: no hace dano; es la cabeza de su accion
-  BE_MOVE          // 8.7: value = indice en BMOVES del golpe elegido; sigue al evento del golpe/fallo/bloqueo (solo informa, replay)
+  BE_MOVE,         // 8.7: value = indice en BMOVES del golpe elegido; sigue al evento del golpe/fallo/bloqueo (solo informa, replay)
+  BE_ITEM          // 8.9: el objeto/baya value (BI_*) de actor actuo; solo informa, se pega a la accion en curso (replay)
 };
+// 8.9: que objeto o baya aparece en BE_ITEM (actor = quien lo lleva)
+enum : uint8_t { BI_SASH = 1, BI_LEFTOVERS, BI_BERRY_FIRE, BI_BERRY_WATER, BI_BERRY_GRASS, BI_BERRY_HEAL, BI_BERRY_CURE };
 struct BattleEvent { uint8_t turn, actor, type, value; };
 constexpr int BATTLE_LOG_MAX = 511;
 
@@ -438,6 +441,7 @@ static inline void battleInflict(BattleState& s, BattleLog& log, int source, int
   BattleMon& m = battleSlot(s, target);
   if (m.item & KIT_BERRY_CURE) {  // la baya antiestado: el estado no entra y se gasta
     m.item &= ~KIT_BERRY_CURE;
+    battleEmit(s, log, target, BATTLE_NO_SLOT, BE_ITEM, BI_BERRY_CURE);
     return;
   }
   m.status = status;
@@ -709,11 +713,13 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   if (crit) damage = damage * 3 / 2;
   damage = battlePositionDamage(damage, atk.physical, defenders, target % 3);
   // 7.11: baya de resistencia: un golpe superefectivo del tipo de la baya hace la mitad (minimo 1) y la baya se gasta
+  uint8_t usedItem = 0;  // 8.9: BI_* que se gasto en este golpe; se anota tras el evento del golpe (no gasta rng)
   if (d.item & (KIT_BERRY_RESIST_FIRE | KIT_BERRY_RESIST_WATER | KIT_BERRY_RESIST_GRASS)) {
     const uint8_t bit = atk.type == TY_FIRE ? KIT_BERRY_RESIST_FIRE : atk.type == TY_WATER ? KIT_BERRY_RESIST_WATER
                       : atk.type == TY_GRASS ? KIT_BERRY_RESIST_GRASS : 0;
     if (bit && (d.item & bit) && battleEffectivenessT(atk.type, d) > 4) {
       d.item &= ~bit;
+      usedItem = bit == KIT_BERRY_RESIST_FIRE ? BI_BERRY_FIRE : bit == KIT_BERRY_RESIST_WATER ? BI_BERRY_WATER : BI_BERRY_GRASS;
       damage = damage / 2 ? damage / 2 : 1;
     }
   }
@@ -721,15 +727,17 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   const bool sturdy = damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
   if (sturdy) damage = d.hp - 1;
   // Faixa Focal: con la vida llena, un golpe que lo derribaria lo deja con 1 PS; se gasta (solo en esta lucha).
-  // Sin evento propio: el golpe ya lleva la vida que queda (1) y el replay la muestra
+  // El golpe ya lleva la vida que queda (1); 8.9: ademas se anota BE_ITEM tras el golpe
   if (!sturdy && damage >= d.hp && d.held == HELD_SASH && d.hp == d.maxHp) {
     damage = d.hp - 1;
     d.held = HELD_NONE;
+    usedItem = BI_SASH;
   }
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
   int effectiveness = battleEffectiveness(a, d);
   battleEmit(s, log, actor, target, (d.hp ? BE_ATTACK : BE_FAINT) + effectiveness, battleHpValue(d));
   battleNoteMove(s, log, actor, target);
+  if (usedItem) battleEmit(s, log, target, BATTLE_NO_SLOT, BE_ITEM, usedItem);
   if (crit && effectiveness) battleEmit(s, log, actor, target, BE_CRIT, 0);  // sin efecto no hay golpe que sea critico
   if (sturdy) battlePassiveNote(s, log, target, EFF_STURDY);
   if (a.passive == EFF_POWER) battlePassiveNote(s, log, actor, EFF_POWER, true);
@@ -741,6 +749,7 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   }
   if (d.hp && (d.item & KIT_BERRY_HEAL) && d.hp * 2 <= d.maxHp) {  // baya de cura: el 50 % una vez
     d.item &= ~KIT_BERRY_HEAL;
+    battleEmit(s, log, target, BATTLE_NO_SLOT, BE_ITEM, BI_BERRY_HEAL);
     battleHeal(s, log, target, target, BATTLE_RECOVER_PCT);
   }
   if (d.hp) {
@@ -941,6 +950,8 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       if (m.hp && m.passive == EFF_REGEN && m.hp < m.maxHp) battlePassiveNote(s, log, side * 3 + i, EFF_REGEN);
       if (m.hp && m.passive == EFF_REGEN) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       // Sobras: 1/16 (minimo 1) al final de cada turno si sigue vivo; el mismo evento de cura que Regenerar (sin aviso de pasiva)
+      // 8.9: BE_ITEM solo cuando la cura es efectiva (con la vida llena no hay evento)
+      if (m.hp && m.held == HELD_LEFTOVERS && m.hp < m.maxHp) battleEmit(s, log, side * 3 + i, BATTLE_NO_SLOT, BE_ITEM, BI_LEFTOVERS);
       if (m.hp && m.held == HELD_LEFTOVERS) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       battleStatusTick(s, log, side * 3 + i);
       bool expired = false;

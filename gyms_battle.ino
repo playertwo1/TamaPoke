@@ -75,6 +75,15 @@ static void gymBattleBegin(const uint8_t *hp0) {
 static MealCarry gyMeal = {{MEAL_NONE, 0}, 0};
 static uint32_t gyRun = 0;  // intento en curso: la comida de otro no vale (mealTake)
 
+// 8.9 (consola BATFORCE): objeto (HELD_*), baya (KIT_BERRY_*) y semilla que se fuerzan en la proxima practica; 0 = sin forzar
+static uint8_t gyForceHeld, gyForceKit;
+static uint32_t gyForceSeed;
+void gymsPracticeForce(uint8_t held, uint8_t kit, uint32_t seed) {
+  gyForceHeld = held;
+  gyForceKit = kit;
+  gyForceSeed = seed;
+}
+
 static void startGymBattle() {
   const uint8_t difficulty = foeDifficulty();
   int16_t dex[3] = { teamA[0].dex, teamA[1].dex, teamA[2].dex };
@@ -87,7 +96,7 @@ static void startGymBattle() {
                          : menuGymRival(gyRegion, gySel, i, foe().team[i], difficulty, avgTr, avg, foeLv);
   // la Copa cura al equipo entero antes de cada lucha (Q-D21): sin startHp
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
-                esp_random(), foeLv, rivals, nullptr, battleWxLive(), true, true);  // status y golpes automaticos
+                gyForceSeed ? gyForceSeed : esp_random(), foeLv, rivals, nullptr, battleWxLive(), true, true);  // status y golpes automaticos
   if (!gyPractice) {  // (la practica de la consola ni toma ni gasta la comida)
     const Meal m = mealTake(gyMeal, gyRun, pet.mealKind, pet.mealPct, gyLeague && lgMember > 0);
     pet.markDirty();
@@ -154,7 +163,21 @@ void gymsPracticeBattle(uint8_t region, uint8_t gym) {
       gyBattleBonds[i] = pet.bond;
     }
   }
+  for (int i = 0; i < 3; ++i) {  // BATFORCE: los tres llevan ese objeto y esa baya
+    if (gyForceHeld) teamA[i].held = gyForceHeld;
+    if (gyForceKit) teamA[i].kit = gyForceKit;
+  }
+  const bool forced = gyForceHeld || gyForceKit || gyForceSeed;
   startGymBattle();
+  if (forced) {  // BATFORCE: en que accion del replay sale cada BE_ITEM (para sincronizar las capturas)
+    uint16_t action = 0;
+    for (uint16_t pos = 0; pos < gyBattleLog.n; pos = replayActionEnd(gyBattleLog, pos), ++action)
+      for (uint16_t i = pos; i < replayActionEnd(gyBattleLog, pos); ++i)
+        if (gyBattleLog.ev[i].type == BE_ITEM) Serial.printf("item accion=%u/%u codigo=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
+    Serial.printf("ms por accion=%u\n", (unsigned)gyReplayActionMs);
+  }
+  gyForceHeld = gyForceKit = 0;
+  gyForceSeed = 0;
 }
 
 static void renderGymBattleResult() {
@@ -475,11 +498,34 @@ static uint8_t gymReplayMove() {
   return BATTLE_MOVE_STD;
 }
 
+// 8.9: texto del objeto o baya que actuo en esta accion (BE_ITEM va tras el evento de la accion). Si hubo varios
+// manda el que cambia la lucha (Faixa, bayas) sobre las Sobras, que salen casi cada turno. Falso si no hubo.
+static bool gymReplayItemText(char *out, size_t size) {
+  const uint16_t end = replayActionEnd(gyBattleLog, gyReplayHead);
+  int pick = -1;
+  for (uint16_t i = gyReplayHead; i < end; ++i) {
+    const BattleEvent &e = gyBattleLog.ev[i];
+    if (e.type != BE_ITEM || (e.actor & 15) >= 6 || e.value < BI_SASH || e.value > BI_BERRY_CURE) continue;
+    if (pick < 0 || (gyBattleLog.ev[pick].value == BI_LEFTOVERS && e.value != BI_LEFTOVERS)) pick = i;
+  }
+  if (pick < 0) return false;
+  const BattleEvent &e = gyBattleLog.ev[pick];
+  StrId fmt = S_REPLAY_ITEM_RESIST, name = static_cast<StrId>(S_ITEM_BERRY_RESIST_FIRE + (e.value - BI_BERRY_FIRE));
+  if (e.value == BI_SASH) { fmt = S_REPLAY_ITEM_SASH; name = S_ITEM_HELD_SASH; }
+  else if (e.value == BI_LEFTOVERS) { fmt = S_REPLAY_ITEM_LEFTOVERS; name = S_ITEM_HELD_LEFTOVERS; }
+  else if (e.value == BI_BERRY_HEAL) { fmt = S_REPLAY_ITEM_HEAL; name = S_ITEM_BERRY_HEAL; }
+  else if (e.value == BI_BERRY_CURE) { fmt = S_REPLAY_ITEM_CURE; name = S_ITEM_BERRY_CURE; }
+  gymReplayFormat(out, size, fmt, dexName(battleSlot(gyBattleState, e.actor & 15).dex), T(name));
+  return true;
+}
+
 static void gymReplayActionText(int actor, int target, uint16_t color) {
   const BattleEvent &event = gyBattleLog.ev[gyReplayHead];
   char line[160];
   const char *a = actor < 6 ? dexName(battleSlot(gyBattleState, actor).dex) : "";
   const char *b = target < 6 ? dexName(battleSlot(gyBattleState, target).dex) : "";
+  char item[96];
+  const bool hasItem = gymReplayItemText(item, sizeof(item));  // 8.9
   char tail[48] = "";  // eficacia + critico: si con el nombre del golpe no cabe en una linea, va en una segunda
   if (event.type >= BE_ATTACK && event.type < BE_FAINT) {
     const int quarters = event.type - BE_ATTACK;
@@ -491,6 +537,7 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
       const size_t used = strlen(tail);
       snprintf(tail + used, sizeof(tail) - used, "%s%s", used ? " " : "", T(S_REPLAY_CRIT));
     }
+    if (hasItem) *tail = 0;  // con aviso de objeto la eficacia la dice solo la pastilla del dano
     if (*tail && textW(line, 2) + textW(" ", 2) + textW(tail, 2) <= UI_TEXT_W) {  // cabe todo junto
       const size_t len = strlen(line);
       snprintf(line + len, sizeof(line) - len, " %s", tail);
@@ -531,6 +578,14 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
              (unsigned)event.turn);
   } else {
     snprintf(line, sizeof(line), "%s", T(S_REPLAY_START));
+  }
+  if (hasItem) {  // 8.9: el objeto o baya, en una pastilla oscura bajo la linea de la accion (cabe: <= 74 letras de size 1)
+    const int ms = textW(line, 2) <= UI_TEXT_W ? 2 : 1;
+    gymReplayText(CY - 4 * ms - 6, line, color, ms);
+    const int y = CY - 4 * ms + 4 + 8 * ms, w = textW(item, 1) + 14;
+    gfx->fillRoundRect(CX - w / 2, y, w, 17, 6, UI_INK);
+    gymReplayText(y + 5, item, UI_BAR_WARN, 1);
+    return;
   }
   const int size = textW(line, 2) <= UI_TEXT_W ? 2 : 1;
   if (*tail) {  // dos lineas (nombre largo): la segunda debajo
