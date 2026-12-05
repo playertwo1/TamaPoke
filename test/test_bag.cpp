@@ -298,7 +298,7 @@ TEST(bag_egg, no_cabe_o_no_se_puede_guardar_no_gasta_el_huevo) {
   Pet p;
   makeBagPet(p, 4);
   p.bag[ITEM_EGG_RARE] = 1;
-  CHECK_EQ((int)p.openEggAnywhere(EGG_RARE, port(true, PET_DEX_MAX)), (int)EGGOPEN_FULL);   // fazenda cheia
+  CHECK_EQ((int)p.openEggAnywhere(EGG_RARE, port(true, FARM_MAX)), (int)EGGOPEN_FULL);   // fazenda cheia
   CHECK_EQ((int)p.openEggAnywhere(EGG_RARE, port(false, 0)), (int)EGGOPEN_NO_SD);           // sin SD
   gFarm.fail = true;                                                                         // la SD falla al escribir
   CHECK_EQ((int)p.openEggAnywhere(EGG_RARE, port()), (int)EGGOPEN_NO_SD);

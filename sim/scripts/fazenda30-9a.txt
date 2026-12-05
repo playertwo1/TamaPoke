@@ -1,0 +1,23 @@
+# Fase 9.A: fazenda de 30 (3 paginas de 10) e modo "qual soltar" (ingles).
+WAIT 1500
+LANG 0
+WAKE
+DEMO
+WAIT 800
+FARMFILL 30
+FARM
+WAIT 1500
+SHOT en-01-fazenda-30
+CLICK 240 170
+WAIT 800
+CLICK 240 20
+WAIT 500
+BYE
+WAIT 1500
+SHOT en-02-despedida
+CLICK 240 330
+WAIT 800
+SHOT en-03-despedida-opcoes
+CLICK 174 278
+WAIT 1500
+SHOT en-04-depois-de-soltar

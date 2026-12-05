@@ -46,6 +46,7 @@ void teamLoad() {
 // el Pokemon entra en la granja con la ficha de teamMakeRec; false si no se pudo guardar
 static bool teamAdmit(int16_t dex, uint8_t level, uint8_t kind, uint32_t now) {
   if (pet.inFarm(dex)) return false;  // farmPut pisaria al que ya esta
+  if (farmFull()) return false;       // 9.A: sin sitio, no entran reclutas (el dueño no pierde a nadie)
   PetRec r;
   teamMakeRec(r, dex, level, idleHash(now ^ ((uint32_t)dex << 12)), now);
   if (!farmPut(pet, r)) {

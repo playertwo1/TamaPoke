@@ -448,6 +448,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Tap to cancel",  // S_EVOS_TAP_CANCEL
     "Tap to continue",  // S_EVOS_TAP_OK
     "Cannot evolve now",  // S_EVOS_NOT_NOW
+    "Farm full: tap who to release",  // S_FARM_REL_HEAD
+    "Farm over the limit: release %u",  // S_FARM_OVER_FMT
+    "This cannot be undone",  // S_FARM_REL_NOTE
+    "%s was released",  // S_RELEASED_FMT
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1185,6 +1189,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Toque para cancelar",  // S_EVOS_TAP_CANCEL
     "Toque para continuar",  // S_EVOS_TAP_OK
     "Nao pode evoluir agora",  // S_EVOS_NOT_NOW
+    "Fazenda cheia: toque em quem soltar",  // S_FARM_REL_HEAD
+    "Fazenda acima do limite: solte %u",  // S_FARM_OVER_FMT
+    "Nao da para desfazer",  // S_FARM_REL_NOTE
+    "%s foi solto",  // S_RELEASED_FMT
   },
 };
 
