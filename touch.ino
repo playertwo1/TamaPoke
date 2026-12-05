@@ -439,6 +439,11 @@ void onTap(int16_t x, int16_t y) {
     vacantTap(x, y);
     return;
   }
+  if (pet.isEgg() && (x - CX) * (x - CX) + (y - EGG_BAG_Y) * (y - EGG_BAG_Y) <= BTN_HIT * BTN_HIT) {  // 8.22: la Bolsa
+    sfxPlay(SFX_TAP);
+    openBag();
+    return;
+  }
   if (pet.isEgg()) {
     pet.eggTap();
     sfxPlay(SFX_TAP);

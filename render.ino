@@ -123,6 +123,10 @@ bool render() {
     setSize(2);
     setCur(centerX(reg, 2), 348);
     printT(reg);
+    // 8.22: la Bolsa tambien con el companero aun huevo (para los objetos de la granja y los huevos)
+    gfx->fillRoundRect(CX - BTN_HALF, EGG_BAG_Y - BTN_HALF, 2 * BTN_HALF, 2 * BTN_HALF, 14, UI_WHITE);
+    gfx->drawRoundRect(CX - BTN_HALF, EGG_BAG_Y - BTN_HALF, 2 * BTN_HALF, 2 * BTN_HALF, 14, inkColor());
+    drawBagIcon(CX, EGG_BAG_Y);
   } else {
     const DexEntry &d = DEX_TBL[pet.speciesId];
     char name[48], nb[40];

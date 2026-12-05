@@ -196,6 +196,7 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define STARTER_ROW_H 70
 #define STARTER_ROW_GAP 8
 // boton-CTA de evolucion
+#define EGG_BAG_Y 416  // 8.22: boton de la Bolsa en la pantalla del huevo
 #define EVO_BTN_W (UI_TEXT_W - 10)
 #define EVO_BTN_H 64
 #define EVO_BTN_X (CX - EVO_BTN_W / 2)
