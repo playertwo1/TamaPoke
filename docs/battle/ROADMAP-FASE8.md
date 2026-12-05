@@ -34,7 +34,7 @@ Base: [questionário da Fase 8](../questionario/2026-12-04-fase8.md), decisões 
 | 8.8 Aviso de golpe novo (**feita 2026-12-04**: `battleNewMoves` em `battle_moveset.h`; aviso no resultado da Rota, na celebração de nível e marca NEW/NOVO na ficha; 775 testes; firmware 65%; capturas em `docs/battle/img/golpe-novo-8-8/`) | Subir de nível mostra "Charmander aprendeu Slash!" | O resultado da luta e a ficha avisam os golpes novos aprendidos no nível; testes com a tabela de aprendizado; capturas EN e PT | 8.7 |
 | 8.9 Item e baga visíveis (**feita 2026-12-04**: `BE_ITEM` no replay; 787 testes; firmware 65%; capturas em `docs/battle/img/item-8-9/`; ícone de item não gasto ficou de fora) | Faixa Focal que salva, Sobras que curam e baga que corta o golpe aparecem na luta | Eventos novos no replay (item gasto, cura de Sobras, baga usada) com texto EN e PT; testes; capturas de cada caso | 8.7 |
 | 8.10 Arte do Codex ligada (**adiada para o Later**: a arte de `docs/arte/fase8` não chegou; prompt em `docs/arte/PROMPT-CODEX-FASE8.md`) | Fundos das lutas, coroas e comemoração de evolução do Codex aparecem no jogo | Só começa quando a arte chega (`docs/arte/fundos`, `docs/arte/xp`); cabe na flash (relatório de tamanho); capturas no simulador. Se a arte não chegar, esta fatia vai para o Later | 8.9 |
-| 8.11 Fechar a frente C | Roteiro 3 pronto | `PLACA-FASE8-3.md`. **Checkpoint 3: teste na placa do dono** | 8.10 (ou 8.9 se a arte não chegou) |
+| 8.11 Fechar a frente C (**feita 2026-12-04**: `PLACA-FASE8-3.md`) | Roteiro 3 pronto | `PLACA-FASE8-3.md`. **Checkpoint 3: teste na placa do dono** | 8.10 (ou 8.9 se a arte não chegou) |
 
 ## Frente D: profundidade (D6 a D11, D16)
 
