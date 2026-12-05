@@ -1,0 +1,26 @@
+# Fase 10.A: escolher e salvar o time das Rotas (ingles).
+WAIT 1500
+LANG 0
+WAKE
+DEMO
+WAIT 800
+FARMFILL 6
+DRAG 420 240 60 240
+WAIT 700
+SHOT en-01-hub
+CLICK 240 150
+WAIT 800
+SHOT en-02-rotas-auto
+CLICK 90 55
+WAIT 800
+SHOT en-03-escolher
+CLICK 88 190
+CLICK 395 190
+WAIT 300
+SHOT en-04-dois-escolhidos
+CLICK 240 365
+WAIT 800
+SHOT en-05-rotas-time-seu
+CLICK 200 100
+WAIT 1500
+SHOT en-06-luta-com-time-escolhido

@@ -50,6 +50,7 @@ struct IdlePet {              // o que a logica precisa do pet
   Athlete team[3];            // pet + 2 (dex 0 = vaga vazia); o treino atualiza team[0].tr*
   uint16_t levels[3];
   uint8_t bonds[3];
+  uint8_t teamMissing;        // 10.A: ranuras del equipo elegido de las Rotas cuya ficha ya no esta (0 = todo bien o automatico)
   // XP (docs/battle/XP.md): idle.ino da o XP e a curva de cada um; cada luta da 1/3 da reserva a cada um dos 3
   // (dex != 0) e recalcula levels[]; xpGain[] e o ganho desde o ultimo idleApply (idle.ino o grava)
   uint32_t xp[3];

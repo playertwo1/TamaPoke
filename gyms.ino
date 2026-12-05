@@ -70,7 +70,7 @@ void openCup() {
     if (pet.leagueOpen(r)) { gyRegion = r; break; }
 }
 
-static void closeGyms() { gymsOpen = false; }
+static void closeGyms() { gymsOpen = false; routePicking = false; }
 
 // 7.14: aviso al ganar un premio de lider
 static void rewardNote(uint8_t item) {
@@ -278,6 +278,16 @@ static void openTeam() {
   gyStage = GY_TEAM;
 }
 
+// 10.A: la misma pantalla de equipo, para elegir el de las Rotas (se guarda la especie; 0..2 elegidos, ninguno = automatico)
+static void openRouteTeamPicker() {
+  openTeam();
+  routePicking = true;
+  for (int k = 0; k < 2; ++k)
+    for (int i = 0; i < farmCount() && routeTeamDex[k] > 0; ++i)
+      if (farmAt(i).speciesId == routeTeamDex[k]) { farmPick[k] = i; break; }
+  if (rtIsManual(routeTeamDex) && (farmPick[0] < 0 && routeTeamDex[0] > 0 || farmPick[1] < 0 && routeTeamDex[1] > 0)) toast(T(S_RT_MISSING));
+}
+
 static void gymDetailTap(int16_t x, int16_t y) {
   if (y < GY_DETAIL_Y || y >= GY_DETAIL_Y + GY_ACTION_H || abs(x - CX) >= GY_ACTION_W / 2) {  // fuera del boton: a la lista
     gyStage = GY_LIST;
@@ -387,9 +397,9 @@ static void drawTeamHint(int16_t dex, int x, int y) {
 static void renderGymTeam() {
   uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
-  const char *h = T(S_PICK_TWO);
-  setSize(3);
-  setCur(centerX(h, 3), 34);
+  const char *h = routePicking ? T(S_RT_PICK_HINT) : T(S_PICK_TWO);
+  setSize(routePicking && textW(h, 3) > UI_TEXT_W ? 2 : 3);
+  setCur(centerX(h, routePicking && textW(h, 3) > UI_TEXT_W ? 2 : 3), 34);
   printT(h);
   setSize(1);
   gfx->setTextColor(UI_HINT);
@@ -420,12 +430,13 @@ static void renderGymTeam() {
     }
     if (pet.isFav(farmAt(idx).speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
   }
-  bool listo = farmPick[0] >= 0 && farmPick[1] >= 0;
+  bool listo = routePicking || (farmPick[0] >= 0 && farmPick[1] >= 0);  // 10.A: para las Rotas vale con 0, 1 o 2
   gfx->fillRoundRect(UI_M, FT_NEXT_Y, GY_ACTION_W, GY_ACTION_H, 14, listo ? UI_BAR_OK : UI_TRACK);
   gfx->setTextColor(listo ? UI_WHITE : UI_HINT);
   setSize(2);
-  setCur(CX - textW(T(S_START), 2) / 2, 353);
-  printT(T(S_START));
+  const char *go = routePicking ? T(S_RT_SAVE) : T(S_START);
+  setCur(CX - textW(go, 2) / 2, 353);
+  printT(go);
   drawToast();
 }
 
@@ -474,6 +485,17 @@ static Athlete farmAthlete(int idx, uint8_t *bond) {
 
 static void gymTeamTap(int16_t x, int16_t y) {
   if (y >= FT_NEXT_Y && y < FT_NEXT_Y + GY_ACTION_H && abs(x - CX) < GY_ACTION_W / 2) {
+    if (routePicking) {  // 10.A: guarda la especie de las fichas elegidas (0,0 = automatico) y vuelve a las Rotas
+      sfxPlay(SFX_TAP);
+      routeTeamDex[0] = farmPick[0] >= 0 ? farmAt(farmPick[0]).speciesId : 0;
+      routeTeamDex[1] = farmPick[1] >= 0 ? farmAt(farmPick[1]).speciesId : 0;
+      if (!routeTeamDex[0] && routeTeamDex[1]) { routeTeamDex[0] = routeTeamDex[1]; routeTeamDex[1] = 0; }
+      routePicking = false;
+      routeTeamSave();
+      gyStage = GY_ROUTES;
+      routesRefresh();
+      return;
+    }
     if (farmPick[0] < 0 || farmPick[1] < 0) { toast(T(S_PICK_TWO)); return; }
     sfxPlay(SFX_TAP);
     beginGymBattle();
@@ -658,5 +680,6 @@ void gymsSwipe(int dir) {
   }
   if (gyStage == GY_DETAIL) gyStage = GY_LIST;
   else if (gyStage == GY_END) gyStage = gyHome();
+  else if (gyStage == GY_TEAM && routePicking) { routePicking = false; gyStage = GY_ROUTES; }  // 10.A: sin guardar
   else if (gyStage == GY_TEAM) gyStage = gyMode == GM_CUP ? GY_CUP : GY_DETAIL;
 }

@@ -469,6 +469,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sun Cape",  // S_ITEM_HELD_CAPE_SUN
     "Snow Cape",  // S_ITEM_HELD_CAPE_SNOW
     "Storm Cape",  // S_ITEM_HELD_CAPE_STORM
+    "Team: auto",  // S_RT_TEAM_AUTO
+    "Team: yours",  // S_RT_TEAM_SET
+    "Pick up to 2 (none = auto)",  // S_RT_PICK_HINT
+    "Save",  // S_RT_SAVE
+    "A chosen Pokemon is gone",  // S_RT_MISSING
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1227,6 +1232,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Capa do Sol",  // S_ITEM_HELD_CAPE_SUN
     "Capa da Neve",  // S_ITEM_HELD_CAPE_SNOW
     "Capa da Tempestade",  // S_ITEM_HELD_CAPE_STORM
+    "Time: auto",  // S_RT_TEAM_AUTO
+    "Time: seu",  // S_RT_TEAM_SET
+    "Escolha ate 2 (nenhum = auto)",  // S_RT_PICK_HINT
+    "Salvar",  // S_RT_SAVE
+    "Um escolhido nao esta mais",  // S_RT_MISSING
   },
 };
 
