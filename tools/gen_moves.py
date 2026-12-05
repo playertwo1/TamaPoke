@@ -26,6 +26,10 @@ MIN_DANO = 2  # una especie con menos golpes de dano que esto recibe los de su t
 TUTOR_RECARGA = ('blast-burn', 'hydro-cannon', 'frenzy-plant')
 TUTOR_METODOS = ('3', '4', '12')  # tutor, maquina, entreno (pokemon_move_methods.csv)
 TUTOR_NIVEL = 50
+# 8.13: golpes de apoyo de terreno -> EFF_ELECTRIC_TERRAIN..EFF_PSYCHIC_TERRAIN (31..34 en battle_data.h; el 30 queda libre).
+# En Gen 9 varios aprendices clasicos por nivel (Gardevoir, Vileplume, Magneton, Sylveon, Indeedee...) pasaron el golpe
+# a TM: conservamos el aprendizaje por nivel (metodo 1) de la ultima generacion oficial en que la especie lo tuvo.
+TERRENO_EFF = {'electric-terrain': 31, 'grassy-terrain': 32, 'misty-terrain': 33, 'psychic-terrain': 34}
 
 
 def load(name):
@@ -46,6 +50,7 @@ def main():
             eff_de.setdefault(n, eff)
 
     eff_de['scary-face'] = 9  # Intimidar (baja el Atq del rival) = el golpe que asusta
+    eff_de.update(TERRENO_EFF)
     game_type = {t: i for i, t in enumerate(gen_battle.TYPES)}
     rows = []
     for m in curated:
@@ -56,15 +61,25 @@ def main():
     # que aprende cada especie por nivel, en el ultimo grupo de versiones donde aparece
     por_vg = defaultdict(lambda: defaultdict(list))  # especie -> vg -> [(move_id, nivel)]
     tutor_id = {m['id'] for m in curated if m['identifier'] in TUTOR_RECARGA}
+    terreno_id = {m['id'] for m in curated if m['identifier'] in TERRENO_EFF}
+    terreno_lv = {}  # (especie, move_id) -> (vg, nivel): ultimo grupo de versiones donde lo aprendio por nivel
     tutor = defaultdict(set)  # especie -> golpes de recarga que le ensena el tutor (no cambian el grupo de versiones de arriba)
     for r in load('pokemon_moves.csv'):
         sp = int(r['pokemon_id'])
         if sp > COUNT:
             continue
+        mid = int(r['move_id'])
         if r['pokemon_move_method_id'] == '1':
-            por_vg[sp][int(r['version_group_id'])].append((int(r['move_id']), int(r['level'] or 0)))
-        elif int(r['move_id']) in tutor_id and r['pokemon_move_method_id'] in TUTOR_METODOS:
-            tutor[sp].add(int(r['move_id']))
+            vg = int(r['version_group_id'])
+            lv = int(r['level'] or 0)
+            por_vg[sp][vg].append((mid, lv))
+            if mid in terreno_id:
+                prev = terreno_lv.get((sp, mid))
+                lv1 = max(lv, 1)
+                if prev is None or vg > prev[0] or (vg == prev[0] and lv1 < prev[1]):
+                    terreno_lv[(sp, mid)] = (vg, lv1)
+        elif mid in tutor_id and r['pokemon_move_method_id'] in TUTOR_METODOS:
+            tutor[sp].add(mid)
     tipos = defaultdict(dict)
     for r in load('pokemon_types.csv'):
         if int(r['pokemon_id']) <= COUNT:
@@ -91,6 +106,9 @@ def main():
                     lst[mid] = min(lv, lst.get(mid, 255))
         for mid in sorted(tutor.get(sp, ())):  # 8.12: finales de los iniciales
             lst.setdefault(mid, TUTOR_NIVEL)
+        for mid in sorted(terreno_id):  # 8.13: aprendices por nivel de terreno (ultima generacion en que lo tuvieron)
+            if (sp, mid) in terreno_lv:
+                lst.setdefault(mid, terreno_lv[(sp, mid)][1])
         dano = [mid for mid in lst if curated[idx[mid]]['category'] != 'status' and not curated[idx[mid]].get('recharge')]
         if len(dano) < MIN_DANO:
             rellenadas += 1

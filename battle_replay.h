@@ -8,6 +8,7 @@ struct ReplayView {
   bool trickRoom;
   uint8_t status[6];  // BS_* de cada puesto (battle_status.h), 0 = ninguno
   uint8_t wx, wxBase;  // clima de la lucha (BW_*) y el del mundo, al que vuelve el temporal
+  uint8_t terrain;     // 8.13: terreno activo (BT_*, 0 = ninguno); BE_TERRAIN lo pone y el BE_TIMER_END de su efecto lo quita
 };
 
 struct Replay {
@@ -21,7 +22,7 @@ static inline uint16_t replayActionEnd(const BattleLog& log, uint16_t head) {
   uint16_t pos = head + 1;
   while (pos < log.n && log.ev[pos].turn == log.ev[head].turn &&
          (log.ev[pos].type == BE_HEAL || log.ev[pos].type == BE_STAGE || log.ev[pos].type == BE_WEATHER ||
-          log.ev[pos].type == BE_STATUS || log.ev[pos].type == BE_PASSIVE || log.ev[pos].type == BE_CRIT || log.ev[pos].type == BE_MOVE || log.ev[pos].type == BE_ITEM)) ++pos;
+          log.ev[pos].type == BE_STATUS || log.ev[pos].type == BE_PASSIVE || log.ev[pos].type == BE_CRIT || log.ev[pos].type == BE_MOVE || log.ev[pos].type == BE_ITEM || log.ev[pos].type == BE_TERRAIN)) ++pos;
   return pos;
 }
 
@@ -59,6 +60,8 @@ static inline void replayApply(ReplayView& view, const BattleEvent& event) {
   } else if (event.type == BE_WEATHER) {
     view.wx = event.value;
     if (actor == BATTLE_NO_SLOT) view.wxBase = event.value;
+  } else if (event.type == BE_TERRAIN) {
+    view.terrain = event.value;
   } else if (event.type == BE_INTIMIDATE && actor < 6) {
     const int first = (1 - side) * 3;
     for (int slot = first; slot < first + 3; ++slot)
@@ -68,6 +71,7 @@ static inline void replayApply(ReplayView& view, const BattleEvent& event) {
     if (!start && (event.value == EFF_RAIN || event.value == EFF_SUN || event.value == EFF_SNOW ||
                    event.value == EFF_WEATHER_ABILITY))
       view.wx = view.wxBase;  // acabo el clima temporal
+    if (!start && battleIsTerrainEffect(event.value)) view.terrain = BT_NONE;  // acabo el terreno
     if (event.value == EFF_TRICK_ROOM) view.trickRoom = start && !view.trickRoom;
     if (actor >= 6) return;
     switch (event.value) {

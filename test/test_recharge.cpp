@@ -76,7 +76,7 @@ TEST(recharge, ocho_golpes_al_final_de_bmoves_sin_mover_indices_antiguos) {
     "Hyper Beam", "Giga Impact", "Blast Burn", "Hydro Cannon",
     "Frenzy Plant", "Roar of Time", "Rock Wrecker", "Prismatic Laser"
   };
-  CHECK_EQ(BMOVE_COUNT, 158);
+  CHECK(BMOVE_COUNT >= 158);  // 8.13 agrega 4 golpes de terreno despues de estos
   for (int i = 0; i < 150; ++i) CHECK(!battleIsRechargeMove(i));
   for (int k = 0; k < 8; ++k) {
     const int idx = 150 + k;

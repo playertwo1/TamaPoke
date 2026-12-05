@@ -2,9 +2,9 @@
 
 Gerado por `tools/curate_moves.py` a partir do CSV do PokeAPI. Lista para revisao humana: o criterio e automatico, o dono decide o que muda.
 
-Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
+Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga e os terrenos de campo entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
 
-Total: **158 golpes**
+Total: **162 golpes**
 
 ## Por tipo (dano)
 
@@ -232,6 +232,17 @@ Entram **depois** dos 150 golpes acima (indices 150 a 157 de `BMOVES`: os indice
 | 439 | Rock Wrecker | rock | physical | 150 | 90 | 3 | recarga |
 | 711 | Prismatic Laser | psychic | special | 160 | 100 | 1 | recarga |
 
+## Terrenos de campo (8.13, D9)
+
+Entram **no fim** de `BMOVES` (indices 158 a 161, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
+
+| id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
+|---|---|---|---|---|---|---|---|
+| 604 | Electric Terrain | electric | status | - | - | 21 | apoio:terreno |
+| 580 | Grassy Terrain | grass | status | - | - | 20 | apoio:terreno |
+| 581 | Misty Terrain | fairy | status | - | - | 18 | apoio:terreno |
+| 678 | Psychic Terrain | psychic | status | - | - | 6 | apoio:terreno |
+
 ## Apoio (status e utilitarios fixos)
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
@@ -270,6 +281,10 @@ Entram **depois** dos 150 golpes acima (indices 150 a 157 de `BMOVES`: os indice
 | 505 | Heal Pulse | psychic | status | - | - | 23 | apoio:fixo |
 | 791 | Life Dew | water | status | - | - | 27 | apoio:cura-aliado |
 | 811 | Coaching | fighting | status | - | - | 0 | apoio:fixo |
+| 604 | Electric Terrain | electric | status | - | - | 21 | apoio:terreno |
+| 580 | Grassy Terrain | grass | status | - | - | 20 | apoio:terreno |
+| 581 | Misty Terrain | fairy | status | - | - | 18 | apoio:terreno |
+| 678 | Psychic Terrain | psychic | status | - | - | 6 | apoio:terreno |
 
 ## Ficaram de fora com score alto (15 maiores nao escolhidos)
 

@@ -291,6 +291,9 @@ enum StrId : uint16_t {  // mas de 256 textos
   // 8.9: lineas del replay para BE_ITEM ({1} = el que lo lleva, {2} = nombre del objeto o baya)
   S_REPLAY_ITEM_SASH, S_REPLAY_ITEM_LEFTOVERS, S_REPLAY_ITEM_RESIST, S_REPLAY_ITEM_HEAL, S_REPLAY_ITEM_CURE,
   S_REPLAY_RECHARGE,  // 8.12: "{1} must recharge" / "{1} precisa recarregar"
+  // 8.13: terrenos de campo. Nombres (marca junto al turno y nombre del efecto) en el orden de BT_ELECTRIC..BT_PSYCHIC, y la linea del replay
+  S_BT_ELECTRIC, S_BT_GRASSY, S_BT_MISTY, S_BT_PSYCHIC,
+  S_REPLAY_TERRAIN,  // "{1}!" / "{1} ativo!" ({1} = nombre del terreno)
   STR_COUNT
 };
 

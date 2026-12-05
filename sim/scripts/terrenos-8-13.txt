@@ -1,0 +1,74 @@
+# Fase 8.13: terrenos de campo (BE_TERRAIN): Electrico, Relvado, Nevoa e Psiquico, en EN y PT. El golpe de terreno abre el terreno en el turno 1 o 2:
+# el replay muestra "X usou <Terreno>" con "<Terreno> ativo!" debajo y el nombre del terreno junto al turno.
+# Uso: simuild	amapoke_sim.exe --headless --script sim\scripts	errenos-8-13.txt --shots docsattle\img	errenos-8-13
+# BATMOVES a b c d = los 4 golpes (indice en BMOVES + 1) de los tres puestos; BATFORCE 0 0 semilla; la consola imprime "terreno accion=N/M":
+# cada WAIT va hasta el 45 % de la accion N (ms por accion = 17143 / M, entre 86 y 857).
+WAIT 1200
+DEMO
+WAIT 400
+LANG 0
+SPEC 25
+LVL 20
+BATMOVES 28 53 0 159
+BATFORCE 0 0 1
+GYMBATTLE 0 0
+WAIT 4670
+SHOT en-01-electrico
+WAIT 300
+SPEC 1
+LVL 25
+BATMOVES 22 23 0 160
+BATFORCE 0 0 1
+GYMBATTLE 0 2
+WAIT 2460
+SHOT en-02-relvado
+WAIT 300
+SPEC 35
+LVL 30
+BATMOVES 34 18 0 161
+BATFORCE 0 0 1
+GYMBATTLE 0 2
+WAIT 4447
+SHOT en-03-nevoa
+WAIT 300
+SPEC 63
+LVL 25
+BATMOVES 34 18 0 162
+BATFORCE 0 0 1
+GYMBATTLE 0 2
+WAIT 3450
+SHOT en-04-psiquico
+WAIT 300
+LANG 1
+SPEC 25
+LVL 20
+BATMOVES 28 53 0 159
+BATFORCE 0 0 1
+GYMBATTLE 0 0
+WAIT 4670
+SHOT pt-01-electrico
+WAIT 300
+SPEC 1
+LVL 25
+BATMOVES 22 23 0 160
+BATFORCE 0 0 1
+GYMBATTLE 0 2
+WAIT 2460
+SHOT pt-02-relvado
+WAIT 300
+SPEC 35
+LVL 30
+BATMOVES 34 18 0 161
+BATFORCE 0 0 1
+GYMBATTLE 0 2
+WAIT 4447
+SHOT pt-03-nevoa
+WAIT 300
+SPEC 63
+LVL 25
+BATMOVES 34 18 0 162
+BATFORCE 0 0 1
+GYMBATTLE 0 2
+WAIT 3450
+SHOT pt-04-psiquico
+WAIT 300

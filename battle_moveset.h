@@ -142,7 +142,8 @@ static inline void battleAutoMoves(uint16_t dex, uint16_t level, uint8_t support
   const uint8_t type2 = validDex ? battleType2(dex) : uint8_t(BATTLE_TYPE_NONE);
   uint8_t support = legacySupport(supportSel);
   for (int i = count - 1; support == BATTLE_MOVE_STD && i >= 0; --i) {
-    if (battleIsSupportId(BMOVES[learned[i]].eff)) support = learned[i];
+    // 8.13: un golpe de terreno no es el apoyo automatico (no quita un ataque del conjunto de nadie): ver el final de la funcion
+    if (battleIsSupportId(BMOVES[learned[i]].eff) && !battleIsTerrainEffect(BMOVES[learned[i]].eff)) support = learned[i];
   }
 
   const int atkBase = validDex ? battleBase(dex, BATTLE_ATK) : 100;
@@ -180,6 +181,22 @@ static inline void battleAutoMoves(uint16_t dex, uint16_t level, uint8_t support
     out[used++] = learned[next];
   }
   if (used < 4 && support != BATTLE_MOVE_STD && !contains(out, used, support)) out[used] = support;
+  // 8.13: el terreno entra en el ultimo hueco (el libre o, si no hay, el del cuarto ataque) solo si la especie no tiene otro apoyo y
+  // el conjunto lo aprovecha: el terreno que aprendio al nivel mas alto, de Electrico, Relvado o Psiquico, con 2+ golpes de dano de ese
+  // tipo entre los tres primeros (la Nevoa y el resto son de eleccion manual: su valor depende del rival). Ver TERRENOS-8-13.md
+  if (support == BATTLE_MOVE_STD) {
+    const int slot = used < 4 ? used : 3;
+    for (int i = count - 1; i >= 0; --i) {
+      const uint8_t type = battleIsTerrainEffect(BMOVES[learned[i]].eff) ? battleTerrainBoostType(battleTerrainOfEffect(BMOVES[learned[i]].eff)) : uint8_t(BATTLE_TYPE_NONE);
+      if (type == BATTLE_TYPE_NONE) continue;
+      int same = 0;
+      for (int k = 0; k < slot; ++k) same += isDamage(out[k]) && BMOVES[out[k]].type == type;
+      if (same >= 2) {
+        out[slot] = learned[i];
+        break;
+      }
+    }
+  }
 }
 
 static inline void battleResolveMoves(uint16_t dex, uint16_t level, const uint8_t saved[4],

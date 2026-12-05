@@ -404,6 +404,12 @@ void handleSerial() {
     sscanf(line.c_str() + 9, "%u %u %u", &held, &kit, &seed);
     gymsPracticeForce((uint8_t)held, (uint8_t)kit, seed);
     Serial.println("DONE");
+  } else if (line.startsWith("BATMOVES ")) {  // BATMOVES a b c d: los 4 golpes (indice de BMOVES + 1; 0 = vacio) de los tres de la proxima GYMBATTLE (capturas)
+    unsigned m[4] = {0, 0, 0, 0};
+    sscanf(line.c_str() + 9, "%u %u %u %u", &m[0], &m[1], &m[2], &m[3]);
+    const uint8_t mv[4] = {(uint8_t)m[0], (uint8_t)m[1], (uint8_t)m[2], (uint8_t)m[3]};
+    gymsPracticeForceMoves(mv);
+    Serial.println("DONE");
   } else if (line.startsWith("GYMBATTLE ")) {  // GYMBATTLE r k: batalla de prueba con replay (sin premios)
     int region, gym;
     char extra;
