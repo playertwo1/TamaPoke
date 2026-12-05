@@ -57,6 +57,13 @@ def faixa(w, principal, borda, aviso=False):
         d.point((x+3*lado, 15), Y)
     for y in (5, 26):
         d.line((34, y, w-35, y), Y if aviso else C)
+    for x, lado in [(1, 1), (w-2, -1)]:
+        d.polygon([(x, 5), (x+17*lado, 5), (x+22*lado, 15),
+                   (x+17*lado, 26), (x, 26), (x+5*lado, 15)], N)
+        d.polygon([(x+3*lado, 7), (x+16*lado, 7), (x+19*lado, 15),
+                   (x+16*lado, 24), (x+3*lado, 24), (x+7*lado, 15)], principal)
+        d.line([(x+5*lado, 7), (x+15*lado, 7), (x+18*lado, 12)], borda)
+        d.line([(x+5*lado, 24), (x+15*lado, 24), (x+18*lado, 19)], borda)
     for x in (11, w-12):
         brilho(d, x, 15, 7, borda, N)
         brilho(d, x, 15, 3, Y)
@@ -76,6 +83,12 @@ def icone_evo(n, f):
     d.line([(3, m+1), (m-4, n-4), (m-3, n-4)], "#367795")
     d.line([(m+3, n-4), (n-4, m+2), (n-4, m)], "#367795")
     d.line((m-3, 3, m+2, 3), W)
+    d.line([(3, m-2), (m-4, 4), (m-2, 4)], "#E1FBFF")
+    d.line([(m+3, n-4), (n-5, m+3), (n-4, m+1)], "#6264A0")
+    if n == 24:
+        d.line([(4, m), (7, m+2), (m-3, n-5)], C)
+        d.line([(m+4, 5), (n-5, m-2), (n-6, m)], W)
+        d.line((m-3, n-5, m+3, n-5), V)
     d.point((m-4, m+2), C)
     d.point((m+4, m+2), C)
     d.polygon([(m, 4), (m+4, m), (m+2, m), (m+2, n-5), (m-2, n-5),
@@ -91,6 +104,9 @@ def raios(f):
     im, d = tela(96, 96)
     for i in range(12):
         a = (i+f/6)*pi/6
+        inicio = (i*30+f*5+8)%360
+        d.arc((18, 18, 78, 78), inicio, inicio+10, (C, B, Y)[i%3])
+        d.arc((11, 11, 85, 85), inicio+12, inicio+18, C)
         r = (44, 39, 46)[i % 3]
         d.polygon([ponto(48, 48, 25, a), ponto(48, 48, r, a-0.095),
                    ponto(48, 48, r-3, a+0.075)], (W, Y, C)[i % 3])
@@ -110,6 +126,9 @@ def clarao(f):
             a = i*pi/8
             d.line([ponto(59, 59, 31+i%3*5, a), ponto(59, 59, r, a)], (W, Y, C)[i%3], 2)
         d.ellipse((19, 19, 99, 99), outline=C)
+        for i in range(8):
+            d.arc((12, 12, 106, 106), i*45+6, i*45+22, (C, Y)[i%2], width=2)
+            d.arc((25, 25, 93, 93), i*45+22, i*45+35, W)
         for i in range(12):
             x, y = ponto(59, 59, 46+i%2*4, (i+0.5)*pi/6)
             brilho(d, x, y, 2+i%2, (W, Y, C)[i%3])
@@ -130,6 +149,14 @@ def clarao(f):
         if f >= 3:
             d.ellipse((59-r+5, 59-r+5, 59+r-5, 59+r-5), outline=W)
     d.ellipse((59-r//2, 59-r//2, 59+r//2, 59+r//2), W)
+    for i in range(4):
+        a = pi/4+i*pi/2+f*pi/24
+        d.line([ponto(59, 59, round(r*0.55), a),
+                ponto(59, 59, round(r*0.85), a)], W if f%2 else "#F9FDDB")
+    if f >= 2:
+        for i in range(6):
+            a = i*pi/3+f*pi/16
+            d.point(ponto(59, 59, r+3, a), Y)
     return im
 
 
@@ -142,11 +169,13 @@ def confete(f):
         d.point((3, y+1), W)
         d.point((5, y+1), cor)
         d.point((1, y-1), cor)
+        d.point((4, y), "#B9EAF3")
     else:
         brilho(d, 3, y, 2, cor, N)
         d.point((3, y), cor)
         d.point((3, y-1), W)
         d.point((6, y+2), cor)
+        d.point((2, y+1), "#FFFFBD")
     return im
 
 
@@ -161,6 +190,10 @@ def cintilar(f):
         sx, sy = ponto(31, 31, 15+f*2, a+0.17)
         brilho(d, sx, sy, 1+(i+f)%2, (C, Y)[i%2])
         d.point(ponto(31, 31, 25+f, a-0.19), W)
+        d.line([ponto(31, 31, 15+f, a-0.22), ponto(31, 31, 18+f, a-0.12)], B)
+        if i%2 == 0:
+            inicio = (i*45+f*7+10)%360
+            d.arc((9+f, 9+f, 53-f, 53-f), inicio, inicio+13, Y)
     return im
 
 
@@ -179,6 +212,11 @@ def coroa(n, f=None):
     d.point((x-5, y+6), C)
     d.point((x, y+5), W)
     d.point((x+5, y+6), P)
+    d.line([(x-9, y+3), (x-7, y+6), (x-7, y+9)], "#9F5439")
+    d.line([(x+9, y+3), (x+7, y+6), (x+7, y+9)], "#9F5439")
+    d.point((x, y-1), W)
+    d.point((x-5, y+5), W)
+    d.point((x+5, y+5), W)
     if f is not None:
         for px, py in [(4, y+7), (27, y+4)]:
             brilho(d, px, py, 1+f%2, W)
@@ -225,6 +263,10 @@ def placa(tipo, cor, luz):
     d.point((4, 12), W)
     d.point((11, 3), W)
     simbolo(d, tipo, 7, 7, luz)
+    d.point((3, 5), W)
+    d.point((11, 11), W)
+    d.point((12, 4), cor)
+    d.point((4, 12), luz)
     return im
 
 
@@ -244,6 +286,10 @@ def baga(tipo, cor, luz):
     d.point((10, 8), luz)
     d.point((9, 2), Y)
     d.point((6, 4), DG)
+    d.point((8, 2), G)
+    d.line([(11, 9), (10, 10)], {"fogo": "#A43E53", "agua": "#367795", "folha": DG}[tipo])
+    d.point((5, 9), cor)
+    d.point((10, 7), luz)
     return im
 
 
@@ -265,6 +311,9 @@ def colete(especial):
         d.rectangle((4, 6, 7, 9), C, outline=N)
         d.rectangle((9, 6, 12, 9), C, outline=N)
         d.line((4, 11, 11, 11), N)
+    d.line((2, 9, 2, 12), "#45566D")
+    d.point((13, 11), luz)
+    d.point((7, 11), W)
     return im
 
 
@@ -279,6 +328,8 @@ def itens():
     d.line((2, 8, 2, 10), O)
     d.line((12, 7, 12, 10), O)
     d.point((10, 10), O)
+    d.line((4, 12, 9, 12), "#A43E53")
+    d.point((9, 7), "#815E4D")
     yield "item_power_band", im, "Pulseira reforçada com fivela dourada."
 
     im, d = tela(16, 16)
@@ -289,6 +340,8 @@ def itens():
     d.point((5, 10), B)
     d.point((11, 6), B)
     d.point((4, 11), K)
+    d.line([(6, 9), (8, 8), (10, 8)], "#367795")
+    d.point((12, 5), "#E1FBFF")
     yield "item_focus_sash", im, "Faixa comprida com pontas soltas."
 
     im, d = tela(16, 16)
@@ -302,6 +355,9 @@ def itens():
     d.line((7, 11, 8, 11), S)
     d.point((5, 4), P)
     d.line((8, 2, 9, 0), N)
+    d.line((3, 5, 3, 7), "#A43E53")
+    d.point((9, 12), "#A47055")
+    d.point((7, 9), "#E7BA83")
     yield "item_leftovers", im, "Miolo de maçã mordida."
     for nome, tipo, cor, luz in [
         ("chama", "fogo", R, A), ("gota", "agua", B, C),
@@ -323,6 +379,8 @@ def selo_terreno(tipo, cor, luz):
     d.arc((2, 2, 13, 13), 10, 115, N)
     d.point((4, 4), W)
     d.point((11, 11), luz)
+    d.point((7, 2), "#E1FBFF")
+    d.point((8, 13), "#A47055")
     if tipo in ("raio", "folha"):
         simbolo(d, tipo, 7, 7, luz)
     elif tipo == "nevoa":
@@ -342,18 +400,25 @@ def faixa_terreno(tipo, cor, luz, f):
                                 (185, 26), (207, 35), (222, 17), (225, 31)]):
         pulso = (f+i)%4
         if tipo == "raio":
+            d.line([(x-5, y-1), (x-3, y-2), (x, y-2)], B)
+            d.point((x+5, y-1), W)
             d.line([(x-4, y+3), (x-1, y), (x+1, y+1), (x+4, y-3)], cor)
             d.line([(x-5, y+4), (x-3, y+4)], Y)
             d.point((x+6, y-3), cor)
             if pulso in (1, 2):
                 brilho(d, x+4, y-3, min(1+pulso, 2) if y >= 40 else 1+pulso, luz)
         elif tipo == "folha":
+            d.polygon([(x-6, y+1), (x-5, y-2), (x-2, y-3), (x-3, y)],
+                      "#77A96C")
+            d.line((x-4, y, x-1, y-2), "#AFE480")
             d.line([(x-4, y), (x-1, y+3), (x+pulso-1, y-4)], cor)
             d.line([(x-1, y+3), (x+3, y-1)], luz)
             d.point((x+5, y+3), cor)
             d.line([(x-4, y+3), (x-3, y+1)], luz)
             d.point((x+3, y-2), Y if pulso == 2 else cor)
         elif tipo == "nevoa":
+            d.line([(x-8+f, y+2), (x-5+f, y+4), (x-2+f, y+4)], "#608696")
+            d.point((x+7+f, y+1), "#CFE4EE")
             d.line((x-7+f, y, x+5+f, y), luz)
             d.line((x-5+f, y+2, x+9+f, y+2), cor)
             d.line((x+f, y+4, x+8+f, y+4), cor)
@@ -362,6 +427,8 @@ def faixa_terreno(tipo, cor, luz, f):
             d.point((x+9+f, y-2), luz)
         else:
             largura = 4+pulso
+            d.line([(x-7, y+2), (x-5, y+4), (x-2, y+4)], "#A64AD1")
+            d.line([(x+2, y-2), (x+4, y-4), (x+6, y-4)], B)
             d.arc((x-largura, y-3, x+largura, y+3), 5, 345, cor)
             d.line((x-2, y-3, x+2, y-3), luz)
             d.point((x, y), luz)
@@ -396,6 +463,9 @@ def recarga_icone():
     d.line((11, 10, 11, 11), B)
     d.point((3, 2), C)
     d.point((12, 13), C)
+    d.point((5, 5), "#D76D32")
+    d.point((9, 11), W)
+    d.line((5, 2, 10, 2), "#367795")
     return im
 
 
@@ -411,6 +481,9 @@ def recarga_aura(f):
         d.point((x+3, y-2), C)
         d.point((x+5, y-6), C)
         d.line((x-5, y+3, x-3, y+3), "#7694AA")
+        d.arc((x-6, y-7, x+2, y+1), 174, 277, "#ABC4D7")
+        d.arc((x+2, y-4, x+8, y+4), 310, 105, B)
+        d.point((x-5, y+5), "#B8D1DB")
     return im
 
 
@@ -425,12 +498,16 @@ def efeito16(tipo, f):
         d.point((4, 12-f*2), DG)
         d.point((7, 11-f*2), "#B2E98C")
         d.point((2+f, 3+f), C)
+        d.point((10, 10-f*2), "#7FCDA6")
+        d.point((5, 2+f), "#B2E98C")
     else:
         brilho(d, 7, 8, (3, 6, 4)[f], (A, Y, C)[f], N)
         brilho(d, 7, 8, 2, W)
         d.point((2+f, 4-f), A)
         d.point((12+f, 12), C)
         d.point((3, 11-f), Y)
+        d.point((5+f, 12), V)
+        d.point((9-f, 4), P)
         d.point((11+f, 3), W)
         if f == 1:
             d.point((5, 6), C)
@@ -453,6 +530,9 @@ def combate():
     d.line([(14, 17), (16, 18), (16, 14)], O)
     d.point((17, 10), W)
     d.point((7, 14), A)
+    d.line([(4, 11), (6, 14), (5, 18)], "#FFD18D")
+    d.point((16, 11), "#FFF7D2")
+    d.point((11, 4), A)
     yield "golpe_novo", im, "Estrela com exclamação de golpe aprendido."
     yield from quadros("item_ativado", [efeito16("item", f) for f in range(3)], "Brilho breve de item.", 100)
     yield from quadros("cura_sobras", [efeito16("cura", f) for f in range(3)], "Coração de cura subindo.")
@@ -465,6 +545,10 @@ def aura_campeao(f):
         x, y = ponto(48, 51, 39, a)
         y = round(51+(y-51)*0.79)
         h = 8+(i+f*2)%8
+        if i%2 == 0:
+            d.line([(x-5, y+2), (x-2, y+4), (x+2, y+4), (x+5, y+2)], "#983F54")
+        if (i+f)%3 == 1:
+            brilho(d, x+1, y-h-4, 2, Y)
         curva = (i+f)%3-1
         d.polygon([(x-4, y), (x-4, y-4), (x-2, y-6), (x-1+curva, y-h),
                    (x+2, y-6), (x+4, y-7), (x+4, y-2), (x+2, y+2)], R, outline=N)
@@ -473,6 +557,8 @@ def aura_campeao(f):
         d.line((x, y-2, x, y-4), W)
         d.line([(x-3, y-1), (x-3, y-3), (x-2, y-5)], O)
         d.point((x+2, y-5), Y)
+        d.line([(x+3, y+1), (x+4, y-2), (x+4, y-4)], "#F0A787")
+        d.point((x-5, y-3), "#CB5670")
         d.point((x-3, y-h-1), A)
         if (i+f)%2 == 0:
             d.point((x+3, y-h-3), W)
@@ -502,6 +588,10 @@ def ovo(shiny):
     d.point((9, 14), DG if not shiny else O)
     d.point((15, 10), luz)
     d.point((6, 16), luz)
+    d.line([(8, 17), (10, 18), (13, 18)], "#E8D8A7")
+    d.point((11, 6), W)
+    d.point((14, 13), A if shiny else "#7FCDA6")
+    d.point((17, 12), S)
     for x, y, r in [(4, 5, 2), (19, 6, 3), (21, 17, 2)]:
         brilho(d, x, y, r, A if shiny else B)
         d.point((x, y), Y if shiny else W)
@@ -520,6 +610,8 @@ def criacao():
         d.point((9, 1), A)
         d.point((5, 3), W)
         d.point((5, 7), A if tipo == "golpe" else B)
+        d.point((4, 9), O if tipo == "golpe" else "#367795")
+        d.point((8, 5), Y if tipo == "golpe" else C)
         yield f"heranca_{nome}", im, f"Indicador de {nome} herdado."
 
 
