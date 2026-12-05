@@ -249,6 +249,7 @@ void closeFarm() {
   farmRelIdx = -1;
   breedOpen = false;
   albumOpen = false;
+  colOpen = false;
   farmDetail = -1;
   galleryPmd.unload();
 }
@@ -303,6 +304,7 @@ void farmSwapIn(int idx) {
 }
 
 void farmSwipe(int dir) {
+  if (colOpen) { colOpen = false; farmDirty = true; return; }  // 9.B: cualquier deslizar vuelve
   if (breedOpen) {
     breedSwipe(dir);
     return;
@@ -429,7 +431,10 @@ static void farmRelTap(int16_t x, int16_t y) {
   if (hit >= 0 && fsPageFirst(farmPage) + hit < farmCount()) farmRelIdx = fsPageFirst(farmPage) + hit;
 }
 
+#define COL_BTN_X UI_M
+#define COL_BTN_W 78
 void farmTap(int16_t x, int16_t y) {
+  if (colOpen) { if (y < 72) { colOpen = false; farmDirty = true; } return; }  // 9.B: la cabecera vuelve a la granja
   if (breedOpen) {
     breedTap(x, y);
     return;
@@ -439,6 +444,12 @@ void farmTap(int16_t x, int16_t y) {
     return;
   }
   if (farmRel && farmDetail < 0) { farmRelTap(x, y); return; }  // 9.A: modo soltar
+  if (farmDetail < 0 && x >= COL_BTN_X && x < COL_BTN_X + COL_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
+    sfxPlay(SFX_TAP);
+    colOpen = true;  // 9.B: boton TIPOS (coleccion)
+    farmDirty = true;
+    return;
+  }
   if (farmDetail < 0 && x >= BREED_BTN_X && x <= BREED_BTN_X + BREED_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
     sfxPlay(SFX_TAP);
     openBreed();  // boton CRIAR (7.15), a la derecha del album
@@ -639,6 +650,10 @@ void renderFarm() {
     renderBreed();
     return;
   }
+  if (colOpen) {
+    renderCollection();
+    return;
+  }
   if (albumOpen) {
     renderAlbum();
     return;
@@ -744,6 +759,12 @@ void renderFarm() {
     setCur(ALBUM_BTN_X - 12 - textW(pg, 2), ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
     printT(pg);
   }
+  // 9.B: boton TIPOS (coleccion), abajo a la izquierda
+  gfx->fillRoundRect(COL_BTN_X, ALBUM_BTN_Y, COL_BTN_W, ALBUM_BTN_H, 10, 0x8A73);
+  gfx->setTextColor(UI_WHITE);
+  setSize(2);
+  setCur(COL_BTN_X + (COL_BTN_W - textW(T(S_COL_BTN), 2)) / 2, ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
+  printT(T(S_COL_BTN));
   // boton del album de recuerdos
   gfx->fillRoundRect(ALBUM_BTN_X, ALBUM_BTN_Y, ALBUM_BTN_W, ALBUM_BTN_H, 10, 0x4C98);
   gfx->setTextColor(UI_WHITE);
@@ -783,6 +804,50 @@ static void albumDate(uint32_t e, char *out, size_t cap) {
   struct tm tm;
   gmtime_r(&t, &tm);
   snprintf(out, cap, "%d/%02d/%02d", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
+}
+
+// 9.B: la coleccion por tipo: 18 filas (nombre, barra hasta 12, bonus actual)
+void renderCollection() {
+  bool avisando = toastMsg && timeLeft(toastUntil);
+  if (!farmDirty && !avisando) return;
+  farmDirty = avisando;
+  uiBg(UI_BG_DAY);
+  uint8_t n[TY_COUNT];
+  collectionCount(n);
+  gfx->setTextColor(UI_INK);
+  setSize(3);
+  setCur(centerX(T(S_COL_HEAD), 3), 14);
+  printT(T(S_COL_HEAD));
+  setSize(1);
+  gfx->setTextColor(UI_HINT);
+  char sub[48];
+  snprintf(sub, sizeof(sub), T(S_COL_LV_FMT), COL_MIN_LEVEL);
+  setCur(centerX(sub, 1), 44);
+  printT(sub);
+  setCur(centerX(T(S_COL_HINT), 1), 56);
+  printT(T(S_COL_HINT));
+  const int y0 = 72, rh = 21, nameW = 120, barX = 146, barW = 220;
+  for (int t = 0; t < TY_COUNT; ++t) {
+    const int y = y0 + t * rh;
+    setSize(2);
+    gfx->setTextColor(TYPE_COL[t]);
+    setCur(UI_M, y + 2);
+    printT(T((StrId)(S_TY_NORMAL + t)));
+    (void)nameW;
+    gfx->fillRoundRect(barX, y + 3, barW, 12, 4, 0xDEDB);
+    const int c = n[t] > 12 ? 12 : n[t];
+    if (c) gfx->fillRoundRect(barX, y + 3, barW * c / 12, 12, 4, TYPE_COL[t]);
+    for (int s = 0; s < COL_TIERS; ++s) gfx->drawFastVLine(barX + barW * COL_STEP[s] / 12 - 1, y + 1, 16, UI_INK);
+    char b[12];
+    const uint8_t tn = colTenths(n[t]);
+    if (tn) snprintf(b, sizeof(b), "+%u.%u", tn / 10, tn % 10);
+    else snprintf(b, sizeof(b), "%u", n[t]);
+    gfx->setTextColor(tn ? UI_BAR_OK : UI_HINT);
+    setCur(SCR_W - UI_M - textW(b, 2), y + 2);
+    printT(b);
+  }
+  drawToast();
+  gfx->flush();
 }
 
 void renderAlbum() {

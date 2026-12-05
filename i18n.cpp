@@ -452,6 +452,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Farm over the limit: release %u",  // S_FARM_OVER_FMT
     "This cannot be undone",  // S_FARM_REL_NOTE
     "%s was released",  // S_RELEASED_FMT
+    "COLLECTION",  // S_COL_HEAD
+    "TYPES",  // S_COL_BTN
+    "Collection +%s%%",  // S_COL_TAG_FMT
+    "Steps: 3 / 6 / 9 / 12 of a type",  // S_COL_HINT
+    "Counts Lv%d+ in the farm",  // S_COL_LV_FMT
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1193,6 +1198,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Fazenda acima do limite: solte %u",  // S_FARM_OVER_FMT
     "Nao da para desfazer",  // S_FARM_REL_NOTE
     "%s foi solto",  // S_RELEASED_FMT
+    "COLECAO",  // S_COL_HEAD
+    "TIPOS",  // S_COL_BTN
+    "Colecao +%s%%",  // S_COL_TAG_FMT
+    "Degraus: 3 / 6 / 9 / 12 do tipo",  // S_COL_HINT
+    "Conta Nv%d+ na fazenda",  // S_COL_LV_FMT
   },
 };
 

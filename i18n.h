@@ -305,6 +305,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_EVOS_WHAT, S_EVOS_IS_FMT, S_EVOS_DONE, S_EVOS_TAP_CANCEL, S_EVOS_TAP_OK, S_EVOS_NOT_NOW,
   // 9.A: la granja de 30 (soltar para dar sitio)
   S_FARM_REL_HEAD, S_FARM_OVER_FMT, S_FARM_REL_NOTE, S_RELEASED_FMT,
+  // 9.B: bonus de coleccion por tipo
+  S_COL_HEAD, S_COL_BTN, S_COL_TAG_FMT, S_COL_HINT, S_COL_LV_FMT,
   STR_COUNT
 };
 

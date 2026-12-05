@@ -162,6 +162,20 @@ static void renderStatusView(const StatusView &v) {
     setCur(hx, ST_HELD_Y);
     printT(fx);
   }
+  if (v.a.col) {  // 9.B: el bonus de coleccion de este bicho, en la misma linea del objeto (o sola si no lleva)
+    char cb[8], ct[32];
+    snprintf(cb, sizeof(cb), "%u.%u", v.a.col / 10, v.a.col % 10);
+    snprintf(ct, sizeof(ct), T(S_COL_TAG_FMT), cb);
+    setSize(1);
+    gfx->setTextColor(UI_BAR_OK);
+    if (!held) {
+      setCur(centerX(ct, 1), ST_HELD_Y);
+      printT(ct);
+    } else {  // con objeto: en la esquina de arriba a la izquierda, junto al nombre (no hay hueco en su linea)
+      setCur(UI_M, 40);
+      printT(ct);
+    }
+  }
   setSize(2);
 
   // genes, vinculo y entrenamiento
@@ -222,6 +236,7 @@ static StatusView statusOfPet() {
   StatusView v = {};
   static char nb[40];
   v.a = athleteOf(pet.speciesId);
+  v.a.col = collectionTenths(pet.speciesId);  // 9.B
   v.a.geneAtk = pet.geneAtk; v.a.geneDef = pet.geneDef; v.a.geneSpe = pet.geneSpe;
   v.a.trAtk = pet.trAtk; v.a.trDef = pet.trDef; v.a.trSpe = pet.trSpe;
   v.a.geneHp = pet.geneHp; v.a.geneSpA = pet.geneSpA; v.a.geneSpD = pet.geneSpD;
@@ -299,6 +314,7 @@ static StatusView statusOfFarm() {
   const FarmEntry &e = farmAt(farmDetail);
   StatusView v = {};
   v.a = athleteOf(e.speciesId);
+  v.a.col = collectionTenths(e.speciesId);  // 9.B
   v.level = farmLevel(e, pet.lastSeenEpoch);
   v.shiny = e.shiny;
   v.name = e.nick[0] ? e.nick : dexName(e.speciesId);

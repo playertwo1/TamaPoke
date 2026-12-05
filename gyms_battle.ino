@@ -37,6 +37,7 @@ static void gymBattleLabel(int y, const char *label) {
 // el compañero como atleta: su especie, genes, entrenamiento y si esta mega
 Athlete petAthlete() {
   Athlete a = athleteOf(pet.speciesId);
+  a.col = collectionTenths(a.dex);  // 9.B: bonus de la coleccion de la granja
   a.geneAtk = pet.geneAtk;
   a.geneDef = pet.geneDef;
   a.geneSpe = pet.geneSpe;
