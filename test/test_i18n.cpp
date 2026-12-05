@@ -43,6 +43,8 @@ static const ExpectedFmt EXPECTED[] = {
   { S_BAG_STORE_FMT,   "%s" },
   { S_BAG_STORED_FMT,  "%s" },
   { S_EVOS_IS_FMT,     "%s" },
+  { S_FARM_OVER_FMT,   "%u" },
+  { S_RELEASED_FMT,    "%s" },
   { S_POKEDEX_FMT,     "%u" },
   { S_NAME_FMT,        "%s,%s,%u" },
   { S_RELEASE_FMT,     "%s" },

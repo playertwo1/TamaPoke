@@ -26,6 +26,8 @@ bool farmReady();                      // hay SD (y por tanto granja)
 bool farmLoadOk();                     // y farmLoad la leyo entera (si fallo, farmReg no es de fiar)
 int farmCount();
 const FarmEntry &farmAt(int i);        // ordenada por especie
+bool farmFull();                       // 9.A: ya hay FARM_MAX (o mas, un save antiguo): no entra una especie nueva
+void farmSetAllowOver(bool on);        // el cambio de companero con la granja llena: guarda al actual antes de sacar al otro
 bool farmPut(Pet &p, const PetRec &r); // guarda (o reemplaza) y lo marca en p.farmReg
 bool farmTake(Pet &p, int16_t dex, PetRec &out);  // lo lee, lo borra y lo desmarca
 bool farmPeek(int16_t dex, PetRec &out);          // solo lo lee (los gimnasios: genes y entrenamiento)

@@ -110,12 +110,24 @@ static const char *eggOpenMsg(uint8_t r) {
   return nullptr;
 }
 
+static uint8_t bgPendEgg = 0;
+static void bagEggRetry() {  // ya hay sitio: la Bolsa vuelve y repite el toque del huevo
+  openBag();
+  bagEggStart(bgPendEgg);
+}
+
 // tocar un huevo: sin compañero se abre; con compañero, antes se pregunta (el compañero va a la granja)
 static void bagEggStart(uint8_t id) {
   const uint8_t sel = bagEggSel(id);
   if (sel == 0xFF) return;
   const FarmPort fp = bagFarmPort();
   const uint8_t chk = pet.eggOpenCheck(sel, fp);
+  if (chk == EGGOPEN_FULL) {  // 9.A: granja llena: se elige a quien soltar y despues se vuelve a intentar
+    bgPendEgg = id;
+    bagOpen = false;
+    farmEnsureRoom(bagEggRetry);
+    return;
+  }
   if (chk != EGGOPEN_OK) { toast(eggOpenMsg(chk)); return; }
   bgItem = id;
   if (pet.vacant) {

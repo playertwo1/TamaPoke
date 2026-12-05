@@ -566,21 +566,24 @@ void handleSerial() {
       PetRec out;
       farmTake(pet, farmAt(farmCount() - 1).speciesId, out);
     }
-    for (unsigned i = 0; i < sizeof(FILL) / sizeof(FILL[0]) && farmCount() < want; i++) {
-      bool ya = pet.speciesId == FILL[i];
-      for (int k = 0; k < farmCount() && !ya; k++) ya = farmAt(k).speciesId == FILL[i];
+    farmSetAllowOver(true);  // 9.A: la consola puede pasar de FARM_MAX
+    for (unsigned i = 0; i < sizeof(FILL) / sizeof(FILL[0]) + 151 && farmCount() < want; i++) {
+      const int16_t fdex = i < sizeof(FILL) / sizeof(FILL[0]) ? FILL[i] : (int16_t)(i - sizeof(FILL) / sizeof(FILL[0]) + 1);
+      bool ya = pet.speciesId == fdex;
+      for (int k = 0; k < farmCount() && !ya; k++) ya = farmAt(k).speciesId == fdex;
       if (ya) continue;
       PetRec r;
       memset(&r, 0, sizeof r);
       r.ver = PET_REC_VER;
-      r.speciesId = FILL[i];
+      r.speciesId = fdex;
       r.fullness = r.joy = r.energy = r.hygiene = 80;
       r.geneAtk = 96; r.geneDef = 100; r.geneSpe = 104;
       r.bond = 40;
-      r.xp = xpForLevel(xpCurveOfDex(FILL[i]), 20);
+      r.xp = xpForLevel(xpCurveOfDex(fdex), 20);
       r.bornEpoch = r.farmEpoch = pet.lastSeenEpoch;
       farmPut(pet, r);
     }
+    farmSetAllowOver(false);
     Serial.printf("granja=%d\n", farmCount());
     Serial.println("DONE");
   } else if (line.startsWith("FARMEVO ")) {  // FARMEVO i: toca el icono de evolucion del bicho i de la escena (pruebas, 8.21)

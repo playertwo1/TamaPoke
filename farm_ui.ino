@@ -73,6 +73,7 @@ void farewellToFarm() {
   if (!farmReady()) { toast(T(S_NEED_SD)); return; }
   // uno por especie (issue #20): farmPut pisaria al de alli. Se queda; se puede soltar
   if (pet.inFarm(pet.speciesId)) { toast(T(S_FARM_HAS_ONE)); return; }
+  if (!farmEnsureRoom(farewellToFarm)) return;  // 9.A: granja llena: elegir a quien soltar
   PetRec r;
   pet.exportRec(r);
   r.farDeclinedAge = r.ageMinutes + 1440;  // si vuelve a salir, no lo pide enseguida
@@ -85,6 +86,7 @@ void collectCurrent() {
   if (pet.isEgg() || pet.ceremony) return;
   if (!farmReady()) { toast(T(S_NEED_SD)); return; }
   if (pet.inFarm(pet.speciesId)) { toast(T(S_FARM_HAS_ONE)); return; }  // como en la despedida
+  if (!farmEnsureRoom(collectCurrent)) return;  // 9.A
   PetRec r;
   pet.exportRec(r);
   if (farmPut(pet, r)) pet.startCollect();
@@ -218,8 +220,20 @@ bool farmDetailEvoTap(int x, int y) {
   return true;
 }
 
+// 9.A: la granja de 30. Con la granja llena (o un save viejo con mas de FARM_MAX) se entra en "soltar": se toca a quien
+// sale, se confirma, y despues sigue lo que estaba esperando (despedida, recoger, abrir un huevo con companero).
+static bool farmRel = false;               // modo soltar
+static void (*farmRelRetry)() = nullptr;   // lo que sigue al tener sitio (nullptr = solo bajar de FARM_MAX)
+static int farmRelIdx = -1;                // el elegido, esperando el SI
+
 void openFarm() {
   if (pet.ceremony) return;
+  if (farmCount() > FARM_MAX && !farmRel) {  // save de antes del limite: se pide soltar hasta FARM_MAX (D21); copia de la partida antes
+    backupSave(pet.lastSeenEpoch);
+    farmRel = true;
+    farmRelRetry = nullptr;
+    farmRelIdx = -1;
+  }
   farmOpen = true;
   farmPage = 0;
   farmDetail = -1;
@@ -230,6 +244,9 @@ void openFarm() {
 
 void closeFarm() {
   farmOpen = false;
+  farmRel = false;  // 9.A: salir del modo soltar
+  farmRelRetry = nullptr;
+  farmRelIdx = -1;
   breedOpen = false;
   albumOpen = false;
   farmDetail = -1;
@@ -273,12 +290,15 @@ void farmSwapIn(int idx) {
     toast(T(S_FARM_HAS_ONE));
     return;
   }
+  farmSetAllowOver(true);  // 9.A: con la granja llena el cambio es uno por uno: primero entra el actual, luego sale el otro
   if (!farmPut(pet, cur)) {  // no se pudo guardar al actual: todo sigue como estaba
+    farmSetAllowOver(false);
     toast(T(S_NEED_SD));
     return;
   }
   pet.importRec(sale);
   if (cur.speciesId != dex) farmTake(pet, dex, sale);  // misma especie: su fichero ya es el del que entro
+  farmSetAllowOver(false);
   swappedIn();
 }
 
@@ -359,6 +379,56 @@ static void feedFarmFruit(int idx, uint8_t item) {
   sfxPlay(SFX_EAT);
 }
 
+// true = hay sitio; false = la granja esta llena: abre el modo soltar y, al soltar uno, llama a retry
+bool farmEnsureRoom(void (*retry)()) {
+  if (!farmFull()) return true;
+  hubOpen = false;
+  openFarm();
+  farmRel = true;
+  farmRelRetry = retry;
+  farmRelIdx = -1;
+  farmPage = 0;
+  farmDirty = true;
+  return false;
+}
+
+// soltar al elegido: borra su ficha de la SD (la Pokedex lo recuerda). Si ya hay sitio, sigue lo que esperaba
+static void farmRelDo() {
+  const int idx = farmRelIdx;
+  farmRelIdx = -1;
+  if (idx < 0 || idx >= farmCount()) return;
+  const int16_t dex = farmAt(idx).speciesId;
+  static char msg[48];
+  snprintf(msg, sizeof(msg), T(S_RELEASED_FMT), farmAt(idx).nick[0] ? farmAt(idx).nick : dexName(dex));
+  PetRec out;
+  if (!farmTake(pet, dex, out)) { toast(T(S_NEED_SD)); return; }
+  pet.markDirty();
+  farmSceneReset();
+  toast(msg);
+  const bool listo = farmRelRetry ? !farmFull() : farmCount() <= FARM_MAX;
+  if (!listo) return;
+  void (*fn)() = farmRelRetry;
+  farmRel = false;
+  farmRelRetry = nullptr;
+  if (fn) {
+    closeFarm();
+    fn();
+  }
+}
+
+static void farmRelTap(int16_t x, int16_t y) {
+  if (farmRelIdx >= 0) {
+    if (askTap(x, y)) farmRelDo();
+    else farmRelIdx = -1;
+    return;
+  }
+  if (y < FARM_Y0) { farmRel = false; farmRelRetry = nullptr; closeFarm(); return; }  // cancelar: no entra el nuevo
+  const int n = fsPageCount(farmCount(), farmPage);
+  if (farmMvPage != farmPage || farmMvN != n) return;
+  const int hit = fsHit(farmMv, n, x, y);
+  if (hit >= 0 && fsPageFirst(farmPage) + hit < farmCount()) farmRelIdx = fsPageFirst(farmPage) + hit;
+}
+
 void farmTap(int16_t x, int16_t y) {
   if (breedOpen) {
     breedTap(x, y);
@@ -368,6 +438,7 @@ void farmTap(int16_t x, int16_t y) {
     albumTap(x, y);
     return;
   }
+  if (farmRel && farmDetail < 0) { farmRelTap(x, y); return; }  // 9.A: modo soltar
   if (farmDetail < 0 && x >= BREED_BTN_X && x <= BREED_BTN_X + BREED_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
     sfxPlay(SFX_TAP);
     openBreed();  // boton CRIAR (7.15), a la derecha del album
@@ -641,13 +712,19 @@ void renderFarm() {
   }
 
   // 8.19: la escena se repinta en cada cuadro (los bichos andan); el fondo y los pasos, en farm_scene.h / abajo
-  char head[24];
+  char head[48];
   snprintf(head, sizeof(head), T(S_FARM_FMT), (unsigned)farmCount());
+  int headSz = 3;
+  if (farmRel) {  // 9.A: modo soltar: la cabecera pide a quien soltar
+    if (farmCount() > FARM_MAX) snprintf(head, sizeof(head), T(S_FARM_OVER_FMT), (unsigned)(farmCount() - FARM_MAX));
+    else snprintf(head, sizeof(head), "%s", T(S_FARM_REL_HEAD));
+    headSz = textW(head, 3) <= UI_TEXT_W ? 3 : 2;
+  }
   const bool noche = farmPhase() == PH_NIGHT;
   farmDrawBackground(farmPhase());
   gfx->setTextColor(noche ? UI_WHITE : UI_INK);
-  setSize(3);
-  setCur(centerX(head, 3), 36);
+  setSize(headSz);
+  setCur(centerX(head, headSz), headSz == 3 ? 36 : 40);
   printT(head);
   if (!farmReady() || farmCount() == 0) {
     const char *m = farmReady() ? T(S_FARM_EMPTY) : T(S_NEED_SD);
@@ -678,6 +755,11 @@ void renderFarm() {
   gfx->setTextColor(UI_WHITE);
   setCur(BREED_BTN_X + (BREED_BTN_W - textW(T(S_BREED_BTN), 2)) / 2, ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
   printT(T(S_BREED_BTN));
+  if (farmRel && farmRelIdx >= 0 && farmRelIdx < farmCount()) {  // 9.A: confirmar a quien se suelta
+    char q[40];
+    snprintf(q, sizeof(q), T(S_RELEASE_FMT), farmAt(farmRelIdx).nick[0] ? farmAt(farmRelIdx).nick : dexName(farmAt(farmRelIdx).speciesId));
+    drawAskBox(q, T(S_FARM_REL_NOTE));
+  }
   drawToast();
   gfx->flush();
 }

@@ -1489,7 +1489,7 @@ uint8_t Pet::eggOpenCheck(uint8_t sel, const FarmPort &fp) const {
   if (ceremony != CER_NONE || questAway()) return EGGOPEN_BUSY;
   if (!fp.ready) return EGGOPEN_NO_SD;
   if (inFarm(speciesId)) return EGGOPEN_HAS_ONE;
-  if (fp.count >= PET_DEX_MAX) return EGGOPEN_FULL;
+  if (fp.count >= FARM_MAX) return EGGOPEN_FULL;
   return EGGOPEN_OK;
 }
 

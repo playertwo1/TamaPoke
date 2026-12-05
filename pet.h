@@ -44,6 +44,7 @@
 // y se duplicarian en cada .cpp), asi que va aqui y pet.cpp comprueba que
 // coincide con DEX_COUNT.
 #define PET_DEX_MAX 1025
+#define FARM_MAX 30        // 9.A: maximo de Pokemon en la granja (3 paginas de 10, farm_scene.h); con 30, para entrar otro hay que soltar uno
 #define PET_DEX_BYTES ((PET_DEX_MAX + 7) / 8)
 
 // milisegundos que faltan hasta `deadline` (0 si ya paso, o si deadline==0:

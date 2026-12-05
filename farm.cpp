@@ -165,10 +165,15 @@ bool farmLoad(Pet &p) {
 
 int farmCount() { return count; }
 
+static bool allowOver = false;
+bool farmFull() { return count >= FARM_MAX; }
+void farmSetAllowOver(bool on) { allowOver = on; }
+
 const FarmEntry &farmAt(int i) { return entries[i]; }
 
 bool farmPut(Pet &p, const PetRec &r) {
   if (!sdReady || r.speciesId < 1 || r.speciesId > PET_DEX_MAX) return false;
+  if (!allowOver && count >= FARM_MAX && !p.inFarm(r.speciesId)) return false;  // 9.A: una especie nueva con la granja llena; el que ya esta se puede reemplazar
   char path[32];
   farmPath(path, sizeof(path), r.speciesId);
   if (!writeRec(path, r)) return false;  // el que hubiera de esta especie sigue como estaba
