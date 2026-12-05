@@ -8,6 +8,7 @@ Documentos relacionados:
 - [DATA.md](DATA.md): dados gerados, formato e orçamento de memória
 - [DECISIONS.md](DECISIONS.md): registro de decisões
 - [ROADMAP-FASE9.md](ROADMAP-FASE9.md): fazenda de 30, bônus de coleção por tipo e itens de campo (depende do aceite da Fase 8)
+- [ROADMAP-FASE10.md](ROADMAP-FASE10.md): time e várias rotas, energia, até 500 golpes, repouso/botões, painel de estado e testes (depende do aceite da Fase 9)
 
 ## Visão
 

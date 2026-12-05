@@ -1,0 +1,18 @@
+# F10-E — Golpes: efeitos novos em fatias rumo a 500 (#6)
+
+**Estado:** Condicional a CP4. **Checkpoint:** CP5. **Índice:** [ROADMAP-FASE10](../ROADMAP-FASE10.md).
+
+**Resultado:** o catálogo passa de 162 para até 500 golpes por grupos de efeito novo, parando quando um efeito não compensar (D6, D7).
+
+**Pré-requisito:** CP4 aprovado.
+
+## Subfases
+- [ ] **F10-E.1** Decidir a lista de efeitos novos por frequência (a partir do catálogo PokeAPI) e o custo de cada um.
+- [ ] **F10-E.2** Fatia 1: golpes sem efeito novo (dano e status que o motor já faz) até onde der; testes.
+- [ ] **F10-E.3** Fatias seguintes: um efeito novo por fatia (ex.: dano por HP, multigolpe, troca de atributos), com golpes, testes, replay e simulação de equilíbrio.
+- [ ] **F10-E.4** Ensinar por nível/método a cada espécie sem estourar o buffer de aprendidos; conferir exemplos fonte.
+- [ ] **F10-E.5** Re-medir equilíbrio (ginásios 39–50%, Copa 12–40%, Rotas 56–82%) e flash/RAM a cada fatia; `PLACA-FASE10-E.md`.
+
+## Aceite (CP5)
+- Taxas de vitória nas faixas da Fase 8; flash abaixo de 80%.
+- Nenhum efeito sem teste e sem linha no replay.
