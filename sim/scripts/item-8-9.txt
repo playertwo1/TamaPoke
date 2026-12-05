@@ -1,0 +1,93 @@
+# Fase 8.9: itens e bagas no replay (BE_ITEM): Faixa Focal, Sobras, bagas de resistencia (agua/planta; fogo do rival), cura e antiestado. EN e PT.
+# Uso: simuild	amapoke_sim.exe --headless --script sim\scripts\item-8-9.txt --shots DIR   (imagenes: docs/battle/img/item-8-9/)
+# BATFORCE held kit semente: o time proprio leva esse objeto (HELD_*) e baga (KIT_BERRY_*) e a proxima GYMBATTLE usa a semente;
+# a consola imprime 'item accion=N/M': cada WAIT leva ate o meio da acao N (857 ms por acao a 17 acoes ou mais).
+WAIT 1200
+DEMO
+WAIT 500
+LANG 0
+# Faixa Focal salva o Charmander (acao 4 de 17)
+BATFORCE 2 0 2
+GYMBATTLE 0 0
+WAIT 3813
+SHOT en-01-faixa
+WAIT 300
+# Sobras curam no fim do turno (acao 6 de 17)
+BATFORCE 3 0 1
+GYMBATTLE 0 0
+WAIT 5527
+SHOT en-02-sobras
+WAIT 300
+# Baga de Agua corta um golpe super efetivo (acao 1 de 13)
+BATFORCE 0 16 1
+GYMBATTLE 0 1
+WAIT 1242
+SHOT en-03-baga-agua
+WAIT 300
+# Baga de Planta corta um golpe super efetivo (acao 3 de 20)
+BATFORCE 0 32 1
+GYMBATTLE 0 3
+WAIT 2956
+SHOT en-04-baga-planta
+WAIT 300
+# Baga de Fogo do RIVAL (plano do ginasio) corta um golpe (acao 2 de 20)
+BATFORCE 0 0 1
+GYMBATTLE 0 3
+WAIT 2099
+SHOT en-05-baga-fogo-rival
+WAIT 300
+# Baga de Cura (acao 3 de 19)
+BATFORCE 0 1 1
+GYMBATTLE 0 0
+WAIT 2956
+SHOT en-06-baga-cura
+WAIT 300
+# Baga Antiestado bloqueia um status (acao 5 de 17)
+BATFORCE 0 2 1
+GYMBATTLE 0 3
+WAIT 4670
+SHOT en-07-baga-antiestado
+WAIT 300
+LANG 1
+# Faixa Focal salva o Charmander (acao 4 de 17)
+BATFORCE 2 0 2
+GYMBATTLE 0 0
+WAIT 3813
+SHOT pt-01-faixa
+WAIT 300
+# Sobras curam no fim do turno (acao 6 de 17)
+BATFORCE 3 0 1
+GYMBATTLE 0 0
+WAIT 5527
+SHOT pt-02-sobras
+WAIT 300
+# Baga de Agua corta um golpe super efetivo (acao 1 de 13)
+BATFORCE 0 16 1
+GYMBATTLE 0 1
+WAIT 1242
+SHOT pt-03-baga-agua
+WAIT 300
+# Baga de Planta corta um golpe super efetivo (acao 3 de 20)
+BATFORCE 0 32 1
+GYMBATTLE 0 3
+WAIT 2956
+SHOT pt-04-baga-planta
+WAIT 300
+# Baga de Fogo do RIVAL (plano do ginasio) corta um golpe (acao 2 de 20)
+BATFORCE 0 0 1
+GYMBATTLE 0 3
+WAIT 2099
+SHOT pt-05-baga-fogo-rival
+WAIT 300
+# Baga de Cura (acao 3 de 19)
+BATFORCE 0 1 1
+GYMBATTLE 0 0
+WAIT 2956
+SHOT pt-06-baga-cura
+WAIT 300
+# Baga Antiestado bloqueia um status (acao 5 de 17)
+BATFORCE 0 2 1
+GYMBATTLE 0 3
+WAIT 4670
+SHOT pt-07-baga-antiestado
+WAIT 300
