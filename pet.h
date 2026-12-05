@@ -678,6 +678,7 @@ public:
   bool eating() const { return timeLeft(eatUntil) > 0; }
   bool showHeart() const { return timeLeft(heartUntil) > 0; }
   bool evolving() const { return timeLeft(evolveUntil) > 0; }
+  void endEvolveFx() { evolveUntil = 0; }  // 8.21: la escena propia (evo_scene.ino) ya hizo la animacion
   void previewEvolveFx(uint32_t nowMs) { evolveUntil = nowMs + EVOLVE_ANIM_MS; }  // solo para ver la animacion (consola FXTEST 3)
   float evolveT() const {     // progreso de la animacion de evolucion 0..1
     return 1.0f - (float)timeLeft(evolveUntil) / (float)EVOLVE_ANIM_MS;
@@ -828,6 +829,8 @@ bool bagFarmAccepts(uint8_t item);
 
 // a que evoluciona uno de la granja (XP.md): un destino libre, prefiriendo el que falte en la pokedex; 0 = ninguno
 int16_t evoPickTarget(const Pet &p, int16_t dex, uint8_t bond);
+// 8.21: ¿la especie evoluciona por nivel (no solo con piedra)? Sirve al icono de evolucion de la granja
+bool evoByLevel(int16_t dex);
 
 // listas de elegir (gimnasios, ocio): el candidato i es de la especie dex[i]. Deja en
 // order[0..n-1] los indices de los candidatos, los favoritos primero y cada grupo en su

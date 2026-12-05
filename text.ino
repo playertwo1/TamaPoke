@@ -30,6 +30,7 @@ void printT(const char *s) { gfx->print(s); }
 // Pantallas que solo cambian con un toque (o con un dato que cambia muy de vez en cuando):
 // mientras su "clave" no cambie no se repintan ni se vuelcan por QSPI.
 static bool staticScreen() {
+  if (evoSceneOn) return false;  // 8.21: la escena de evolucion se anima
   if (pet.awaitingStarter()) return true;
   if (galleryOpen || farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || bagOpen) return false;  // gestionan su propio repintado
   if (kbOpen || clockOpen) return true;

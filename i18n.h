@@ -301,6 +301,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_BREED_RARE_FMT, S_BREED_MOVE_FMT, S_BREED_PAS_FMT,
   // 8.17: la Bolsa (pestañas, elegir el blanco, abrir un huevo con compañero)
   S_BAGTAB_EVO, S_BAGTAB_TRAIN, S_BAGTAB_BERRY, S_BAGTAB_HELD, S_BAGTAB_EGG, S_BAGTAB_OTHER, S_BAG_EMPTY, S_BAG_PICK_TARGET, S_BAG_PARTNER_ONLY, S_BAG_PARTNER_TAG, S_BAG_FOR_FMT, S_BAG_ITEM_BTN, S_BAG_STORE_FMT, S_BAG_OPEN_EGG, S_BAG_STORED_FMT, S_FARM_FULL, S_BAG_NO_ONE,
+  // 8.21: a cena de evolucao manual (o icone ao lado do bicho abre a cena)
+  S_EVOS_WHAT, S_EVOS_IS_FMT, S_EVOS_DONE, S_EVOS_TAP_CANCEL, S_EVOS_TAP_OK, S_EVOS_NOT_NOW,
   STR_COUNT
 };
 

@@ -192,6 +192,7 @@ bool btnHeld(int i) {
 void openClock();  // prototipo
 
 void onSwipeV(int dir) {
+  if (evoSceneOn) return;
   if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
   if (galleryOpen) {
     gallerySwipeV(dir);
@@ -218,6 +219,7 @@ void onSwipeV(int dir) {
 
 // deslizar: dir +1 = hacia la derecha
 void onSwipe(int dir) {
+  if (evoSceneOn) return;
   if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
   if (kbOpen || clockOpen) return;
   if (bagOpen) {
@@ -301,6 +303,7 @@ void gallerySwipeV(int dir) {
 }
 
 void onTap(int16_t x, int16_t y) {
+  if (evoSceneOn) { evoSceneTap(); return; }  // 8.21: la escena de evolucion
   // Serial.printf("TOUCH %d %d\n", x, y);  // diagnostico (silenciado: satura el log)
   if (pet.awaitingStarter()) {  // primera partida: elegir inicial
     for (int i = 0; i < 3; i++) {
@@ -369,7 +372,7 @@ void onTap(int16_t x, int16_t y) {
              y >= CEVO_BTN_Y && y <= CEVO_BTN_Y + CEVO_BTN_H) {
       // boton de evolucionar de "Growth": si puede, la misma pregunta que el boton rojo de la
       // principal (un toque para volver no evoluciona sin querer); apagado no hace nada
-      if (pet.canEvolveNow()) { cardOpen = false; choiceKind = 1; choiceUntil = millis() + 12000; }
+      if (pet.canEvolveNow()) { cardOpen = false; evoSceneStartPartner(); }
     } else cardOpen = false;
     return;
   }
@@ -445,10 +448,11 @@ void onTap(int16_t x, int16_t y) {
     toast(T(S_AWAY));
     return;
   }
-  // boton de evolucion: abre el dialogo evolucionar/mantener
-  if (pet.wantEvolveButton() && x >= EVO_BTN_X && x <= EVO_BTN_X + EVO_BTN_W &&
-      y >= EVO_BTN_Y && y <= EVO_BTN_Y + EVO_BTN_H) {
-    choiceKind = 1; choiceUntil = millis() + 12000;
+  // 8.21: icono de evolucion junto al bicho: abre la escena de evolucion
+  int evx, evy;
+  evoIconPos(evx, evy);
+  if (pet.wantEvolveButton() && (x - evx) * (x - evx) + (y - evy) * (y - evy) <= (EVO_ICON_R + 16) * (EVO_ICON_R + 16)) {
+    evoSceneStartPartner();
     return;
   }
   // botones de final (mismo recuadro): escapada directa; despedida abre dialogo

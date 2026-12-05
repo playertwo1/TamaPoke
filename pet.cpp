@@ -52,6 +52,15 @@ int16_t evoPickTarget(const Pet &p, int16_t dex, uint8_t bond) {
   return n > 0 ? opts[random(n)] : all[random(nAll)];
 }
 
+bool evoByLevel(int16_t dex) {
+  int16_t all[MAX_EVO_TARGETS], ok[MAX_EVO_TARGETS];
+  const int nAll = evoTargets(dex, all, MAX_EVO_TARGETS);
+  if (nAll == 0) return false;
+  bool soloPiedra = false;
+  evoLevelTargets(dex, all, nAll, -1, 0, ok, nullptr, &soloPiedra);
+  return !soloPiedra;
+}
+
 void Pet::begin() {
   prefs.begin("tamapoke", false);
   breedStateInit(breed);  // 7.15: sin criacion hasta que load() lea la de la NVS
