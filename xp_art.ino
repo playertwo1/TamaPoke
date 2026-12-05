@@ -2,14 +2,15 @@
 // Las imagenes son mapas de indices; los tramos del mismo color van en un solo fillRect (blit.h).
 
 // dibuja la imagen con esquina (x, y) y ampliacion entera s; los pixeles transparentes no se tocan
-static void artDraw(const ArtImg &a, int x, int y, int s) {
+static void artDrawP(const ArtImg &a, const uint16_t *pal, int x, int y, int s) {
   if (!a.px) return;
   for (int r = 0; r < a.h; ++r) {
     const uint8_t *row = a.px + r * a.w;
     forRuns(a.w, [&](int c) { return row[c] ? (int)row[c] : -1; },
-            [&](int c0, int len, int key) { gfx->fillRect(x + c0 * s, y + r * s, len * s, s, ART_PAL[key]); });
+            [&](int c0, int len, int key) { gfx->fillRect(x + c0 * s, y + r * s, len * s, s, pal[key]); });
   }
 }
+static void artDraw(const ArtImg &a, int x, int y, int s) { artDrawP(a, ART_PAL, x, y, s); }
 
 // cuadro que toca a los ms transcurridos: una vez (el ultimo se queda) o en bucle
 static const ArtImg &artFrame(const ArtImg *frames, int n, uint32_t ms, uint32_t perMs, bool loop) {

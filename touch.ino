@@ -181,6 +181,13 @@ void handleTouch() {
   wasPressed = pressed;
 }
 
+// el dedo esta apoyado dentro del boton i de la pantalla principal (para dibujarlo pulsado)
+bool btnHeld(int i) {
+  if (!wasPressed) return false;
+  const int dx = tXl - buttons[i].cx, dy = tYl - buttons[i].cy;
+  return dx * dx + dy * dy <= BTN_HIT * BTN_HIT;
+}
+
 // deslizar vertical: abre/cierra la ficha del bicho
 void openClock();  // prototipo
 

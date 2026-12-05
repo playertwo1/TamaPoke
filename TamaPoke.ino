@@ -43,6 +43,7 @@
 #include "audio.h"
 #include "blit.h"
 #include "xp_art.h"   // arte del XP y la comemoracion de nivel (tools/gen_xp_art.py)
+#include "farm_art.h"  // arte de la fazenda y de la Bolsa (tools/gen_farm_art.py)
 #include "power.h"
 #include "farm.h"
 #include "farm_scene.h"  // 8.19: la fazenda viva (paseo, paginas, toque): logica pura

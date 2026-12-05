@@ -46,6 +46,8 @@ Base: [questionário da Fase 8](../questionario/2026-12-04-fase8.md), decisões 
 | 8.15 Criação com herança (**feita 2026-12-05**: golpe, passiva e brilho de par raro herdados; `PetRec` v10, `brd` 124 B, `ebr` 12 B, `mvx` novo, migração por tamanho testada; 836 testes; firmware 66%; ver `HERANCA-8-15.md`) | O filhote herda 1 golpe de um pai, pode herdar a passiva e tem mais chance de shiny com pares raros | Regras de herança de golpe (golpes que a espécie não aprende por nível) e de passiva; chance de shiny; `PetRec`/save migrado se precisar (teste de migração); telas; testes; equilíbrio | 8.14 |
 | 8.16 Fechar a fase (**feita 2026-12-05**: `PLACA-FASE8-4.md`; falta o teste na placa e os 3 dias de aceite, com o dono) | Roteiro 4 e aceite | Equilíbrio final por região; `PLACA-FASE8-4.md`. **Checkpoint 4: teste na placa do dono e depois 3 dias seguidos jogando sem travar nem perder save (aceite D13)** | 8.15 |
 
+| 8.20 Arte da fazenda e da Bolsa + replay 0,5x (**feita 2026-12-05**: `farm_art.h` por `tools/gen_farm_art.py`, fundos RLE dia/tarde/noite 480x480, adornos, botão/abas/mochila/setas/moldura da Bolsa; replay 0,5x; 863 testes; firmware 69%, RAM 27%; capturas em `docs/battle/img/arte-8-20/`; falta teste na placa) | Arte aprovada ligada | — | 8.19 |
+
 ## Later
 
 - Armadilhas de entrada (a luta 3v3 não troca de Pokémon, pouco efeito) — D9.
