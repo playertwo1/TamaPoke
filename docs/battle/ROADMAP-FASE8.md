@@ -70,3 +70,7 @@ Nenhuma bloqueante. Decididas pelo coordenador (D15, D16; vetáveis): começar p
 ## Revisão
 
 Ao fechar cada frente e depois de cada teste na placa. Revisão antecipada se: a flash passar de 85%, a migração de saves falhar com um save real, a simulação de equilíbrio sair do alvo duas vezes seguidas, ou a placa mostrar erro de boot ou de tela na primeira gravação.
+
+## Resultado dos testes na placa
+
+- 2026-12-05: firmware final gravado (COM7, 2.107.808 B). Dono jogou: **velocidade da luta a 0,7x aprovada ("a luta está boa")**. Demais blocos dos roteiros 1 a 4 e os 3 dias de aceite: aguardando relato.
