@@ -20,3 +20,8 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 - Mudança de save (F9-A) só com migração por tamanho e teste com save antigo.
 - Sem coleção, os ginásios, a Copa e as Rotas continuam nas faixas de D4 da Fase 8 (ginásios 39–50%, Copa 12–40%, Rotas 56–82%); com coleção cheia vale o alerta de ~65% nos ginásios (D11).
 - Alerta de flash: 80% (hoje 69%).
+
+## Pendências depois da Fase 9 (2026-12-05)
+- Gravar na placa o firmware da Fase 9 (build em 69% flash / 27% RAM; a placa não estava no USB, COM7 inexistente): `arduino-cli upload ... -p COMx --input-dir <tp_build> .` e conferir com `HEALTH`.
+- A pedido do dono: estudar o repositório pokeemerald-expansion (https://github.com/rh-hideout/pokeemerald-expansion/blob/master/docs/SUMMARY.md) inteiro e listar ideias para o TamaPoke.
+- Itens abertos: arte do Codex (grupo 7 do PROMPT-CODEX-PENDENTES), simular as Capas com clima ligado, `sim_trail` com bônus de coleção, CP0 (se a Fase 9 tem aceite próprio de 3 dias).
