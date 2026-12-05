@@ -559,6 +559,33 @@ void handleSerial() {
       }
     }
     Serial.println("DONE");
+  } else if (line.startsWith("FARMFILL ")) {  // FARMFILL n: deja exactamente n en la granja (sobran: salen los ultimos; faltan: entran distintos) (pruebas de la escena, 8.19)
+    static const int16_t FILL[] = { 25, 74, 133, 95, 1, 7, 39, 52, 54, 63, 92, 143, 129, 131, 147, 66 };
+    int want = line.substring(9).toInt();
+    while (farmCount() > want && farmCount() > 0) {
+      PetRec out;
+      farmTake(pet, farmAt(farmCount() - 1).speciesId, out);
+    }
+    for (unsigned i = 0; i < sizeof(FILL) / sizeof(FILL[0]) && farmCount() < want; i++) {
+      bool ya = pet.speciesId == FILL[i];
+      for (int k = 0; k < farmCount() && !ya; k++) ya = farmAt(k).speciesId == FILL[i];
+      if (ya) continue;
+      PetRec r;
+      memset(&r, 0, sizeof r);
+      r.ver = PET_REC_VER;
+      r.speciesId = FILL[i];
+      r.fullness = r.joy = r.energy = r.hygiene = 80;
+      r.geneAtk = 96; r.geneDef = 100; r.geneSpe = 104;
+      r.bond = 40;
+      r.xp = xpForLevel(xpCurveOfDex(FILL[i]), 20);
+      r.bornEpoch = r.farmEpoch = pet.lastSeenEpoch;
+      farmPut(pet, r);
+    }
+    Serial.printf("granja=%d\n", farmCount());
+    Serial.println("DONE");
+  } else if (line.startsWith("FARMTAP ")) {  // FARMTAP i: toca al bicho i de la escena de la granja (pruebas, 8.19)
+    Serial.println(farmTapMover(line.substring(8).toInt()) ? "ok" : "no hay ese bicho");
+    Serial.println("DONE");
   } else if (line == "FARM") {  // abre/cierra la granja
     if (farmOpen) closeFarm(); else openFarm();
     Serial.printf("granja=%d\n", farmCount());

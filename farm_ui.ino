@@ -189,12 +189,18 @@ void hubSwipe(int dir) {
   if (dir > 0) hubOpen = false;  // a la derecha: vuelta a la principal
 }
 
+// 8.19: la escena viva (farm_scene.h): los bichos de la pagina, sus pasos y el reloj del ultimo cuadro
+static FsMover farmMv[FS_PER_PAGE];
+static int farmMvN = -1, farmMvPage = -1;  // -1: hay que repartirlos de nuevo (se abre la granja, cambia la pagina o el numero)
+static uint32_t farmMvT = 0;
+
 void openFarm() {
   if (pet.ceremony) return;
   farmOpen = true;
   farmPage = 0;
   farmDetail = -1;
   farmDirty = true;
+  farmMvN = -1;  // 8.19: la escena vuelve a repartir a los bichos
 }
 
 void closeFarm() {
@@ -272,7 +278,7 @@ void farmSwipe(int dir) {
   }
   int np = farmPage - dir;  // deslizar a la izquierda avanza pagina
   if (np < 0) { closeFarm(); return; }  // retroceder desde la primera = salir
-  if (np > farmPages() - 1) np = farmPages() - 1;
+  if (np > fsPages(farmCount()) - 1) np = fsPages(farmCount()) - 1;  // 8.19: la escena lleva FS_PER_PAGE por pagina
   if (np != farmPage) {
     farmPage = np;
     farmDirty = true;
@@ -378,10 +384,11 @@ void farmTap(int16_t x, int16_t y) {
     return;
   }
   if (y < FARM_Y0) { closeFarm(); return; }  // tocar la cabecera = salir
-  if (x < FARM_X0) return;
-  int c = (x - FARM_X0) / FARM_SLOT_W, r = (y - FARM_Y0) / FARM_CELL;
-  if (c >= FARM_COLS || r >= FARM_COLS) return;
-  int idx = farmPage * FARM_PER_PAGE + r * FARM_COLS + c;
+  int n = fsPageCount(farmCount(), farmPage);
+  if (farmMvPage != farmPage || farmMvN != n) return;  // la escena aun no esta repartida (no se ha dibujado)
+  int hit = fsHit(farmMv, n, x, y);
+  if (hit < 0) return;
+  int idx = fsPageFirst(farmPage) + hit;
   if (idx >= farmCount()) return;
   farmDetail = idx;
   farmCare = false;
@@ -404,6 +411,150 @@ bool farmUndoFruit() {
   farmUndoOk = false;
   if (!farmPut(pet, farmUndo)) return false;
   farmRec = farmUndo;
+  return true;
+}
+
+// ---------- 8.19: la escena de la fazenda ----------
+
+// fase de la luz: la de la pantalla principal (consola PHASE la fuerza)
+static uint8_t farmPhase() { return gPhaseForce >= 0 ? (uint8_t)gPhaseForce : gPhase; }
+
+// PUNTO DE TROCA DA ARTE: todo el cenario sale de esta funcion (240x240 de fondo ampliado 2x en la arte final,
+// ver docs/battle/FAZENDA-8-19.md). Hoy lo dibuja el codigo con rectangulos; para poner los PNG de
+// docs/arte/fazenda/fundos basta sustituir el cuerpo por el blit del fondo de la fase (dia/tarde/noche) y dejar
+// los botones y los bichos como estan. Dibuja la pantalla ENTERA (no hace falta uiBg antes).
+static void farmDrawBackground(uint8_t phase) {
+  struct Pal { uint16_t sky0, sky1, sky2, hill, gA, gB, gC, gD, wood, trunk, leaf0, leaf1, path, shadow, flowA, flowB; };
+  static const Pal PAL[3] = {
+    // dia
+    { C565(0x9c, 0xd8, 0xf0), C565(0xb4, 0xe2, 0xf4), C565(0xcc, 0xec, 0xf6), C565(0x78, 0xb8, 0x70), C565(0x88, 0xcc, 0x58), C565(0x7c, 0xc0, 0x50),
+      C565(0x70, 0xb4, 0x48), C565(0x5c, 0x9c, 0x40), C565(0xb0, 0x80, 0x48), C565(0x84, 0x58, 0x30), C565(0x48, 0x98, 0x40), C565(0x60, 0xb0, 0x50),
+      C565(0xd8, 0xc0, 0x88), C565(0x4c, 0x8c, 0x38), C565(0xf8, 0xf0, 0x60), C565(0xf8, 0x98, 0xb8) },
+    // tarde
+    { C565(0xf0, 0x98, 0x68), C565(0xf8, 0xb8, 0x80), C565(0xf8, 0xd8, 0xa0), C565(0x90, 0x88, 0x60), C565(0xb0, 0xb8, 0x50), C565(0xa4, 0xac, 0x48),
+      C565(0x98, 0xa0, 0x40), C565(0x80, 0x88, 0x38), C565(0xa8, 0x70, 0x40), C565(0x78, 0x4c, 0x2c), C565(0x78, 0x90, 0x38), C565(0x90, 0xa4, 0x48),
+      C565(0xd0, 0xa8, 0x78), C565(0x6c, 0x74, 0x30), C565(0xf8, 0xd0, 0x58), C565(0xf0, 0x88, 0x90) },
+    // noche
+    { C565(0x10, 0x18, 0x38), C565(0x18, 0x24, 0x4c), C565(0x24, 0x34, 0x60), C565(0x20, 0x38, 0x48), C565(0x2c, 0x5c, 0x48), C565(0x28, 0x54, 0x44),
+      C565(0x24, 0x4c, 0x3c), C565(0x1c, 0x3c, 0x30), C565(0x6c, 0x58, 0x58), C565(0x44, 0x34, 0x34), C565(0x24, 0x4c, 0x44), C565(0x30, 0x5c, 0x50),
+      C565(0x5c, 0x58, 0x58), C565(0x14, 0x30, 0x28), C565(0xc8, 0xc8, 0x90), C565(0xb8, 0x88, 0xa8) },
+  };
+  const Pal &p = PAL[phase > PH_NIGHT ? 0 : phase];
+  const int HZ = 130;  // horizonte
+  // cielo en tres franjas y el sol (o la luna)
+  gfx->fillRect(0, 0, SCR_W, 44, p.sky0);
+  gfx->fillRect(0, 44, SCR_W, 46, p.sky1);
+  gfx->fillRect(0, 90, SCR_W, HZ - 90, p.sky2);
+  if (phase == PH_NIGHT) {
+    gfx->fillCircle(412, 58, 20, C565(0xf0, 0xf0, 0xd0));
+    gfx->fillCircle(420, 52, 18, p.sky0);
+    for (int i = 0; i < 9; i++) gfx->fillRect(30 + i * 53 % 400, 14 + i * 37 % 90, 3, 3, C565(0xf0, 0xf0, 0xd0));
+  } else {
+    gfx->fillCircle(412, phase == PH_TWILIGHT ? 104 : 58, 22, phase == PH_TWILIGHT ? C565(0xff, 0xe0, 0x90) : C565(0xff, 0xf0, 0x90));
+  }
+  // colinas lejanas
+  gfx->fillCircle(90, HZ + 30, 70, p.hill);
+  gfx->fillCircle(330, HZ + 40, 90, p.hill);
+  gfx->fillCircle(470, HZ + 26, 56, p.hill);
+  // gramado: franjas de siega (alternan dos tonos) y la zona de botones mas oscura
+  gfx->fillRect(0, HZ, SCR_W, SCR_H - HZ, p.gA);
+  for (int y = HZ + 28, k = 0; y < 416; y += 36, k++)
+    gfx->fillRect(0, y, SCR_W, 36 > 416 - y ? 416 - y : 36, (k & 1) ? p.gB : p.gC);
+  gfx->fillRect(0, 416, SCR_W, SCR_H - 416, p.gD);
+  // camino de tierra: entra por abajo y se estrecha hasta la puerta de la cerca
+  gfx->fillTriangle(CX - 14, HZ + 14, CX + 14, HZ + 14, CX - 90, 416, p.path);  // trapecio: dos triangulos
+  gfx->fillTriangle(CX + 14, HZ + 14, CX + 90, 416, CX - 90, 416, p.path);
+  // cerca de madera en el horizonte
+  gfx->fillRect(0, HZ - 6, SCR_W, 5, p.wood);
+  gfx->fillRect(0, HZ + 8, SCR_W, 5, p.wood);
+  for (int x = 6; x < SCR_W; x += 48) gfx->fillRect(x, HZ - 16, 8, 38, p.wood);
+  // arbol grande a la izquierda y arbusto a la derecha
+  gfx->fillRect(38, HZ - 6, 18, 56, p.trunk);
+  gfx->fillCircle(46, HZ - 42, 40, p.leaf0);
+  gfx->fillCircle(22, HZ - 24, 26, p.leaf1);
+  gfx->fillCircle(72, HZ - 24, 26, p.leaf1);
+  gfx->fillCircle(46, HZ - 52, 22, p.leaf1);
+  gfx->fillCircle(440, HZ + 6, 22, p.leaf0);
+  gfx->fillCircle(458, HZ + 12, 16, p.leaf1);
+  // flores y matas repartidas por los bordes (fijas: no parpadean)
+  static const int16_t FL[][2] = { { 20, 200 }, { 64, 340 }, { 28, 380 }, { 110, 160 }, { 440, 220 }, { 410, 360 }, { 452, 300 }, { 372, 168 }, { 214, 176 }, { 270, 392 } };
+  for (unsigned i = 0; i < sizeof(FL) / sizeof(FL[0]); i++) {
+    gfx->fillRect(FL[i][0], FL[i][1], 4, 4, (i & 1) ? p.flowA : p.flowB);
+    gfx->fillRect(FL[i][0] + 1, FL[i][1] + 4, 2, 4, p.gD);
+  }
+}
+
+// una miniatura de espejo (flip) o normal, por los pies: (cx, footY) = centro y suelo; s = escala. Sin heap ni SD (thumbs.bin ya
+// esta en PSRAM). La base es la ultima fila con pixeles (la miniatura tiene margen); devuelve el alto dibujado
+static int drawThumbFeet(const uint8_t *b, int cx, int footY, int s, bool flip) {
+  const int w = b[0], h = b[1], n = b[2];
+  const uint8_t *pal = b + 3, *d = pal + n * 2;
+  int last = h - 1;
+  while (last > 0) {
+    bool any = false;
+    for (int c = 0; c < w && !any; c++) any = d[last * w + c] != 0xFF;
+    if (any) break;
+    last--;
+  }
+  int ox = cx - w * s / 2, oy = footY - (last + 1) * s;
+  for (int r = 0; r <= last; r++) {
+    const uint8_t *row = d + r * w;
+    forRuns(w, [&](int c) { return indexedKey(row[c], false); },
+            [&](int c0, int len, int k) {
+              uint16_t col = (uint16_t)(pal[k * 2] | (pal[k * 2 + 1] << 8));
+              int x = flip ? ox + (w - c0 - len) * s : ox + c0 * s;
+              gfx->fillRect(x, oy + r * s, len * s, s, col);
+            });
+  }
+  return (last + 1) * s;
+}
+
+// los bichos de la pagina: avanzan con el reloj, sombra, miran hacia donde andan y los de delante tapan a los de atras
+static void farmDrawScene() {
+  const int total = farmCount(), n = fsPageCount(total, farmPage);
+  const uint32_t now = millis();
+  if (farmMvN != n || farmMvPage != farmPage) {
+    for (int i = 0; i < n; i++) fsInit(farmMv[i], i, n, 0x7A11u + (uint32_t)farmPage * 977u);
+    farmMvN = n;
+    farmMvPage = farmPage;
+    farmMvT = now;
+  }
+  fsStep(farmMv, n, now - farmMvT);
+  farmMvT = now;
+  uint8_t order[FS_PER_PAGE];
+  fsDrawOrder(farmMv, n, order);
+  const uint16_t sombra = farmPhase() == PH_NIGHT ? C565(0x14, 0x30, 0x28) : farmPhase() == PH_TWILIGHT ? C565(0x6c, 0x74, 0x30) : C565(0x4c, 0x8c, 0x38);
+  for (int o = 0; o < n; o++) {
+    const int i = order[o];
+    const FsMover &m = farmMv[i];
+    const FarmEntry &e = farmAt(fsPageFirst(farmPage) + i);
+    const int x = m.x / FS_FP, y = m.y / FS_FP;
+    gfx->fillEllipse(x, y - 1, 24, 7, sombra);
+    const uint8_t *t = thumbs.get(e.speciesId);
+    int top = y - 40;
+    if (t) {
+      // la miniatura de frente: al andar a la derecha se invierte (por defecto mira a la izquierda)
+      const int hh = drawThumbFeet(t, x, y - 2 - fsBob(m, i, now), 2, m.dir > 0);
+      top = y - 2 - hh;
+    }
+    if (e.shiny) {
+      gfx->setTextColor(UI_BAR_WARN);
+      setSize(2);
+      setCur(x + 20, top - 4);
+      printT("*");
+    }
+    if (pet.isFav(e.speciesId)) drawFavHeart(x - 24, top + 4, 6, true);
+    if (pet.breedIsParentOf(e.speciesId)) {  // 7.15: padre de la criacion en marcha: un huevito a la izquierda de los pies
+      gfx->fillCircle(x - 30, y - 6, 9, UI_WHITE);
+      gfx->fillCircle(x - 30, y - 6, 6, C565(0xe8, 0x40, 0x68));
+    }
+  }
+}
+
+// consola FARMTAP i (pruebas, 8.19): toca el cuerpo del bicho i de la pagina, donde este ahora
+bool farmTapMover(int i) {
+  if (!farmOpen || farmMvPage != farmPage || i < 0 || i >= farmMvN) return false;
+  farmTap((int16_t)(farmMv[i].x / FS_FP), (int16_t)(farmMv[i].y / FS_FP - 20));
   return true;
 }
 
@@ -483,46 +634,29 @@ void renderFarm() {
     return;
   }
 
-  // la rejilla es estatica, salvo mientras dura un aviso
-  bool avisando = toastMsg && timeLeft(toastUntil);
-  if (!farmDirty && !avisando) return;
-  farmDirty = avisando;  // repinta una vez mas al apagarse el aviso
-  uiBg(UI_BG_DAY);
+  // 8.19: la escena se repinta en cada cuadro (los bichos andan); el fondo y los pasos, en farm_scene.h / abajo
   char head[24];
   snprintf(head, sizeof(head), T(S_FARM_FMT), (unsigned)farmCount());
-  gfx->setTextColor(UI_INK);
+  const bool noche = farmPhase() == PH_NIGHT;
+  farmDrawBackground(farmPhase());
+  gfx->setTextColor(noche ? UI_WHITE : UI_INK);
   setSize(3);
   setCur(centerX(head, 3), 36);
   printT(head);
   if (!farmReady() || farmCount() == 0) {
     const char *m = farmReady() ? T(S_FARM_EMPTY) : T(S_NEED_SD);
     setSize(2);
+    int w = textW(m, 2) + 24;
+    gfx->fillRoundRect(CX - w / 2, CY - 22, w, 44, 12, UI_WHITE);
+    gfx->setTextColor(UI_INK);
     setCur(centerX(m, 2), CY - 8);
     printT(m);
   }
-  for (int i = 0; i < FARM_PER_PAGE; i++) {
-    int idx = farmPage * FARM_PER_PAGE + i;
-    if (idx >= farmCount()) break;
-    const FarmEntry &e = farmAt(idx);
-    int x = FARM_X0 + (i % FARM_COLS) * FARM_SLOT_W + (FARM_SLOT_W - FARM_CELL) / 2, y = FARM_Y0 + (i / FARM_COLS) * FARM_CELL;
-    const uint8_t *t = thumbs.get(e.speciesId);
-    if (t) drawThumbIn(t, x, y, 3, false, FARM_CELL);
-    if (e.shiny) {
-      gfx->setTextColor(UI_BAR_WARN);
-      setSize(2);
-      setCur(x + FARM_CELL - 22, y + 6);
-      printT("*");
-    }
-    if (pet.isFav(e.speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
-    if (pet.breedIsParentOf(e.speciesId)) {  // 7.15: padre de la criacion en marcha: un huevito abajo a la izquierda
-      gfx->fillCircle(x + 14, y + FARM_CELL - 14, 9, UI_WHITE);
-      gfx->fillCircle(x + 14, y + FARM_CELL - 14, 6, C565(0xe8, 0x40, 0x68));
-    }
-  }
-  if (farmPages() > 1) {  // pagina, a la izquierda del boton del album
-    char pg[16];
-    snprintf(pg, sizeof(pg), "%d/%d", farmPage + 1, farmPages());
-    gfx->setTextColor(UI_INK);
+  farmDrawScene();
+  if (fsPages(farmCount()) > 1) {  // pagina, a la izquierda del boton del album
+    char pg[24];
+    snprintf(pg, sizeof(pg), "%d/%d", farmPage + 1, fsPages(farmCount()));
+    gfx->setTextColor(UI_WHITE);
     setSize(2);
     setCur(ALBUM_BTN_X - 12 - textW(pg, 2), ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
     printT(pg);

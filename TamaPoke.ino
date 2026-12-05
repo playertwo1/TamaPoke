@@ -45,6 +45,7 @@
 #include "xp_art.h"   // arte del XP y la comemoracion de nivel (tools/gen_xp_art.py)
 #include "power.h"
 #include "farm.h"
+#include "farm_scene.h"  // 8.19: la fazenda viva (paseo, paginas, toque): logica pura
 #include "bag.h"   // 8.17: la Bolsa (pestañas, blancos, huevos): logica pura
 #include "regions.h"
 #include "wifisync.h"
