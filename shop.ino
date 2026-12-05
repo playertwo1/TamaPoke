@@ -610,6 +610,14 @@ void drawVacant() {
       drawMap(SPR_EGG, SPRITE_H, VAC_X + 10, y + h / 2 - 16, 1, false);
       drawFavHeart(VAC_X + 26, y + h / 2 + 2, 6, true);
       snprintf(l, sizeof(l), "%s  x%u", T(S_ITEM_EGG_BRED), (unsigned)pet.breedEggCount());
+      char inh[64];  // 8.15: lo que hereda el proximo huevo (golpe y pasiva), en pequeno
+      breedInheritLine(pet.breedState().stock[0], inh, sizeof(inh));
+      if (inh[0]) {
+        setSize(1);
+        gfx->setTextColor(UI_HINT);
+        setCur(VAC_X + 54, y + h - 13);
+        printT(inh);
+      }
     } else {
       int item = eggItem(rows[i]);
       bool hay = pet.bag[item] > 0;

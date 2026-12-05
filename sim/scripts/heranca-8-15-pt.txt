@@ -1,0 +1,154 @@
+# Fase 8.15 (heranca de golpe, passiva e brilho; base: criacao 7.15) (portugues): criacion en la granja. DEMO deja Pikachu, Geodude, Eevee y Onix en la granja; BYE manda a Charmander
+# tambien (y deja el hueco, sin companero). Se eligen 2 (Charmander + Pikachu), se empieza, pasan 12 h (ADVANCE) y llega el
+# huevo (aviso); se prueba el limite del dia de la pareja; el huevo se abre desde el hueco (fila "BRED EGG"/"OVO CRIADO")
+# y al eclosionar hereda natureza y 3 genes (BREEDINFO los imprime). WAKE evita que la pantalla se apague en las esperas.
+# ADVANCETO 01:16 (hora elegida: la semilla da cria de Pichu con golpe y pasiva): la criacion empieza a la 1 de la madrugada, asi que sus 12 h acaban el mismo dia y se ve el limite del dia.
+# Uso: sim\build\tamapoke_sim.exe --headless --script sim\scripts\heranca-8-15-pt.txt --shots DIR   (imagenes: docs/battle/img/heranca-8-15/pt-*)
+WAIT 1200
+DEMO
+WAIT 500
+LANG 1
+WAIT 300
+BYE
+WAIT 11500
+ADVANCETO 01:16
+WAIT 31000
+WAKE
+FARMSET 25 shiny 1
+FARMSET 25 pas 30
+
+FARMSET 4 mv0 44
+FARMSET 4 mv1 9
+FARM
+WAIT 600
+SHOT pt-00-granja
+CLICK 360 440
+WAIT 600
+SHOT pt-01-escolher-vazio
+CLICK 70 120
+WAIT 300
+CLICK 240 120
+WAIT 500
+SHOT pt-02-escolhidos
+CLICK 390 440
+WAIT 800
+SHOT pt-03-iniciada
+WAIT 3000
+SHOT pt-04-em-andamento
+BREEDINFO
+CLICK 240 30
+WAIT 500
+SHOT pt-04b-granja-pais-marcados
+CLICK 360 440
+WAIT 500
+ADVANCE 5h
+WAIT 31000
+WAKE
+WAIT 200
+SHOT pt-05-faltam-7h
+BREEDINFO
+ADVANCE 7h
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+WAIT 1000
+WAKE
+SHOT pt-06-aviso-ovo-recebido
+BREEDINFO
+WAIT 3000
+CLICK 70 120
+WAIT 300
+CLICK 240 120
+WAIT 300
+CLICK 390 440
+WAIT 800
+SHOT pt-07-limite-do-dia-do-par
+WAIT 3000
+FARM
+WAKE
+WAIT 600
+SHOT pt-08-sem-companheiro-com-ovo-criado
+CLICK 240 340
+WAIT 800
+SHOT pt-09-ovo-criado
+CLICK 240 260
+WAIT 400
+CLICK 240 260
+WAIT 400
+CLICK 240 260
+WAIT 3000
+BREEDINFO
+CARD 1
+WAIT 600
+SHOT pt-10-ficha-natureza-herdada
+CLICK 120 270
+WAIT 300
+CLICK 120 270
+WAIT 300
+CLICK 120 270
+WAIT 300
+SHOT pt-11-ficha-golpe-herdado-montado
+QUIT

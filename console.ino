@@ -534,6 +534,30 @@ void handleSerial() {
                     b.stock[i].gene[0], b.stock[i].gene[1], b.stock[i].gene[2], b.stock[i].gene[3], b.stock[i].gene[4], b.stock[i].gene[5], b.stock[i].mask);
     Serial.printf("companero: dex=%d nat=%u(%s) genes=%u/%u/%u/%u/%u/%u criado=%d\n", pet.speciesId, pet.natReal, natureName(pet.natReal),
                   pet.geneAtk, pet.geneDef, pet.geneSpe, pet.geneHp, pet.geneSpA, pet.geneSpD, pet.eggIsBred());
+    for (int i = 0; i < b.stockN; i++)  // 8.15: lo heredado (golpe = indice de BMOVES + 1, pasiva = efecto + 1, brillo)
+      Serial.printf("  huevo %d: golpe=%u pasiva=%u brillo=%d\n", i, b.stock[i].mv, b.stock[i].pas, (b.stock[i].mask & BM_SHINY) != 0);
+    if (b.active) {
+      const BredEgg pv = breedMakeEgg(b.a, b.b, b.start);
+      Serial.printf("  padres: a pas=%u mv=%u/%u/%u/%u  b pas=%u mv=%u/%u/%u/%u\n", b.a.pas, b.a.mv[0], b.a.mv[1], b.a.mv[2], b.a.mv[3], b.b.pas, b.b.mv[0], b.b.mv[1], b.b.mv[2], b.b.mv[3]);
+      Serial.printf("  en marcha -> dex=%u golpe=%u pasiva=%u brillo=%d den=%u\n", pv.dex, pv.mv, pv.pas, (pv.mask & BM_SHINY) != 0, breedShinyDen(b.a, b.b));
+    }
+    Serial.printf("companero: golpe heredado=%u pasiva=%u shiny=%d\n", pet.eggMove, pet.passiveSel, pet.shiny);
+    Serial.println("DONE");
+  } else if (line.startsWith("FARMSET ")) {  // FARMSET dex campo valor: cambia una ficha de la granja (pruebas, 8.15). Campos: shiny, pas, mv0..mv3, egg
+    int dex = 0, val = 0;
+    char fld[8] = "";
+    if (sscanf(line.c_str() + 8, "%d %7s %d", &dex, fld, &val) == 3) {
+      PetRec r;
+      if (farmPeek((int16_t)dex, r)) {
+        if (!strcmp(fld, "shiny")) r.shiny = (uint8_t)val;
+        else if (!strcmp(fld, "pas")) r.passiveSel = (uint8_t)val;
+        else if (!strcmp(fld, "egg")) r.eggMove = (uint8_t)val;
+        else if (fld[0] == 'm' && fld[1] == 'v' && fld[2] >= '0' && fld[2] <= '3') r.moves[fld[2] - '0'] = (uint8_t)val;
+        Serial.println(farmPut(pet, r) ? "ok" : "no se pudo guardar");
+      } else {
+        Serial.println("no esta en la granja");
+      }
+    }
     Serial.println("DONE");
   } else if (line == "FARM") {  // abre/cierra la granja
     if (farmOpen) closeFarm(); else openFarm();

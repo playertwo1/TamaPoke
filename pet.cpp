@@ -1014,6 +1014,7 @@ void Pet::exportRec(PetRec &r) const {
   r.supportSel = supportSel; r.passiveSel = passiveSel;
   r.skillDisc = skillDisc;
   memcpy(r.moves, moves, sizeof(r.moves));
+  r.eggMove = eggMove;
   r.xp = xp;
   r.natReal = natReal; r.geneHp = geneHp; r.geneSpA = geneSpA; r.geneSpD = geneSpD;
   r.trHp = trHp; r.trSpA = trSpA; r.trSpD = trSpD; r.heldItem = heldItem;
@@ -1044,6 +1045,7 @@ void Pet::importRec(const PetRec &r) {
   skillDisc = r.ver >= 6 && r.skillDisc;
   if (r.ver >= 9) memcpy(moves, r.moves, sizeof(moves));
   else memset(moves, 0, sizeof(moves));
+  eggMove = r.ver >= 10 ? r.eggMove : 0;
   // lo que crecio en la granja (a 1/FARM_GROWTH_DIV) y, si estuvo al menos una
   // hora, vuelve sano: alli le cuidan
   uint32_t desde = r.ver >= 3 ? r.farmEpoch : 0;
@@ -1115,6 +1117,7 @@ void Pet::hatch() {
   supportSel = passiveSel = 0;  // individuo nuevo: sin habilidad elegida ni disco
   skillDisc = false;
   memset(moves, 0, sizeof(moves));
+  eggMove = 0;
   shiny = eggShiny;
   // genes del individuo: 90-110% por stat (cada crianza es unica)
   geneAtk = 90 + random(21);
@@ -1132,6 +1135,9 @@ void Pet::hatch() {
     uint8_t *g[BREED_GENES] = { &geneAtk, &geneDef, &geneSpe, &geneHp, &geneSpA, &geneSpD };
     for (int i = 0; i < BREED_GENES; i++)
       if ((eggInh.mask >> i) & 1) *g[i] = eggInh.gene[i];
+    // 8.15: pasiva y golpe heredados. La pasiva solo si le vale a la especie de ahora (sin disco: las reglas de siempre); el golpe, si es legal
+    if (breedPassiveOk(speciesId, eggInh.pas)) passiveSel = eggInh.pas;
+    if (breedMoveOk(speciesId, eggInh.mv)) eggMove = eggInh.mv;
   }
   memset(&eggInh, 0, sizeof(eggInh));
   bond = 0;          // vinculo, medallas y nombre son del individuo
@@ -1473,6 +1479,14 @@ BreedParent breedParentOf(const PetRec &r) {
   p.gene[GEN_HP] = cl(r.geneHp ? r.geneHp : r.geneDef);
   p.gene[GEN_SPA] = cl(r.geneSpA ? r.geneSpA : r.geneAtk);
   p.gene[GEN_SPD] = cl(r.geneSpD ? r.geneSpD : r.geneDef);
+  // 8.15: su pasiva en uso, sus 4 golpes montados (los que mostraria su ficha) y si es shiny
+  const uint8_t eff = skillResolvePassive((uint16_t)r.speciesId, r.passiveSel, r.skillDisc != 0);
+  p.pas = eff == EFF_NONE ? 0 : skillSelOf(eff);
+  const uint16_t lv = xpLevelOf(xpCurveOfDex(r.speciesId), r.xp);
+  uint8_t idx[4];
+  battleResolveMoves((uint16_t)r.speciesId, lv, r.moves, skillAthleteSel((uint16_t)r.speciesId, r.supportSel, r.skillDisc != 0, false), idx, r.eggMove);
+  battleEncodeMoves(idx, p.mv);
+  p.flags = r.shiny ? BP_SHINY : 0;
   return p;
 }
 
@@ -1500,6 +1514,7 @@ bool Pet::hatchBredEgg() {
   if (!vacant || breed.stockN == 0) return false;
   const BredEgg e = breed.stock[0];
   newEgg(EGG_COMMON);  // como un huevo comun (shiny incluido); el amuleto se gasta igual
+  if (e.mask & BM_SHINY) eggShiny = true;  // 8.15: el bonus de pareja rara (se suma al sorteo comun)
   eggTarget = e.dex;
   eggInh = e;
   BredEgg gone;
@@ -1879,6 +1894,7 @@ void Pet::save() {
   prefs.putUChar("mv1", moves[1]);
   prefs.putUChar("mv2", moves[2]);
   prefs.putUChar("mv3", moves[3]);
+  prefs.putUChar("mvx", eggMove);  // 8.15
   prefs.putUShort("raised", raisedCount);
   prefs.putUInt("stpt", stepsTotal);
   prefs.putBytes("plot", plotAt, sizeof(plotAt));
@@ -1983,6 +1999,7 @@ void Pet::load() {
   moves[1] = prefs.getUChar("mv1", 0);
   moves[2] = prefs.getUChar("mv2", 0);
   moves[3] = prefs.getUChar("mv3", 0);
+  eggMove = prefs.getUChar("mvx", 0);  // 8.15: sin clave (save de antes) = ninguno
   raisedCount = prefs.getUShort("raised", 0);
   stepsTotal = prefs.getUInt("stpt", stepsToday);
   prefs.getBytes("plot", plotAt, sizeof(plotAt));
@@ -2050,16 +2067,20 @@ void Pet::load() {
   eggTaps = prefs.getUChar("crack", 0);
   // 7.15: criacion y lo heredado por el huevo de ahora. Sin clave (save de antes) o rota = ninguna criacion, nada perdido
   breedStateInit(breed);
-  if (prefs.getBytesLength("brd") == sizeof(BreedState)) {
-    BreedState t;
-    prefs.getBytes("brd", &t, sizeof(t));
-    if (breedStateOk(t)) breed = t;
+  {  // 8.15: el formato de ahora (124 B) o el de la 7.15 (108 B), convertido (breedStateLoad)
+    uint8_t buf[sizeof(BreedState)];
+    const size_t n = prefs.getBytesLength("brd");
+    if (n == sizeof(BreedState) || n == sizeof(BreedStateV1)) {
+      prefs.getBytes("brd", buf, n);
+      breedStateLoad(buf, n, breed);
+    }
   }
   memset(&eggInh, 0, sizeof(eggInh));
-  if (prefs.getBytesLength("ebr") == sizeof(BredEgg)) {
+  {  // "ebr": 12 B, o los 10 B de la 7.15
+    uint8_t buf[sizeof(BredEgg)];
+    const size_t n = prefs.getBytesLength("ebr");
     BredEgg t;
-    prefs.getBytes("ebr", &t, sizeof(t));
-    if (speciesId < 0 && breedEggOk(t) && t.dex == eggTarget) eggInh = t;
+    if ((n == sizeof(BredEgg) || n == sizeof(BredEggV1)) && (prefs.getBytes("ebr", buf, n), breedEggLoad(buf, n, t)) && speciesId < 0 && t.dex == eggTarget) eggInh = t;
   }
   careMistakes = prefs.getUChar("mist", 0);
   sleeping = prefs.getBool("sleep", false);

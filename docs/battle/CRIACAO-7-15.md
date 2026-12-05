@@ -1,5 +1,7 @@
 # Criação na fazenda (fatia 7.15)
 
+> **8.15:** a criação ganhou herança de golpe, de passiva e de shiny; as estruturas abaixo mudaram de tamanho (`BreedParent` 16, `BredEgg` 12, `BreedState` 124 B, `PetRec` v10). Ver `HERANCA-8-15.md`. Este documento descreve o formato da 7.15.
+
 O jogador escolhe **2 Pokémon da fazenda**, espera **12 h de relógio do jogo** e recebe **1 ovo criado**: a espécie é a forma base da linha de um dos pais, a **natureza real** é de um dos pais e **3 dos 6 genes** são copiados dos pais; os outros 3 genes saem sorteados como num ovo comum. Testado só no PC e no simulador; **sem teste na placa (7.0)**.
 
 ## Regras

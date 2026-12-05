@@ -297,6 +297,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   // 8.14: fase 2 de los campeones. El aviso ({1} = nombre del campeon) y la frase de cada uno, en el orden de las regiones (value de BE_PHASE)
   S_REPLAY_PHASE,    // "{1} enters phase 2!" / "{1} entrou na fase 2!"
   S_PHASE_KANTO, S_PHASE_JOHTO, S_PHASE_HOENN, S_PHASE_SINNOH, S_PHASE_UNOVA, S_PHASE_KALOS, S_PHASE_ALOLA, S_PHASE_GALAR, S_PHASE_PALDEA,
+  // 8.15: herencia en la criacion: bonus de brillo de la pareja rara, golpe y pasiva que traera el huevo
+  S_BREED_RARE_FMT, S_BREED_MOVE_FMT, S_BREED_PAS_FMT,
   STR_COUNT
 };
 

@@ -227,7 +227,7 @@ static StatusView statusOfPet() {
   v.passiveSel = pet.passiveSel;
   v.disc = pet.skillDisc;
   v.a.supportSel = skillAthleteSel(pet.speciesId, pet.supportSel, pet.skillDisc, false);
-  battleResolveMoves(pet.speciesId, v.level, pet.moves, v.a.supportSel, v.mv);
+  battleResolveMoves(pet.speciesId, v.level, pet.moves, v.a.supportSel, v.mv, pet.eggMove);
   v.shiny = pet.shiny;
   v.editable = true;
   v.name = petName(nb, sizeof(nb));
@@ -249,7 +249,7 @@ bool statusCardTap(int x, int y) {
   } else if (hit >= 4) {  // un golpe: el siguiente de los aprendidos (se guarda el conjunto ya resuelto)
     uint8_t cur[4];
     memcpy(cur, v.mv, 4);
-    cur[hit - 4] = battleNextMove(pet.speciesId, v.level, cur, hit - 4, v.a.supportSel);
+    cur[hit - 4] = battleNextMove(pet.speciesId, v.level, cur, hit - 4, v.a.supportSel, pet.eggMove);
     battleEncodeMoves(cur, pet.moves);
     sfxPlay(SFX_TAP);
   } else {
@@ -288,7 +288,7 @@ static StatusView statusOfFarm() {
     v.passiveSel = farmRec.passiveSel;
     v.disc = farmRec.skillDisc;
     v.a.supportSel = skillAthleteSel(e.speciesId, farmRec.supportSel, farmRec.skillDisc, false);
-    battleResolveMoves(e.speciesId, v.level, farmRec.moves, v.a.supportSel, v.mv);
+    battleResolveMoves(e.speciesId, v.level, farmRec.moves, v.a.supportSel, v.mv, farmRec.eggMove);
   } else {
     memset(v.mv, BATTLE_MOVE_STD, sizeof(v.mv));
   }
@@ -330,7 +330,7 @@ bool statusFarmTap(int x, int y) {
     if (hit >= 4) {
       uint8_t cur[4];
       memcpy(cur, v.mv, 4);
-      cur[hit - 4] = battleNextMove(dex, v.level, cur, hit - 4, v.a.supportSel);
+      cur[hit - 4] = battleNextMove(dex, v.level, cur, hit - 4, v.a.supportSel, r.eggMove);
       battleEncodeMoves(cur, r.moves);
     } else {
       r.passiveSel = skillNextSel(dex, r.passiveSel, r.skillDisc, true);
