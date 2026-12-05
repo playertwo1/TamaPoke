@@ -493,13 +493,56 @@ def personaliza(d, base, dex, tema, dificultad, campeon, usadas, efectos_usados,
     return out
 
 
+def as_del_equipo(d, equipo):
+    """El as de un equipo: la mayor suma de estadisticas base; a igual suma, el que sale antes en el equipo."""
+    return max(equipo, key=lambda x: (sum(d.base(x)), -equipo.index(x)))
+
+
+# ---- fases de los 9 campeones (Fase 8.14, D10; docs/battle/CAMPEOES-8-14.md) ----
+# El "campeon" de un equipo rival es su AS (as_del_equipo). Cuando su vida baja del 50 % por primera vez entra en la fase 2
+# (battle.h: battlePhaseCheck): cada campeon gana lo que dice su entrada. Solo se reutilizan efectos que ya existen:
+#   stage  etapas que gana (Atq, Def, AtqEsp, DefEsp, Vel; tope +2 como todas las etapas)
+#   heal   % de la vida maxima que recupera (una vez)
+#   from/to  el golpe (nombre en ingles de BMOVES) que cambia y por el que cambia; from = None: el de dano mas flojo
+#   wx / terrain  el clima (BW_*: 1 lluvia, 2 sol, 3 nieve) / el terreno (BT_*: 1 electrico, 2 relvado, 3 niebla, 4 psiquico)
+#   texto en i18n.cpp (S_PHASE_*): la frase de cada campeon
+CAMPEON_FASES = {
+    'kanto':  {'stage': (1, 0, 0, 0, 1)},                                     # Blue: Arcanine acelera
+    'johto':  {'from': 'Dragon Rush', 'to': 'Dragon Ascent'},                 # Lance: Dragonite deja el golpe de dragon por el del ascenso
+    'hoenn':  {'heal': 15, 'stage': (1, 1, 0, 1, 0)},  # Steven
+    'sinnoh': {'from': 'Dragon Claw', 'to': 'Earthquake', 'stage': (0, 0, 0, 0, 1)},  # Cynthia: Garchomp cambia a terremoto y corre
+    'unova':  {'stage': (0, 0, 1, 1, 1)},                                     # Alder: Volcarona usa Danza de las Mariposas (AtqEsp, DefEsp y Vel)
+    'kalos':  {'terrain': 4, 'heal': 20},                                     # Diantha: terreno psiquico y cura
+    'alola':  {'stage': (0, 0, 1, 0, 0)},                                     # Kukui: poder Z (ataque especial +1)
+    'galar':  {'heal': 30, 'stage': (1, 0, 0, 0, 0)},                         # Leon: Dynamax (cura y ataque)
+    'paldea': {'from': 'Night Slash', 'to': 'Foul Play', 'stage': (1, 0, 0, 0, 0)},   # Geeta: Kingambit cambia de estilo
+}
+
+
+def fase_campeon(d, region, equipo):
+    """La fase 2 del campeon de `region` como la guarda gyms_plans.h (CHAMPION_PHASES): el puesto del as en `equipo` y los efectos."""
+    f = CAMPEON_FASES[region]
+    nombre = {n: i + 1 for i, n in enumerate(d.name_en)}  # golpe -> indice de BMOVES + 1 (como Athlete.moves)
+    as_dex = as_del_equipo(d, equipo)
+    desde = nombre[f['from']] if f.get('from') else 0
+    hacia = nombre[f['to']] if f.get('to') else 0
+    if hacia:  # un golpe de dano, mejor que el que cambia, de la categoria del mejor ataque del as, sin recarga
+        mv = d.moves[hacia - 1]
+        assert d.is_damage(hacia - 1), (region, f['to'])
+        if desde:
+            assert mv[2] > d.moves[desde - 1][2], (region, 'el golpe nuevo no es mas fuerte')
+        base = d.base(as_dex)
+        assert (mv[1] == 0) == (base[1] >= base[3]), (region, f['to'], 'categoria del golpe y del mejor ataque del as')
+    return {'slot': equipo.index(as_dex), 'dex': as_dex, 'from': desde, 'to': hacia, 'heal': f.get('heal', 0),
+            'wx': f.get('wx', 0), 'terrain': f.get('terrain', 0), 'stage': list(f.get('stage', (0,) * 5))}
+
+
 def monta_liga(d, tema, dificultad, equipo, campeon, curados):
     """El equipo de un miembro del alto mando / campeon: el equipo reordenado (el 3o queda atras), sus tres Pokemon con
     la personalidad de la 7.13 y el plan en una frase."""
     equipo = ordena_liga(d, equipo)
     miembros, usadas, efectos = [], set(), set()
-    bst = lambda x: sum(d.base(x))
-    as_dex = max(equipo, key=lambda x: (bst(x), -equipo.index(x)))
+    as_dex = as_del_equipo(d, equipo)
     for dex in equipo:
         m = personaliza(d, monta_miembro(d, dex, tema, dificultad), dex, tema, dificultad, campeon,
                         usadas, efectos, dex == as_dex, curados.get(dex, ()))

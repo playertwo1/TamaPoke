@@ -412,6 +412,16 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Misty Terrain",  // S_BT_MISTY
     "Psychic Terrain",  // S_BT_PSYCHIC
     "{1}!",  // S_REPLAY_TERRAIN
+    "{1} enters phase 2!",  // S_REPLAY_PHASE
+    "Time to speed up. Keep up!",  // S_PHASE_KANTO
+    "Dragon Ascent! The sky is mine!",  // S_PHASE_JOHTO
+    "Mega power! Hard as steel!",  // S_PHASE_HOENN
+    "Feel the earth shake!",  // S_PHASE_SINNOH
+    "Quiver Dance! Feel the heat!",  // S_PHASE_UNOVA
+    "Calm mind, calm field.",  // S_PHASE_KALOS
+    "Z-Power surges!",  // S_PHASE_ALOLA
+    "Dynamax! A champion never falls!",  // S_PHASE_GALAR
+    "I changed my style. Take this!",  // S_PHASE_PALDEA
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1113,6 +1123,16 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Terreno de nevoa",  // S_BT_MISTY
     "Terreno psiquico",  // S_BT_PSYCHIC
     "{1} ativo!",  // S_REPLAY_TERRAIN
+    "{1} entrou na fase 2!",  // S_REPLAY_PHASE
+    "Hora de acelerar. Me acompanhe!",  // S_PHASE_KANTO
+    "Ascensao do Dragao! O ceu e meu!",  // S_PHASE_JOHTO
+    "Mega poder! Duro como o aco!",  // S_PHASE_HOENN
+    "Sinta a terra tremer!",  // S_PHASE_SINNOH
+    "Danca das Borboletas! Sinta o calor!",  // S_PHASE_UNOVA
+    "Mente calma, campo calmo.",  // S_PHASE_KALOS
+    "O poder Z cresce!",  // S_PHASE_ALOLA
+    "Dinamax! Campeao nao cai!",  // S_PHASE_GALAR
+    "Mudei de estilo. Aguente!",  // S_PHASE_PALDEA
   },
 };
 

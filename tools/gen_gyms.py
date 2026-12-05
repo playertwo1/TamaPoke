@@ -103,8 +103,11 @@ def monta_planes(regiones):
         else:
             equipo, miembros, plan = team, [gym_plans.monta_miembro(d, dex, tipo, dif) for dex in team], None
             plan = gym_plans.plan_linea(d, tipo, miembros)
-        filas.append({'region': region, 'idx': idx, 'leader': nombre, 'type': tipo, 'difficulty': dif,
-                      'plan': plan, 'team': miembros, 'order': equipo})
+        fila = {'region': region, 'idx': idx, 'leader': nombre, 'type': tipo, 'difficulty': dif,
+                'plan': plan, 'team': miembros, 'order': equipo}
+        if idx == 12:  # 8.14: la fase 2 del campeon (CAMPEON_FASES)
+            fila['phase'] = gym_plans.fase_campeon(d, region, equipo)
+        filas.append(fila)
     return d, filas, curados
 
 
@@ -133,6 +136,18 @@ def escribe_planes_h(filas, curados):
            '// [region][0..7 gimnasios, 8..11 alto mando, 12 campeon][puesto del equipo]',
            'constexpr int RIVAL_PLAN_LEAGUE = 8;',
            'constexpr int RIVAL_PLAN_SLOTS = 13;', '',
+           '// Fase 8.14 (D10): la fase 2 del campeon de cada region (el AS de su equipo: mayor suma de stats base). Cuando su vida baja',
+           '// del 50 % por primera vez gana lo que dice la entrada (battle.h: battlePhaseCheck), una vez por lucha.',
+           '//   slot     puesto del as (0..2) en LEAGUE[region][4].team',
+           '//   from, to golpe (BMOVES + 1, 0 = ninguno) que cambia y por el que cambia; from = 0: el de dano mas flojo',
+           '//   heal     % de la vida maxima que recupera',
+           '//   wx, terrain  clima BW_* y terreno BT_* que activa (0 = ninguno)',
+           '//   stage    etapas que gana: Atq, Def, AtqEsp, DefEsp, Vel (tope +2)',
+           'struct ChampionPhase {',
+           '  uint8_t slot, from, to, heal, wx, terrain;',
+           '  uint8_t stage[5];',
+           '};',
+           'constexpr int CHAMPION_PHASE_COUNT = 9;', '',
            'static const RivalMon RIVAL_PLANS[9][RIVAL_PLAN_SLOTS][3] = {']
     por_region = {}
     for f in filas:
@@ -147,6 +162,13 @@ def escribe_planes_h(filas, curados):
                            f'  // {m["dex"]} {m["role"]}')
             out.append('    },')
         out.append('  },')
+    out += ['};', '', 'static const ChampionPhase CHAMPION_PHASES[CHAMPION_PHASE_COUNT] = {']
+    for f in filas:
+        if f['idx'] != 12:
+            continue
+        p = f['phase']
+        out.append(f'  {{ {p["slot"]}, {p["from"]}, {p["to"]}, {p["heal"]}, {p["wx"]}, {p["terrain"]}, '
+                   f'{{ {", ".join(str(x) for x in p["stage"])} }} }},  // {f["region"]}: {f["leader"]} (#{p["dex"]})')
     out += ['};', '', '// Pares especie/golpe de la lista curada, solo para la liga.',
             'struct LeagueCuratedMove { uint16_t dex; uint8_t move; };',
             'static const LeagueCuratedMove LEAGUE_CURATED_MOVES[] = {']
@@ -168,6 +190,8 @@ def escribe_planes_json(d, filas):
                            'passive': m['passive'], 'held': m['held'], 'kit': m['kit']},
                           **({'signature': m['signature'] + 1, 'fragile': int(m['fragile'])} if f['idx'] >= 8 else {}))
                      for m in f['team']]})
+        if 'phase' in f:
+            data['leaders'][-1]['phase'] = f['phase']
     escribe('tools/gyms_plans.json', json.dumps(data, indent=1, ensure_ascii=True) + '\n')
 
 

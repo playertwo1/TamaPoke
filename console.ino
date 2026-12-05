@@ -410,14 +410,14 @@ void handleSerial() {
     const uint8_t mv[4] = {(uint8_t)m[0], (uint8_t)m[1], (uint8_t)m[2], (uint8_t)m[3]};
     gymsPracticeForceMoves(mv);
     Serial.println("DONE");
-  } else if (line.startsWith("GYMBATTLE ")) {  // GYMBATTLE r k: batalla de prueba con replay (sin premios)
-    int region, gym;
+  } else if (line.startsWith("GYMBATTLE ")) {  // GYMBATTLE r k [m]: batalla de prueba con replay (sin premios); k 8 = la liga y m el miembro (4 = campeon)
+    int region, gym, member = 0;
     char extra;
-    if (sscanf(line.c_str() + 10, "%d %d %c", &region, &gym, &extra) != 2 ||
-        region < 0 || region >= REGION_COUNT || gym < 0 || gym > 8) {
-      Serial.println("Uso: GYMBATTLE r k");
+    const int got = sscanf(line.c_str() + 10, "%d %d %d %c", &region, &gym, &member, &extra);
+    if ((got != 2 && got != 3) || region < 0 || region >= REGION_COUNT || gym < 0 || gym > 8 || member < 0 || member >= LEAGUE_SIZE) {
+      Serial.println("Uso: GYMBATTLE r k [m]  (k 8 = liga; m 0..3 alto mando, 4 campeon)");
     } else {
-      gymsPracticeBattle(region, gym);
+      gymsPracticeBattle(region, gym, (uint8_t)member);
       Serial.println("DONE");
     }
   } else if (line.startsWith("GYM ")) {  // GYM r k: ficha del gimnasio k (8 = liga) de la region r, de prueba

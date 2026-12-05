@@ -1,0 +1,65 @@
+# Fase 8.14: fase 2 de los campeones (BE_PHASE): el as baja del 50 % de vida y el replay muestra "<campeon> entra en la fase 2!" y su frase.
+# EN y PT, 4 campeones: Blue (Arcanine +1 Atq +1 Vel), Lance (Dragonite: Dragon Rush -> Dragon Ascent), Cynthia (Garchomp: Dragon Claw -> Earthquake, +1 Vel), Alder (Volcarona +1 AtqEsp/DefEsp/Vel).
+# Uso (desde simuild): .	amapoke_sim.exe --headless --script ..\scripts\campeoes-8-14.txt --shots ..\..\docsattle\img\campeoes-8-14
+# GYMBATTLE r 8 4 = la lucha del campeon (miembro 4) de la region r; la consola imprime "fase accion=N/M"; cada WAIT va hasta el 45 % de la accion N (857 ms por accion).
+WAIT 1200
+DEMO
+WAIT 400
+LANG 0
+SPEC 143
+LVL 30
+BATFORCE 0 0 1
+GYMBATTLE 0 8 4
+WAIT 4670
+SHOT en-01-blue
+WAIT 300
+SPEC 143
+LVL 30
+BATFORCE 0 0 2
+GYMBATTLE 1 8 4
+WAIT 8098
+SHOT en-02-lance
+WAIT 300
+SPEC 143
+LVL 30
+BATFORCE 0 0 2
+GYMBATTLE 3 8 4
+WAIT 8098
+SHOT en-03-cynthia
+WAIT 300
+SPEC 9
+LVL 40
+BATFORCE 0 0 2
+GYMBATTLE 4 8 4
+WAIT 6384
+SHOT en-04-alder
+WAIT 300
+LANG 1
+SPEC 143
+LVL 30
+BATFORCE 0 0 1
+GYMBATTLE 0 8 4
+WAIT 4670
+SHOT pt-01-blue
+WAIT 300
+SPEC 143
+LVL 30
+BATFORCE 0 0 2
+GYMBATTLE 1 8 4
+WAIT 8098
+SHOT pt-02-lance
+WAIT 300
+SPEC 143
+LVL 30
+BATFORCE 0 0 2
+GYMBATTLE 3 8 4
+WAIT 8098
+SHOT pt-03-cynthia
+WAIT 300
+SPEC 9
+LVL 40
+BATFORCE 0 0 2
+GYMBATTLE 4 8 4
+WAIT 6384
+SHOT pt-04-alder
+WAIT 300

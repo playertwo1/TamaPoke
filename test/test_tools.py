@@ -572,6 +572,29 @@ class TestPlanosDeLideres(unittest.TestCase):
                 self.assertEqual(len(m['moves']), 4, (f['leader'], m['dex']))
         self.assertTrue(all(len(v) for v in curados.values()))
 
+    def test_fases_8_14_de_los_9_campeones(self):
+        # 8.14 (D10): cada campeon trae su fase 2 (CAMPEON_FASES): el puesto del as = mayor suma de stats base, efectos validos
+        d, filas, _ = self.gg.monta_planes(self.regiones)
+        champs = [f for f in filas if f['idx'] == 12]
+        self.assertEqual(len(champs), 9)
+        self.assertTrue(all('phase' not in f for f in filas if f['idx'] != 12))
+        for f in champs:
+            p = f['phase']
+            self.assertEqual(p['dex'], f['order'][p['slot']])
+            self.assertEqual(p['dex'], max(f['order'], key=lambda x: (sum(d.base(x)), -f['order'].index(x))))
+            self.assertTrue(0 <= p['slot'] < 3 and 0 <= p['heal'] <= 50 and 0 <= p['wx'] <= 3 and 0 <= p['terrain'] <= 4)
+            self.assertTrue(all(0 <= x <= 2 for x in p['stage']) and len(p['stage']) == 5)
+            self.assertGreater(p['to'] + p['heal'] + p['wx'] + p['terrain'] + sum(p['stage']), 0)
+            if p['to']:
+                self.assertTrue(d.is_damage(p['to'] - 1))
+        with open(os.path.join(ROOT, 'tools', 'gyms_plans.json'), encoding='utf-8') as fh:
+            actual = json.load(fh)
+        fases = [j['phase'] for j in actual['leaders'] if 'phase' in j]
+        self.assertEqual(fases, [f['phase'] for f in champs])
+        with open(os.path.join(ROOT, 'gyms_plans.h'), encoding='utf-8') as fh:
+            h = fh.read()
+        self.assertEqual(len(re.findall(r'^  \{ \d, \d+, \d+, \d+, \d, \d, \{ [\d, ]+ \} \},  // ', h, re.M)), 9)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
