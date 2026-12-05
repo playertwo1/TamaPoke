@@ -97,9 +97,7 @@ static void drawRewardLine(uint8_t idx, uint8_t item, int y) {
 // pantalla principal con la misma pregunta que el boton rojo (el usuario ve la transformacion). false = nada
 static bool gymOfferEvolve() {
   if (gyPractice || !pet.canEvolveNow() || !pet.wantEvolveButton()) return false;
-  gymsOpen = false;
-  choiceKind = 1;
-  choiceUntil = millis() + 12000;
+  gymsOpen = false;  // 8.21: sale a la principal, donde el icono junto al bicho le deja evolucionar cuando quiera
   return true;
 }
 
@@ -505,10 +503,7 @@ static void finishGym(bool won) {
       rewardNote(gyRewardItem);
     }
   }
-  if (!gyPractice) {
-    for (int i = 0; i < 2; ++i) idleFarmEvolve(gyFarmDex[i]);  // los de la granja que llegaron a su nivel (XP.md)
-    pet.sportsDone(gyWon);
-  }  // lo que cansa y alegra luchar
+  if (!gyPractice) pet.sportsDone(gyWon);  // lo que cansa y alegra luchar (8.21: los de la granja ya no evolucionan solos: icono en la granja)
   sfxPlay(gyWon ? SFX_MEDAL : SFX_TAP);
   gyEndAt = millis();
   gyStage = GY_END;

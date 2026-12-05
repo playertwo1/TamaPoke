@@ -442,6 +442,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s went to the farm",  // S_BAG_STORED_FMT
     "Farm is full",  // S_FARM_FULL
     "Nobody can use it",  // S_BAG_NO_ONE
+    "What?",  // S_EVOS_WHAT
+    "%s is evolving!",  // S_EVOS_IS_FMT
+    "Congratulations!",  // S_EVOS_DONE
+    "Tap to cancel",  // S_EVOS_TAP_CANCEL
+    "Tap to continue",  // S_EVOS_TAP_OK
+    "Cannot evolve now",  // S_EVOS_NOT_NOW
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1173,6 +1179,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s foi pra fazenda",  // S_BAG_STORED_FMT
     "Fazenda cheia",  // S_FARM_FULL
     "Ninguem pode usar",  // S_BAG_NO_ONE
+    "Como?",  // S_EVOS_WHAT
+    "%s esta evoluindo!",  // S_EVOS_IS_FMT
+    "Parabens!",  // S_EVOS_DONE
+    "Toque para cancelar",  // S_EVOS_TAP_CANCEL
+    "Toque para continuar",  // S_EVOS_TAP_OK
+    "Nao pode evoluir agora",  // S_EVOS_NOT_NOW
   },
 };
 

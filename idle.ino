@@ -93,28 +93,7 @@ static void idleFarmXp(int16_t dex, uint32_t gain) {
   if (!farmPut(pet, r)) Serial.println("idle: no se pudo grabar el XP de uno de la granja");
 }
 
-// uno de la granja que llego a su nivel de evolucion evoluciona en su ficha (XP.md): cambia la especie, conserva
-// todo lo demas (XP, genes, entrenamiento). Se llama al FINAL de las luchas, porque la granja va ordenada por
-// especie y evolucionar mueve los indices. Deja el cambio para el aviso del resultado.
-static bool idleFarmEvolve(int16_t dex) {
-  PetRec r;
-  if (dex < 1 || dex > DEX_COUNT || !DEX_TBL[dex].evolvesTo || !farmPeek(dex, r)) return false;
-  if (xpLevelOf(xpCurveOfDex(dex), r.xp) < DEX_TBL[dex].evolveLevel) return false;
-  const int16_t to = evoPickTarget(pet, dex, r.bond);
-  if (!to || !farmTake(pet, dex, r)) return false;
-  r.speciesId = to;
-  if (r.evoCount < 255) ++r.evoCount;
-  if (!farmPut(pet, r)) {  // no se pudo: que no se pierda el bicho, vuelve como estaba
-    r.speciesId = dex;
-    farmPut(pet, r);
-    return false;
-  }
-  pet.registerSpecies(to, r.shiny);
-  gyEvoFrom = dex;
-  gyEvoTo = to;
-  pet.markDirty();
-  return true;
-}
+// (8.21: la evolucion de los de la granja ya no es automatica: evo_scene.ino)
 
 // lo ganado vuelve al pet (energia, entrenamiento, puntos, XP) y a los dos de la granja (XP, en la SD)
 static void idleApply(IdlePet &p, uint32_t points) {
@@ -122,7 +101,7 @@ static void idleApply(IdlePet &p, uint32_t points) {
     if (p.team[k].dex < 1) continue;
     idleFarmXp(p.team[k].dex, p.xpGain[k]);
     p.xpGain[k] = 0;
-    idleFarmEvolve(p.team[k].dex);
+    // 8.21: ya no evolucionan solos: el icono de la granja deja al dueño elegir el momento (evo_scene.ino)
   }
   if (p.xpGain[0]) pet.addXp(p.xpGain[0]);
   p.xpGain[0] = 0;

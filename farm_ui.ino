@@ -194,6 +194,14 @@ static FsMover farmMv[FS_PER_PAGE];
 static int farmMvN = -1, farmMvPage = -1;  // -1: hay que repartirlos de nuevo (se abre la granja, cambia la pagina o el numero)
 static uint32_t farmMvT = 0;
 
+// 8.21: despues de evolver uno (cambian los indices): la escena vuelve a repartir a los bichos
+void farmSceneReset() { farmMvN = -1; farmDirty = true; }
+
+// icono de "puede evolucionar" de cada bicho de la pagina (donde se dibujo el ultimo cuadro; lo usa farmTap)
+static int16_t farmEvoX[FS_PER_PAGE], farmEvoY[FS_PER_PAGE];
+static bool farmEvoOn[FS_PER_PAGE];
+#define FARM_EVO_R 18
+
 void openFarm() {
   if (pet.ceremony) return;
   farmOpen = true;
@@ -201,6 +209,7 @@ void openFarm() {
   farmDetail = -1;
   farmDirty = true;
   farmMvN = -1;  // 8.19: la escena vuelve a repartir a los bichos
+  memset(farmEvoOn, 0, sizeof(farmEvoOn));
 }
 
 void closeFarm() {
@@ -386,6 +395,11 @@ void farmTap(int16_t x, int16_t y) {
   if (y < FARM_Y0) { closeFarm(); return; }  // tocar la cabecera = salir
   int n = fsPageCount(farmCount(), farmPage);
   if (farmMvPage != farmPage || farmMvN != n) return;  // la escena aun no esta repartida (no se ha dibujado)
+  for (int i = 0; i < n; i++) {  // 8.21: el icono de evolucion va antes que el cuerpo
+    if (!farmEvoOn[i]) continue;
+    const int dx = x - farmEvoX[i], dy = y - farmEvoY[i];
+    if (dx * dx + dy * dy <= (FARM_EVO_R + 10) * (FARM_EVO_R + 10)) { evoSceneStartFarm(fsPageFirst(farmPage) + i); return; }
+  }
   int hit = fsHit(farmMv, n, x, y);
   if (hit < 0) return;
   int idx = fsPageFirst(farmPage) + hit;
@@ -505,11 +519,24 @@ static void farmDrawScene() {
       printT("*");
     }
     if (pet.isFav(e.speciesId)) drawFavHeart(x - 24, top + 4, 6, true);
+    farmEvoOn[i] = farmEvoReady(e);  // 8.21: icono para evolucionarlo (lo toca el dueño; ya no evoluciona solo)
+    if (farmEvoOn[i]) {
+      farmEvoX[i] = (int16_t)(x + 36);
+      farmEvoY[i] = (int16_t)(top + 10);
+      drawEvoIcon(farmEvoX[i], farmEvoY[i], FARM_EVO_R, now);
+    }
     if (pet.breedIsParentOf(e.speciesId)) {  // 7.15: padre de la criacion en marcha: un huevito a la izquierda de los pies
       gfx->fillCircle(x - 30, y - 6, 9, UI_WHITE);
       gfx->fillCircle(x - 30, y - 6, 6, C565(0xe8, 0x40, 0x68));
     }
   }
+}
+
+// consola FARMEVO i (pruebas, 8.21): toca el icono de evolucion del bicho i de la pagina (si lo tiene)
+bool farmEvoTapMover(int i) {
+  if (!farmOpen || farmMvPage != farmPage || i < 0 || i >= farmMvN || !farmEvoOn[i]) return false;
+  farmTap(farmEvoX[i], farmEvoY[i]);
+  return true;
 }
 
 // consola FARMTAP i (pruebas, 8.19): toca el cuerpo del bicho i de la pagina, donde este ahora

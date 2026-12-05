@@ -21,6 +21,10 @@ bool render() {
     renderStarterSelect();
     return true;
   }
+  if (evoSceneOn) {  // 8.21: la escena de evolucion tapa todo
+    renderEvoScene();
+    return true;
+  }
   if (wifiPortalActive()) {
     renderWifiPortal();
     return true;
@@ -136,7 +140,7 @@ bool render() {
     drawButtons();
     drawCelebration();
     if (pet.questAway()) {}                                // de expedicion: nada que decidirle
-    else if (pet.wantEvolveButton()) drawEvolveButton();   // CTA rojo: evolucionar
+    else if (pet.wantEvolveButton()) drawEvolveIcon();     // 8.21: icono junto al bicho (lo toca el dueño)
     else if (pet.canRunawayNow()) drawRunawayButton();     // CTA sombrio: escapada (abandono)
     else if (pet.wantFarewellButton()) drawFarewellButton();  // CTA dorado: despedida
   }
@@ -460,19 +464,28 @@ void drawChoiceDialog() {
   printT(o2);
 }
 
-// boton-CTA rojo y grande para evolucionar (pulsa para llamar la atencion)
-void drawEvolveButton() {
-  uint32_t now = millis();
-  int p = (int)(5 * sinf(now * 0.006f));  // late: -5..5
-  int x = EVO_BTN_X - p, y = EVO_BTN_Y - p, w = EVO_BTN_W + 2 * p, h = EVO_BTN_H + 2 * p;
-  gfx->fillRoundRect(x, y, w, h, 18, UI_BAR_BAD);
-  gfx->drawRoundRect(x, y, w, h, 18, UI_WHITE);
-  gfx->drawRoundRect(x + 2, y + 2, w - 4, h - 4, 16, UI_WHITE);
-  gfx->setTextColor(UI_WHITE);
-  setSize(3);
-  const char *t = T(S_EVO_TAP);
-  setCur(centerX(t, 3), y + h / 2 - 11);
-  printT(t);
+// 8.21: icono de "puede evolucionar": una insignia roja con flecha que late, junto al bicho (a su derecha; a la izquierda si
+// esta pegado al borde). Un toque en ella abre la escena de evolucion (evo_scene.ino); ya no hay boton grande ni pregunta.
+#define EVO_ICON_R 26
+void evoIconPos(int &x, int &y) {
+  x = (int)beh.x + 78;
+  if (x > SCR_W - EVO_ICON_R - 8) x = (int)beh.x - 78;
+  y = PET_GROUND - 150;
+}
+void drawEvolveIcon() {
+  int x, y;
+  evoIconPos(x, y);
+  drawEvoIcon(x, y, EVO_ICON_R, millis());
+}
+// la insignia (la usan la principal y la granja): circulo rojo con borde blanco, flecha de la arte y destellos
+void drawEvoIcon(int x, int y, int r, uint32_t now) {
+  const int p = (int)(3 * sinf(now * 0.008f));  // late
+  gfx->fillCircle(x, y, r + p, UI_BAR_BAD);
+  gfx->drawCircle(x, y, r + p, UI_WHITE);
+  gfx->drawCircle(x, y, r + p - 1, UI_WHITE);
+  const int s = r >= 24 ? 3 : 2;
+  artDraw(ART_ARROW[1], x - 6 * s, y - 6 * s, s);
+  artDraw(ART_SPARK[(now / 160) % 4], x + r - 6, y - r - 6, 1);
 }
 
 // boton-CTA dorado de despedida: "<nombre> quiere decirte algo..."

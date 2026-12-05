@@ -1,0 +1,41 @@
+# Fase 8.21: evolucao manual (ingles). Icone junto ao parceiro e na fazenda, cena estilo FireRed (intro, silhuetas, fogonazo, parabens).
+# Uso: sim/build/tamapoke_sim.exe --headless --script sim/scripts/evolucao-8-21.txt --shots DIR
+WAIT 1500
+DEMO
+WAIT 2500
+LANG 0
+WAKE
+PHASE 0
+WAIT 800
+SHOT en-01-icone-parceiro
+FARMFILL 6
+FARM
+WAIT 1500
+SHOT en-02-icone-fazenda
+FARMEVO 0
+WAIT 1000
+SHOT en-03-intro
+WAIT 2600
+SHOT en-04-silhueta-lenta
+WAIT 2800
+SHOT en-05-silhueta-rapida
+WAIT 2200
+SHOT en-06-fogonazo
+WAIT 800
+SHOT en-07-revelando
+WAIT 1500
+SHOT en-08-parabens
+CLICK 240 240
+WAIT 1500
+SHOT en-09-fazenda-depois
+FARMFILL 6
+WAIT 600
+FARM
+WAIT 800
+SHOT en-10-principal
+CLICK 330 154
+WAIT 600
+SHOT en-11-intro-parceiro
+CLICK 240 240
+WAIT 800
+SHOT en-12-cancelado

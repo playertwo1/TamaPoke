@@ -583,6 +583,9 @@ void handleSerial() {
     }
     Serial.printf("granja=%d\n", farmCount());
     Serial.println("DONE");
+  } else if (line.startsWith("FARMEVO ")) {  // FARMEVO i: toca el icono de evolucion del bicho i de la escena (pruebas, 8.21)
+    Serial.println(farmEvoTapMover(line.substring(8).toInt()) ? "ok" : "ese bicho no puede evolucionar");
+    Serial.println("DONE");
   } else if (line.startsWith("FARMTAP ")) {  // FARMTAP i: toca al bicho i de la escena de la granja (pruebas, 8.19)
     Serial.println(farmTapMover(line.substring(8).toInt()) ? "ok" : "no hay ese bicho");
     Serial.println("DONE");
