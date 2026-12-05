@@ -1,0 +1,12 @@
+# Mais golpes aprendíveis e escolhas que mudam a luta
+
+Proposta de implementação para `mods` (base `5383cac6`). Esta PR é uma especificação, não alteração de firmware.
+
+## Comportamento
+Manter **quatro golpes equipados**, ampliar o que cada espécie pode aprender e trocar o ciclo de toque atual por **Escolher golpe** no slot. Mostrar aprendidos e um preview dos bloqueados com nível/método; exibir nome PT-BR, tipo, categoria, poder, precisão, PP, prioridade e efeito relevante. A escolha tem de mudar o replay: não basta adicionar nomes. Demonstrar escolhas como precisão vs força/recarga, cobertura de outro tipo e golpe de status, com cenários onde a melhor opção muda. Sem transformar a batalha automática em controle manual nesta PR.
+## Dados e motor
+A base já tem 162 golpes curados, dados PokeAPI e quatro slots serializados. Estudar [How to add a new move](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/docs/tutorials/how_to_new_move.md) e [Testing System](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/docs/tutorials/how_to_testing_system.md). Reusar `tools/curate_moves.py`, `tools/gen_moves.py`, `battle_moveset.h`, `status_ui.ino`. Usar jogos principais como referência canônica; PokéAPI é fonte comunitária estruturada, não API oficial. Fixar snapshot, geração/grupo de versão/aprendizado por espécie e método, com exceções explícitas; validar amostra contra jogo/guia oficial quando disponível. Sem combinar jogos silenciosamente, ensinar golpe ilegal, anunciar efeito inexistente nem baixar dados no firmware. Fazer piloto por uma geração ou conjunto das espécies efetivamente jogáveis no início.
+## Compatibilidade e aceite
+Preservar IDs/índices presentes em saves e `gyms_plans.h` (acréscimos estáveis; se encostar no limite de ID/sentinela ou no buffer de 40 aprendidos, testar formato/migração antes de ampliar). Medir tamanho do firmware e memória. Conferir conjunto/nível de exemplos fonte, evitar duplicatas, validar migração e save/reload de pet/Fazenda. Testes determinísticos com mesma seed + único slot trocado, cobrindo IA escolher golpe situacional e efeito no replay; se precisão, PP ou efeito ainda não forem usados, implementar/validar ou não apresentar como funcionando. Não importar ROM/assets/motor; preservar balanço local fora dos golpes adicionados.
+
+Referência de estudo: [pokeemerald-expansion — índice de documentação](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/docs/SUMMARY.md). Adaptar os padrões ao ESP32; não portar a ROM.
