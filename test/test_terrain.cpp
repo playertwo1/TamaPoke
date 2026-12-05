@@ -149,7 +149,7 @@ TEST(terrain, lutas_sin_terreno_dan_exactamente_lo_de_antes_huella_del_motor_de_
 }
 
 TEST(terrain, tamanos_del_estado_y_del_log_y_evento_al_final_del_enum) {
-  CHECK_EQ(sizeof(BattleState), 300u);  // 296 + 4 B de terreno, sin relleno
+  CHECK_EQ(sizeof(BattleState), 304u);  // 296 + 4 B de terreno (8.13) + 4 B de la fase del campeon (8.14), sin relleno
   CHECK_EQ(sizeof(BattleMon), 46u);
   CHECK_EQ(sizeof(BattleEvent), 4u);
   CHECK(sizeof(BattleLog) <= 2048);

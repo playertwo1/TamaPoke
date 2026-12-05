@@ -653,7 +653,23 @@
      "signature": 16,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 1,
+    "dex": 59,
+    "from": 0,
+    "to": 0,
+    "heal": 0,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     1,
+     0,
+     0,
+     0,
+     1
+    ]
+   }
   },
   {
    "region": "johto",
@@ -1307,7 +1323,23 @@
      "signature": 16,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 1,
+    "dex": 149,
+    "from": 102,
+    "to": 138,
+    "heal": 0,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "region": "hoenn",
@@ -1961,7 +1993,23 @@
      "signature": 39,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 1,
+    "dex": 376,
+    "from": 0,
+    "to": 0,
+    "heal": 15,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     1,
+     1,
+     0,
+     1,
+     0
+    ]
+   }
   },
   {
    "region": "sinnoh",
@@ -2615,7 +2663,23 @@
      "signature": 16,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 1,
+    "dex": 445,
+    "from": 81,
+    "to": 32,
+    "heal": 0,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   }
   },
   {
    "region": "unova",
@@ -3269,7 +3333,23 @@
      "signature": 3,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 1,
+    "dex": 637,
+    "from": 0,
+    "to": 0,
+    "heal": 0,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ]
+   }
   },
   {
    "region": "kalos",
@@ -3923,7 +4003,23 @@
      "signature": 51,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 2,
+    "dex": 706,
+    "from": 0,
+    "to": 0,
+    "heal": 20,
+    "wx": 0,
+    "terrain": 4,
+    "stage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "region": "alola",
@@ -4577,7 +4673,23 @@
      "signature": 44,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 0,
+    "dex": 395,
+    "from": 0,
+    "to": 0,
+    "heal": 0,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   }
   },
   {
    "region": "galar",
@@ -5231,7 +5343,23 @@
      "signature": 102,
      "fragile": 0
     }
-   ]
+   ],
+   "phase": {
+    "slot": 2,
+    "dex": 887,
+    "from": 0,
+    "to": 0,
+    "heal": 30,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "region": "paldea",
@@ -5885,7 +6013,23 @@
      "signature": 31,
      "fragile": 1
     }
-   ]
+   ],
+   "phase": {
+    "slot": 0,
+    "dex": 983,
+    "from": 96,
+    "to": 125,
+    "heal": 0,
+    "wx": 0,
+    "terrain": 0,
+    "stage": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   }
  ]
 }

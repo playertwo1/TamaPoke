@@ -17,12 +17,12 @@ struct Replay {
   ReplayView view;
 };
 
-// BE_STATUS_SKIP y BE_RECHARGE (8.12) son cabezas de su propia accion, asi que no entran aqui.
+// BE_STATUS_SKIP y BE_RECHARGE (8.12) son cabezas de su propia accion, asi que no entran aqui. BE_PHASE (8.14) sigue a la accion que bajo al campeon del 50 %.
 static inline uint16_t replayActionEnd(const BattleLog& log, uint16_t head) {
   uint16_t pos = head + 1;
   while (pos < log.n && log.ev[pos].turn == log.ev[head].turn &&
          (log.ev[pos].type == BE_HEAL || log.ev[pos].type == BE_STAGE || log.ev[pos].type == BE_WEATHER ||
-          log.ev[pos].type == BE_STATUS || log.ev[pos].type == BE_PASSIVE || log.ev[pos].type == BE_CRIT || log.ev[pos].type == BE_MOVE || log.ev[pos].type == BE_ITEM || log.ev[pos].type == BE_TERRAIN)) ++pos;
+          log.ev[pos].type == BE_STATUS || log.ev[pos].type == BE_PASSIVE || log.ev[pos].type == BE_CRIT || log.ev[pos].type == BE_MOVE || log.ev[pos].type == BE_ITEM || log.ev[pos].type == BE_TERRAIN || log.ev[pos].type == BE_PHASE)) ++pos;
   return pos;
 }
 

@@ -14,6 +14,19 @@ struct RivalMon {
 constexpr int RIVAL_PLAN_LEAGUE = 8;
 constexpr int RIVAL_PLAN_SLOTS = 13;
 
+// Fase 8.14 (D10): la fase 2 del campeon de cada region (el AS de su equipo: mayor suma de stats base). Cuando su vida baja
+// del 50 % por primera vez gana lo que dice la entrada (battle.h: battlePhaseCheck), una vez por lucha.
+//   slot     puesto del as (0..2) en LEAGUE[region][4].team
+//   from, to golpe (BMOVES + 1, 0 = ninguno) que cambia y por el que cambia; from = 0: el de dano mas flojo
+//   heal     % de la vida maxima que recupera
+//   wx, terrain  clima BW_* y terreno BT_* que activa (0 = ninguno)
+//   stage    etapas que gana: Atq, Def, AtqEsp, DefEsp, Vel (tope +2)
+struct ChampionPhase {
+  uint8_t slot, from, to, heal, wx, terrain;
+  uint8_t stage[5];
+};
+constexpr int CHAMPION_PHASE_COUNT = 9;
+
 static const RivalMon RIVAL_PLANS[9][RIVAL_PLAN_SLOTS][3] = {
   {  // kanto
     {  // Brock: parede de Pedra com Colete Especial e Baga de Água
@@ -618,6 +631,18 @@ static const RivalMon RIVAL_PLANS[9][RIVAL_PLAN_SLOTS][3] = {
       { { 31, 63, 122, 124 }, 0, 2, 16 },  // 969 atacante
     },
   },
+};
+
+static const ChampionPhase CHAMPION_PHASES[CHAMPION_PHASE_COUNT] = {
+  { 1, 0, 0, 0, 0, 0, { 1, 0, 0, 0, 1 } },  // kanto: Blue (#59)
+  { 1, 102, 138, 0, 0, 0, { 0, 0, 0, 0, 0 } },  // johto: Lance (#149)
+  { 1, 0, 0, 15, 0, 0, { 1, 1, 0, 1, 0 } },  // hoenn: Steven (#376)
+  { 1, 81, 32, 0, 0, 0, { 0, 0, 0, 0, 1 } },  // sinnoh: Cynthia (#445)
+  { 1, 0, 0, 0, 0, 0, { 0, 0, 1, 1, 1 } },  // unova: Alder (#637)
+  { 2, 0, 0, 20, 0, 4, { 0, 0, 0, 0, 0 } },  // kalos: Diantha (#706)
+  { 0, 0, 0, 0, 0, 0, { 0, 0, 1, 0, 0 } },  // alola: Professor Kukui (#395)
+  { 2, 0, 0, 30, 0, 0, { 1, 0, 0, 0, 0 } },  // galar: Leon (#887)
+  { 0, 96, 125, 0, 0, 0, { 1, 0, 0, 0, 0 } },  // paldea: Geeta (#983)
 };
 
 // Pares especie/golpe de la lista curada, solo para la liga.

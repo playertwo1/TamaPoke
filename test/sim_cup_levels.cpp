@@ -12,6 +12,12 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+// 8.14: la fase 2 del campeon (m = 4) entra salvo con -DNOPHASE (la medida de "antes")
+#ifdef NOPHASE
+#define PHASE_OF(m,region) -1
+#else
+#define PHASE_OF(m,region) ((m)==4?(region):-1)
+#endif
 static Athlete trained(int16_t dex, uint8_t tr){ Athlete a=athleteOf(dex); a.trAtk=a.trDef=a.trSpe=tr; return a;}
 struct Tm { const char* n; int16_t d[3]; };
 static const Tm EQ[] = {{"a",{9,3,6}},{"b",{65,94,149}},{"c",{143,130,59}},{"d",{68,131,135}},{"e",{130,196,248}},{"f",{445,448,373}},{"g",{3,143,26}},{"h",{6,12,15}},{"i",{94,208,68}},{"j",{149,87,135}}};
@@ -31,7 +37,7 @@ static int wins(const Tm&t,int lv,int tr,int region,uint32_t seed){
   for(int m=0;m<5;++m){ uint8_t fl=menuClampLevel((int)avg+G_B[m]+(avg>30?avg-30:0)/G_D-G_K+G_DELTA[m]);
     Athlete r[3]; for(int i=0;i<3;++i) r[i]=rival(region,m,i,LEAGUE[region][m].team[i],fl);
     BattleState s; BattleLog log={};
-    battleGymInit(s,a,lvs,bonds,LEAGUE[region][m].team,leagueDifficulty(region,m),seed+m*104729u,fl,r,nullptr,BW_NONE,true,true);
+    battleGymInit(s,a,lvs,bonds,LEAGUE[region][m].team,leagueDifficulty(region,m),seed+m*104729u,fl,r,nullptr,BW_NONE,true,true,PHASE_OF(m,region));
     if(battleRun(s,log)!=0) return m; }
   return 5;
 }

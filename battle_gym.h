@@ -26,7 +26,8 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
                                  const uint16_t* startHp = nullptr,    // HP inicial del jugador (Copa)
                                  uint8_t wx = BW_NONE,                 // clima de la lucha (battle_wx.h)
                                  bool rivalStatus = false,            // los rivales usan suportes de status (FASE6-STATUS.md 4)
-                                 bool rivalMoves = false) {
+                                 bool rivalMoves = false,
+                                 int champion = -1) {                // 8.14: campeon (0..8 = region) de la Copa: su as entra en la fase 2 al bajar del 50 %; -1 = ninguno
   Athlete team[2][3];
   uint8_t levels[2][3];
   for (int i = 0; i < 3; ++i) {
@@ -50,4 +51,5 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
   }
   battleInit(state, team, levels, seed, startHp, wx, rivalStatus);
   for (int i = 0; i < 3; ++i) battleSetBoost(state, i, battleHighBond(bonds[i]));
+  battlePhaseArm(state, champion);
 }

@@ -100,7 +100,8 @@ static void startGymBattle() {
                          : menuGymRival(gyRegion, gySel, i, foe().team[i], difficulty, avgTr, avg, foeLv);
   // la Copa cura al equipo entero antes de cada lucha (Q-D21): sin startHp
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
-                gyForceSeed ? gyForceSeed : esp_random(), foeLv, rivals, nullptr, battleWxLive(), true, true);  // status y golpes automaticos
+                gyForceSeed ? gyForceSeed : esp_random(), foeLv, rivals, nullptr, battleWxLive(), true, true,  // status y golpes automaticos
+                gyLeague && lgMember == LEAGUE_SIZE - 1 ? (int)gyRegion : -1);  // 8.14: la fase 2 del campeon
   if (!gyPractice) {  // (la practica de la consola ni toma ni gasta la comida)
     const Meal m = mealTake(gyMeal, gyRun, pet.mealKind, pet.mealPct, gyLeague && lgMember > 0);
     pet.markDirty();
@@ -150,8 +151,9 @@ static void gymGiveXp(bool won) {
 
 // consola (GYMBATTLE r k): lucha de prueba con el pet y los 2 primeros de la granja; con menos
 // de 2 en la granja, el pet ocupa los tres puestos (solo prueba: no toca la granja ni da premios)
-void gymsPracticeBattle(uint8_t region, uint8_t gym) {
+void gymsPracticeBattle(uint8_t region, uint8_t gym, uint8_t member) {
   gymsPractice(region, gym);
+  if (gyLeague && member < LEAGUE_SIZE) lgMember = member;  // 8.14: el campeon (4) para ver su fase 2
   gyRewardPts = 0;
   gyRewardEgg = false;
   teamA[0] = petAthlete();
@@ -182,6 +184,7 @@ void gymsPracticeBattle(uint8_t region, uint8_t gym) {
         if (gyBattleLog.ev[i].type == BE_ITEM) Serial.printf("item accion=%u/%u codigo=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
         if (gyBattleLog.ev[i].type == BE_MOVE && battleIsRechargeMove(gyBattleLog.ev[i].value)) Serial.printf("golpe_recarga accion=%u/%u golpe=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
         if (gyBattleLog.ev[i].type == BE_TERRAIN) Serial.printf("terreno accion=%u/%u terreno=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
+        if (gyBattleLog.ev[i].type == BE_PHASE) Serial.printf("fase accion=%u/%u campeon=%u puesto=%u turno=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15), (unsigned)gyBattleLog.ev[i].turn);
         if (gyBattleLog.ev[i].type == BE_RECHARGE) Serial.printf("recarga accion=%u/%u golpe=%u puesto=%u\n", (unsigned)action, (unsigned)gyReplay.actions, (unsigned)gyBattleLog.ev[i].value, (unsigned)(gyBattleLog.ev[i].actor & 15));
       }
     Serial.printf("ms por accion=%u\n", (unsigned)gyReplayActionMs);
@@ -532,6 +535,20 @@ static bool gymReplayItemText(char *out, size_t size) {
   return true;
 }
 
+// 8.14: el campeon entro en su fase 2 en esta accion (BE_PHASE va tras el evento que lo bajo del 50 %): el aviso "{nombre} entra en la fase 2!"
+// y la frase de ese campeon (por region). Falso si no hubo.
+static bool gymReplayPhaseText(char *title, size_t size, const char **phrase) {
+  const uint16_t end = replayActionEnd(gyBattleLog, gyReplayHead);
+  for (uint16_t i = gyReplayHead; i < end; ++i) {
+    const BattleEvent &e = gyBattleLog.ev[i];
+    if (e.type != BE_PHASE || e.value >= CHAMPION_PHASE_COUNT) continue;
+    gymReplayFormat(title, size, S_REPLAY_PHASE, foeName(), "");
+    *phrase = T(static_cast<StrId>(S_PHASE_KANTO + e.value));
+    return true;
+  }
+  return false;
+}
+
 static void gymReplayActionText(int actor, int target, uint16_t color) {
   const BattleEvent &event = gyBattleLog.ev[gyReplayHead];
   char line[160];
@@ -539,6 +556,9 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
   const char *b = target < 6 ? dexName(battleSlot(gyBattleState, target).dex) : "";
   char item[96];
   const bool hasItem = gymReplayItemText(item, sizeof(item));  // 8.9
+  char phaseTitle[72];
+  const char *phrase = "";
+  const bool hasPhase = gymReplayPhaseText(phaseTitle, sizeof(phaseTitle), &phrase);  // 8.14
   char tail[48] = "";  // eficacia + critico: si con el nombre del golpe no cabe en una linea, va en una segunda
   if (event.type >= BE_ATTACK && event.type < BE_FAINT) {
     const int quarters = event.type - BE_ATTACK;
@@ -550,7 +570,7 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
       const size_t used = strlen(tail);
       snprintf(tail + used, sizeof(tail) - used, "%s%s", used ? " " : "", T(S_REPLAY_CRIT));
     }
-    if (hasItem) *tail = 0;  // con aviso de objeto la eficacia la dice solo la pastilla del dano
+    if (hasItem || hasPhase) *tail = 0;  // con aviso de objeto o de fase la eficacia la dice solo la pastilla del dano
     if (*tail && textW(line, 2) + textW(" ", 2) + textW(tail, 2) <= UI_TEXT_W) {  // cabe todo junto
       const size_t len = strlen(line);
       snprintf(line + len, sizeof(line) - len, " %s", tail);
@@ -597,6 +617,17 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
              (unsigned)event.turn);
   } else {
     snprintf(line, sizeof(line), "%s", T(S_REPLAY_START));
+  }
+  if (hasPhase) {  // 8.14: dos pastillas bajo la linea de la accion: el aviso de la fase y la frase del campeon (mandan sobre el objeto)
+    const int ms = textW(line, 2) <= UI_TEXT_W ? 2 : 1;
+    gymReplayText(CY - 4 * ms - 14, line, color, ms);
+    const int y = CY - 4 * ms - 4 + 8 * ms;
+    const int w1 = textW(phaseTitle, 1) + 14, w2 = textW(phrase, 1) + 14;
+    gfx->fillRoundRect(CX - w1 / 2, y, w1, 17, 6, UI_INK);
+    gymReplayText(y + 5, phaseTitle, UI_BAR_WARN, 1);
+    gfx->fillRoundRect(CX - w2 / 2, y + 20, w2, 17, 6, UI_INK);
+    gymReplayText(y + 25, phrase, UI_INK_NIGHT, 1);
+    return;
   }
   if (hasItem) {  // 8.9: el objeto o baya, en una pastilla oscura bajo la linea de la accion (cabe: <= 74 letras de size 1)
     const int ms = textW(line, 2) <= UI_TEXT_W ? 2 : 1;

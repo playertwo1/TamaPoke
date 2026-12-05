@@ -5,6 +5,7 @@
 #include "nature.h"
 #include "battle_wx.h"
 #include "battle_status.h"
+#include "gyms_plans.h"  // 8.14: CHAMPION_PHASES (la fase 2 de los 9 campeones)
 
 // Golpe estandar (lo de antes de la Fase 7): poder 60, el tipo principal, fisico o especial segun su mejor ataque,
 // sin STAB y sin precision propia (falla solo por BATTLE_MISS_PCT).
@@ -51,6 +52,9 @@ struct BattleState {
   // 8.13 (D9): terreno de campo (BT_*, battle_wx.h): el actual, turnos que quedan (el de uso incluido), el efecto del golpe que lo
   // puso (para el fin) y quien lo uso (slot + 1). Sin terreno son cuatro ceros: la lucha no cambia ni gasta rng. 4 B, sin relleno.
   uint8_t terrain, terrainT, terrainSrc, terrainBy;
+  // 8.14 (D10): fase 2 del campeon. phase = campeon + 1 de CHAMPION_PHASES (0 = ninguna: las demas luchas no cambian ni gastan rng), phaseSlot =
+  // el puesto (0..5) del as al que vigila, phaseDone = ya entro en la fase (una vez por lucha), phaseTurn = el turno en que entro. 4 B, sin relleno.
+  uint8_t phase, phaseSlot, phaseDone, phaseTurn;
 };
 
 // Las variantes de ataque y KO codifican eficacia en cuartos: 0, 1, 2, 4, 8, 16.
@@ -71,8 +75,11 @@ enum BattleEventType : uint8_t {
   BE_ITEM,         // 8.9: el objeto/baya value (BI_*) de actor actuo; solo informa, se pega a la accion en curso (replay)
   BE_RECHARGE,     // 8.12: actor pierde su accion por la recarga de un golpe fuerte; value = indice en BMOVES de ese golpe. Es la cabeza de
                    // su propia accion (como BE_STATUS_SKIP): no va en replayActionEnd. Solo existe en luchas con un golpe de recarga
-  BE_TERRAIN       // 8.13: actor activa el terreno value (BT_*); sigue al BE_SUPPORT de su golpe (va en replayActionEnd, como BE_WEATHER).
+  BE_TERRAIN,      // 8.13: actor activa el terreno value (BT_*); sigue al BE_SUPPORT de su golpe (va en replayActionEnd, como BE_WEATHER).
                    // El fin del terreno es un BE_TIMER_END con el EFF_*_TERRAIN. Solo existe en luchas con un golpe de terreno
+  BE_PHASE         // 8.14: el campeon actor entra en su fase 2; value = region del campeon (0..8, indice de CHAMPION_PHASES). Sigue al evento del golpe
+                   // (o del dano de status) que lo bajo del 50 % y va en replayActionEnd (como BE_ITEM): lo que gana viene como BE_HEAL, BE_STAGE,
+                   // BE_WEATHER y BE_TERRAIN. Solo existe en la lucha del campeon, una vez, y no gasta rng
 };
 // 8.9: que objeto o baya aparece en BE_ITEM (actor = quien lo lleva)
 enum : uint8_t { BI_SASH = 1, BI_LEFTOVERS, BI_BERRY_FIRE, BI_BERRY_WATER, BI_BERRY_GRASS, BI_BERRY_HEAL, BI_BERRY_CURE };
@@ -904,6 +911,64 @@ static inline void battleHealAbs(BattleState& s, BattleLog& log, int slot, int a
   battleEmit(s, log, slot, slot, BE_HEAL, battleHpValue(m));
 }
 
+// ---- fase 2 de los campeones (8.14, D10; docs/battle/CAMPEOES-8-14.md) ----
+// battleGymInit la arma con el campeon (0..8) de la Copa; sin armar (phase 0) battlePhaseCheck no hace nada. Vigila al as del equipo rival
+// (CHAMPION_PHASES[].slot): la primera vez que su vida queda por debajo del 50 % (y sigue en pie) entra en la fase 2. No gasta rng.
+static inline void battlePhaseArm(BattleState& s, int champion) {
+  if (champion < 0 || champion >= CHAMPION_PHASE_COUNT) return;
+  const int slot = 3 + CHAMPION_PHASES[champion].slot;
+  if (!battleSlot(s, slot).maxHp) return;
+  s.phase = uint8_t(champion + 1);
+  s.phaseSlot = uint8_t(slot);
+}
+
+static inline void battlePhaseCheck(BattleState& s, BattleLog& log, int slot) {
+  if (!s.phase || s.phaseDone || slot != s.phaseSlot) return;
+  BattleMon& m = battleSlot(s, slot);
+  if (!m.hp || m.hp * 2 >= m.maxHp) return;
+  const ChampionPhase& p = CHAMPION_PHASES[s.phase - 1];
+  s.phaseDone = 1;
+  s.phaseTurn = s.turn;
+  battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_PHASE, s.phase - 1);
+  if (p.to && p.to <= BMOVE_COUNT) {  // golpe unico: sustituye al que dice from (o, si no lo lleva, al de dano mas flojo)
+    const uint8_t to = p.to - 1;
+    int pick = -1;
+    bool has = false;
+    for (int k = 0; k < 4; ++k) {
+      const uint8_t mv = m.moves[k];
+      has |= mv == to;
+      if (mv >= BMOVE_COUNT || BMOVES[mv].cat == 2) continue;
+      if (p.from && mv == p.from - 1) { pick = k; break; }
+      if (!p.from && (pick < 0 || BMOVES[mv].power < BMOVES[m.moves[pick]].power)) pick = k;
+    }
+    if (pick < 0 && p.from)  // no lleva el golpe del plan (el nivel aun no lo aprende): el de dano mas flojo
+      for (int k = 0; k < 4; ++k) {
+        const uint8_t mv = m.moves[k];
+        if (mv < BMOVE_COUNT && BMOVES[mv].cat != 2 && (pick < 0 || BMOVES[mv].power < BMOVES[m.moves[pick]].power)) pick = k;
+      }
+    if (!has && pick >= 0) m.moves[pick] = to;
+  }
+  if (p.heal) battleHeal(s, log, slot, slot, p.heal);
+  for (int stat = 0; stat < 5; ++stat) {
+    if (!p.stage[stat] || m.stage[stat] >= 2) continue;
+    m.stage[stat] = int8_t(battleClamp(m.stage[stat] + p.stage[stat], -2, 2));
+    battleLogStage(s, log, slot, slot, stat);
+  }
+  if (p.wx && p.wx < BW_COUNT && s.wx != p.wx) {  // clima de 5 turnos, como el de un golpe de clima
+    s.wx = p.wx;
+    s.wxT = BATTLE_WX_TURNS;
+    s.wxSrc = p.wx == BW_RAIN ? EFF_RAIN : p.wx == BW_SUN ? EFF_SUN : EFF_SNOW;
+    battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_WEATHER, s.wx);
+  }
+  if (p.terrain && p.terrain < BT_COUNT && s.terrain != p.terrain) {  // terreno de 5 turnos, como el de un golpe de terreno
+    s.terrain = p.terrain;
+    s.terrainT = BATTLE_TERRAIN_TURNS;
+    s.terrainSrc = uint8_t(EFF_ELECTRIC_TERRAIN + p.terrain - BT_ELECTRIC);
+    s.terrainBy = uint8_t(slot + 1);
+    battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_TERRAIN, s.terrain);
+  }
+}
+
 // 8.7: que golpe lanzo actor, tras el evento de su accion. Sin golpe elegido (estandar) no hay evento: el log no crece.
 static inline void battleNoteMove(BattleState& s, BattleLog& log, int actor, int target) {
   const uint8_t move = battleSlot(s, actor).move;
@@ -984,6 +1049,7 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     ++a.stage[0];
     battleLogStage(s, log, actor, actor, 0);
   }
+  if (d.hp) battlePhaseCheck(s, log, target);  // 8.14: el campeon que baja del 50 % entra en la fase 2 (antes de que la baya lo cure)
   if (d.hp && (d.item & KIT_BERRY_HEAL) && d.hp * 2 <= d.maxHp) {  // baya de cura: el 50 % una vez
     d.item &= ~KIT_BERRY_HEAL;
     battleEmit(s, log, target, BATTLE_NO_SLOT, BE_ITEM, BI_BERRY_HEAL);
@@ -1207,6 +1273,7 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       // 8.13: Terreno Relvado cura 1/16 (minimo 1) a todo el que sigue en pie; el mismo evento de cura que Sobras/Regenerar
       if (m.hp && s.terrain == BT_GRASSY) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       battleStatusTick(s, log, side * 3 + i);
+      battlePhaseCheck(s, log, side * 3 + i);  // 8.14: el veneno o la quemadura tambien pueden bajarlo del 50 %
       bool expired = false;
       for (uint8_t& timer : m.coaching) {
         if (timer && !--timer) expired = true;
