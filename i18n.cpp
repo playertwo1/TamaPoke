@@ -374,6 +374,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Electric moves x1.2",  // S_HELD_FX_PLATE_ELECTRIC
     "Physical damage x0.8",  // S_HELD_FX_GUARD_PHYS
     "Special damage x0.8",  // S_HELD_FX_GUARD_SPEC
+    "Ignores weather",  // S_HELD_FX_UMBRELLA
+    "Your terrain lasts 8 turns",  // S_HELD_FX_CRYSTAL
+    "Water moves x1.1 in rain",  // S_HELD_FX_CAPE_RAIN
+    "Fire moves x1.1 in sun",  // S_HELD_FX_CAPE_SUN
+    "Ice moves x1.1 in snow",  // S_HELD_FX_CAPE_SNOW
+    "Electric moves x1.1 in storm",  // S_HELD_FX_CAPE_STORM
     "Holds",  // S_HELD_LABEL
     "Fire Berry",  // S_ITEM_BERRY_RESIST_FIRE
     "Water Berry",  // S_ITEM_BERRY_RESIST_WATER
@@ -457,6 +463,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Collection +%s%%",  // S_COL_TAG_FMT
     "Steps: 3 / 6 / 9 / 12 of a type",  // S_COL_HINT
     "Counts Lv%d+ in the farm",  // S_COL_LV_FMT
+    "Umbrella",  // S_ITEM_HELD_UMBRELLA
+    "Terrain Crystal",  // S_ITEM_HELD_CRYSTAL
+    "Rain Cape",  // S_ITEM_HELD_CAPE_RAIN
+    "Sun Cape",  // S_ITEM_HELD_CAPE_SUN
+    "Snow Cape",  // S_ITEM_HELD_CAPE_SNOW
+    "Storm Cape",  // S_ITEM_HELD_CAPE_STORM
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1120,6 +1132,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Golpes Eletricos x1.2",  // S_HELD_FX_PLATE_ELECTRIC
     "Dano fisico x0.8",  // S_HELD_FX_GUARD_PHYS
     "Dano especial x0.8",  // S_HELD_FX_GUARD_SPEC
+    "Ignora o clima",  // S_HELD_FX_UMBRELLA
+    "Seu terreno dura 8 turnos",  // S_HELD_FX_CRYSTAL
+    "Golpes de Agua x1.1 na chuva",  // S_HELD_FX_CAPE_RAIN
+    "Golpes de Fogo x1.1 no sol",  // S_HELD_FX_CAPE_SUN
+    "Golpes de Gelo x1.1 na neve",  // S_HELD_FX_CAPE_SNOW
+    "Golpes Eletricos x1.1 na tempestade",  // S_HELD_FX_CAPE_STORM
     "Leva",  // S_HELD_LABEL
     "Baga de Fogo",  // S_ITEM_BERRY_RESIST_FIRE
     "Baga de Agua",  // S_ITEM_BERRY_RESIST_WATER
@@ -1203,6 +1221,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Colecao +%s%%",  // S_COL_TAG_FMT
     "Degraus: 3 / 6 / 9 / 12 do tipo",  // S_COL_HINT
     "Conta Nv%d+ na fazenda",  // S_COL_LV_FMT
+    "Sombrinha",  // S_ITEM_HELD_UMBRELLA
+    "Cristal de Terreno",  // S_ITEM_HELD_CRYSTAL
+    "Capa da Chuva",  // S_ITEM_HELD_CAPE_RAIN
+    "Capa do Sol",  // S_ITEM_HELD_CAPE_SUN
+    "Capa da Neve",  // S_ITEM_HELD_CAPE_SNOW
+    "Capa da Tempestade",  // S_ITEM_HELD_CAPE_STORM
   },
 };
 

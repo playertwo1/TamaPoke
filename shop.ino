@@ -120,6 +120,32 @@ void drawItemIcon(int item, int x, int y) {
       gfx->fillRect(x + 12, y + 32, 24, 3, UI_WHITE);  // la franja
       break;
     }
+    case ITEM_HELD_UMBRELLA: {  // 9.C: sombrinha (icone provisorio, desenhado por codigo)
+      for (int dy = 0; dy <= 16; ++dy) {  // meia cupula de cima, linha a linha
+        const int hw = (int)sqrtf((float)(16 * 16 - dy * dy));
+        gfx->drawFastHLine(x + 24 - hw, y + 22 - dy, 2 * hw + 1, C565(0xe8, 0x50, 0x60));
+      }
+      gfx->drawFastHLine(x + 8, y + 22, 33, UI_INK);
+      gfx->fillRect(x + 23, y + 22, 3, 18, UI_INK);  // o cabo
+      gfx->drawCircle(x + 20, y + 41, 4, UI_INK);    // o gancho
+      break;
+    }
+    case ITEM_HELD_CRYSTAL: {  // cristal de terreno: um losango
+      gfx->fillTriangle(x + 24, y + 6, x + 38, y + 24, x + 10, y + 24, C565(0x90, 0xd8, 0xe8));
+      gfx->fillTriangle(x + 10, y + 24, x + 38, y + 24, x + 24, y + 42, C565(0x58, 0xa8, 0xd8));
+      gfx->drawTriangle(x + 24, y + 6, x + 38, y + 24, x + 10, y + 24, UI_INK);
+      gfx->drawTriangle(x + 10, y + 24, x + 38, y + 24, x + 24, y + 42, UI_INK);
+      break;
+    }
+    case ITEM_HELD_CAPE_RAIN: case ITEM_HELD_CAPE_SUN: case ITEM_HELD_CAPE_SNOW: case ITEM_HELD_CAPE_STORM: {  // capas: um manto com a cor do tempo
+      static const uint16_t CAPE_COL[4] = { 0x3C9F, 0xFB20, 0x9F7F, 0xFEA0 };  // chuva, sol, neve, tempestade
+      const uint16_t col = CAPE_COL[item - ITEM_HELD_CAPE_RAIN];
+      gfx->fillTriangle(x + 24, y + 8, x + 6, y + 42, x + 42, y + 42, col);
+      gfx->drawTriangle(x + 24, y + 8, x + 6, y + 42, x + 42, y + 42, UI_INK);
+      gfx->fillCircle(x + 24, y + 12, 5, UI_WHITE);  // o fecho
+      gfx->drawCircle(x + 24, y + 12, 5, UI_INK);
+      break;
+    }
     case ITEM_FISH:
       gfx->fillCircle(x + 20, y + 26, 13, 0x4C98);
       gfx->fillTriangle(x + 30, y + 26, x + 44, y + 14, x + 44, y + 38, 0x4C98);

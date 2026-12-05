@@ -168,18 +168,19 @@ TEST(menu, nivel_de_la_copa_crece_por_ronda_y_nivel_del_equipo) {
 }
 
 TEST(menu, premio_de_la_copa) {
-  int cuenta[5] = {};
+  int cuenta[11] = {};
   for (uint32_t r = 0; r < 4000; ++r) ++cuenta[menuCupPrize(r, false)];
-  CHECK_EQ(cuenta[CUP_EGG_LEGEND], 1000);
-  CHECK_EQ(cuenta[CUP_MEGA_STONE], 1000);
-  CHECK_EQ(cuenta[CUP_ABILITY_DISC], 1000);
-  CHECK_EQ(cuenta[CUP_SHINY_CHARM], 1000);
+  CHECK_EQ(cuenta[CUP_EGG_LEGEND], 400);  // 9.C: diez casillas con el mismo peso
+  CHECK_EQ(cuenta[CUP_MEGA_STONE], 400);
+  CHECK_EQ(cuenta[CUP_ABILITY_DISC], 400);
+  CHECK_EQ(cuenta[CUP_SHINY_CHARM], 400);
   CHECK_EQ(cuenta[CUP_EGG_SHINY], 0);
+  for (int p = CUP_UMBRELLA; p <= CUP_CAPE_STORM; ++p) CHECK_EQ(cuenta[p], 400);
   memset(cuenta, 0, sizeof(cuenta));
   for (uint32_t r = 0; r < 4000; ++r) ++cuenta[menuCupPrize(r, true)];  // ya se dio el amuleto
   CHECK_EQ(cuenta[CUP_SHINY_CHARM], 0);
-  CHECK_EQ(cuenta[CUP_EGG_SHINY], 1000);
-  CHECK_EQ(cuenta[CUP_EGG_LEGEND] + cuenta[CUP_MEGA_STONE] + cuenta[CUP_ABILITY_DISC], 3000);
+  CHECK_EQ(cuenta[CUP_EGG_SHINY], 400);
+  CHECK_EQ(cuenta[CUP_EGG_LEGEND] + cuenta[CUP_MEGA_STONE] + cuenta[CUP_ABILITY_DISC], 1200);
 }
 
 // ---------- lucha de las Rotas ----------

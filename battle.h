@@ -315,16 +315,36 @@ static inline int battlePlateType(uint8_t held) {
   return -1;
 }
 
+// 9.C: capa del tiempo: el clima que la activa y el tipo que refuerza (x11/10, encima del x3/2 del clima); 0 = no es una capa
+static inline uint8_t battleCapeWx(uint8_t held) {
+  switch (held) {
+    case HELD_CAPE_RAIN: return BW_RAIN;
+    case HELD_CAPE_SUN: return BW_SUN;
+    case HELD_CAPE_SNOW: return BW_SNOW;
+    case HELD_CAPE_STORM: return BW_STORM;
+  }
+  return BW_NONE;
+}
+static inline int battleCapeType(uint8_t wx) {
+  return wx == BW_RAIN ? TY_WATER : wx == BW_SUN ? TY_FIRE : wx == BW_SNOW ? TY_ICE : wx == BW_STORM ? TY_ELECTRIC : -1;
+}
+// 9.C: turnos que dura un terreno creado por quien lleva el cristal (8) o cualquiera (BATTLE_TERRAIN_TURNS)
+static inline uint8_t battleTerrainTurnsOf(const BattleState& s, int slot) {
+  return slot >= 0 && slot < 6 && battleSlot(s, slot).held == HELD_CRYSTAL ? (uint8_t)BATTLE_TERRAIN_CRYSTAL_TURNS : (uint8_t)BATTLE_TERRAIN_TURNS;
+}
+
 // Factor de dano de clima, terreno (8.13), pasivas (Fuerza x11/10, Coraza x9/10) y objetos que se llevan (Placa x12/10 del atacante en su
 // tipo; Colete x8/10 del defensor segun la categoria) como fraccion num/den (1/1 sin nada: mismo redondeo de siempre).
 // Lo usan el golpe y la estimacion de la IA: las dos ven los objetos.
 static inline void battleFx(const BattleState& s, const BattleMon& a, const BattleMon& d, int& num, int& den) {
   const BattleAtk atk = battleAtkOf(a);
-  battleWxMul(s.wx, atk.type, num, den);
+  if (a.held == HELD_UMBRELLA || d.held == HELD_UMBRELLA) num = den = 1;  // 9.C: la sombrinilla: para el que la lleva no hay clima (ni su bonus ni su castigo)
+  else battleWxMul(s.wx, atk.type, num, den);
   battleTerrainMul(s.terrain, atk.type, num, den);  // 8.13: se multiplica con el clima; sin terreno no toca num/den
   if (a.passive == EFF_POWER) { num *= 11; den *= 10; }
   if (d.passive == EFF_ARMOR) { num *= 9; den *= 10; }
   if (battlePlateType(a.held) == atk.type) { num *= 12; den *= 10; }
+  if (s.wx != BW_NONE && battleCapeWx(a.held) == s.wx && battleCapeType(s.wx) == atk.type && d.held != HELD_UMBRELLA) { num *= 11; den *= 10; }  // 9.C: capa
   if (d.held == (atk.physical ? HELD_GUARD_PHYS : HELD_GUARD_SPEC)) { num *= 8; den *= 10; }
   if (a.status == BS_BURN && atk.physical) den *= 2;  // quemado: el ataque fisico va a la mitad
 }
@@ -964,7 +984,7 @@ static inline void battlePhaseCheck(BattleState& s, BattleLog& log, int slot) {
   }
   if (p.terrain && p.terrain < BT_COUNT && s.terrain != p.terrain) {  // terreno de 5 turnos, como el de un golpe de terreno
     s.terrain = p.terrain;
-    s.terrainT = BATTLE_TERRAIN_TURNS;
+    s.terrainT = battleTerrainTurnsOf(s, slot);
     s.terrainSrc = uint8_t(EFF_ELECTRIC_TERRAIN + p.terrain - BT_ELECTRIC);
     s.terrainBy = uint8_t(slot + 1);
     battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_TERRAIN, s.terrain);
@@ -1170,7 +1190,7 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
     case EFF_MISTY_TERRAIN:
     case EFF_PSYCHIC_TERRAIN:  // 8.13: el nuevo reemplaza al anterior; 5 turnos como el clima, el de uso incluido
       s.terrain = battleTerrainOfEffect(effect);
-      s.terrainT = BATTLE_TERRAIN_TURNS;
+      s.terrainT = battleTerrainTurnsOf(s, actor);
       s.terrainSrc = effect;
       s.terrainBy = actor + 1;
       battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_TERRAIN, s.terrain);

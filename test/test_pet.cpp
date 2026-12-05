@@ -1399,7 +1399,7 @@ TEST(shop, la_menta_no_esta_en_la_cosecha) {
   CHECK_EQ((int)ITEM_ABILITY_DISC, (int)ITEM_MINT + 2);
   CHECK_EQ((int)ITEM_EGG_SHINY, (int)ITEM_MINT + 3);   // premios de la Copa: no se venden
   CHECK_EQ((int)ITEM_STONE_FIRE, (int)ITEM_EGG_SHINY + 1);  // lo nuevo, detras de todo
-  CHECK_EQ((int)ITEM_COUNT, (int)ITEM_BERRY_RESIST_GRASS + 1);  // las bayas de resistencia (7.11), detras de todo
+  CHECK_EQ((int)ITEM_HELD_UMBRELLA, (int)ITEM_BERRY_RESIST_GRASS + 1);  // las bayas de resistencia (7.11); los objetos de campo (9.C) detras
   CHECK_EQ(ITEM_PRICE[ITEM_ABILITY_DISC], (uint16_t)0);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_SHINY], (uint16_t)0);
 }
@@ -2921,7 +2921,7 @@ TEST(gyms, regalos_con_las_medallas_y_la_liga) {
   CHECK_EQ((int)p.leagueTitles(), 1);
   // la Copa se repite: cada victoria da otro premio; el amuleto no se repite (huevo shiny)
   uint16_t ovosShiny = p.bag[ITEM_EGG_SHINY];
-  CHECK(p.winLeague(0, 7, premio));
+  CHECK(p.winLeague(0, 13, premio));  // 13 % 10 = 3: la casilla del amuleto, que ya se dio
   CHECK_EQ((int)premio, (int)ITEM_EGG_SHINY);
   CHECK_EQ(p.bag[ITEM_EGG_SHINY], (uint16_t)(ovosShiny + 1));
   CHECK(p.winLeague(0, 0, premio));
@@ -4154,4 +4154,25 @@ TEST(pet_moves, al_eclosionar_no_se_heredan_los_golpes_del_individuo_anterior) {
   Pet q;
   q.begin();
   CHECK(memcmp(q.moves, golpesAutomaticos, sizeof(q.moves)) == 0);
+}
+
+// 9.C: los objetos de campo salen en la Copa; si ya tienes uno, se sortea de nuevo una vez
+TEST(gyms, copa_da_objetos_de_campo_y_resortea_uno_repetido) {
+  Pet p;
+  makePet(p, 4);
+  uint8_t premio;
+  CHECK(p.winLeague(0, 4, premio));  // casilla 4 = sombrilla
+  CHECK_EQ((int)premio, (int)ITEM_HELD_UMBRELLA);
+  CHECK_EQ((int)p.bag[ITEM_HELD_UMBRELLA], 1);
+  // la misma casilla otra vez, con rnd/10 = 1 (megapiedra): no repite la sombrilla
+  CHECK(p.winLeague(1, 14, premio));
+  CHECK_EQ((int)premio, (int)ITEM_MEGA_STONE);
+  CHECK_EQ((int)p.bag[ITEM_HELD_UMBRELLA], 1);
+  // uno nuevo si entra directo
+  CHECK(p.winLeague(2, 9, premio));
+  CHECK_EQ((int)premio, (int)ITEM_HELD_CAPE_STORM);
+  // el resorteo es de una vez: si sale otro repetido, se queda (cuenta 2)
+  CHECK(p.winLeague(3, 49, premio));  // 49 % 10 = 9 (capa de tormenta, ya la tienes); 49 / 10 = 4 (sombrilla, repetida)
+  CHECK_EQ((int)premio, (int)ITEM_HELD_UMBRELLA);
+  CHECK_EQ((int)p.bag[ITEM_HELD_UMBRELLA], 2);
 }

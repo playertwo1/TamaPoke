@@ -24,7 +24,9 @@ static inline float hurdlePos(int i) { return 0.15f + i * 0.16f; }  // 0.15 .. 0
 enum : uint8_t {
   HELD_NONE = 0, HELD_POWER = 1, HELD_SASH, HELD_LEFTOVERS,
   HELD_PLATE_FIRE, HELD_PLATE_WATER, HELD_PLATE_GRASS, HELD_PLATE_ELECTRIC,
-  HELD_GUARD_PHYS, HELD_GUARD_SPEC, HELD_COUNT
+  HELD_GUARD_PHYS, HELD_GUARD_SPEC,
+  // 9.C: objetos de campo (clima y terreno), al final para que las fichas guardadas sigan valiendo
+  HELD_UMBRELLA, HELD_CRYSTAL, HELD_CAPE_RAIN, HELD_CAPE_SUN, HELD_CAPE_SNOW, HELD_CAPE_STORM, HELD_COUNT
 };
 // un valor guardado fuera de rango (ficha rota o de una version futura) cuenta como ninguno
 static inline uint8_t heldSane(uint8_t h) { return h < HELD_COUNT ? h : (uint8_t)HELD_NONE; }
