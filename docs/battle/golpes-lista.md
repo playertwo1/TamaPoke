@@ -4,7 +4,7 @@ Gerado por `tools/curate_moves.py` a partir do CSV do PokeAPI. Lista para revisa
 
 Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga e os terrenos de campo entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
 
-Total: **308 golpes**
+Total: **312 golpes**
 
 ## Por tipo (dano)
 
@@ -80,6 +80,7 @@ Total: **308 golpes**
 | 292 | Arm Thrust | fighting | physical | 15 | 100 | 10 | fatia3-multigolpe |
 | 359 | Hammer Arm | fighting | physical | 100 | 90 | 37 | fatia4-autoajuste |
 | 612 | Power-Up Punch | fighting | physical | 40 | 100 | 21 | fatia4-autoajuste |
+| 409 | Drain Punch | fighting | physical | 75 | 100 | 8 | fatia5-dreno |
 
 ### Voador (flying)
 
@@ -163,6 +164,7 @@ Total: **308 golpes**
 | 806 | Skitter Smack | bug | physical | 70 | 90 | 5 | fatia1 |
 | 41 | Twineedle | bug | physical | 25 | 100 | 3 | fatia3-multigolpe |
 | 42 | Pin Missile | bug | physical | 25 | 95 | 32 | fatia3-multigolpe |
+| 141 | Leech Life | bug | physical | 80 | 100 | 39 | fatia5-dreno |
 
 ### Fantasma (ghost)
 
@@ -261,6 +263,7 @@ Total: **308 golpes**
 | 452 | Wood Hammer | grass | physical | 120 | 100 | 18 | fatia2-recuo |
 | 331 | Bullet Seed | grass | physical | 25 | 100 | 34 | fatia3-multigolpe |
 | 437 | Leaf Storm | grass | special | 130 | 90 | 46 | fatia4-autoajuste |
+| 532 | Horn Leech | grass | physical | 75 | 100 | 8 | fatia5-dreno |
 
 ### Elétrico (electric)
 
@@ -282,6 +285,7 @@ Total: **308 golpes**
 | 716 | Zing Zap | electric | physical | 80 | 100 | 2 | fatia1 |
 | 344 | Volt Tackle | electric | physical | 120 | 100 | 3 | fatia2-recuo |
 | 528 | Wild Charge | electric | physical | 90 | 100 | 23 | fatia2-recuo |
+| 570 | Parabolic Charge | electric | special | 65 | 100 | 5 | fatia5-dreno |
 
 ### Psíquico (psychic)
 
@@ -365,7 +369,7 @@ Total: **308 golpes**
 
 ## Golpes fortes com recarga (8.12, D8)
 
-Entram **depois** dos 296 golpes acima (indices 296 a 303 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
+Entram **depois** dos 300 golpes acima (indices 300 a 307 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
@@ -380,7 +384,7 @@ Entram **depois** dos 296 golpes acima (indices 296 a 303 de `BMOVES`: os indice
 
 ## Terrenos de campo (8.13, D9)
 
-Entram **no fim** de `BMOVES` (indices 304 a 307, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
+Entram **no fim** de `BMOVES` (indices 308 a 311, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|

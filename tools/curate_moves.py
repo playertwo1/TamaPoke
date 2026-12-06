@@ -72,6 +72,10 @@ MULTI = {'double-slap': (2, 5), 'comet-punch': (2, 5), 'double-kick': (2, 2), 'f
 SELF = {'overheat': {2: -2}, 'leaf-storm': {2: -2}, 'hammer-arm': {4: -1}, 'ice-hammer': {4: -1},
         'power-up-punch': {0: 1}, 'rapid-spin': {4: 1}}
 
+# Fase 10.E fatia 5: DRENO (o atacante cura 50% do dano causado; PokeAPI drain = 50). Dream Eater fica fora (so age em alvo
+# dormindo). Giga Drain/Mega Drain/Absorb ja estao no catalogo antigo como dano puro e nao se mexe.
+DRENO = {'leech-life': 50, 'horn-leech': 50, 'drain-punch': 50, 'parabolic-charge': 50}
+
 # Apoio FIXO: grupo -> (quantos escolher, golpes da lista)
 APOIO = [
     ('cura-propria', 2, ['recover', 'roost', 'slack-off', 'soft-boiled', 'milk-drink',
@@ -389,6 +393,22 @@ def main():
         x['self'] = {str(k): v for k, v in ch.items()}
         fatia4_linhas.append(x)
     saida.extend(fatia4_linhas)
+    # 10.E fatia 5: dreno, depois do autoajuste
+    fatia5_linhas = []
+    usados = {x['id'] for x in saida}
+    for ident, pct in DRENO.items():
+        mid = by_ident[ident]
+        mv = moves[mid]
+        mt = meta.get(mid, {})
+        if mid in usados or CATEGORIA.get(mv['damage_class_id']) not in ('physical', 'special') or not num(mv['power']) \
+                or int(mt.get('drain') or 0) != pct or len(aprendem.get(mid, ())) < FATIA1_MIN_ESPECIES:
+            raise SystemExit('golpe de dreno invalido: %s' % ident)
+        c = {'id': mid, 'cat': CATEGORIA[mv['damage_class_id']], 'power': num(mv['power']), 'type_id': int(mv['type_id']),
+             'score': len(aprendem.get(mid, ())), 'ident': ident}
+        x = linha(c, 'fatia5-dreno')
+        x['drain_fx'] = pct
+        fatia5_linhas.append(x)
+    saida.extend(fatia5_linhas)
     fora_linhas = [linha(c, 'nao-escolhido') for c in fora]
 
     with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
@@ -409,7 +429,7 @@ def main():
     print('candidatos de dano que passam no filtro:', len(dano))
     print('excluidos no filtro 1:', dict(motivos_fora))
     print('golpes de recarga (fim da lista):', ', '.join(x['identifier'] for x in recarga_linhas))
-    print('golpes da fatia 1 (10.E):', len(fatia1_linhas), 'fatia 2 (recuo):', len(fatia2_linhas), 'fatia 3 (multigolpe):', len(fatia3_linhas), 'fatia 4 (autoajuste):', len(fatia4_linhas))
+    print('golpes da fatia 1 (10.E):', len(fatia1_linhas), 'fatia 2 (recuo):', len(fatia2_linhas), 'fatia 3 (multigolpe):', len(fatia3_linhas), 'fatia 4 (autoajuste):', len(fatia4_linhas), 'fatia 5 (dreno):', len(fatia5_linhas))
     print('golpes de terreno (fim da lista):', ', '.join(x['identifier'] for x in terreno_linhas))
     marcas = ['flamethrower', 'thunderbolt', 'ice-beam', 'earthquake', 'protect', 'swords-dance']
     for ident in marcas:

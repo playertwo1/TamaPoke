@@ -13,7 +13,7 @@ Golpes de dano (Gen 1–9, aprendidos por nível por 2+ espécies) que **ainda n
 | Autoajuste de atributo | 13 (6 entram) | Leaf Storm 46, Rapid Spin 38 | médio: usa os estágios que já existem | **Feito (fatia 4)** |
 | Dois turnos | 12 | Solar Beam 38, Dig 47 | alto: estado de carga, esquiva | só se sobrar fôlego |
 | Poder variável/fixo | 33 | Flail 87, Counter 46 | alto: cada um é uma regra | provavelmente não (D7) |
-| Dreno | 5 | Leech Life 39 | baixo: cura por dano | fatia 5 |
+| Dreno | 5 (4 entram) | Leech Life 39 | baixo: cura por dano | **Feito (fatia 5)** |
 | Condicional/outros | 60 | Explosion 48, Hex 45 | caso a caso | parado até a lista fechar |
 
 Sem as fatias com efeito o catálogo passa de 162 para **271**. O alvo de 500 só se alcança com as fatias de efeito mais golpes de estado; cada uma tem que passar nos testes e no equilíbrio antes de entrar (D6, D7).
@@ -52,3 +52,14 @@ Na placa; equilíbrio com o jogador usando golpes novos (só o automático foi m
 - Motor: bit `BMF_SELF` + tabela `BSELF` (golpe → variação por atributo). Depois de causar dano, quem lança muda o estágio (limite −2..+2) e emite `BE_STAGE`; no teto não muda nem emite. Sem rng. O Rapid Spin não remove prisão/Spikes (o motor não os tem).
 - Cartão do Escolher golpe: "AtqEsp −2 ao acertar", "Vel −1 ao acertar" etc.
 - Testes (`test_selfstage.cpp`, 3): tabela, golpe que entra muda sem gastar rng e respeita o teto, golpe bloqueado não muda e o automático não usa. Suíte 939/939. Firmware: flash 2.262.815 B (71%, +1,8 KB), RAM 91.932 B (28%, igual).
+
+## Fatia 5 — Dreno (4 golpes, catálogo 312)
+- Leech Life, Horn Leech, Drain Punch, Parabolic Charge (índices 308..311). Dream Eater fica fora (só age em alvo dormindo). Giga Drain, Mega Drain e Absorb do catálogo antigo seguem como dano puro.
+- Motor: bit `BMF_DRAIN`; depois de causar dano, quem lança cura metade (mínimo 1, sem passar do máximo) e emite `BE_HEAL` de si mesmo; com a vida cheia não cura nem emite. Sem rng.
+- Testes (`test_drain.cpp`, 3): marcação, cura exata e rng igual, replay, golpe bloqueado não cura, automático não usa. Suíte 942/942. Firmware: flash 2.263.547 B (71%, +0,7 KB), RAM 91.932 B (28%, igual).
+
+## Fechamento da F10-E (D7)
+- Catálogo: **162 → 312** golpes (150 novos) em 5 fatias, sem mexer em nenhum índice antigo.
+- Ficam de fora, por custo/valor (D7): dois turnos (12), poder variável/fixo (33), condicionais (60), Triple Kick/Axel, golpes de chance. Entram na F10-I, se o dono decidir.
+- E.4: o aprendizado vem do PokeAPI por nível (último grupo de versões da espécie), o buffer de 40 não estoura (máximo 18 por espécie). E.5: o equilíbrio (ginásios, Copa, Rotas) não mudou porque o automático usa só os 162 antigos; o jogador usa os novos no Escolher golpe.
+- Pendência (não provada): equilíbrio com o jogador usando os golpes novos; capturas dos cartões novos do Escolher golpe; teste na placa.
