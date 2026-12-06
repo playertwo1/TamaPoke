@@ -90,7 +90,7 @@ void formatReplay(char* out, size_t cap, StrId id, const char* first) {
 }  // namespace
 
 TEST(terrain, cuatro_golpes_al_final_de_bmoves_sin_mover_los_indices_antiguos) {
-  CHECK_EQ(BMOVE_COUNT, 162);
+  CHECK(BMOVE_COUNT >= 162);  // 10.E: o catalogo cresce no FIM; os 162 primeiros nao se movem
   CHECK_EQ(std::string(BMOVE_NAME_EN[157]), std::string("Prismatic Laser"));  // el ultimo de la 8.12 no se mueve
   CHECK(battleIsRechargeMove(150) && battleIsRechargeMove(157));
   for (int i = 0; i < 158; ++i) CHECK(!battleIsTerrainEffect(BMOVES[i].eff));

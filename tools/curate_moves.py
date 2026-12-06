@@ -40,6 +40,19 @@ RECARGA_EFEITO = re.compile(r'recharg', re.I)
 # para que nenhum indice existente (0..157) mude no save ou em gyms_plans.h.
 TERRENO = ['electric-terrain', 'grassy-terrain', 'misty-terrain', 'psychic-terrain']
 
+# Fase 10.E (D6, D7) fatia 1: golpes de dano PURO que o motor ja executa (sem efeito novo), ao FIM de BMOVES (indices
+# 162..), para nao mudar nenhum indice antigo. Regra: dano com poder numerico, alvo unico/todos os rivais (em 1x1 igual),
+# um golpe so, categoria PokeAPI damage/damage-ailment/damage-lower (o efeito secundario por chance se ignora, como no
+# Flamethrower), sem dreno nem recuo, aprendido por nivel por 2 especies ou mais. Os de efeito proprio (dreno, recuo,
+# autodebuff, multigolpe, poder variavel) ficam para as fatias seguintes.
+FATIA1_CATS = {'0', '4', '6'}
+FATIA1_ALVO = {'9', '10', '11'}
+FATIA1_MIN_ESPECIES = 2
+FATIA1_NEGAR = re.compile(r"Lowers the user|Can only|Only works|Fails|Removes|Ends |Forces|twice|double|If the user|Hits any|"
+                          r"Raises the user|Deals both|terrain|Ignores|Cannot be disrupted|based on|Fusion|Frees", re.I)
+# golpes que o texto nao denuncia: poder variavel (HP), so apos protecao, deixa com 1 PS
+FATIA1_RECUSA = ['eruption', 'water-spout', 'feint', 'false-swipe', 'hidden-power', 'stored-power', 'power-trip']
+
 # Apoio FIXO: grupo -> (quantos escolher, golpes da lista)
 APOIO = [
     ('cura-propria', 2, ['recover', 'roost', 'slack-off', 'soft-boiled', 'milk-drink',
@@ -285,6 +298,31 @@ def main():
              'type_id': int(mv['type_id']), 'score': len(aprendem.get(mid, ())), 'ident': ident}
         terreno_linhas.append(linha(c, 'apoio:terreno'))
     saida.extend(terreno_linhas)
+    # 10.E fatia 1: ao FIM (depois dos terrenos); ordem por id do PokeAPI (estavel)
+    base_ids = {x['id'] for x in saida}
+    fatia1_linhas = []
+    for mid in sorted(moves):
+        mv = moves[mid]
+        if mid in base_ids or int(mv['generation_id']) > 9:
+            continue
+        cat = CATEGORIA.get(mv['damage_class_id'])
+        mt = meta.get(mid, {})
+        if cat not in ('physical', 'special') or mv['identifier'] in FATIA1_RECUSA:
+            continue
+        p = num(mv['power'])
+        if not p or p <= 0 or mv['target_id'] not in FATIA1_ALVO or int(mv['priority']) < 0:
+            continue
+        if mt.get('min_hits', '') not in ('', '1') or mt.get('meta_category_id', '') not in FATIA1_CATS:
+            continue
+        if int(mt.get('drain') or 0) != 0 or len(aprendem.get(mid, ())) < FATIA1_MIN_ESPECIES:
+            continue
+        txt = efeitos.get(int(mv['effect_id'] or 0), '')
+        if EXCLUIR_EFEITO.search(txt) or FATIA1_NEGAR.search(txt):
+            continue
+        c = {'id': mid, 'cat': cat, 'power': p, 'type_id': int(mv['type_id']),
+             'score': len(aprendem.get(mid, ())), 'ident': mv['identifier']}
+        fatia1_linhas.append(linha(c, 'fatia1'))
+    saida.extend(fatia1_linhas)
     fora_linhas = [linha(c, 'nao-escolhido') for c in fora]
 
     with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
@@ -305,6 +343,7 @@ def main():
     print('candidatos de dano que passam no filtro:', len(dano))
     print('excluidos no filtro 1:', dict(motivos_fora))
     print('golpes de recarga (fim da lista):', ', '.join(x['identifier'] for x in recarga_linhas))
+    print('golpes da fatia 1 (10.E):', len(fatia1_linhas))
     print('golpes de terreno (fim da lista):', ', '.join(x['identifier'] for x in terreno_linhas))
     marcas = ['flamethrower', 'thunderbolt', 'ice-beam', 'earthquake', 'protect', 'swords-dance']
     for ident in marcas:

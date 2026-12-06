@@ -19,6 +19,7 @@ COUNT = 1025
 PA_TYPES = ('normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel',
             'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy')
 CAT = {'physical': 0, 'special': 1, 'status': 2}
+LEGACY_N = 162  # 10.E: los golpes con indice >= LEGACY_N (fatias nuevas) no cambian el relleno ni los conjuntos de antes
 MIN_DANO = 2  # una especie con menos golpes de dano que esto recibe los de su tipo (nivel 1 y 15)
 # 8.12: los golpes fuertes con recarga (curate_moves.py, al final de la lista) llevan el bit BMF_RECHARGE. Aprenden por nivel (CSV),
 # salvo los tres de los iniciales, que en el CSV solo vienen por tutor/maquina/entreno: los finales de los iniciales (en la
@@ -87,7 +88,7 @@ def main():
 
     # golpes de dano por tipo, del mas flojo al mas fuerte (para el relleno)
     por_tipo = defaultdict(list)
-    for m in curated:
+    for m in curated[:LEGACY_N]:
         if m['category'] != 'status' and not m.get('recharge'):  # 8.12: el relleno de las especies sin golpes sigue igual
             por_tipo[m['type']].append(m)
     for t in por_tipo:
@@ -109,14 +110,14 @@ def main():
         for mid in sorted(terreno_id):  # 8.13: aprendices por nivel de terreno (ultima generacion en que lo tuvieron)
             if (sp, mid) in terreno_lv:
                 lst.setdefault(mid, terreno_lv[(sp, mid)][1])
-        dano = [mid for mid in lst if curated[idx[mid]]['category'] != 'status' and not curated[idx[mid]].get('recharge')]
+        dano = [mid for mid in lst if idx[mid] < LEGACY_N and curated[idx[mid]]['category'] != 'status' and not curated[idx[mid]].get('recharge')]
         if len(dano) < MIN_DANO:
             rellenadas += 1
             for t, nivel in zip((tipos[sp].get(1, 'normal'), tipos[sp].get(2) or tipos[sp].get(1, 'normal')), (1, 15)):
                 cand = por_tipo.get(t) or [tackle]
                 m = cand[0] if nivel == 1 else cand[len(cand) // 2]
                 lst.setdefault(m['id'], nivel)
-            if not any(curated[idx[mid]]['category'] != 'status' for mid in lst):
+            if not any(idx[mid] < LEGACY_N and curated[idx[mid]]['category'] != 'status' for mid in lst):
                 lst[tackle['id']] = 1
         aprende[sp] = sorted(((lv, idx[mid]) for mid, lv in lst.items()))
 

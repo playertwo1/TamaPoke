@@ -4,7 +4,7 @@ Gerado por `tools/curate_moves.py` a partir do CSV do PokeAPI. Lista para revisa
 
 Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga e os terrenos de campo entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
 
-Total: **162 golpes**
+Total: **271 golpes**
 
 ## Por tipo (dano)
 
@@ -25,6 +25,23 @@ Total: **162 golpes**
 | 252 | Fake Out | normal | physical | 40 | 100 | 37 | apoio:fixo |
 | 497 | Echoed Voice | normal | special | 40 | 100 | 31 | tipo-faixa |
 | 586 | Boomburst | normal | special | 140 | 100 | 10 | tipo-faixa |
+| 5 | Mega Punch | normal | physical | 80 | 85 | 9 | fatia1 |
+| 6 | Pay Day | normal | physical | 40 | 100 | 3 | fatia1 |
+| 11 | Vise Grip | normal | physical | 55 | 100 | 18 | fatia1 |
+| 15 | Cut | normal | physical | 50 | 95 | 2 | fatia1 |
+| 25 | Mega Kick | normal | physical | 120 | 75 | 7 | fatia1 |
+| 30 | Horn Attack | normal | physical | 65 | 100 | 19 | fatia1 |
+| 70 | Strength | normal | physical | 80 | 100 | 10 | fatia1 |
+| 121 | Egg Bomb | normal | physical | 100 | 75 | 3 | fatia1 |
+| 129 | Swift | normal | special | 60 | - | 71 | fatia1 |
+| 132 | Constrict | normal | physical | 10 | 100 | 17 | fatia1 |
+| 146 | Dizzy Punch | normal | physical | 70 | 100 | 9 | fatia1 |
+| 158 | Hyper Fang | normal | physical | 80 | 90 | 9 | fatia1 |
+| 245 | Extreme Speed | normal | physical | 80 | 100 | 13 | fatia1 |
+| 304 | Hyper Voice | normal | special | 90 | 100 | 44 | fatia1 |
+| 306 | Crush Claw | normal | physical | 75 | 95 | 12 | fatia1 |
+| 343 | Covet | normal | physical | 60 | 100 | 43 | fatia1 |
+| 431 | Rock Climb | normal | physical | 90 | 85 | 9 | fatia1 |
 
 ### Lutador (fighting)
 
@@ -37,6 +54,16 @@ Total: **162 golpes**
 | 396 | Aura Sphere | fighting | special | 80 | - | 22 | tipo-faixa |
 | 410 | Vacuum Wave | fighting | special | 40 | 100 | 5 | tipo-faixa |
 | 411 | Focus Blast | fighting | special | 120 | 70 | 8 | tipo-faixa |
+| 2 | Karate Chop | fighting | physical | 50 | 100 | 9 | fatia1 |
+| 27 | Rolling Kick | fighting | physical | 60 | 85 | 3 | fatia1 |
+| 183 | Mach Punch | fighting | physical | 40 | 100 | 17 | fatia1 |
+| 223 | Dynamic Punch | fighting | physical | 100 | 50 | 32 | fatia1 |
+| 238 | Cross Chop | fighting | physical | 100 | 80 | 10 | fatia1 |
+| 327 | Sky Uppercut | fighting | physical | 85 | 90 | 10 | fatia1 |
+| 395 | Force Palm | fighting | physical | 60 | 100 | 12 | fatia1 |
+| 480 | Storm Throw | fighting | physical | 60 | 100 | 2 | fatia1 |
+| 490 | Low Sweep | fighting | physical | 65 | 100 | 15 | fatia1 |
+| 776 | Body Press | fighting | physical | 80 | 100 | 3 | fatia1 |
 
 ### Voador (flying)
 
@@ -49,6 +76,8 @@ Total: **162 golpes**
 | 403 | Air Slash | flying | special | 75 | 95 | 97 | tipo-faixa |
 | 542 | Hurricane | flying | special | 110 | 70 | 27 | tipo-faixa |
 | 620 | Dragon Ascent | flying | physical | 120 | 100 | 1 | tipo-faixa |
+| 65 | Drill Peck | flying | physical | 80 | 100 | 19 | fatia1 |
+| 314 | Air Cutter | flying | special | 60 | 95 | 29 | fatia1 |
 
 ### Veneno (poison)
 
@@ -60,6 +89,13 @@ Total: **162 golpes**
 | 474 | Venoshock | poison | special | 65 | 100 | 35 | tipo-faixa |
 | 482 | Sludge Wave | poison | special | 95 | 100 | 29 | tipo-faixa |
 | 491 | Acid Spray | poison | special | 40 | 100 | 32 | tipo-faixa |
+| 51 | Acid | poison | special | 40 | 100 | 28 | fatia1 |
+| 123 | Smog | poison | special | 30 | 70 | 28 | fatia1 |
+| 124 | Sludge | poison | special | 65 | 100 | 10 | fatia1 |
+| 188 | Sludge Bomb | poison | special | 90 | 100 | 20 | fatia1 |
+| 305 | Poison Fang | poison | physical | 50 | 100 | 18 | fatia1 |
+| 342 | Poison Tail | poison | physical | 50 | 100 | 10 | fatia1 |
+| 440 | Cross Poison | poison | physical | 70 | 100 | 10 | fatia1 |
 
 ### Terra (ground)
 
@@ -70,6 +106,10 @@ Total: **162 golpes**
 | 341 | Mud Shot | ground | special | 55 | 95 | 52 | tipo-faixa |
 | 414 | Earth Power | ground | special | 90 | 100 | 54 | tipo-faixa |
 | 523 | Bulldoze | ground | physical | 60 | 100 | 76 | tipo-faixa |
+| 125 | Bone Club | ground | physical | 65 | 85 | 2 | fatia1 |
+| 426 | Mud Bomb | ground | special | 65 | 85 | 28 | fatia1 |
+| 529 | Drill Run | ground | physical | 80 | 95 | 11 | fatia1 |
+| 667 | High Horsepower | ground | physical | 95 | 95 | 22 | fatia1 |
 
 ### Pedra (rock)
 
@@ -80,6 +120,8 @@ Total: **162 golpes**
 | 246 | Ancient Power | rock | special | 60 | 100 | 88 | tipo-faixa |
 | 317 | Rock Tomb | rock | physical | 60 | 95 | 25 | tipo-faixa |
 | 444 | Stone Edge | rock | physical | 100 | 80 | 45 | tipo-faixa |
+| 157 | Rock Slide | rock | physical | 75 | 90 | 75 | fatia1 |
+| 408 | Power Gem | rock | special | 80 | 100 | 31 | fatia1 |
 
 ### Inseto (bug)
 
@@ -90,6 +132,13 @@ Total: **162 golpes**
 | 318 | Silver Wind | bug | special | 60 | 100 | 21 | tipo-faixa |
 | 405 | Bug Buzz | bug | special | 90 | 100 | 46 | tipo-faixa |
 | 450 | Bug Bite | bug | physical | 60 | 100 | 57 | tipo-faixa |
+| 324 | Signal Beam | bug | special | 75 | 100 | 19 | fatia1 |
+| 369 | U-turn | bug | physical | 70 | 100 | 33 | fatia1 |
+| 404 | X-Scissor | bug | physical | 80 | 100 | 38 | fatia1 |
+| 522 | Struggle Bug | bug | special | 50 | 100 | 38 | fatia1 |
+| 537 | Steamroller | bug | physical | 65 | 100 | 5 | fatia1 |
+| 679 | Lunge | bug | physical | 80 | 100 | 31 | fatia1 |
+| 806 | Skitter Smack | bug | physical | 70 | 90 | 5 | fatia1 |
 
 ### Fantasma (ghost)
 
@@ -100,6 +149,9 @@ Total: **162 golpes**
 | 421 | Shadow Claw | ghost | physical | 70 | 100 | 18 | tipo-faixa |
 | 712 | Spectral Thief | ghost | physical | 90 | 100 | 1 | tipo-faixa |
 | 714 | Moongeist Beam | ghost | special | 100 | 100 | 1 | tipo-faixa |
+| 122 | Lick | ghost | physical | 30 | 100 | 45 | fatia1 |
+| 325 | Shadow Punch | ghost | physical | 60 | - | 9 | fatia1 |
+| 425 | Shadow Sneak | ghost | physical | 40 | 100 | 35 | fatia1 |
 
 ### Aço (steel)
 
@@ -110,6 +162,10 @@ Total: **162 golpes**
 | 430 | Flash Cannon | steel | special | 80 | 100 | 29 | tipo-faixa |
 | 442 | Iron Head | steel | physical | 80 | 100 | 48 | tipo-faixa |
 | 911 | Tachyon Cutter | steel | special | 50 | 0 | 1 | tipo-faixa |
+| 418 | Bullet Punch | steel | physical | 40 | 100 | 14 | fatia1 |
+| 429 | Mirror Shot | steel | special | 65 | 85 | 15 | fatia1 |
+| 443 | Magnet Bomb | steel | physical | 60 | - | 6 | fatia1 |
+| 684 | Smart Strike | steel | physical | 70 | - | 2 | fatia1 |
 
 ### Fogo (fire)
 
@@ -121,6 +177,16 @@ Total: **162 golpes**
 | 424 | Fire Fang | fire | physical | 65 | 95 | 38 | tipo-faixa |
 | 481 | Flame Burst | fire | special | 70 | 100 | 23 | tipo-faixa |
 | 488 | Flame Charge | fire | physical | 50 | 100 | 36 | tipo-faixa |
+| 7 | Fire Punch | fire | physical | 75 | 100 | 15 | fatia1 |
+| 126 | Fire Blast | fire | special | 110 | 85 | 25 | fatia1 |
+| 172 | Flame Wheel | fire | physical | 60 | 100 | 36 | fatia1 |
+| 221 | Sacred Fire | fire | physical | 100 | 95 | 2 | fatia1 |
+| 257 | Heat Wave | fire | special | 95 | 90 | 8 | fatia1 |
+| 436 | Lava Plume | fire | special | 80 | 100 | 20 | fatia1 |
+| 510 | Incinerate | fire | special | 60 | 100 | 33 | fatia1 |
+| 517 | Inferno | fire | special | 100 | 50 | 20 | fatia1 |
+| 595 | Mystical Fire | fire | special | 75 | 100 | 19 | fatia1 |
+| 680 | Fire Lash | fire | physical | 80 | 100 | 4 | fatia1 |
 
 ### Água (water)
 
@@ -134,6 +200,15 @@ Total: **162 golpes**
 | 401 | Aqua Tail | water | physical | 90 | 90 | 47 | tipo-faixa |
 | 453 | Aqua Jet | water | physical | 40 | 100 | 52 | tipo-faixa |
 | 534 | Razor Shell | water | physical | 75 | 95 | 13 | tipo-faixa |
+| 57 | Surf | water | special | 90 | 100 | 27 | fatia1 |
+| 127 | Waterfall | water | physical | 80 | 100 | 9 | fatia1 |
+| 145 | Bubble | water | special | 40 | 100 | 59 | fatia1 |
+| 152 | Crabhammer | water | physical | 100 | 90 | 9 | fatia1 |
+| 190 | Octazooka | water | special | 65 | 85 | 2 | fatia1 |
+| 330 | Muddy Water | water | special | 90 | 85 | 22 | fatia1 |
+| 503 | Scald | water | special | 80 | 100 | 3 | fatia1 |
+| 710 | Liquidation | water | physical | 85 | 100 | 41 | fatia1 |
+| 812 | Flip Turn | water | physical | 60 | 100 | 4 | fatia1 |
 
 ### Planta (grass)
 
@@ -147,6 +222,13 @@ Total: **162 golpes**
 | 402 | Seed Bomb | grass | physical | 80 | 100 | 29 | tipo-faixa |
 | 412 | Energy Ball | grass | special | 90 | 100 | 47 | tipo-faixa |
 | 670 | Leafage | grass | physical | 40 | 100 | 29 | tipo-faixa |
+| 22 | Vine Whip | grass | physical | 45 | 100 | 25 | fatia1 |
+| 75 | Razor Leaf | grass | physical | 55 | 95 | 57 | fatia1 |
+| 302 | Needle Arm | grass | physical | 60 | 100 | 5 | fatia1 |
+| 438 | Power Whip | grass | physical | 120 | 85 | 29 | fatia1 |
+| 536 | Leaf Tornado | grass | special | 65 | 90 | 9 | fatia1 |
+| 572 | Petal Blizzard | grass | physical | 90 | 100 | 18 | fatia1 |
+| 785 | Branch Poke | grass | physical | 40 | 100 | 5 | fatia1 |
 
 ### Elétrico (electric)
 
@@ -158,6 +240,14 @@ Total: **162 golpes**
 | 435 | Discharge | electric | special | 80 | 100 | 68 | tipo-faixa |
 | 609 | Nuzzle | electric | physical | 20 | 100 | 16 | tipo-faixa |
 | 754 | Bolt Beak | electric | physical | 85 | 100 | 2 | tipo-faixa |
+| 9 | Thunder Punch | electric | physical | 75 | 100 | 18 | fatia1 |
+| 87 | Thunder | electric | special | 110 | 70 | 31 | fatia1 |
+| 192 | Zap Cannon | electric | special | 120 | 50 | 30 | fatia1 |
+| 351 | Shock Wave | electric | special | 60 | - | 16 | fatia1 |
+| 422 | Thunder Fang | electric | physical | 65 | 95 | 26 | fatia1 |
+| 521 | Volt Switch | electric | special | 70 | 100 | 12 | fatia1 |
+| 527 | Electroweb | electric | special | 55 | 95 | 3 | fatia1 |
+| 716 | Zing Zap | electric | physical | 80 | 100 | 2 | fatia1 |
 
 ### Psíquico (psychic)
 
@@ -168,6 +258,9 @@ Total: **162 golpes**
 | 94 | Psychic | psychic | special | 90 | 100 | 89 | tipo-faixa |
 | 428 | Zen Headbutt | psychic | physical | 80 | 90 | 68 | tipo-faixa |
 | 706 | Psychic Fangs | psychic | physical | 85 | 100 | 2 | tipo-faixa |
+| 326 | Extrasensory | psychic | special | 80 | 100 | 43 | fatia1 |
+| 427 | Psycho Cut | psychic | physical | 70 | 100 | 21 | fatia1 |
+| 531 | Heart Stamp | psychic | physical | 60 | 100 | 5 | fatia1 |
 
 ### Gelo (ice)
 
@@ -178,6 +271,12 @@ Total: **162 golpes**
 | 420 | Ice Shard | ice | physical | 40 | 100 | 25 | tipo-faixa |
 | 423 | Ice Fang | ice | physical | 65 | 95 | 35 | tipo-faixa |
 | 556 | Icicle Crash | ice | physical | 85 | 90 | 21 | tipo-faixa |
+| 8 | Ice Punch | ice | physical | 75 | 100 | 12 | fatia1 |
+| 59 | Blizzard | ice | special | 110 | 70 | 40 | fatia1 |
+| 181 | Powder Snow | ice | special | 40 | 100 | 31 | fatia1 |
+| 196 | Icy Wind | ice | special | 55 | 95 | 46 | fatia1 |
+| 524 | Frost Breath | ice | special | 60 | 90 | 5 | fatia1 |
+| 573 | Freeze-Dry | ice | special | 70 | 100 | 17 | fatia1 |
 
 ### Dragão (dragon)
 
@@ -187,6 +286,9 @@ Total: **162 golpes**
 | 337 | Dragon Claw | dragon | physical | 80 | 100 | 34 | tipo-faixa |
 | 406 | Dragon Pulse | dragon | special | 85 | 100 | 51 | tipo-faixa |
 | 407 | Dragon Rush | dragon | physical | 100 | 75 | 40 | tipo-faixa |
+| 239 | Twister | dragon | special | 40 | 100 | 31 | fatia1 |
+| 692 | Dragon Hammer | dragon | physical | 90 | 100 | 2 | fatia1 |
+| 784 | Breaking Swipe | dragon | physical | 60 | 100 | 26 | fatia1 |
 
 ### Sombrio (dark)
 
@@ -206,6 +308,10 @@ Total: **162 golpes**
 | 539 | Night Daze | dark | special | 85 | 95 | 3 | tipo-faixa |
 | 693 | Brutal Swing | dark | physical | 60 | 100 | 48 | complemento |
 | 877 | Ruination | dark | special | 1 | 90 | 4 | tipo-faixa |
+| 168 | Thief | dark | physical | 60 | 100 | 6 | fatia1 |
+| 555 | Snarl | dark | special | 55 | 95 | 29 | fatia1 |
+| 746 | Jaw Lock | dark | physical | 80 | 100 | 4 | fatia1 |
+| 793 | False Surrender | dark | physical | 80 | - | 2 | fatia1 |
 
 ### Fada (fairy)
 
@@ -216,10 +322,13 @@ Total: **162 golpes**
 | 585 | Moonblast | fairy | special | 95 | 100 | 50 | tipo-faixa |
 | 789 | Spirit Break | fairy | physical | 75 | 100 | 2 | tipo-faixa |
 | 914 | Alluring Voice | fairy | special | 80 | 100 | 0 | tipo-faixa |
+| 574 | Disarming Voice | fairy | special | 40 | - | 53 | fatia1 |
+| 584 | Fairy Wind | fairy | special | 40 | 100 | 31 | fatia1 |
+| 605 | Dazzling Gleam | fairy | special | 80 | 100 | 27 | fatia1 |
 
 ## Golpes fortes com recarga (8.12, D8)
 
-Entram **depois** dos 150 golpes acima (indices 150 a 157 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
+Entram **depois** dos 259 golpes acima (indices 259 a 266 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
@@ -234,7 +343,7 @@ Entram **depois** dos 150 golpes acima (indices 150 a 157 de `BMOVES`: os indice
 
 ## Terrenos de campo (8.13, D9)
 
-Entram **no fim** de `BMOVES` (indices 158 a 161, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
+Entram **no fim** de `BMOVES` (indices 267 a 270, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|

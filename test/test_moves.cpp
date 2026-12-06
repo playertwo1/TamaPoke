@@ -17,7 +17,7 @@ static int nivelDe(int dex, const char *nombre) {
 }
 
 TEST(moves, la_lista_tiene_unos_150_golpes_con_datos_validos) {
-  CHECK(BMOVE_COUNT >= 140 && BMOVE_COUNT <= 170);  // 150 + 8 de recarga (8.12) + 4 de terreno (8.13)
+  CHECK(BMOVE_COUNT >= 140 && BMOVE_COUNT <= 520);  // 162 de antes + as fatias de la 10.E (hasta ~500)
   for (int i = 0; i < BMOVE_COUNT; i++) {
     const BMove &m = BMOVES[i];
     CHECK(m.type < 18);
@@ -74,7 +74,7 @@ TEST(moves, el_golpe_estandar_no_cambia_el_dano_de_antes) {
   CHECK_EQ((int)a.move, (int)BATTLE_MOVE_STD);
   // poder 60, mismo tipo, sin STAB: la cuenta de siempre (se compara con la formula de la tabla)
   BattleMon b = a;
-  b.move = 200;  // fuera de rango = estandar
+  b.move = 0xFFFE;  // fuera de rango = estandar
   CHECK_EQ(battleDamage(a, d, false, 100), battleDamage(b, d, false, 100));
   CHECK(battleDamage(a, d, false, 100) > 0);
 }

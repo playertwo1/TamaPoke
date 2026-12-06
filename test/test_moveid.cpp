@@ -24,8 +24,8 @@ void startPet(Pet &p, int16_t dex) {
 
 }  // namespace
 
-TEST(moveid, catalogo_actual_162_golpes_y_aprendizaje_identicos) {
-  CHECK_EQ(BMOVE_COUNT, 162);
+TEST(moveid, catalogo_162_primeros_golpes_identicos) {
+  CHECK(BMOVE_COUNT >= 162);  // 10.E: o catalogo cresce no FIM; os 162 primeiros nao se movem
   CHECK_EQ((int)sizeof(BMoveId), 2);
   CHECK_EQ((int)sizeof(BLearn::move), 2);
   CHECK_STREQ(BMOVE_NAME_EN[0], "Pound");
