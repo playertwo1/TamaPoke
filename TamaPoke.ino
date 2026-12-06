@@ -40,6 +40,7 @@
 #include "sdmon.h"
 #include "rtcbat.h"
 #include "i18n.h"
+#include "battle_pick.h"  // F10-D.3: escolha de golpe na ficha de status
 #include "audio.h"
 #include "blit.h"
 #include "xp_art.h"   // arte del XP y la comemoracion de nivel (tools/gen_xp_art.py)
@@ -136,6 +137,7 @@ uint8_t userDim = 0;          // nivel de brillo elegido en ajustes (power.h): 0
 bool tempF = false;           // temperatura en grados F (ajustes; solo lo que se enseña)
 bool clock12 = false;         // relojes en 12 h con AM/PM (ajustes, issue #15; por defecto 24 h)
 bool cardOpen = false;        // ficha del bicho (deslizar vertical)
+bool movePickOpen = false;    // F10-D.3: tela Escolher golpe (sobre a ficha do pet ou fazenda)
 bool kbOpen = false;          // teclado para renombrar al bicho
 char nameBuf[12] = "";
 uint8_t nameLen = 0;
@@ -364,7 +366,8 @@ bool faceDownOff = false; // la pantalla la apago ponerla boca abajo
 // celebraciones: subir de nivel y cosecha de la granja
 uint32_t levelUpUntil = 0, harvestUntil = 0, hockeyUntil = 0;
 uint16_t levelUpShow = 0;
-uint8_t levelUpNewN = 0, levelUpNew[2];  // 8.8: golpes nuevos de la subida (cuantos y los 2 primeros)
+uint8_t levelUpNewN = 0;
+BMoveId levelUpNew[2];  // 8.8: golpes nuevos de la subida (cuantos y los 2 primeros)
 uint32_t unlockUntil = 0;  // region recien abierta (cartel)
 uint8_t unlockShow = 0;
 char harvestMsg[48];
@@ -815,9 +818,9 @@ void loop() {
     lvSpecies = pet.speciesId;
     lvLast = pet.level();
   } else if (pet.level() > lvLast) {
-    uint8_t nm[40];
+    BMoveId nm[40];
     levelUpNewN = battleNoteNewMoves(pet.speciesId, lvLast, pet.level(), nm);
-    memcpy(levelUpNew, nm, 2);
+    memcpy(levelUpNew, nm, sizeof(levelUpNew));
     lvLast = pet.level();
     levelUpShow = lvLast;
     levelUpUntil = now + 3000;

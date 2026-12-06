@@ -37,7 +37,7 @@ static void migrateRec(PetRec &r) {
   fRecMigrada = true;
 }
 
-// De v1 a v9, el largo identifica la version. Lo que falta queda en 0.
+// De v1 a v10, el largo identifica la version. Lo que falta queda en 0.
 static bool readRec(const char *path, PetRec &r) {
   File f = SD_MMC.open(path, FILE_READ);
   if (!f) return false;

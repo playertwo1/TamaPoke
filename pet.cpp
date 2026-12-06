@@ -1056,9 +1056,16 @@ void Pet::importRec(const PetRec &r) {
   supportSel = r.ver >= 6 ? r.supportSel : 0;
   passiveSel = r.ver >= 6 ? r.passiveSel : 0;
   skillDisc = r.ver >= 6 && r.skillDisc;
-  if (r.ver >= 9) memcpy(moves, r.moves, sizeof(moves));
-  else memset(moves, 0, sizeof(moves));
-  eggMove = r.ver >= 10 ? r.eggMove : 0;
+  if (r.ver >= 11) {
+    memcpy(moves, r.moves, sizeof(moves));
+    eggMove = r.eggMove;
+  } else if (r.ver >= 9) {
+    for (int i = 0; i < 4; ++i) moves[i] = r.moves[i] ? r.moves[i] : r.moves8[i];
+    eggMove = r.ver >= 10 ? (r.eggMove ? r.eggMove : r.eggMove8) : 0;
+  } else {
+    memset(moves, 0, sizeof(moves));
+    eggMove = 0;
+  }
   // lo que crecio en la granja (a 1/FARM_GROWTH_DIV) y, si estuvo al menos una
   // hora, vuelve sano: alli le cuidan
   uint32_t desde = r.ver >= 3 ? r.farmEpoch : 0;
@@ -1577,7 +1584,7 @@ BreedParent breedParentOf(const PetRec &r) {
   const uint8_t eff = skillResolvePassive((uint16_t)r.speciesId, r.passiveSel, r.skillDisc != 0);
   p.pas = eff == EFF_NONE ? 0 : skillSelOf(eff);
   const uint16_t lv = xpLevelOf(xpCurveOfDex(r.speciesId), r.xp);
-  uint8_t idx[4];
+  BMoveId idx[4];
   battleResolveMoves((uint16_t)r.speciesId, lv, r.moves, skillAthleteSel((uint16_t)r.speciesId, r.supportSel, r.skillDisc != 0, false), idx, r.eggMove);
   battleEncodeMoves(idx, p.mv);
   p.flags = r.shiny ? BP_SHINY : 0;
@@ -1984,11 +1991,11 @@ void Pet::save() {
   prefs.putUChar("sksup", supportSel);
   prefs.putUChar("skpas", passiveSel);
   prefs.putBool("skdsc", skillDisc);
-  prefs.putUChar("mv0", moves[0]);
-  prefs.putUChar("mv1", moves[1]);
-  prefs.putUChar("mv2", moves[2]);
-  prefs.putUChar("mv3", moves[3]);
-  prefs.putUChar("mvx", eggMove);  // 8.15
+  prefs.putUShort("mw0", moves[0]);
+  prefs.putUShort("mw1", moves[1]);
+  prefs.putUShort("mw2", moves[2]);
+  prefs.putUShort("mw3", moves[3]);
+  prefs.putUShort("mwx", eggMove);  // 10.D1: 16 bits (antes mvx)
   prefs.putUShort("raised", raisedCount);
   prefs.putUInt("stpt", stepsTotal);
   prefs.putBytes("plot", plotAt, sizeof(plotAt));
@@ -2089,11 +2096,11 @@ void Pet::load() {
   supportSel = prefs.getUChar("sksup", 0);
   passiveSel = prefs.getUChar("skpas", 0);
   skillDisc = prefs.getBool("skdsc", false);
-  moves[0] = prefs.getUChar("mv0", 0);
-  moves[1] = prefs.getUChar("mv1", 0);
-  moves[2] = prefs.getUChar("mv2", 0);
-  moves[3] = prefs.getUChar("mv3", 0);
-  eggMove = prefs.getUChar("mvx", 0);  // 8.15: sin clave (save de antes) = ninguno
+  static const char *const NEW_MV_KEYS[4] = {"mw0", "mw1", "mw2", "mw3"};
+  static const char *const OLD_MV_KEYS[4] = {"mv0", "mv1", "mv2", "mv3"};
+  for (int i = 0; i < 4; ++i)
+    moves[i] = prefs.isKey(NEW_MV_KEYS[i]) ? prefs.getUShort(NEW_MV_KEYS[i], 0) : prefs.getUChar(OLD_MV_KEYS[i], 0);
+  eggMove = prefs.isKey("mwx") ? prefs.getUShort("mwx", 0) : prefs.getUChar("mvx", 0);  // 10.D1: lee 16 bits o migra 8 bits
   raisedCount = prefs.getUShort("raised", 0);
   stepsTotal = prefs.getUInt("stpt", stepsToday);
   prefs.getBytes("plot", plotAt, sizeof(plotAt));
@@ -2161,20 +2168,20 @@ void Pet::load() {
   eggTaps = prefs.getUChar("crack", 0);
   // 7.15: criacion y lo heredado por el huevo de ahora. Sin clave (save de antes) o rota = ninguna criacion, nada perdido
   breedStateInit(breed);
-  {  // 8.15: el formato de ahora (124 B) o el de la 7.15 (108 B), convertido (breedStateLoad)
+  {  // 10.D1: el formato de ahora (140 B), 8.15 (124 B) o 7.15 (108 B), convertido (breedStateLoad)
     uint8_t buf[sizeof(BreedState)];
     const size_t n = prefs.getBytesLength("brd");
-    if (n == sizeof(BreedState) || n == sizeof(BreedStateV1)) {
+    if (n == sizeof(BreedState) || n == sizeof(BreedStateV2) || n == sizeof(BreedStateV1)) {
       prefs.getBytes("brd", buf, n);
       breedStateLoad(buf, n, breed);
     }
   }
   memset(&eggInh, 0, sizeof(eggInh));
-  {  // "ebr": 12 B, o los 10 B de la 7.15
+  {  // "ebr": 14 B, 12 B de la 8.15 o 10 B de la 7.15
     uint8_t buf[sizeof(BredEgg)];
     const size_t n = prefs.getBytesLength("ebr");
     BredEgg t;
-    if ((n == sizeof(BredEgg) || n == sizeof(BredEggV1)) && (prefs.getBytes("ebr", buf, n), breedEggLoad(buf, n, t)) && speciesId < 0 && t.dex == eggTarget) eggInh = t;
+    if ((n == sizeof(BredEgg) || n == sizeof(BredEggV2) || n == sizeof(BredEggV1)) && (prefs.getBytes("ebr", buf, n), breedEggLoad(buf, n, t)) && speciesId < 0 && t.dex == eggTarget) eggInh = t;
   }
   careMistakes = prefs.getUChar("mist", 0);
   sleeping = prefs.getBool("sleep", false);

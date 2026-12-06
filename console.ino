@@ -407,7 +407,7 @@ void handleSerial() {
   } else if (line.startsWith("BATMOVES ")) {  // BATMOVES a b c d: los 4 golpes (indice de BMOVES + 1; 0 = vacio) de los tres de la proxima GYMBATTLE (capturas)
     unsigned m[4] = {0, 0, 0, 0};
     sscanf(line.c_str() + 9, "%u %u %u %u", &m[0], &m[1], &m[2], &m[3]);
-    const uint8_t mv[4] = {(uint8_t)m[0], (uint8_t)m[1], (uint8_t)m[2], (uint8_t)m[3]};
+    const BMoveId mv[4] = {(BMoveId)m[0], (BMoveId)m[1], (BMoveId)m[2], (BMoveId)m[3]};
     gymsPracticeForceMoves(mv);
     Serial.println("DONE");
   } else if (line.startsWith("GYMBATTLE ")) {  // GYMBATTLE r k [m]: batalla de prueba con replay (sin premios); k 8 = la liga y m el miembro (4 = campeon)
@@ -497,7 +497,7 @@ void handleSerial() {
     int n = line.substring(7).toInt();
     if (n == 1) {  // subir de nivel
       levelUpShow = pet.level() + 1;
-      { uint8_t nm[40]; levelUpNewN = battleNewMoves(pet.speciesId, pet.level(), levelUpShow, nm); memcpy(levelUpNew, nm, 2); }
+      { BMoveId nm[40]; levelUpNewN = battleNewMoves(pet.speciesId, pet.level(), levelUpShow, nm); memcpy(levelUpNew, nm, sizeof(levelUpNew)); }
       levelUpUntil = millis() + 3000;
     } else if (n == 3) {  // animacion de evolucion (sin evolucionar de verdad)
       pet.previewEvolveFx(millis());
@@ -551,8 +551,8 @@ void handleSerial() {
       if (farmPeek((int16_t)dex, r)) {
         if (!strcmp(fld, "shiny")) r.shiny = (uint8_t)val;
         else if (!strcmp(fld, "pas")) r.passiveSel = (uint8_t)val;
-        else if (!strcmp(fld, "egg")) r.eggMove = (uint8_t)val;
-        else if (fld[0] == 'm' && fld[1] == 'v' && fld[2] >= '0' && fld[2] <= '3') r.moves[fld[2] - '0'] = (uint8_t)val;
+        else if (!strcmp(fld, "egg")) r.eggMove = (BMoveId)val;
+        else if (fld[0] == 'm' && fld[1] == 'v' && fld[2] >= '0' && fld[2] <= '3') r.moves[fld[2] - '0'] = (BMoveId)val;
         Serial.println(farmPut(pet, r) ? "ok" : "no se pudo guardar");
       } else {
         Serial.println("no esta en la granja");

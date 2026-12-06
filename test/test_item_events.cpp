@@ -7,9 +7,9 @@
 #include "../battle_replay.h"
 #include <string.h>
 
-static uint8_t idxDe(const char* nombre) {
+static BMoveId idxDe(const char* nombre) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return i;
+    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
@@ -28,7 +28,7 @@ static BattleMon mon(uint8_t type, uint8_t held = HELD_NONE, uint8_t item = 0) {
 }
 
 // el slot 0 (normal, fuerte) pega al 3 (defensor con `held` e `item`), que es de tipo defType
-static BattleState duelo(uint8_t defType, uint8_t held, uint8_t item, uint8_t move, uint32_t seed) {
+static BattleState duelo(uint8_t defType, uint8_t held, uint8_t item, BMoveId move, uint32_t seed) {
   BattleState s = {};
   s.winner = BATTLE_ONGOING;
   s.rng = seed;

@@ -140,8 +140,9 @@ def main():
            '// acc 0 = no falla; prio = prioridad (-7..+5); eff = EFF_* de battle_data.h o 255 (ninguno);',
            '// fl = bits BMF_* (8.12: BMF_RECHARGE = golpe fuerte tras el que el Pokemon pierde la accion del turno siguiente).',
            'enum : uint8_t { BMF_RECHARGE = 1 };',
+           'using BMoveId = uint16_t;',
            'struct BMove { uint8_t type, cat, power, acc, pp; int8_t prio; uint8_t eff, fl; };',
-           'struct BLearn { uint8_t level, move; };  // move = indice en BMOVES',
+           'struct BLearn { uint8_t level; BMoveId move; };  // move = indice en BMOVES',
            '',
            'static const BMove BMOVES[BMOVE_COUNT] = {']
     for m, r in zip(curated, rows):
@@ -160,7 +161,7 @@ def main():
     out += ['};', '']
     (ROOT / 'battle_moves.h').write_text('\n'.join(out), encoding='utf-8', newline='\n')
     print('golpes %d, entradas de aprendizado %d (%d B), especies con relleno %d' % (
-        len(curated), len(flat), len(flat) * 2 + len(start) * 2 + len(curated) * 8, rellenadas))
+        len(curated), len(flat), len(flat) * 4 + len(start) * 2 + len(curated) * 8, rellenadas))
 
 
 if __name__ == '__main__':

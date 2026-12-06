@@ -55,9 +55,10 @@ static inline TerrainGolden terrainGoldenRun(int n) {
 
 // Segunda huella: los conjuntos automaticos de golpes (battleAutoMoves) de las 1025 especies a seis niveles. El terreno solo puede
 // entrar en el hueco de un conjunto (terrainSetHasTerrain); todos los demas deben ser los de la 8.12, bit a bit.
-static inline uint64_t terrainSetHash(uint16_t dex, uint16_t lv, const uint8_t m[4]) {
+static inline uint64_t terrainSetHash(uint16_t dex, uint16_t lv, const BMoveId m[4]) {
   uint64_t h = 1469598103934665603ull;
-  const uint64_t v[6] = {dex, lv, m[0], m[1], m[2], m[3]};
+  auto enc = [](BMoveId id) -> uint64_t { return id == BATTLE_MOVE_STD ? 255u : id; };
+  const uint64_t v[6] = {dex, lv, enc(m[0]), enc(m[1]), enc(m[2]), enc(m[3])};
   for (uint64_t x : v) {
     h ^= x;
     h *= 1099511628211ull;

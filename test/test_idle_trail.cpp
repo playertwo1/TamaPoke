@@ -64,7 +64,7 @@ TEST(trail, golpes_do_rival_usam_nivel_da_rota_e_deixam_vagas_vazias) {
   const BattleMon& rival = battleSlot(state, 3);
   CHECK_EQ(rival.lv, level);
   CHECK(rival.moves[0] < BMOVE_COUNT);
-  uint8_t expected[4];
+  BMoveId expected[4];
   battleAutoMoves(rival.dex, level, 0, expected);
   for (int k = 0; k < 4; ++k) {
     CHECK_EQ(rival.moves[k], expected[k]);
@@ -446,7 +446,7 @@ TEST(trail, trilhas_longas_ficam_validas_e_o_item_ganho_tem_tipo_valido) {
   EnergyPool en = trilhaEn();
   p.levels[0] = p.levels[1] = p.levels[2] = 60;
   for (int dia = 0; dia < 30; ++dia) {
-    const uint8_t saved[4] = {};
+    const BMoveId saved[4] = {};
     for (int i = 0; i < 3; ++i) athleteApplyMoves(p.team[i], p.levels[i], saved);
     const uint32_t ate = T0 + (dia + 1) * 86400u;
     while (s.nextAt <= ate) idleAdvance(s, p, en, s.nextAt, nullptr);

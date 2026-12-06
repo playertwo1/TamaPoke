@@ -20,7 +20,8 @@ static uint8_t gyRouteTrain[3];          // Rotas: el entrenamiento ganado en la
 static uint32_t gyXpEach;                // XP que gano cada uno de los 3 en la lucha de ahora (0 = no se muestra)
 static uint8_t gyXpLvBefore[3], gyXpLvAfter[3], gyXpPct[3];  // nivel antes/despues y % hacia el siguiente
 static int16_t gyXpDelta[3][6];                 // lo que subieron al subir de nivel: HP, Atq, Def, AtqE, DefE, Vel
-static uint8_t gyXpNewN[3], gyXpNew[3][2];       // 8.8: golpes nuevos de la subida (cuantos y los 2 primeros)
+static uint8_t gyXpNewN[3];                       // 8.8: golpes nuevos de la subida (cuantos y los 2 primeros)
+static BMoveId gyXpNew[3][2];
 static int16_t gyXpDexOf[3];                    // su especie, para el nombre
 #define GY_REPLAY_CELL 120  // casilla de cada miniatura (40x40 a 3x)
 static Replay gyReplay;
@@ -79,13 +80,13 @@ static uint32_t gyRun = 0;  // intento en curso: la comida de otro no vale (meal
 // 8.9 (consola BATFORCE): objeto (HELD_*), baya (KIT_BERRY_*) y semilla que se fuerzan en la proxima practica; 0 = sin forzar
 static uint8_t gyForceHeld, gyForceKit;
 static uint32_t gyForceSeed;
-static uint8_t gyForceMoves[4];  // 8.13 (consola BATMOVES): los 4 golpes (indice de BMOVES + 1; 0 = vacio) de los tres de la proxima practica; todo 0 = sin forzar
+static BMoveId gyForceMoves[4];  // 8.13 (consola BATMOVES): los 4 golpes (indice de BMOVES + 1; 0 = vacio) de los tres de la proxima practica; todo 0 = sin forzar
 void gymsPracticeForce(uint8_t held, uint8_t kit, uint32_t seed) {
   gyForceHeld = held;
   gyForceKit = kit;
   gyForceSeed = seed;
 }
-void gymsPracticeForceMoves(const uint8_t moves[4]) {
+void gymsPracticeForceMoves(const BMoveId moves[4]) {
   for (int k = 0; k < 4; ++k) gyForceMoves[k] = moves[k];
 }
 
@@ -174,7 +175,7 @@ void gymsPracticeBattle(uint8_t region, uint8_t gym, uint8_t member) {
   for (int i = 0; i < 3; ++i) {  // BATFORCE: los tres llevan ese objeto y esa baya
     if (gyForceHeld) teamA[i].held = gyForceHeld;
     if (gyForceKit) teamA[i].kit = gyForceKit;
-    if (forcedMoves) memcpy(teamA[i].moves, gyForceMoves, 4);  // BATMOVES
+    if (forcedMoves) memcpy(teamA[i].moves, gyForceMoves, sizeof(gyForceMoves));  // BATMOVES
   }
   const bool forced = gyForceHeld || gyForceKit || gyForceSeed || forcedMoves;
   startGymBattle();
@@ -508,8 +509,8 @@ static bool gymReplayCrit() {
   return false;
 }
 
-// 8.7: el golpe que lanzo esta accion (BE_MOVE tras el evento del golpe); 255 = el estandar, sin nombre
-static uint8_t gymReplayMove() {
+// 8.7: el golpe que lanzo esta accion (BE_MOVE tras el evento del golpe); BATTLE_MOVE_STD = el estandar, sin nombre
+static BMoveId gymReplayMove() {
   const uint16_t end = replayActionEnd(gyBattleLog, gyReplayHead);
   for (uint16_t i = gyReplayHead; i < end; ++i)
     if (gyBattleLog.ev[i].type == BE_MOVE && gyBattleLog.ev[i].value < BMOVE_COUNT) return gyBattleLog.ev[i].value;
@@ -564,7 +565,7 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
   char tail[48] = "";  // eficacia + critico: si con el nombre del golpe no cabe en una linea, va en una segunda
   if (event.type >= BE_ATTACK && event.type < BE_FAINT) {
     const int quarters = event.type - BE_ATTACK;
-    const uint8_t move = gymReplayMove();
+    const BMoveId move = gymReplayMove();
     if (move == BATTLE_MOVE_STD) gymReplayFormat(line, sizeof(line), S_REPLAY_ATTACK, a, b);
     else gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gLang == LANG_PT ? BMOVE_NAME_PT[move] : BMOVE_NAME_EN[move]);
     if (quarters != 4) snprintf(tail, sizeof(tail), "%s", T(!quarters ? S_REPLAY_IMMUNE : quarters < 4 ? S_REPLAY_WEAK : S_REPLAY_SUPER) + 1);
@@ -583,7 +584,7 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
       *tail = 0;
     }
   } else if (event.type == BE_MISS) {
-    const uint8_t move = gymReplayMove();
+    const BMoveId move = gymReplayMove();
     if (move == BATTLE_MOVE_STD) gymReplayFormat(line, sizeof(line), S_REPLAY_MISS, a, b);
     else gymReplayFormat(line, sizeof(line), S_REPLAY_MOVE_MISS, a, gLang == LANG_PT ? BMOVE_NAME_PT[move] : BMOVE_NAME_EN[move]);
   } else if (event.type >= BE_FAINT && event.type < BE_HEAL) {

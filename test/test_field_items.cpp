@@ -17,11 +17,11 @@ BattleMon mon(uint8_t type1, uint8_t held = HELD_NONE) {
   return m;
 }
 // golpe de dano normal de un tipo
-uint8_t moveOf(uint8_t type) {
+BMoveId moveOf(uint8_t type) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
     if (BMOVES[i].type == type && BMOVES[i].cat != 2 && BMOVES[i].power > 0 && BMOVES[i].eff == EFF_NONE && !battleIsRechargeMove(i) &&
         BMOVES[i].prio == 0)
-      return (uint8_t)i;
+      return (BMoveId)i;
   CHECK(false);
   return BATTLE_MOVE_STD;
 }

@@ -36,6 +36,8 @@ enum : uint8_t { KIT_BERRY_HEAL = 1, KIT_BERRY_CURE = 2, KIT_X_ATTACK = 4,
                  KIT_ALL = 63 };
 #define KIT_BERRIES_IN_BATTLE (KIT_BERRY_HEAL | KIT_BERRY_CURE | KIT_BERRY_RESIST_FIRE | KIT_BERRY_RESIST_WATER | KIT_BERRY_RESIST_GRASS)
 
+using BMoveId = uint16_t;
+
 struct Athlete {
   int16_t dex;
   uint8_t geneAtk, geneDef, geneSpe;  // 90..110 (% del stat de la especie)
@@ -48,9 +50,10 @@ struct Athlete {
   uint8_t kit = 0;   // objetos de un solo uso para ESTA lucha (KIT_*): solo "Luchar ya" y gimnasio (D11)
   uint8_t nat = 0;  // naturaleza real (nature.h): 1..25; 0 = neutra
   uint8_t supportSel = 0, passiveSel = 0;  // STATUS.md C1: 0 = el de la especie; n = efecto n-1
-  uint8_t statusSel = 0;  // Fase 7.3: golpe de estado elegido (indice de BMOVES + 1; 0 = nada); manda sobre supportSel
-  uint8_t moves[4] = {0, 0, 0, 0};  // indice de BMOVES + 1; 0 = hueco vacio
+  BMoveId statusSel = 0;  // Fase 7.3: golpe de estado elegido (indice de BMOVES + 1; 0 = nada); manda sobre supportSel
+  BMoveId moves[4] = {0, 0, 0, 0};  // indice de BMOVES + 1; 0 = hueco vacio
   uint8_t col = 0;  // 9.B: bonus de coleccion en decimas de % (0 = ninguno) sobre los 6 atributos finales (collection.h)
+  uint8_t pad = 0;  // sin relleno sin nombre al final (memcmp en test_rivals)
 };
 
 // 1 = primera forma, 2 = evoluciona de otra, 3 = de una que ya evoluciono. Los

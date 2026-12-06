@@ -40,11 +40,11 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
     const Athlete& rival = team[1][i];
     const bool ownMoves = rival.moves[0] || rival.moves[1] || rival.moves[2] || rival.moves[3];
     if (rivalMoves && !ownMoves && team[1][i].dex > 0 && team[1][i].dex <= BATTLE_COUNT) {
-      const uint8_t saved[4] = {};
+      const BMoveId saved[4] = {};
       athleteApplyMoves(team[1][i], battleClamp(levels[1][i], 1, 100), saved);
       // El conjunto automatico puede aprender status por nivel, aunque no use el suporte legado.
       if (!rivalStatus) {
-        for (uint8_t& move : team[1][i].moves)
+        for (BMoveId& move : team[1][i].moves)
           if (move && battleStatusOfEffect(BMOVES[move - 1].eff) != BS_NONE) move = 0;
       }
     }

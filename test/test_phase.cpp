@@ -14,15 +14,15 @@ namespace {
 
 constexpr int CH = 9;  // campeones
 
-uint8_t idxDe(const char* nombre) {  // indice en BMOVES de un golpe por su nombre en ingles
+BMoveId idxDe(const char* nombre) {  // indice en BMOVES de un golpe por su nombre en ingles
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (uint8_t)i;
+    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
 
-bool lleva(const BattleMon& m, uint8_t move) {
-  for (uint8_t k : m.moves)
+bool lleva(const BattleMon& m, BMoveId move) {
+  for (BMoveId k : m.moves)
     if (k == move) return true;
   return false;
 }
@@ -124,8 +124,8 @@ TEST(phase, tabla_y_tamanos) {
   CHECK_EQ((int)BE_PHASE, (int)BE_TERRAIN + 1);  // el evento nuevo va al final del enum
   CHECK_EQ((int)BE_TERRAIN, (int)BE_RECHARGE + 1);
   CHECK_EQ((int)sizeof(BattleEvent), 4);
-  CHECK_EQ((int)sizeof(BattleState), 304);
-  CHECK_EQ((int)sizeof(BattleMon), 46);
+  CHECK_EQ((int)sizeof(BattleState), 340);
+  CHECK_EQ((int)sizeof(BattleMon), 52);
   CHECK(sizeof(BattleLog) <= 2048);
   CHECK_EQ((int)sizeof(RIVAL_PLANS), 2457);  // el formato de RivalMon no cambia: la fase vive en su tabla
   for (int r = 0; r < CH; ++r) {

@@ -8,43 +8,43 @@ namespace battle_moveset_detail {
 
 constexpr int LEARNED_MAX = 40;
 
-static inline bool isDamage(uint8_t move) {
+static inline bool isDamage(BMoveId move) {
   return move < BMOVE_COUNT && BMOVES[move].cat != 2 && BMOVES[move].power > 0;
 }
 
-static inline bool contains(const uint8_t moves[], int count, uint8_t move) {
+static inline bool contains(const BMoveId moves[], int count, BMoveId move) {
   for (int i = 0; i < count; ++i)
     if (moves[i] == move) return true;
   return false;
 }
 
-static inline uint8_t legacySupport(uint8_t supportSel) {
+static inline BMoveId legacySupport(uint8_t supportSel) {
   const int effect = int(supportSel) - 1;
   if (!battleIsSupportId(effect)) return BATTLE_MOVE_STD;
   const int move = battleStatusMoveOfEffect(effect);
   if (move < 0) return BATTLE_MOVE_STD;
-  return move;
+  return (BMoveId)move;
 }
 
-static inline uint8_t fallbackAttack(uint8_t type) {
-  uint8_t weakest = BATTLE_MOVE_STD;
+static inline BMoveId fallbackAttack(uint8_t type) {
+  BMoveId weakest = BATTLE_MOVE_STD;
   for (int i = 0; i < BMOVE_COUNT; ++i) {
     if (BMOVES[i].type != type || !isDamage(i) || battleIsRechargeMove(i)) continue;
-    if (weakest == BATTLE_MOVE_STD || BMOVES[i].power < BMOVES[weakest].power) weakest = i;
+    if (weakest == BATTLE_MOVE_STD || BMOVES[i].power < BMOVES[weakest].power) weakest = (BMoveId)i;
   }
   if (weakest != BATTLE_MOVE_STD) return weakest;
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (isDamage(i) && strcmp(BMOVE_NAME_EN[i], "Tackle") == 0) return i;
+    if (isDamage(i) && strcmp(BMOVE_NAME_EN[i], "Tackle") == 0) return (BMoveId)i;
   return BATTLE_MOVE_STD;
 }
 
 // Devuelve la posicion en learned. Los empates conservan el orden de aprendizaje.
-static inline int bestAttack(const uint8_t learned[], const int scores[], int count,
-                             const uint8_t chosen[4], uint8_t skipType = BATTLE_TYPE_NONE,
+static inline int bestAttack(const BMoveId learned[], const int scores[], int count,
+                             const BMoveId chosen[4], uint8_t skipType = BATTLE_TYPE_NONE,
                              bool allowRecharge = true) {
   int best = -1, bestScore = 0;
   for (int i = 0; i < count; ++i) {
-    const uint8_t move = learned[i];
+    const BMoveId move = learned[i];
     if (!allowRecharge && battleIsRechargeMove(move)) continue;
     if (scores[i] <= bestScore || BMOVES[move].type == skipType || contains(chosen, 4, move)) continue;
     best = i;
@@ -55,7 +55,7 @@ static inline int bestAttack(const uint8_t learned[], const int scores[], int co
 
 }  // namespace battle_moveset_detail
 
-static inline int battleLearned(uint16_t dex, uint16_t level, uint8_t out[40]) {
+static inline int battleLearned(uint16_t dex, uint16_t level, BMoveId out[40]) {
   using battle_moveset_detail::LEARNED_MAX;
   if (dex < 1 || dex > BMOVE_SPECIES) return 0;
   bool seen[BMOVE_COUNT] = {};
@@ -66,7 +66,7 @@ static inline int battleLearned(uint16_t dex, uint16_t level, uint8_t out[40]) {
     if (entry.move >= BMOVE_COUNT || seen[entry.move]) continue;
     seen[entry.move] = true;
     if (count == LEARNED_MAX) {
-      memmove(out, out + 1, LEARNED_MAX - 1);
+      memmove(out, out + 1, (LEARNED_MAX - 1) * sizeof(BMoveId));
       --count;
     }
     out[count++] = entry.move;
@@ -77,9 +77,9 @@ static inline int battleLearned(uint16_t dex, uint16_t level, uint8_t out[40]) {
 // 8.8: golpes que la especie aprende al subir de oldLevel a newLevel (salta niveles sin problema). Es la
 // diferencia de battleLearned(newLevel) menos battleLearned(oldLevel): respeta el tope de la lista y
 // no repite lo ya sabido. Orden de aprendizaje; devuelve cuantos (0 si no sube, dex sin tabla...).
-static inline int battleNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLevel, uint8_t out[40]) {
+static inline int battleNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLevel, BMoveId out[40]) {
   if (newLevel <= oldLevel) return 0;
-  uint8_t before[40], after[40];
+  BMoveId before[40], after[40];
   const int nb = battleLearned(dex, oldLevel, before);
   const int na = battleLearned(dex, newLevel, after);
   int n = 0;
@@ -93,7 +93,7 @@ static inline int battleNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLe
 
 // Texto de la lista de golpes nuevos: regla 8.8 = los 2 primeros, y "+N" con el resto
 // ("Slash" / "Slash, Flamethrower" / "Slash, Flamethrower +2"). maxShown 1 deja solo el primero ("Slash +2").
-static inline void battleNewMovesText(char *out, size_t cap, const uint8_t moves[], int count, bool pt, int maxShown = 2) {
+static inline void battleNewMovesText(char *out, size_t cap, const BMoveId moves[], int count, bool pt, int maxShown = 2) {
   out[0] = 0;
   if (!cap) return;
   const int shown = count < maxShown ? count : maxShown;
@@ -107,10 +107,10 @@ static inline void battleNewMovesText(char *out, size_t cap, const uint8_t moves
 }
 
 // Golpes nuevos de la sesion (RAM; no se guardan, no cambian el save): la ficha los marca. 16 pares, el mas viejo sale primero.
-struct BNewMoveLog { uint16_t dex[16]; uint8_t move[16]; uint8_t count, head; };
+struct BNewMoveLog { uint16_t dex[16]; BMoveId move[16]; uint8_t count, head; };
 static inline BNewMoveLog &battleNewMoveLog() { static BNewMoveLog log; return log; }
 
-static inline bool battleIsNewMove(uint16_t dex, uint8_t move) {
+static inline bool battleIsNewMove(uint16_t dex, BMoveId move) {
   const BNewMoveLog &l = battleNewMoveLog();
   for (int i = 0; i < l.count; ++i)
     if (l.dex[i] == dex && l.move[i] == move) return true;
@@ -118,7 +118,7 @@ static inline bool battleIsNewMove(uint16_t dex, uint8_t move) {
 }
 
 // Calcula los golpes nuevos de la subida, los anota para la ficha y los devuelve (como battleNewMoves).
-static inline int battleNoteNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLevel, uint8_t out[40]) {
+static inline int battleNoteNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLevel, BMoveId out[40]) {
   const int n = battleNewMoves(dex, oldLevel, newLevel, out);
   BNewMoveLog &l = battleNewMoveLog();
   for (int i = 0; i < n; ++i) {
@@ -131,16 +131,16 @@ static inline int battleNoteNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t n
   return n;
 }
 
-static inline void battleAutoMoves(uint16_t dex, uint16_t level, uint8_t supportSel, uint8_t out[4]) {
+static inline void battleAutoMoves(uint16_t dex, uint16_t level, uint8_t supportSel, BMoveId out[4]) {
   using namespace battle_moveset_detail;
   for (int i = 0; i < 4; ++i) out[i] = BATTLE_MOVE_STD;
 
-  uint8_t learned[LEARNED_MAX];
+  BMoveId learned[LEARNED_MAX];
   const int count = battleLearned(dex, level, learned);
   const bool validDex = dex >= 1 && dex <= BATTLE_COUNT;
   const uint8_t type1 = validDex ? battleType1(dex) : uint8_t(BATTLE_TYPE_NONE);
   const uint8_t type2 = validDex ? battleType2(dex) : uint8_t(BATTLE_TYPE_NONE);
-  uint8_t support = legacySupport(supportSel);
+  BMoveId support = legacySupport(supportSel);
   for (int i = count - 1; support == BATTLE_MOVE_STD && i >= 0; --i) {
     // 8.13: un golpe de terreno no es el apoyo automatico (no quita un ataque del conjunto de nadie): ver el final de la funcion
     if (battleIsSupportId(BMOVES[learned[i]].eff) && !battleIsTerrainEffect(BMOVES[learned[i]].eff)) support = learned[i];
@@ -200,23 +200,23 @@ static inline void battleAutoMoves(uint16_t dex, uint16_t level, uint8_t support
 }
 
 // 8.15: `extra` = golpe heredado de la cria (indice de BMOVES + 1; 0 = ninguno): vale aunque la especie no lo aprenda por nivel
-static inline void battleResolveMoves(uint16_t dex, uint16_t level, const uint8_t saved[4],
-                                      uint8_t supportSel, uint8_t out[4], uint8_t extra = 0) {
+static inline void battleResolveMoves(uint16_t dex, uint16_t level, const BMoveId saved[4],
+                                      uint8_t supportSel, BMoveId out[4], BMoveId extra = 0) {
   using namespace battle_moveset_detail;
   if (!saved[0] && !saved[1] && !saved[2] && !saved[3]) {
     battleAutoMoves(dex, level, supportSel, out);
     return;
   }
 
-  uint8_t learned[LEARNED_MAX];
+  BMoveId learned[LEARNED_MAX];
   const int count = battleLearned(dex, level, learned);
-  const uint8_t support = legacySupport(supportSel);
-  const uint8_t extraMove = extra >= 1 && extra <= BMOVE_COUNT ? uint8_t(extra - 1) : uint8_t(BATTLE_MOVE_STD);
+  const BMoveId support = legacySupport(supportSel);
+  const BMoveId extraMove = extra >= 1 && extra <= BMOVE_COUNT ? BMoveId(extra - 1) : BMoveId(BATTLE_MOVE_STD);
   int used = 0;
   bool hasDamage = false;
   for (int i = 0; i < 4; ++i) {
     if (saved[i] < 1 || saved[i] > BMOVE_COUNT) continue;
-    const uint8_t move = saved[i] - 1;
+    const BMoveId move = saved[i] - 1;
     if (move != support && move != extraMove && !contains(learned, count, move)) continue;
     if (contains(out, used, move)) continue;
     out[used++] = move;
@@ -224,25 +224,43 @@ static inline void battleResolveMoves(uint16_t dex, uint16_t level, const uint8_
   }
   for (int i = used; i < 4; ++i) out[i] = BATTLE_MOVE_STD;
   if (!hasDamage) {
-    uint8_t automatic[4];
+    BMoveId automatic[4];
     battleAutoMoves(dex, level, supportSel, automatic);
     out[used < 4 ? used : 3] = automatic[0];
   }
 }
 
-static inline uint8_t battleNextMove(uint16_t dex, uint16_t level, const uint8_t cur[4],
-                                     int slot, uint8_t supportSel, uint8_t extra = 0) {
+static inline bool battleIsDamageMove(BMoveId move) {
+  return battle_moveset_detail::isDamage(move);
+}
+
+static inline uint8_t battleMoveLearnLevel(uint16_t dex, BMoveId move) {
+  if (dex < 1 || dex > BMOVE_SPECIES || move >= BMOVE_COUNT) return 0;
+  for (int i = BLEARN_START[dex - 1]; i < BLEARN_START[dex]; ++i)
+    if (BLEARN[i].move == move) return BLEARN[i].level;
+  return 0;
+}
+
+static inline int battleEligibleMoves(uint16_t dex, uint16_t level, uint8_t supportSel, BMoveId extra,
+                                      BMoveId out[battle_moveset_detail::LEARNED_MAX + 2]) {
+  using namespace battle_moveset_detail;
+  int count = battleLearned(dex, level, out);
+  const BMoveId support = legacySupport(supportSel);
+  if (support != BATTLE_MOVE_STD && !contains(out, count, support)) out[count++] = support;
+  if (extra >= 1 && extra <= BMOVE_COUNT && !contains(out, count, BMoveId(extra - 1))) out[count++] = BMoveId(extra - 1);  // 8.15
+  return count;
+}
+
+static inline BMoveId battleNextMove(uint16_t dex, uint16_t level, const BMoveId cur[4],
+                                     int slot, uint8_t supportSel, BMoveId extra = 0) {
   using namespace battle_moveset_detail;
   if (slot < 0 || slot >= 4) return BATTLE_MOVE_STD;
 
-  uint8_t choices[LEARNED_MAX + 3];
-  int count = battleLearned(dex, level, choices);
-  const uint8_t support = legacySupport(supportSel);
-  if (support != BATTLE_MOVE_STD && !contains(choices, count, support)) choices[count++] = support;
-  if (extra >= 1 && extra <= BMOVE_COUNT && !contains(choices, count, uint8_t(extra - 1))) choices[count++] = uint8_t(extra - 1);  // 8.15
+  BMoveId choices[LEARNED_MAX + 3];
+  int count = battleEligibleMoves(dex, level, supportSel, extra, choices);
   if (slot != 0) choices[count++] = BATTLE_MOVE_STD;
 
-  uint8_t others[3];
+  BMoveId others[3];
   int used = 0;
   bool otherDamage = false;
   for (int i = 0; i < 4; ++i) {
@@ -257,26 +275,26 @@ static inline uint8_t battleNextMove(uint16_t dex, uint16_t level, const uint8_t
     break;
   }
   for (int offset = 0; offset < count; ++offset) {
-    const uint8_t move = choices[(start + offset) % count];
+    const BMoveId move = choices[(start + offset) % count];
     if (!otherDamage && !isDamage(move)) continue;
     if (move != BATTLE_MOVE_STD && contains(others, used, move)) continue;
     return move;
   }
   if (otherDamage || isDamage(cur[slot])) return cur[slot];
 
-  uint8_t automatic[4];
+  BMoveId automatic[4];
   battleAutoMoves(dex, level, supportSel, automatic);
   return automatic[0];
 }
 
-static inline void battleEncodeMoves(const uint8_t idx[4], uint8_t saved[4]) {
+static inline void battleEncodeMoves(const BMoveId idx[4], BMoveId saved[4]) {
   for (int i = 0; i < 4; ++i) saved[i] = idx[i] == BATTLE_MOVE_STD ? 0 : idx[i] + 1;
 }
 
 // Conjunto guardado validado; cuatro ceros piden el padrao automatico al nivel del atleta.
 // supportSel = el del atleta (efecto + 1).
-static inline void athleteApplyMoves(Athlete& a, uint16_t level, const uint8_t saved[4], uint8_t extra = 0) {
-  uint8_t idx[4];
+static inline void athleteApplyMoves(Athlete& a, uint16_t level, const BMoveId saved[4], BMoveId extra = 0) {
+  BMoveId idx[4];
   battleResolveMoves(a.dex, level, saved, a.supportSel, idx, extra);
   battleEncodeMoves(idx, a.moves);
 }

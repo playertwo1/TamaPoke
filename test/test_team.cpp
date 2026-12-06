@@ -512,7 +512,7 @@ TEST(team, tabla_victorias_ruta_7_dias) {
           p.team[1] = athleteOf(3);
           p.team[2] = athleteOf(6);
         }
-        const uint8_t saved[4] = {};
+        const BMoveId saved[4] = {};
         EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
         for (uint32_t day = 1; day <= 7; ++day) {
           for (int i = 0; i < 3; ++i) athleteApplyMoves(p.team[i], p.levels[i], saved);

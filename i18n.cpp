@@ -501,6 +501,24 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u en + %u pts?",  // S_SPEND_EN_PTS_FMT
     "%u en + %u pts + items?",  // S_SPEND_EN_COOK_FMT
     "Could not save energy",  // S_EN_SAVE_ERR
+    "PICK MOVE",  // S_MP_TITLE
+    "%s Lv.%u - Slot %d",  // S_MP_SUB_FMT
+    "IN USE",  // S_MP_IN_USE
+    "Physical",  // S_MP_CAT_PHYS
+    "Special",  // S_MP_CAT_SPEC
+    "Status",  // S_MP_CAT_STAT
+    "Pwr %u",  // S_MP_PWR_FMT
+    "Acc %u%%",  // S_MP_ACC_FMT
+    "Acc always",  // S_MP_ACC_ALWAYS
+    "Prio %+d",  // S_MP_PRIO_FMT
+    "Lv %u",  // S_MP_LV_FMT
+    "Learns at Lv %u",  // S_MP_LOCKED_FMT
+    "No moves",  // S_MP_EMPTY
+    "Skips next turn (recharge)",  // S_MP_FX_RECHARGE
+    "Elec x1.3, no sleep, 5t",  // S_MP_FX_T_ELEC
+    "Grass x1.3, +1/16 HP, 5t",  // S_MP_FX_T_GRASS
+    "Dragon x0.5, no status, 5t",  // S_MP_FX_T_MISTY
+    "Psy x1.3, blocks prio, 5t",  // S_MP_FX_T_PSYCH
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1291,6 +1309,24 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u en + %u pts?",  // S_SPEND_EN_PTS_FMT
     "%u en + %u pts + itens?",  // S_SPEND_EN_COOK_FMT
     "Erro ao salvar energia",  // S_EN_SAVE_ERR
+    "ESCOLHER GOLPE",  // S_MP_TITLE
+    "%s Nv.%u - Slot %d",  // S_MP_SUB_FMT
+    "EM USO",  // S_MP_IN_USE
+    "F\241sico",  // S_MP_CAT_PHYS
+    "Especial",  // S_MP_CAT_SPEC
+    "Estado",  // S_MP_CAT_STAT
+    "Pod %u",  // S_MP_PWR_FMT
+    "Prec %u%%",  // S_MP_ACC_FMT
+    "Prec sempre",  // S_MP_ACC_ALWAYS
+    "Prio %+d",  // S_MP_PRIO_FMT
+    "Nv %u",  // S_MP_LV_FMT
+    "Aprende no Nv %u",  // S_MP_LOCKED_FMT
+    "Sem golpes",  // S_MP_EMPTY
+    "Perde pr\242ximo turno (recarga)",  // S_MP_FX_RECHARGE
+    "El\202t x1,3, sem sono, 5t",  // S_MP_FX_T_ELEC
+    "Planta x1,3, +1/16 HP, 5t",  // S_MP_FX_T_GRASS
+    "Dragao x0,5, sem status, 5t",  // S_MP_FX_T_MISTY
+    "Ps\241q x1,3, sem prio, 5t",  // S_MP_FX_T_PSYCH
   },
 };
 

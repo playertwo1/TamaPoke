@@ -1,0 +1,64 @@
+# Fase 10-D.3 e D.4: Escolher golpe (EN e PT), aprendidos, bloqueados, efeitos, prioridade, aviso e troca no pet e fazenda.
+WAIT 1500
+LANG 0
+WAKE
+DEMO
+SPEC 6
+LVL 36
+WAIT 600
+# 1) Ficha do companheiro (Charizard Nv 36): abre Escolher golpe tocando no Slot 1
+CARD 1
+WAIT 600
+CLICK 127 230
+WAIT 600
+SHOT en-01-lista-aprendidos
+LANG 1
+WAIT 500
+SHOT pt-02-lista-aprendidos
+# 2) Rola para ver os golpes bloqueados (Dragon Rush Nv 42 e Blast Burn Nv 50 com recarga) e toca no bloqueado
+LANG 0
+WAIT 400
+DRAG 240 380 240 160
+WAIT 500
+CLICK 240 415
+WAIT 400
+SHOT en-03-bloqueado-recarga
+LANG 1
+WAIT 2600
+CLICK 240 415
+WAIT 400
+SHOT pt-04-bloqueado-recarga
+# 3) Rola de volta e escolhe Dragon Breath (slot 1), voltando a ficha atualizada
+LANG 0
+WAIT 2600
+DRAG 240 160 240 380
+WAIT 500
+CLICK 240 231
+WAIT 600
+SHOT en-05-ficha-apos-troca
+LANG 1
+WAIT 500
+SHOT pt-06-ficha-apos-troca
+CARD -1
+WAIT 400
+# 4) Fazenda: toca em Pikachu (Nv 22) e abre Slot 3 (Quick Attack Prio +1, Thunder Wave efeito, Thunderbolt Nv 25)
+LANG 0
+FARM
+WAIT 600
+FARMTAP 0
+WAIT 600
+CLICK 127 270
+WAIT 600
+SHOT en-07-fazenda-efeito-prio
+LANG 1
+WAIT 500
+SHOT pt-08-fazenda-efeito-prio
+# 5) Seleciona Thunder Wave no Slot 3 da fazenda e volta a ficha da fazenda atualizada
+LANG 0
+WAIT 400
+CLICK 240 163
+WAIT 600
+SHOT en-09-fazenda-ficha-apos-troca
+LANG 1
+WAIT 500
+SHOT pt-10-fazenda-ficha-apos-troca
