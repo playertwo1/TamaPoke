@@ -1,9 +1,9 @@
 #include "framework.h"
 #include "../battle.h"
 
-static uint8_t idxDe(const char* nombre) {
+static BMoveId idxDe(const char* nombre) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return i;
+    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
@@ -51,7 +51,7 @@ TEST(battle, solo_el_tercer_puesto_vivo_queda_atras_con_un_aliado_del_frente) {
 }
 
 TEST(battle, el_dano_real_respeta_la_posicion_en_ambos_lados) {
-  const uint8_t physical = idxDe("Tackle"), special = idxDe("Water Gun");
+  const BMoveId physical = idxDe("Tackle"), special = idxDe("Water Gun");
   CHECK_EQ(BMOVES[physical].cat, 0);
   CHECK_EQ(BMOVES[special].cat, 1);
   for (int side : {0, 1}) {
@@ -59,7 +59,7 @@ TEST(battle, el_dano_real_respeta_la_posicion_en_ambos_lados) {
     BattleState s = duelo();
     battleSlot(s, actor) = battleSlot(s, back) = mon(TY_NORMAL);
     CHECK(battleIsBack(s.side[side], 2));  // Tambien se puede atacar desde atras.
-    for (uint8_t move : {physical, special, uint8_t(BATTLE_MOVE_STD)}) {
+    for (BMoveId move : {physical, special, BMoveId(BATTLE_MOVE_STD)}) {
       BattleMon& a = battleSlot(s, actor);
       a.move = move;
       const auto hit = [&](int target) {
@@ -106,7 +106,7 @@ TEST(battle_ai, estima_el_dano_real_y_no_elige_un_ko_falso_atras) {
   battleSlot(s, 5) = mon(TY_NORMAL);
   battleSlot(s, 5).st[1] = 80;
   battleSlot(s, 5).hp = 25;
-  for (uint8_t move : {idxDe("Tackle"), uint8_t(BATTLE_MOVE_STD)}) {
+  for (BMoveId move : {idxDe("Tackle"), BMoveId(BATTLE_MOVE_STD)}) {
     a.move = a.moves[0] = move;
     CHECK(battleDamage(a, battleSlot(s, 5), false, 85) >= 25);
     const int estimate = battleEstimateDamage(s, a, 5);
@@ -231,7 +231,7 @@ TEST(battle_ai, los_cuatro_huecos_vacios_conservan_log_y_rng) {
   battleSlot(base, 1).move = idxDe("Hydro Pump");
   BattleState explicito = base;
   for (int slot = 0; slot < 6; ++slot) {
-    for (uint8_t& move : battleSlot(explicito, slot).moves) {
+    for (BMoveId& move : battleSlot(explicito, slot).moves) {
       CHECK_EQ(move, BATTLE_MOVE_STD);
       move = BATTLE_MOVE_STD;
     }

@@ -18,7 +18,7 @@ static inline bool simRivalMovesEnabled() {
 
 template <typename Level>
 static inline void simApplyAutoMoves(Athlete (&team)[3], const Level (&levels)[3]) {
-  const uint8_t saved[4] = {};
+  const BMoveId saved[4] = {};
   for (int i = 0; i < 3; ++i) athleteApplyMoves(team[i], levels[i], saved);
 }
 

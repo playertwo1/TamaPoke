@@ -12,15 +12,15 @@
 
 namespace {
 
-uint8_t idxDe(const char* nombre) {
+BMoveId idxDe(const char* nombre) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return i;
+    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
 
-bool aprendio(uint16_t dex, uint16_t level, uint8_t move) {
-  uint8_t out[40];
+bool aprendio(uint16_t dex, uint16_t level, BMoveId move) {
+  BMoveId out[40];
   const int n = battleLearned(dex, level, out);
   for (int i = 0; i < n; ++i)
     if (out[i] == move) return true;
@@ -103,15 +103,15 @@ TEST(recharge, ocho_golpes_al_final_de_bmoves_sin_mover_indices_antiguos) {
 TEST(recharge, conjunto_automatico_conserva_ataque_normal_y_como_mucho_una_recarga) {
   for (uint16_t dex = 1; dex <= BMOVE_SPECIES; ++dex) {
     for (uint16_t lv : {1, 30, 50, 60, 90, 100}) {
-      uint8_t moves[4];
+      BMoveId moves[4];
       battleAutoMoves(dex, lv, 0, moves);
       CHECK(!battleIsRechargeMove(moves[0]));  // el principal nunca es de recarga
       int recargas = 0;
-      for (uint8_t m : moves) recargas += battleIsRechargeMove(m);
+      for (BMoveId m : moves) recargas += battleIsRechargeMove(m);
       CHECK(recargas <= 1);
     }
   }
-  uint8_t ch[4], ae[4], gy[4];
+  BMoveId ch[4], ae[4], gy[4];
   battleAutoMoves(6, 50, 0, ch);
   CHECK_EQ(ch[0], idxDe("Flamethrower"));
   CHECK_EQ(ch[1], idxDe("Air Slash"));
@@ -124,7 +124,7 @@ TEST(recharge, conjunto_automatico_conserva_ataque_normal_y_como_mucho_una_recar
 }
 
 TEST(recharge, golpe_que_entra_activa_recarga_pierde_el_turno_siguiente_sin_gastar_rng_y_luego_vuelve) {
-  const uint8_t blast = idxDe("Blast Burn"), flame = idxDe("Flamethrower");
+  const BMoveId blast = idxDe("Blast Burn"), flame = idxDe("Flamethrower");
   BattleState s = duelo(17);
   BattleMon& a = battleSlot(s, 0);
   BattleMon& d = battleSlot(s, 3);
@@ -166,7 +166,7 @@ TEST(recharge, golpe_que_entra_activa_recarga_pierde_el_turno_siguiente_sin_gast
 }
 
 TEST(recharge, derribar_en_3v3_tambien_exige_recargar_si_sigue_la_lucha) {
-  const uint8_t blast = idxDe("Blast Burn"), flame = idxDe("Flamethrower");
+  const BMoveId blast = idxDe("Blast Burn"), flame = idxDe("Flamethrower");
   BattleState s = duelo(17);
   BattleMon& a = battleSlot(s, 0);
   a.st[4] = 200;
@@ -192,7 +192,7 @@ TEST(recharge, derribar_en_3v3_tambien_exige_recargar_si_sigue_la_lucha) {
 }
 
 TEST(recharge, fallo_proteger_e_inmunidad_no_activan_la_recarga) {
-  const uint8_t hyper = idxDe("Hyper Beam");
+  const BMoveId hyper = idxDe("Hyper Beam");
   // 1) Proteger bloquea: no recarga
   {
     BattleState s = duelo(17);
@@ -230,7 +230,7 @@ TEST(recharge, fallo_proteger_e_inmunidad_no_activan_la_recarga) {
 }
 
 TEST(recharge, paralisis_y_susto_no_dejan_la_recarga_colgada_para_un_tercer_turno) {
-  const uint8_t blast = idxDe("Blast Burn");
+  const BMoveId blast = idxDe("Blast Burn");
   for (uint32_t seed = 1; seed <= 40; ++seed) {
     BattleState s = duelo(seed);
     BattleMon& a = battleSlot(s, 0);
@@ -265,7 +265,7 @@ TEST(recharge, paralisis_y_susto_no_dejan_la_recarga_colgada_para_un_tercer_turn
 }
 
 TEST(recharge, ia_usa_recarga_solo_cuando_derriba_o_cuando_el_rival_esta_flojo_y_sin_peligro) {
-  const uint8_t flame = idxDe("Flamethrower"), blast = idxDe("Blast Burn");
+  const BMoveId flame = idxDe("Flamethrower"), blast = idxDe("Blast Burn");
   BattleState s = duelo(17);
   BattleMon& a = battleSlot(s, 0);
   BattleMon& d = battleSlot(s, 3);
@@ -310,7 +310,7 @@ TEST(recharge, evento_al_final_del_enum_replay_sin_distorsionar_acciones_y_texto
   CHECK_EQ(sizeof(BattleEvent), 4u);
   CHECK(sizeof(BattleLog) <= 2048);
 
-  const uint8_t hyper = idxDe("Hyper Beam");
+  const BMoveId hyper = idxDe("Hyper Beam");
   const BattleLog log = {{
     {0, 0xff, BE_START, 0},
     {1, 0x30, BE_ATTACK + 4, 120},
@@ -372,7 +372,7 @@ TEST(recharge, luchas_sin_golpe_de_recarga_no_cambian_y_el_log_cabe_con_holgura)
     // Ahora con conjuntos automaticos reales (incluyen golpes 150..157 cuando toca): nunca desborda 511.
     for (int side = 0; side < 2; ++side)
       for (int i = 0; i < 3; ++i) {
-        const uint8_t vacio[4] = {};
+        const BMoveId vacio[4] = {};
         athleteApplyMoves(team[side][i], lv[side][i], vacio);
       }
     BattleState con;

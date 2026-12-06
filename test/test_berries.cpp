@@ -5,9 +5,9 @@
 #include "../pet.h"
 #include <string.h>
 
-static uint8_t idxDe(const char* nombre) {
+static BMoveId idxDe(const char* nombre) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return i;
+    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
@@ -24,7 +24,7 @@ static BattleMon mon(uint8_t type) {
 }
 
 // atacante de tipo normal que usa `move` contra un defensor de tipo `defType` con las bayas `item`
-static BattleState duelo(uint8_t defType, uint8_t item, uint8_t move, uint32_t seed) {
+static BattleState duelo(uint8_t defType, uint8_t item, BMoveId move, uint32_t seed) {
   BattleState s = {};
   s.winner = BATTLE_ONGOING;
   s.rng = seed;

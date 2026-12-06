@@ -20,7 +20,7 @@ static inline const RivalMon* rivalPlan(uint8_t region, bool league, uint8_t ind
   return rivalPlanEmpty(p) ? nullptr : &p;
 }
 
-static inline bool rivalLeagueMoveCurated(int16_t dex, uint8_t move) {
+static inline bool rivalLeagueMoveCurated(int16_t dex, BMoveId move) {
   for (const LeagueCuratedMove& entry : LEAGUE_CURATED_MOVES)
     if (entry.dex == dex && entry.move == move) return true;
   return false;
@@ -34,21 +34,21 @@ static inline void rivalApplyPlan(Athlete& a, const RivalMon& plan, uint16_t lev
   if (a.dex < 1 || a.dex > BATTLE_COUNT) return;
   level = battleClamp(level, 1, 100);
   using namespace battle_moveset_detail;
-  uint8_t learned[LEARNED_MAX];
+  BMoveId learned[LEARNED_MAX];
   const int count = battleLearned(a.dex, level, learned);
-  uint8_t out[4];
+  BMoveId out[4];
   int used = 0;
   bool hasDamage = false;
   for (int i = 0; i < 4; ++i) {
     if (plan.moves[i] < 1 || plan.moves[i] > BMOVE_COUNT) continue;
-    const uint8_t move = plan.moves[i] - 1;
+    const BMoveId move = plan.moves[i] - 1;
     if (contains(out, used, move)) continue;
     if (!contains(learned, count, move) && !(league && rivalLeagueMoveCurated(a.dex, move))) continue;
     out[used++] = move;
     hasDamage |= isDamage(move);
   }
   if (used < 4 || !hasDamage) {
-    uint8_t automatic[4];
+    BMoveId automatic[4];
     battleAutoMoves(a.dex, level, a.supportSel, automatic);
     for (int i = 0; i < 4 && used < 4; ++i)
       if (automatic[i] != BATTLE_MOVE_STD && !contains(out, used, automatic[i]) &&

@@ -355,13 +355,13 @@ TEST(breed, las_claves_viven_en_el_espacio_que_copia_el_backup) {
   Pet p;
   makeBreedPet(p);
   CHECK_EQ((int)p.breedStart(rec(25, 3, 95, 96, 97), rec(74, 18, 101, 102, 103)), (int)BREED_OK);
-  // backup.cpp copia entero el espacio "tamapoke" (NS[0]): "brd" (124 B; 108 B en la 7.15) y "ebr" (12 B; 10 B en la 7.15) van ahi, sin lista de claves aparte
+  // backup.cpp copia entero el espacio "tamapoke" (NS[0]): "brd" (140 B; 124 B en la 8.15; 108 B en la 7.15) y "ebr" (14 B; 12 B en la 8.15; 10 B en la 7.15) van ahi, sin lista de claves aparte
   Preferences pr;
   pr.begin("tamapoke", true);
   CHECK(pr.isKey("brd"));
-  CHECK_EQ((int)pr.getBytesLength("brd"), 124);
+  CHECK_EQ((int)pr.getBytesLength("brd"), 140);
   CHECK(pr.isKey("ebr"));
-  CHECK_EQ((int)pr.getBytesLength("ebr"), 12);
+  CHECK_EQ((int)pr.getBytesLength("ebr"), 14);
   CHECK_EQ((int)pr.getBytesLength("brd"), (int)sizeof(BreedState));
   pr.end();
   // restaurar = leer esas claves de una copia: un Pet nuevo sobre la misma NVS ve la criacion
@@ -394,7 +394,7 @@ TEST(breed, un_save_sin_la_clave_no_tiene_criacion_y_no_pierde_nada) {
   b.rename("NEW");
   Preferences pr2;
   pr2.begin("tamapoke", true);
-  CHECK_EQ((int)pr2.getBytesLength("brd"), 124);  // y la clave ya existe
+  CHECK_EQ((int)pr2.getBytesLength("brd"), 140);  // y la clave ya existe
   pr2.end();
 }
 
@@ -543,14 +543,14 @@ TEST(breed, el_huevo_criado_no_cambia_de_especie_aunque_este_en_la_granja) {
 namespace {
 
 // un golpe (BMOVES + 1) que ninguna de las dos bases aprende por nivel y no es de recarga ni de terreno; n-esimo de la lista
-uint8_t foreignMove(uint16_t d1, uint16_t d2, int nth) {
+BMoveId foreignMove(uint16_t d1, uint16_t d2, int nth) {
   for (int m = 0; m < BMOVE_COUNT; m++)
-    if (breedMoveOk(d1, (uint8_t)(m + 1)) && breedMoveOk(d2, (uint8_t)(m + 1)) && nth-- == 0) return (uint8_t)(m + 1);
+    if (breedMoveOk(d1, (BMoveId)(m + 1)) && breedMoveOk(d2, (BMoveId)(m + 1)) && nth-- == 0) return (BMoveId)(m + 1);
   return 0;
 }
 // un golpe que la base si aprende (no se hereda)
-uint8_t learnedMove(uint16_t dex) {
-  for (int i = BLEARN_START[dex - 1]; i < BLEARN_START[dex]; i++) return (uint8_t)(BLEARN[i].move + 1);
+BMoveId learnedMove(uint16_t dex) {
+  for (int i = BLEARN_START[dex - 1]; i < BLEARN_START[dex]; i++) return (BMoveId)(BLEARN[i].move + 1);
   return 0;
 }
 // una pasiva (sel) valida para `dex` sin disco y que no es la suya
@@ -594,7 +594,7 @@ uint16_t commonBase(int nth) {
     if (breedBaseOf(d) == d && !breedLineRare(d) && DEX_TBL[d].rarity == R_COMUN && nth-- == 0) return d;
   return 0;
 }
-BreedParent mk(uint16_t dex, uint8_t pas = 0, uint8_t m0 = 0, uint8_t m1 = 0, uint8_t m2 = 0, uint8_t m3 = 0, bool shiny = false) {
+BreedParent mk(uint16_t dex, uint8_t pas = 0, BMoveId m0 = 0, BMoveId m1 = 0, BMoveId m2 = 0, BMoveId m3 = 0, bool shiny = false) {
   BreedParent p = dex == 25 ? parentA() : parentB();
   p.dex = dex; p.pas = pas;
   p.mv[0] = m0; p.mv[1] = m1; p.mv[2] = m2; p.mv[3] = m3;
@@ -630,9 +630,9 @@ TEST(breed, la_herencia_nueva_no_cambia_especie_natureza_ni_genes_de_la_7_15) {
 }
 
 TEST(breed, el_golpe_heredado_es_de_un_padre_y_la_especie_no_lo_aprende) {
-  const uint8_t f0 = foreignMove(172, 74, 0), f1 = foreignMove(172, 74, 1), f2 = foreignMove(172, 74, 2);
+  const BMoveId f0 = foreignMove(172, 74, 0), f1 = foreignMove(172, 74, 1), f2 = foreignMove(172, 74, 2);
   CHECK(f0 && f1 && f2 && f0 != f1);
-  const uint8_t ya = learnedMove(172), yb = learnedMove(74);
+  const BMoveId ya = learnedMove(172), yb = learnedMove(74);
   CHECK(ya && yb);
   int deA = 0, deB = 0, ninguno = 0;
   for (uint32_t st = 1; st <= 400; st++) {
@@ -653,13 +653,13 @@ TEST(breed, el_golpe_heredado_es_de_un_padre_y_la_especie_no_lo_aprende) {
     if (ter < 0 && battleIsTerrainEffect(BMOVES[m].eff)) ter = m;
   }
   CHECK(rec >= 0 && ter >= 0);
-  CHECK(!breedMoveOk(172, (uint8_t)(rec + 1)));
-  CHECK(!breedMoveOk(172, (uint8_t)(ter + 1)));
+  CHECK(!breedMoveOk(172, (BMoveId)(rec + 1)));
+  CHECK(!breedMoveOk(172, (BMoveId)(ter + 1)));
   CHECK(!breedMoveOk(172, 0));
   CHECK(!breedMoveOk(172, BMOVE_COUNT + 1));
   CHECK(!breedMoveOk(172, ya));
   for (uint32_t st = 1; st <= 100; st++) {
-    const BredEgg e = breedMakeEgg(mk(25, 0, ya, (uint8_t)(rec + 1), (uint8_t)(ter + 1), 0), mk(74, 0, 0, 0, 0, 0), st);
+    const BredEgg e = breedMakeEgg(mk(25, 0, ya, (BMoveId)(rec + 1), (BMoveId)(ter + 1), 0), mk(74, 0, 0, 0, 0, 0), st);
     if (e.dex == 172) { CHECK_EQ((int)e.mv, 0); ninguno++; }
     CHECK(e.mv == 0 || breedMoveOk(e.dex, e.mv));
   }
@@ -757,17 +757,17 @@ TEST(breed, el_padre_de_la_granja_aporta_sus_4_golpes_su_pasiva_y_el_brillo) {
   PetRec r = rec(25, 3, 95, 96, 97);  // Pikachu sin golpes guardados: el conjunto automatico de su nivel
   r.xp = xpForLevel(xpCurveOfDex(25), 30);
   BreedParent p = breedParentOf(r);
-  uint8_t idx[4], enc[4];
+  BMoveId idx[4], enc[4];
   battleResolveMoves(25, xpLevelOf(xpCurveOfDex(25), r.xp), r.moves, 0, idx, 0);
   battleEncodeMoves(idx, enc);
-  CHECK(memcmp(p.mv, enc, 4) == 0);
+  CHECK(memcmp(p.mv, enc, sizeof(enc)) == 0);
   CHECK(p.mv[0] != 0);
   CHECK_EQ((int)p.pas, skillPassiveDefault(25) == EFF_NONE ? 0 : (int)skillSelOf(skillPassiveDefault(25)));
   CHECK_EQ((int)p.flags, 0);
   r.shiny = 1;
   CHECK_EQ((int)breedParentOf(r).flags, (int)BP_SHINY);
   // con un golpe heredado montado: lo ve como suyo
-  const uint8_t f0 = foreignMove(172, 74, 0);
+  const BMoveId f0 = foreignMove(172, 74, 0);
   r.eggMove = f0;
   r.moves[1] = f0;
   CHECK(breedParentOf(r).mv[1] == f0 || breedParentOf(r).mv[0] == f0 || breedParentOf(r).mv[2] == f0 || breedParentOf(r).mv[3] == f0);
@@ -775,9 +775,9 @@ TEST(breed, el_padre_de_la_granja_aporta_sus_4_golpes_su_pasiva_y_el_brillo) {
 }
 
 TEST(breed, un_golpe_heredado_se_monta_en_la_ficha_y_sin_el_campo_se_descarta) {
-  const uint8_t f0 = foreignMove(172, 74, 0);
+  const BMoveId f0 = foreignMove(172, 74, 0);
   CHECK(f0 != 0);
-  uint8_t saved[4] = { 0, 0, 0, 0 }, out[4];
+  BMoveId saved[4] = { 0, 0, 0, 0 }, out[4];
   battleAutoMoves(172, 5, 0, out);
   battleEncodeMoves(out, saved);
   saved[1] = f0;
@@ -786,7 +786,7 @@ TEST(breed, un_golpe_heredado_se_monta_en_la_ficha_y_sin_el_campo_se_descarta) {
   battleResolveMoves(172, 5, saved, 0, out, f0);  // con el campo: queda en su hueco
   CHECK_EQ((int)out[1], (int)f0 - 1);
   // la rueda de la ficha lo ofrece (y sin el campo no)
-  uint8_t cur[4];
+  BMoveId cur[4];
   battleAutoMoves(172, 5, 0, cur);
   bool ofrecido = false, sinCampo = false;
   for (int i = 0; i < 60; i++) {
@@ -814,7 +814,7 @@ TEST(breed, eclosionar_aplica_pasiva_golpe_y_brillo_heredados_y_se_guardan) {
   uint16_t x = 0, y = 0;
   uint8_t pas = 0;
   CHECK(passivePair(x, y, pas));
-  const uint8_t f0 = foreignMove(x, y, 0);
+  const BMoveId f0 = foreignMove(x, y, 0);
   CHECK(f0 != 0);
   Pet p;
   makeVacant(p);
@@ -939,7 +939,7 @@ TEST(breed, migracion_de_un_save_de_la_7_15_108_B_y_10_B_conserva_todo) {
   q.flushSave();
   Preferences pr3;
   pr3.begin("tamapoke", true);
-  CHECK_EQ((int)pr3.getBytesLength("brd"), 124);  // se regraba ya en el formato nuevo
+  CHECK_EQ((int)pr3.getBytesLength("brd"), (int)sizeof(BreedState));  // se regraba ya en el formato nuevo
   pr3.end();
   Pet q2;
   q2.begin();
@@ -949,7 +949,7 @@ TEST(breed, migracion_de_un_save_de_la_7_15_108_B_y_10_B_conserva_todo) {
   BredEgg now;
   Preferences pe;
   pe.begin("tamapoke", false);
-  CHECK_EQ((int)pe.getBytes("ebr", &now, sizeof(now)), 12);
+  CHECK_EQ((int)pe.getBytes("ebr", &now, sizeof(now)), (int)sizeof(BredEgg));
   BredEggV1 ev;
   ev.dex = now.dex; ev.nat = now.nat; ev.mask = now.mask;
   memcpy(ev.gene, now.gene, sizeof(ev.gene));
@@ -969,9 +969,10 @@ TEST(breed, migracion_de_un_save_de_la_7_15_108_B_y_10_B_conserva_todo) {
 TEST(breed, la_ficha_v9_de_84_B_se_lee_sin_golpe_heredado_y_la_v10_lo_lleva) {
   PetRec r = rec(25, 3, 95, 96, 97);
   r.xp = 500;
-  r.moves[0] = 5;
+  r.moves8[0] = 5;
   CHECK_EQ((int)petRecVersionOfSize(84), 9);
-  CHECK_EQ((int)petRecVersionOfSize(sizeof(PetRec)), 10);
+  CHECK_EQ((int)petRecVersionOfSize(PET_REC_V10_SIZE), 10);
+  CHECK_EQ((int)petRecVersionOfSize(sizeof(PetRec)), 11);
   r.ver = 9;
   PetRec leida;
   CHECK(petRecFromBytes(reinterpret_cast<const uint8_t *>(&r), 84, leida));
@@ -986,13 +987,13 @@ TEST(breed, la_ficha_v9_de_84_B_se_lee_sin_golpe_heredado_y_la_v10_lo_lleva) {
   PetRec w = rec(25, 3, 95, 96, 97);
   w.eggMove = 44;
   const PetRec g = petRecForWrite(w);
-  CHECK_EQ((int)g.ver, 10);
+  CHECK_EQ((int)g.ver, 11);
   PetRec l2;
   CHECK(petRecFromBytes(reinterpret_cast<const uint8_t *>(&g), sizeof(g), l2));
   CHECK_EQ((int)l2.eggMove, 44);
   p.importRec(l2);
   CHECK_EQ((int)p.eggMove, 44);
-  // NVS: sin la clave "mvx" (save de antes) = 0; con ella, se guarda
+  // NVS: sin la clave "mwx" (save de antes) = 0; con ella, se guarda
   p.markDirty();
   p.flushSave();
   Pet q;
@@ -1000,7 +1001,7 @@ TEST(breed, la_ficha_v9_de_84_B_se_lee_sin_golpe_heredado_y_la_v10_lo_lleva) {
   CHECK_EQ((int)q.eggMove, 44);
   Preferences pr;
   pr.begin("tamapoke", false);
-  CHECK(pr.remove("mvx"));
+  CHECK(pr.remove("mwx"));
   pr.end();
   Pet z;
   z.begin();

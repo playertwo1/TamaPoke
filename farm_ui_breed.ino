@@ -11,7 +11,7 @@ static int breedPick = 0;               // pagina de la rejilla de elegir
 #define BREED_START_H ALBUM_BTN_H
 
 // 8.15: lo que el huevo traera (golpe y pasiva heredados; el brillo se ve aparte) como una linea corta; vacia si no hereda nada
-static const char *breedMoveName(uint8_t saved) { return gLang == LANG_PT ? BMOVE_NAME_PT[saved - 1] : BMOVE_NAME_EN[saved - 1]; }
+static const char *breedMoveName(BMoveId saved) { return gLang == LANG_PT ? BMOVE_NAME_PT[saved - 1] : BMOVE_NAME_EN[saved - 1]; }
 static const char *breedPasName(uint8_t pas) { return T((StrId)(S_REPLAY_HELPING_HAND + pas - 1)); }
 void breedInheritLine(const BredEgg &e, char *out, size_t cap) {
   char m[28] = "", p[28] = "";

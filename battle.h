@@ -10,7 +10,8 @@
 
 // Golpe estandar (lo de antes de la Fase 7): poder 60, el tipo principal, fisico o especial segun su mejor ataque,
 // sin STAB y sin precision propia (falla solo por BATTLE_MISS_PCT).
-enum : uint8_t { BATTLE_MOVE_STD = 255, BATTLE_STD_POWER = 60 };
+enum : BMoveId { BATTLE_MOVE_STD = 0xFFFF };
+enum : uint8_t { BATTLE_STD_POWER = 60 };
 
 struct BattleMon {
   int16_t dex;
@@ -25,12 +26,12 @@ struct BattleMon {
   uint8_t protectT, tauntT;  // Fase 6: Proteger (solo el turno de uso), Provocar (turnos que quedan)
   uint8_t status, statusT;   // Fase 6 paso 2: BS_* (battle_status.h) y acciones que aun pierde (sueno, congelacion)
   uint8_t item;              // bayas de esta lucha (KIT_BERRY_*): se gastan al actuar
-  uint8_t move = BATTLE_MOVE_STD;  // Fase 7: golpe elegido (indice de BMOVES); BATTLE_MOVE_STD = el golpe estandar de siempre
-  uint8_t moves[4] = {BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD};
   // 8.12: golpe fuerte con recarga. recharge = acciones que aun pierde (1 tras usarlo; la pierde en battleStep y vuelve a 0);
-  // rechargeMove = el golpe (indice de BMOVES) que lo causo, para el evento BE_RECHARGE. Los 44 B de antes estaban llenos:
-  // son 2 B mas (46), a proposito sin relleno final para que el test de estado, que compara bytes, siga siendo exacto.
-  uint8_t recharge, rechargeMove;
+  // rechargeMove = el golpe (indice de BMOVES) que lo causo, para el evento BE_RECHARGE.
+  uint8_t recharge;
+  BMoveId move = BATTLE_MOVE_STD;  // Fase 7: golpe elegido (indice de BMOVES); BATTLE_MOVE_STD = el golpe estandar de siempre
+  BMoveId moves[4] = {BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD};
+  BMoveId rechargeMove;
 };
 
 struct BattleSide {
@@ -84,7 +85,8 @@ enum BattleEventType : uint8_t {
 };
 // 8.9: que objeto o baya aparece en BE_ITEM (actor = quien lo lleva)
 enum : uint8_t { BI_SASH = 1, BI_LEFTOVERS, BI_BERRY_FIRE, BI_BERRY_WATER, BI_BERRY_GRASS, BI_BERRY_HEAL, BI_BERRY_CURE };
-struct BattleEvent { uint8_t turn, actor, type, value; };
+// 10.D1: turn (0..30) y type empaquetados para dar 10 bits a value (hasta 1023 golpes) sin salir de 4 B.
+struct BattleEvent { uint32_t turn : 6, actor : 8, type : 8, value : 10; };  // actor = bajo (4 bits) + alto (4 bits); 8 bits de tipo de evento; value hasta 1023 (golpes y valores)
 constexpr int BATTLE_LOG_MAX = 511;
 
 // Calibracion de la Fase 6 (test/sim_battle.cpp, FASE6-EFEITOS.md "Medidas")
@@ -113,10 +115,11 @@ constexpr int BATTLE_CRIT_PCT = 8, BATTLE_MISS_PCT = 4;
 constexpr uint8_t BATTLE_NO_SLOT = 15, BATTLE_ONGOING = 2;
 struct BattleLog { BattleEvent ev[BATTLE_LOG_MAX]; uint16_t n; bool overflow; };
 static_assert(sizeof(BattleEvent) == 4 && sizeof(BattleLog) <= 2048, "Tamano del log");
-static_assert(sizeof(BattleMon) == 46, "BattleMon: el test de estado compara bytes (44 hasta la 8.11; +2 de la recarga, 8.12)");
+static_assert(BMOVE_COUNT <= 1023, "BattleEvent::value tiene 10 bits");
+static_assert(sizeof(BattleMon) == 52, "BattleMon: el test de estado compara bytes (46 hasta la 10.D1; +6 de golpes en 16 bits)");
 
 // 8.12: golpe fuerte tras el que el Pokemon pierde la accion del turno siguiente (BMF_RECHARGE de battle_moves.h)
-static inline bool battleIsRechargeMove(uint8_t move) { return move < BMOVE_COUNT && (BMOVES[move].fl & BMF_RECHARGE); }
+static inline bool battleIsRechargeMove(BMoveId move) { return move < BMOVE_COUNT && (BMOVES[move].fl & BMF_RECHARGE); }
 
 static inline void battleEmit(BattleState& s, BattleLog& log, int actor, int target,
                               int type, int value) {
@@ -124,7 +127,7 @@ static inline void battleEmit(BattleState& s, BattleLog& log, int actor, int tar
     log.overflow = true;
     return;
   }
-  log.ev[log.n++] = {s.turn, uint8_t(actor | (target << 4)), uint8_t(type), uint8_t(value)};
+  log.ev[log.n++] = {s.turn, uint8_t(actor | (target << 4)), uint8_t(type), uint16_t(value)};
 }
 
 static inline uint32_t battleRandom(uint32_t& rng) {
@@ -226,9 +229,9 @@ static inline void battleInit(BattleState& s, const Athlete team[2][3],
       m.passive = battlePassive(a.dex);
       // escolha del jugador (ya validada por quien monto el Athlete): suporte 0..9 y 12..19, pasiva 9..11 y 20..23
       // un save viejo (supportSel = efecto + 1) vale como el golpe de estado de ese efecto (7.3: ya es un golpe)
-      uint8_t statusSel = a.statusSel;
+      BMoveId statusSel = a.statusSel;
       if (!statusSel && a.supportSel >= 1 && battleIsSupportId(a.supportSel - 1))
-        statusSel = (uint8_t)(battleStatusMoveOfEffect(a.supportSel - 1) + 1);
+        statusSel = (BMoveId)(battleStatusMoveOfEffect(a.supportSel - 1) + 1);
       if (statusSel >= 1 && statusSel <= BMOVE_COUNT && battleIsSupportId(BMOVES[statusSel - 1].eff))
         m.support = BMOVES[statusSel - 1].eff;
       else if (a.supportSel >= 1 && battleIsSupportId(a.supportSel - 1))  // sin golpe equivalente (congelar): como siempre
@@ -385,7 +388,7 @@ static inline bool battleTerrainBlocksStatus(uint8_t terrain, uint8_t status) {
 }
 
 // El Psiquico: los golpes con prioridad (> 0) no entran. Un golpe de la tabla de BMOVES; el estandar no tiene prioridad.
-static inline bool battleTerrainStopsPriority(uint8_t terrain, uint8_t move) {
+static inline bool battleTerrainStopsPriority(uint8_t terrain, BMoveId move) {
   return terrain == BT_PSYCHIC && move < BMOVE_COUNT && BMOVES[move].prio > 0;
 }
 
@@ -400,7 +403,7 @@ static inline int battleSideMovesOfType(const BattleState& s, int side, uint8_t 
   int count = 0;
   for (const BattleMon& m : s.side[side].mon) {
     if (!m.hp) continue;
-    for (uint8_t move : m.moves)
+    for (BMoveId move : m.moves)
       if (move < BMOVE_COUNT && BMOVES[move].cat != 2 && BMOVES[move].type == type) ++count;
   }
   return count;
@@ -412,7 +415,7 @@ static inline int battleSidePriorityUsers(const BattleState& s, int side) {
   for (const BattleMon& m : s.side[side].mon) {
     if (!m.hp) continue;
     bool prio = m.support == EFF_FAKE_OUT;
-    for (uint8_t move : m.moves)
+    for (BMoveId move : m.moves)
       if (move < BMOVE_COUNT && (BMOVES[move].prio > 0 && BMOVES[move].cat != 2)) prio = true;
     count += prio;
   }
@@ -425,7 +428,7 @@ static inline int battleSideStatusUsers(const BattleState& s, int side, uint8_t 
   for (const BattleMon& m : s.side[side].mon) {
     if (!m.hp) continue;
     bool can = battleStatusOfEffect(m.support) != BS_NONE && (status == BS_NONE || battleStatusOfEffect(m.support) == status);
-    for (uint8_t move : m.moves) {
+    for (BMoveId move : m.moves) {
       const uint8_t st = move < BMOVE_COUNT ? battleStatusOfEffect(BMOVES[move].eff) : uint8_t(BS_NONE);
       if (st != BS_NONE && (status == BS_NONE || st == status)) can = true;
     }
@@ -468,7 +471,7 @@ static inline bool battleTerrainWanted(const BattleState& s, int side, uint8_t t
 struct BattleAction {
   int actor, target, effect, priority, speed;
   uint32_t tie;
-  uint8_t move = BATTLE_MOVE_STD;
+  BMoveId move = BATTLE_MOVE_STD;
 };
 
 static inline int battleFollowTarget(const BattleState& s, int enemySide) {
@@ -500,7 +503,7 @@ static inline int battleBestDamageOf(const BattleState& s, int slot) {
   for (int f = 0; f < 3; ++f) {
     if (!s.side[foeSide].mon[f].hp) continue;
     bool any = false;
-    for (uint8_t mv : battleSlot(s, slot).moves) {
+    for (BMoveId mv : battleSlot(s, slot).moves) {
       if (mv >= BMOVE_COUNT || BMOVES[mv].cat == 2) continue;
       a.move = mv;
       any = true;
@@ -579,7 +582,7 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
   action.effect = EFF_NONE;
   action.move = BATTLE_MOVE_STD;
   action.priority = 0;
-  for (uint8_t move : a.moves) {
+  for (BMoveId move : a.moves) {
     if (move >= BMOVE_COUNT || BMOVES[move].cat == 2 || battleIsRechargeMove(move)) continue;  // 8.12: los de recarga, abajo
     if (battleTerrainStopsPriority(s.terrain, move)) continue;  // 8.13: en el Psiquico no entran los golpes con prioridad
     a.move = move;
@@ -609,9 +612,9 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
   if (!bestKo) {
     int64_t chargeDamage = -1;
     bool chargeKo = false, affordable = false, affordableKnown = false;
-    uint8_t chargeMove = BATTLE_MOVE_STD;
+    BMoveId chargeMove = BATTLE_MOVE_STD;
     int chargeTarget = -1;
-    for (uint8_t move : a.moves) {
+    for (BMoveId move : a.moves) {
       if (!battleIsRechargeMove(move)) continue;
       a.move = move;
       const int accuracy = BMOVES[move].acc ? BMOVES[move].acc : 100;
@@ -875,7 +878,7 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
   if (a.recharge) return action;  // 8.12: pierde este turno a prioridad 0
   const bool canSupport = !a.cooldown && !a.tauntT;
   bool hasMoves = false;
-  for (uint8_t move : a.moves) {
+  for (BMoveId move : a.moves) {
     if (move == BATTLE_MOVE_STD) continue;
     hasMoves = true;
     if (!canSupport || move >= BMOVE_COUNT) continue;
@@ -953,11 +956,11 @@ static inline void battlePhaseCheck(BattleState& s, BattleLog& log, int slot) {
   s.phaseTurn = s.turn;
   battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_PHASE, s.phase - 1);
   if (p.to && p.to <= BMOVE_COUNT) {  // golpe unico: sustituye al que dice from (o, si no lo lleva, al de dano mas flojo)
-    const uint8_t to = p.to - 1;
+    const BMoveId to = p.to - 1;
     int pick = -1;
     bool has = false;
     for (int k = 0; k < 4; ++k) {
-      const uint8_t mv = m.moves[k];
+      const BMoveId mv = m.moves[k];
       has |= mv == to;
       if (mv >= BMOVE_COUNT || BMOVES[mv].cat == 2) continue;
       if (p.from && mv == p.from - 1) { pick = k; break; }
@@ -965,7 +968,7 @@ static inline void battlePhaseCheck(BattleState& s, BattleLog& log, int slot) {
     }
     if (pick < 0 && p.from)  // no lleva el golpe del plan (el nivel aun no lo aprende): el de dano mas flojo
       for (int k = 0; k < 4; ++k) {
-        const uint8_t mv = m.moves[k];
+        const BMoveId mv = m.moves[k];
         if (mv < BMOVE_COUNT && BMOVES[mv].cat != 2 && (pick < 0 || BMOVES[mv].power < BMOVES[m.moves[pick]].power)) pick = k;
       }
     if (!has && pick >= 0) m.moves[pick] = to;
@@ -993,7 +996,7 @@ static inline void battlePhaseCheck(BattleState& s, BattleLog& log, int slot) {
 
 // 8.7: que golpe lanzo actor, tras el evento de su accion. Sin golpe elegido (estandar) no hay evento: el log no crece.
 static inline void battleNoteMove(BattleState& s, BattleLog& log, int actor, int target) {
-  const uint8_t move = battleSlot(s, actor).move;
+  const BMoveId move = battleSlot(s, actor).move;
   if (move < BMOVE_COUNT) battleEmit(s, log, actor, target, BE_MOVE, move);
 }
 
@@ -1101,7 +1104,7 @@ static inline void battleAttack(BattleState& s, BattleLog& log, const BattleActi
     return;
   }
   BattleMon& a = battleSlot(s, actor);
-  const uint8_t previous = a.move;
+  const BMoveId previous = a.move;
   a.move = action.move;
   // El Senuelo puede aparecer durante este turno, y un aliado puede haber derribado al blanco.
   int target = battleFollowTarget(s, 1 - actor / 3);

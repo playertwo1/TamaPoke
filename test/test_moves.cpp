@@ -65,7 +65,7 @@ static BattleMon mon(uint8_t t1, uint8_t t2 = BATTLE_TYPE_NONE) {
 }
 
 static int danio(BattleMon a, const BattleMon &d, const char *golpe) {
-  a.move = (uint8_t)idxDe(golpe);
+  a.move = (BMoveId)idxDe(golpe);
   return battleDamage(a, d, false, 100);
 }
 

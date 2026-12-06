@@ -44,10 +44,10 @@ static void statusRow(int y, const char *label, uint8_t eff, uint8_t nOpt, bool 
   }
 }
 
-static const char *statusMoveName(uint8_t idx) { return gLang == LANG_PT ? BMOVE_NAME_PT[idx] : BMOVE_NAME_EN[idx]; }
+static const char *statusMoveName(BMoveId idx) { return gLang == LANG_PT ? BMOVE_NAME_PT[idx] : BMOVE_NAME_EN[idx]; }
 
 // una casilla de golpe: nombre, y debajo su tipo y poder (o solo el tipo si es de estado); vacia = guion
-static void statusMoveCell(int x, int y, uint8_t idx, bool editable, bool isNew = false) {
+static void statusMoveCell(int x, int y, BMoveId idx, bool editable, bool isNew = false) {
   gfx->fillRoundRect(x, y, ST_MV_W, ST_MV_H, 8, UI_WHITE);
   gfx->drawRoundRect(x, y, ST_MV_W, ST_MV_H, 8, UI_TRACK);
   if (idx >= BMOVE_COUNT) {
@@ -289,8 +289,8 @@ bool statusCardTap(int x, int y) {
     toast(T(S_SK_DISC_USED));
     sfxPlay(SFX_MEDAL);
   } else if (hit >= 4) {  // un golpe: el siguiente de los aprendidos (se guarda el conjunto ya resuelto)
-    uint8_t cur[4];
-    memcpy(cur, v.mv, 4);
+    BMoveId cur[4];
+    memcpy(cur, v.mv, sizeof(cur));
     cur[hit - 4] = battleNextMove(pet.speciesId, v.level, cur, hit - 4, v.a.supportSel, pet.eggMove);
     battleEncodeMoves(cur, pet.moves);
     sfxPlay(SFX_TAP);
@@ -335,7 +335,7 @@ static StatusView statusOfFarm() {
     v.a.supportSel = skillAthleteSel(e.speciesId, farmRec.supportSel, farmRec.skillDisc, false);
     battleResolveMoves(e.speciesId, v.level, farmRec.moves, v.a.supportSel, v.mv, farmRec.eggMove);
   } else {
-    memset(v.mv, BATTLE_MOVE_STD, sizeof(v.mv));
+    for (int k = 0; k < 4; ++k) v.mv[k] = BATTLE_MOVE_STD;
   }
   return v;
 }
@@ -380,8 +380,8 @@ bool statusFarmTap(int x, int y) {
     sfxPlay(SFX_MEDAL);
   } else {
     if (hit >= 4) {
-      uint8_t cur[4];
-      memcpy(cur, v.mv, 4);
+      BMoveId cur[4];
+      memcpy(cur, v.mv, sizeof(cur));
       cur[hit - 4] = battleNextMove(dex, v.level, cur, hit - 4, v.a.supportSel, r.eggMove);
       battleEncodeMoves(cur, r.moves);
     } else {

@@ -91,7 +91,7 @@ TEST(rivals, los_117_lideres_tienen_datos_validos) {
       ++members;
       const int16_t dex = l.person->team[slot];
       const std::string who = std::string(l.person->en) + " #" + std::to_string(dex);
-      uint8_t learned[40];
+      BMoveId learned[40];
       const int count = battleLearned(dex, 100, learned);
       bool damage = false;
       int n = 0;
@@ -101,7 +101,7 @@ TEST(rivals, los_117_lideres_tienen_datos_validos) {
         ++n;
         CHECK_MSG(saved <= BMOVE_COUNT, who + " golpe fuera de BMOVE_COUNT");
         if (saved > BMOVE_COUNT) continue;
-        const uint8_t move = saved - 1;
+        const BMoveId move = saved - 1;
         CHECK_MSG(battle_moveset_detail::contains(learned, count, move) ||
                   (l.league && rivalLeagueMoveCurated(dex, move)), who + " golpe fuera de BLEARN y la lista curada");
         for (int j = 0; j < i; ++j) CHECK_MSG(plan->moves[j] != saved, who + " golpe repetido");
@@ -130,13 +130,13 @@ TEST(rivals, el_plan_se_aplica_a_cualquier_nivel) {
         Athlete a = athleteOf(dex);
         rivalApplyPlan(a, *plan, level, l.league);
         const std::string who = std::string(l.person->en) + " #" + std::to_string(dex) + " Nv" + std::to_string(level);
-        uint8_t learned[40], automatic[4];
+        BMoveId learned[40], automatic[4];
         const int count = battleLearned(dex, level, learned);
         battleAutoMoves(dex, level, 0, automatic);
         bool damage = false;
         for (int i = 0; i < 4; ++i) {
           if (!a.moves[i]) continue;
-          const uint8_t move = a.moves[i] - 1;
+          const BMoveId move = a.moves[i] - 1;
           CHECK_MSG(move < BMOVE_COUNT, who + " golpe fuera de rango");
           CHECK_MSG(battle_moveset_detail::contains(learned, count, move) ||
                     battle_moveset_detail::contains(automatic, 4, move) ||
@@ -168,7 +168,7 @@ TEST(rivals, los_golpes_curados_solo_se_aplican_a_la_liga_y_a_la_especie) {
     CHECK(rivalLeagueMoveCurated(entry.dex, entry.move));
     CHECK(!rivalLeagueMoveCurated(1, entry.move));  // Bulbasaur não tem pares curados.
     CHECK_EQ(league.moves[0], plan.moves[0]);
-    for (uint8_t move : gym.moves) CHECK(move != plan.moves[0]);
+    for (BMoveId move : gym.moves) CHECK(move != plan.moves[0]);
   }
 }
 
@@ -191,7 +191,7 @@ TEST(rivals, sin_datos_queda_el_conjunto_automatico) {
   BattleState s;
   battleGymInit(s, player, lv, bonds, foes, 0, 7, 30, plain, nullptr, BW_NONE, true, true);
   for (int i = 0; i < 3; ++i) {
-    uint8_t expected[4], saved[4] = {};
+    BMoveId expected[4], saved[4] = {};
     Athlete ref = plain[i];
     athleteApplyMoves(ref, 30, saved);
     for (int k = 0; k < 4; ++k) expected[k] = ref.moves[k] ? ref.moves[k] - 1 : BATTLE_MOVE_STD;
@@ -288,7 +288,7 @@ TEST(rivals, constantes_que_el_generador_copia_del_motor) {
   CHECK_EQ((int)HELD_GUARD_SPEC, 9);
   CHECK_EQ((int)KIT_BERRIES_IN_BATTLE, 1 | 2 | 8 | 16 | 32);
   CHECK_EQ((int)TY_ELECTRIC, 4);
-  CHECK_EQ((int)BATTLE_MOVE_STD, 255);
+  CHECK_EQ((int)BATTLE_MOVE_STD, 0xFFFF);
   CHECK_EQ((int)RIVAL_PLAN_SLOTS, 13);
   CHECK_EQ((int)LEAGUE_SIZE, 5);
   CHECK_EQ((int)GYMS_PER_REGION, 8);
@@ -361,7 +361,7 @@ TEST(rivals, liga_los_45_equipos_con_firma_sin_repetir_y_datos_validos) {
       bool inGame = false;
       for (int k = 0; k < 4; ++k) inGame |= plan->moves[k] == sig;
       CHECK_MSG(inGame, mon + " la firma no esta en los 4 golpes");
-      uint8_t learned[40];
+      BMoveId learned[40];
       const int count = battleLearned(dex, 100, learned);
       CHECK_MSG(battle_moveset_detail::contains(learned, count, sig - 1), mon + " firma que la especie no aprende");
       // ni un golpe repetido en el Pokemon, y al menos uno de dano

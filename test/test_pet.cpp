@@ -4033,8 +4033,8 @@ TEST(fun, restaurar_un_backup_viejo_sin_lseed_da_siempre_la_misma_suerte) {
   CHECK_EQ(b.luckSeed, s1);
 }
 
-static const uint8_t golpesGuardados[4] = {3, 9, 17, 23};
-static const uint8_t golpesAutomaticos[4] = {};
+static const BMoveId golpesGuardados[4] = {3, 9, 17, 23};
+static const BMoveId golpesAutomaticos[4] = {};
 
 TEST(pet_moves, la_ficha_v9_lleva_los_cuatro_golpes_de_ida_y_vuelta) {
   Pet p;
@@ -4047,7 +4047,7 @@ TEST(pet_moves, la_ficha_v9_lleva_los_cuatro_golpes_de_ida_y_vuelta) {
 
   const PetRec guardada = petRecForWrite(r);
   CHECK_EQ(guardada.ver, (uint8_t)PET_REC_VER);
-  CHECK_EQ(sizeof(guardada), (size_t)88);
+  CHECK_EQ(sizeof(guardada), (size_t)100);
   PetRec leida;
   const auto *bytes = reinterpret_cast<const uint8_t *>(&guardada);
   CHECK(!petRecFromBytes(bytes, PET_REC_V8_SIZE, leida));  // v8 (80 B) con ver 10: el byte de version no cuadra
@@ -4129,7 +4129,7 @@ TEST(pet_moves, un_guardado_nvs_sin_las_claves_usa_golpes_automaticos) {
   makePet(p, 25);
   Preferences pr;
   CHECK(pr.begin("tamapoke"));
-  const char *claves[] = {"mv0", "mv1", "mv2", "mv3"};
+  const char *claves[] = {"mw0", "mw1", "mw2", "mw3"};
   for (const char *clave : claves) CHECK(pr.remove(clave));
   pr.end();
 

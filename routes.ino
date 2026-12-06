@@ -345,9 +345,9 @@ static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
     memset(gyXpDelta[i], 0, sizeof(gyXpDelta[i]));
     gyXpNewN[i] = 0;
     if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // 8.8: golpes nuevos de la subida (tambien los anota para la ficha)
-      uint8_t nm[40];
+      BMoveId nm[40];
       gyXpNewN[i] = battleNoteNewMoves(p.team[i].dex, lvBefore[i], p.levels[i], nm);
-      memcpy(gyXpNew[i], nm, 2);
+      memcpy(gyXpNew[i], nm, sizeof(gyXpNew[i]));
     }
     if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // lo que cambia con los niveles que subio (la misma cuenta de las luchas)
       uint16_t a[5], b[5];

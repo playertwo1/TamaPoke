@@ -427,12 +427,13 @@ TEST(skills, petrec_v9_tamanos_fijos_y_distintos) {
   CHECK_EQ(PET_REC_V7_SIZE, (size_t)72);
   CHECK_EQ(PET_REC_V8_SIZE, (size_t)80);
   CHECK_EQ(PET_REC_V9_SIZE, (size_t)84);
-  CHECK_EQ(sizeof(PetRec), (size_t)88);  // v10 (8.15): + golpe heredado
-  const size_t tams[10] = {PET_REC_V1_SIZE, PET_REC_V2_SIZE, PET_REC_V3_SIZE, PET_REC_V4_SIZE,
-                           PET_REC_V5_SIZE, PET_REC_V6_SIZE, PET_REC_V7_SIZE, PET_REC_V8_SIZE, PET_REC_V9_SIZE, sizeof(PetRec)};
-  std::set<size_t> distintos(tams, tams + 10);
-  CHECK_EQ(distintos.size(), (size_t)10);
-  for (uint8_t v = 1; v <= 10; ++v) CHECK_EQ(petRecVersionOfSize(tams[v - 1]), v);
+  CHECK_EQ(PET_REC_V10_SIZE, (size_t)88);
+  CHECK_EQ(sizeof(PetRec), (size_t)100);  // v11 (10.D1): golpes en 16 bits
+  const size_t tams[11] = {PET_REC_V1_SIZE, PET_REC_V2_SIZE, PET_REC_V3_SIZE, PET_REC_V4_SIZE,
+                           PET_REC_V5_SIZE, PET_REC_V6_SIZE, PET_REC_V7_SIZE, PET_REC_V8_SIZE, PET_REC_V9_SIZE, PET_REC_V10_SIZE, sizeof(PetRec)};
+  std::set<size_t> distintos(tams, tams + 11);
+  CHECK_EQ(distintos.size(), (size_t)11);
+  for (uint8_t v = 1; v <= 11; ++v) CHECK_EQ(petRecVersionOfSize(tams[v - 1]), v);
   CHECK_EQ(petRecVersionOfSize(0), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(63), (uint8_t)0);
   CHECK_EQ(petRecVersionOfSize(67), (uint8_t)0);

@@ -8,22 +8,22 @@
 
 namespace {
 
-uint8_t idxDe(const char* nombre) {
+BMoveId idxDe(const char* nombre) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return i;
+    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
 
-bool aprendio(uint16_t dex, uint16_t level, uint8_t move) {
-  uint8_t out[40];
+bool aprendio(uint16_t dex, uint16_t level, BMoveId move) {
+  BMoveId out[40];
   const int n = battleLearned(dex, level, out);
   for (int i = 0; i < n; ++i)
     if (out[i] == move) return true;
   return false;
 }
 
-const uint8_t T_ELEC = 158, T_GRASS = 159, T_MIST = 160, T_PSY = 161;  // indices en BMOVES (el fin de la lista)
+const BMoveId T_ELEC = 158, T_GRASS = 159, T_MIST = 160, T_PSY = 161;  // indices en BMOVES (el fin de la lista)
 
 BattleMon mon(uint8_t type1, uint8_t type2 = BATTLE_TYPE_NONE) {
   BattleMon m = {};
@@ -54,22 +54,22 @@ int countEv(const BattleLog& log, uint8_t type, int slot = -1) {
 }
 
 // primer golpe de dano normal (sin recarga, sin efecto, sin prioridad) del tipo type
-uint8_t danoDe(uint8_t type, int skip = 0) {
+BMoveId danoDe(uint8_t type, int skip = 0) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
     if (BMOVES[i].type == type && BMOVES[i].cat != 2 && BMOVES[i].power > 0 && BMOVES[i].eff == EFF_NONE &&
-        !battleIsRechargeMove(i) && BMOVES[i].prio == 0 && skip-- == 0) return (uint8_t)i;
+        !battleIsRechargeMove(i) && BMOVES[i].prio == 0 && skip-- == 0) return (BMoveId)i;
   CHECK_MSG(false, "sin golpe de ese tipo");
   return BATTLE_MOVE_STD;
 }
 
-uint8_t conPrioridad() {  // un golpe de dano con prioridad > 0 y sin efecto de apoyo
+BMoveId conPrioridad() {  // un golpe de dano con prioridad > 0 y sin efecto de apoyo
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (BMOVES[i].cat != 2 && BMOVES[i].power > 0 && BMOVES[i].prio > 0 && BMOVES[i].eff == EFF_NONE) return (uint8_t)i;
+    if (BMOVES[i].cat != 2 && BMOVES[i].power > 0 && BMOVES[i].prio > 0 && BMOVES[i].eff == EFF_NONE) return (BMoveId)i;
   CHECK_MSG(false, "sin golpe con prioridad");
   return BATTLE_MOVE_STD;
 }
 
-BattleAction accion(int actor, int target, int effect, uint8_t move = BATTLE_MOVE_STD) {
+BattleAction accion(int actor, int target, int effect, BMoveId move = BATTLE_MOVE_STD) {
   return {actor, target, effect, 0, 100, 0, move};
 }
 
@@ -149,8 +149,8 @@ TEST(terrain, lutas_sin_terreno_dan_exactamente_lo_de_antes_huella_del_motor_de_
 }
 
 TEST(terrain, tamanos_del_estado_y_del_log_y_evento_al_final_del_enum) {
-  CHECK_EQ(sizeof(BattleState), 304u);  // 296 + 4 B de terreno (8.13) + 4 B de la fase del campeon (8.14), sin relleno
-  CHECK_EQ(sizeof(BattleMon), 46u);
+  CHECK_EQ(sizeof(BattleState), 340u);  // 296 + 4 B de terreno (8.13) + 4 B de la fase del campeon (8.14) + 36 B de golpes en 16 bits (10.D1)
+  CHECK_EQ(sizeof(BattleMon), 52u);
   CHECK_EQ(sizeof(BattleEvent), 4u);
   CHECK(sizeof(BattleLog) <= 2048);
   CHECK_EQ(BATTLE_LOG_MAX, 511);
@@ -396,10 +396,10 @@ TEST(terrain, duracion_cinco_turnos_el_de_uso_incluido_y_el_fin_se_anota) {
     a.st[4] = 200;  // actua primero: el terreno ya esta puesto cuando el rival intenta su status
     for (int i = 0; i < 3; ++i) a.moves[i] = BATTLE_MOVE_STD;
     // 2 golpes del tipo reforzado, o la proteccion que justifica el terreno: la IA lo usa en el turno 1
-    battleSlot(s, 3).moves[0] = k == 0 ? (uint8_t)battleStatusMoveOfEffect(EFF_SLEEP)
-                              : k == 1 ? danoDe(TY_GRASS) : k == 2 ? (uint8_t)battleStatusMoveOfEffect(EFF_BURN) : conPrioridad();
+    battleSlot(s, 3).moves[0] = k == 0 ? (BMoveId)battleStatusMoveOfEffect(EFF_SLEEP)
+                              : k == 1 ? danoDe(TY_GRASS) : k == 2 ? (BMoveId)battleStatusMoveOfEffect(EFF_BURN) : conPrioridad();
     if (k == 1) { a.moves[0] = danoDe(TY_GRASS); a.moves[1] = danoDe(TY_GRASS, 1); battleSlot(s, 3).moves[0] = BATTLE_MOVE_STD; }
-    const uint8_t golpe = (uint8_t)(158 + k);
+    const BMoveId golpe = (BMoveId)(158 + k);
     a.moves[2] = golpe;
     if (k != 1) a.moves[0] = BATTLE_MOVE_STD;
     CHECK(battleTerrainWanted(s, 0, BT_ELECTRIC + k));
@@ -545,15 +545,15 @@ TEST(terrain, interaccion_con_el_clima_el_dano_se_multiplica_y_cada_plazo_corre_
 }
 
 TEST(terrain, regla_de_la_ia_dos_golpes_del_tipo_o_proteccion_util_y_no_repite) {
-  const uint8_t e1 = danoDe(TY_ELECTRIC), e2 = danoDe(TY_ELECTRIC, 1), g1 = danoDe(TY_GRASS), g2 = danoDe(TY_GRASS, 1);
-  const uint8_t p1 = danoDe(TY_PSYCHIC), p2 = danoDe(TY_PSYCHIC, 1);
-  const uint8_t sleep = (uint8_t)battleStatusMoveOfEffect(EFF_SLEEP), poison = (uint8_t)battleStatusMoveOfEffect(EFF_POISON);
-  const uint8_t prio = conPrioridad(), dragon = danoDe(TY_DRAGON);
+  const BMoveId e1 = danoDe(TY_ELECTRIC), e2 = danoDe(TY_ELECTRIC, 1), g1 = danoDe(TY_GRASS), g2 = danoDe(TY_GRASS, 1);
+  const BMoveId p1 = danoDe(TY_PSYCHIC), p2 = danoDe(TY_PSYCHIC, 1);
+  const BMoveId sleep = (BMoveId)battleStatusMoveOfEffect(EFF_SLEEP), poison = (BMoveId)battleStatusMoveOfEffect(EFF_POISON);
+  const BMoveId prio = conPrioridad(), dragon = danoDe(TY_DRAGON);
   auto limpio = [&]() {
     BattleState s = duelo();
     for (int slot = 0; slot < 6; ++slot) {
       if (slot != 0 && slot != 3) battleSlot(s, slot) = BattleMon{};
-      for (uint8_t& m : battleSlot(s, slot).moves) m = BATTLE_MOVE_STD;
+      for (BMoveId& m : battleSlot(s, slot).moves) m = BATTLE_MOVE_STD;
     }
     return s;
   };
@@ -766,8 +766,8 @@ TEST(terrain, el_log_cabe_con_holgura_aun_con_terreno_y_cura_en_mil_luchas) {
       a = athleteOf(1 + battleRandom(rng) % BATTLE_COUNT);
       a.held = slot % 3 == 0 ? HELD_SASH : HELD_LEFTOVERS;
       a.kit = KIT_BERRY_HEAL | KIT_BERRY_CURE;
-      for (int k = 0; k < 4; ++k) a.moves[k] = (uint8_t)(1 + battleRandom(rng) % BMOVE_COUNT);
-      a.moves[battleRandom(rng) % 4] = (uint8_t)(1 + 158 + battleRandom(rng) % 4);  // siempre uno de terreno
+      for (int k = 0; k < 4; ++k) a.moves[k] = (BMoveId)(1 + battleRandom(rng) % BMOVE_COUNT);
+      a.moves[battleRandom(rng) % 4] = (BMoveId)(1 + 158 + battleRandom(rng) % 4);  // siempre uno de terreno
       lv[slot / 3][slot % 3] = 50 + battleRandom(rng) % 45;
     }
     BattleState s;
@@ -802,7 +802,7 @@ TEST(terrain, los_conjuntos_automaticos_de_la_8_12_no_cambian_salvo_el_hueco_del
   int sin = 0, con = 0;
   for (uint16_t dex = 1; dex <= BMOVE_SPECIES; ++dex)
     for (uint16_t lv : TERRAIN_SET_LEVELS) {
-      uint8_t m[4];
+      BMoveId m[4];
       battleAutoMoves(dex, lv, 0, m);
       int terrenos = 0, damage = 0, first3 = 0;
       uint8_t terrain = BT_NONE;

@@ -5,9 +5,9 @@
 #include "../pet.h"
 #include <string.h>
 
-static uint8_t idxDe(const char* nombre) {
+static BMoveId idxDe(const char* nombre) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return i;
+    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
@@ -36,7 +36,7 @@ static BattleState duelo(uint8_t heldA = HELD_NONE, uint8_t heldD = HELD_NONE) {
 }
 
 // dano del golpe `move` de slot 0 a slot 3, por el mismo camino que el golpe real y la estimacion de la IA
-static int dano(BattleState& s, uint8_t move) {
+static int dano(BattleState& s, BMoveId move) {
   BattleMon a = battleSlot(s, 0);
   a.move = move;
   const BattleMon& d = battleSlot(s, 3);
@@ -75,7 +75,7 @@ TEST(held, el_catalogo_son_9_ids_y_la_faja_de_poder_sigue_siendo_1) {
 }
 
 TEST(held, el_bicho_de_lucha_no_cambia_de_tamano_ni_el_log) {
-  CHECK_EQ((int)sizeof(BattleMon), 46);  // 44 hasta la 8.11; +2 de la recarga (8.12)
+  CHECK_EQ((int)sizeof(BattleMon), 52);  // 44 hasta la 8.11; +2 de recarga (8.12); +6 de golpes en 16 bits (10.D1)
   CHECK_EQ((int)sizeof(BattleEvent), 4);
 }
 
@@ -127,13 +127,13 @@ TEST(held, cada_placa_sube_un_veinte_por_ciento_solo_a_los_golpes_de_su_tipo) {
   };
   for (const P& p : placas) {
     BattleState sin = duelo(), con = duelo(p.held);
-    const uint8_t bueno = idxDe(p.bueno);
+    const BMoveId bueno = idxDe(p.bueno);
     const int base = dano(sin, bueno), subido = dano(con, bueno);
     CHECK_MSG(base > 100, p.bueno);  // con stats altos el redondeo no engana
     CHECK_RANGE(subido, base * 12 / 10 - 1, base * 12 / 10 + 1);
     CHECK_MSG(subido > base, p.bueno);
     for (const char* otro : p.otros) {
-      const uint8_t m = idxDe(otro);
+      const BMoveId m = idxDe(otro);
       CHECK_EQ(dano(con, m), dano(sin, m));  // otro tipo: igual que sin placa
     }
     // golpe estandar: lleva el tipo del bicho (normal); ninguna placa lo toca
@@ -143,7 +143,7 @@ TEST(held, cada_placa_sube_un_veinte_por_ciento_solo_a_los_golpes_de_su_tipo) {
 
 TEST(held, la_placa_es_del_atacante_no_del_que_recibe) {
   BattleState sin = duelo(), rec = duelo(HELD_NONE, HELD_PLATE_FIRE);
-  const uint8_t ember = idxDe("Ember");
+  const BMoveId ember = idxDe("Ember");
   CHECK_EQ(dano(rec, ember), dano(sin, ember));
 }
 
@@ -151,20 +151,20 @@ TEST(held, la_placa_de_un_tipo_se_suma_al_stab_y_a_la_eficacia) {
   BattleState sin = duelo(), con = duelo(HELD_PLATE_FIRE);
   battleSlot(sin, 0).type1 = battleSlot(con, 0).type1 = TY_FIRE;  // STAB
   battleSlot(sin, 3).type1 = battleSlot(con, 3).type1 = TY_GRASS;  // x2
-  const uint8_t ember = idxDe("Ember");
+  const BMoveId ember = idxDe("Ember");
   const int base = dano(sin, ember), subido = dano(con, ember);
   CHECK_RANGE(subido, base * 12 / 10 - 1, base * 12 / 10 + 1);
 }
 
 // ---------------------------------------------------------------- chalecos
 TEST(held, cada_chaleco_baja_un_veinte_por_ciento_solo_su_categoria) {
-  const uint8_t fisico = idxDe("Tackle"), especial = idxDe("Water Gun");
+  const BMoveId fisico = idxDe("Tackle"), especial = idxDe("Water Gun");
   CHECK_EQ((int)BMOVES[fisico].cat, 0);
   CHECK_EQ((int)BMOVES[especial].cat, 1);
   for (uint8_t chaleco : {HELD_GUARD_PHYS, HELD_GUARD_SPEC}) {
     BattleState sin = duelo(), con = duelo(HELD_NONE, chaleco);
     const bool esFisico = chaleco == HELD_GUARD_PHYS;
-    const uint8_t suyo = esFisico ? fisico : especial, otro = esFisico ? especial : fisico;
+    const BMoveId suyo = esFisico ? fisico : especial, otro = esFisico ? especial : fisico;
     const int base = dano(sin, suyo), bajado = dano(con, suyo);
     CHECK(base > 100);
     CHECK_RANGE(bajado, base * 8 / 10 - 1, base * 8 / 10 + 1);

@@ -258,7 +258,7 @@ TEST(battle_replay, every_hit_names_a_move_the_actor_knows) {
           CHECK_EQ(m.actor, e.actor);  // mismo actor y blanco
           CHECK_EQ(m.turn, e.turn);
           bool known = false;
-          for (uint8_t mv : battleSlot(s, e.actor & 15).moves) known |= mv == m.value;
+          for (BMoveId mv : battleSlot(s, e.actor & 15).moves) known |= mv == m.value;
           CHECK(known);
           CHECK(m.value < BMOVE_COUNT);
           ++named;

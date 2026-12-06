@@ -18,7 +18,7 @@
 #define BREED_LIM_N 8                   // parejas recordadas para el limite de 1 huevo por dia y pareja
 #define BREED_GENES 6                   // Atq, Def, Vel, PS, AtqEsp, DefEsp (el orden de gene[])
 #define BREED_INHERIT_GENES 3           // genes que se copian de los padres
-#define BREED_STATE_VER 2               // v1 = 7.15 (108 B); v2 = 8.15 (124 B): golpe, pasiva y brillo heredables
+#define BREED_STATE_VER 3               // v1 = 7.15 (108 B); v2 = 8.15 (124 B); v3 = 10.D1 (140 B): golpes en 16 bits
 // 8.15 (docs/battle/HERANCA-8-15.md)
 #define BREED_MOVE_POW_MAX 80           // el golpe heredado: potencia maxima
 #define BREED_PAS_PCT 50                // % de que la cria herede la pasiva de un padre (si le vale)
@@ -37,9 +37,9 @@ struct BreedParent {  // lo que cuenta de un padre, al empezar (genes ya resuelt
   uint8_t nat;  // natureza real 1..25
   uint8_t gene[BREED_GENES];
   uint8_t pas;  // 8.15: su pasiva en uso como sel (efecto + 1; 0 = ninguna)
-  uint8_t mv[4];  // 8.15: sus 4 golpes montados (indice de BMOVES + 1; 0 = hueco / golpe estandar)
   uint8_t flags;  // 8.15: BP_SHINY
   uint8_t pad;
+  BMoveId mv[4];  // 10.D1: sus 4 golpes montados (indice de BMOVES + 1; 0 = hueco / golpe estandar)
 };
 struct BredEgg {  // un huevo criado: especie y lo heredado
   uint16_t dex;
@@ -47,11 +47,14 @@ struct BredEgg {  // un huevo criado: especie y lo heredado
   uint8_t mask;  // bits 0..5: el gene[i] es heredado (3 bits); bit 6 (BM_SHINY): sale shiny; los demas genes se sortean al eclosionar
   uint8_t gene[BREED_GENES];  // 0 donde no se hereda
   uint8_t pas;   // 8.15: pasiva heredada como sel (efecto + 1; 0 = la de la especie)
-  uint8_t mv;    // 8.15: golpe heredado (indice de BMOVES + 1; 0 = ninguno)
+  uint8_t pad;
+  BMoveId mv;    // 10.D1: golpe heredado (indice de BMOVES + 1; 0 = ninguno)
 };
-// formatos de la 7.15 (solo para leer una NVS vieja y convertirla)
+// formatos de la 7.15 (v1) y 8.15 (v2) (solo para leer una NVS vieja y convertirla)
 struct BreedParentV1 { uint16_t dex; uint8_t nat; uint8_t gene[BREED_GENES]; uint8_t pad; };
 struct BredEggV1 { uint16_t dex; uint8_t nat; uint8_t mask; uint8_t gene[BREED_GENES]; };
+struct BreedParentV2 { uint16_t dex; uint8_t nat; uint8_t gene[BREED_GENES]; uint8_t pas; uint8_t mv[4]; uint8_t flags; uint8_t pad; };
+struct BredEggV2 { uint16_t dex; uint8_t nat; uint8_t mask; uint8_t gene[BREED_GENES]; uint8_t pas; uint8_t mv; };
 struct BreedPair { uint16_t lo, hi, day; };  // pareja (dex menor y mayor) y dia (today() & 0xFFFF) en que empezo
 struct BreedState {
   uint8_t ver;
@@ -62,6 +65,7 @@ struct BreedState {
   BreedParent a, b;  // a: la de dex menor
   BredEgg stock[BREED_STOCK_MAX];
   BreedPair lim[BREED_LIM_N];
+  uint16_t pad;  // sin relleno sin nombre al final
 };
 struct BreedStateV1 {  // 7.15, 108 bytes
   uint8_t ver, active, stockN, limPos;
@@ -70,8 +74,16 @@ struct BreedStateV1 {  // 7.15, 108 bytes
   BredEggV1 stock[BREED_STOCK_MAX];
   BreedPair lim[BREED_LIM_N];
 };
-static_assert(sizeof(BreedParent) == 16 && sizeof(BredEgg) == 12 && sizeof(BreedPair) == 6, "BreedState: tamanos de la NVS");
-static_assert(sizeof(BreedState) == 124, "BreedState: la clave \"brd\" de la NVS mide 124 bytes (108 en la 7.15)");
+struct BreedStateV2 {  // 8.15, 124 bytes
+  uint8_t ver, active, stockN, limPos;
+  uint32_t start;
+  BreedParentV2 a, b;
+  BredEggV2 stock[BREED_STOCK_MAX];
+  BreedPair lim[BREED_LIM_N];
+};
+static_assert(sizeof(BreedParent) == 20 && sizeof(BredEgg) == 14 && sizeof(BreedPair) == 6, "BreedState: tamanos de la NVS");
+static_assert(sizeof(BreedState) == 140, "BreedState: la clave \"brd\" de la NVS mide 140 bytes (124 en 8.15, 108 en 7.15)");
+static_assert(sizeof(BreedParentV2) == 16 && sizeof(BredEggV2) == 12 && sizeof(BreedStateV2) == 124, "BreedState v2: 124 bytes");
 static_assert(sizeof(BreedParentV1) == 10 && sizeof(BredEggV1) == 10 && sizeof(BreedStateV1) == 108, "BreedState v1: 108 bytes");
 
 // ---------- forma base de una linea ----------
@@ -122,7 +134,7 @@ struct BreedRng {
 // ---------- 8.15: herencia de golpe, pasiva y brillo ----------
 
 // ¿la especie aprende `move` (indice de BMOVES) por nivel, a cualquier nivel? (battleLearned recorta a 40: aqui se mira la tabla entera)
-static inline bool breedSpeciesLearns(uint16_t dex, uint8_t move) {
+static inline bool breedSpeciesLearns(uint16_t dex, BMoveId move) {
   if (dex < 1 || dex > BMOVE_SPECIES) return false;
   for (int i = BLEARN_START[dex - 1]; i < BLEARN_START[dex]; ++i)
     if (BLEARN[i].move == move) return true;
@@ -131,9 +143,9 @@ static inline bool breedSpeciesLearns(uint16_t dex, uint8_t move) {
 // ¿puede heredar la cria de `childDex` este golpe (indice de BMOVES + 1, como se guarda)? Esta en BMOVES; es de dano, de potencia
 // <= BREED_MOVE_POW_MAX y del tipo de la especie o Normal; la especie no lo aprende por nivel; no es de recarga (8.12) ni de terreno
 // (8.13). La potencia y el tipo acotan el efecto en las luchas: ver docs/battle/HERANCA-8-15.md (medido con test/sim_heranca.cpp).
-static inline bool breedMoveOk(uint16_t childDex, uint8_t saved) {
+static inline bool breedMoveOk(uint16_t childDex, BMoveId saved) {
   if (saved < 1 || saved > BMOVE_COUNT || childDex < 1 || childDex > BATTLE_COUNT) return false;
-  const uint8_t m = (uint8_t)(saved - 1);
+  const BMoveId m = (BMoveId)(saved - 1);
   const BMove &mv = BMOVES[m];
   if (mv.cat == 2 || mv.power == 0 || mv.power > BREED_MOVE_POW_MAX) return false;
   if (mv.type != 0 && mv.type != battleType1(childDex) && mv.type != battleType2(childDex)) return false;
@@ -183,10 +195,10 @@ static inline BredEgg breedMakeEgg(const BreedParent &a, const BreedParent &b, u
   // golpe: los elegibles del padre sorteado; si no hay, los del otro. Uno al azar (sin repetidos)
   const uint32_t pm = rng.below(2), rm = rng.next();
   for (int k = 0; k < 2 && !e.mv; k++) {
-    uint8_t cand[4];
+    BMoveId cand[4];
     int n = 0;
     for (int i = 0; i < 4; i++) {
-      const uint8_t m = par[(pm + k) & 1]->mv[i];
+      const BMoveId m = par[(pm + k) & 1]->mv[i];
       bool dup = false;
       for (int c = 0; c < n; c++) dup |= cand[c] == m;
       if (!dup && breedMoveOk(e.dex, m)) cand[n++] = m;
@@ -237,7 +249,7 @@ static inline void breedStateInit(BreedState &s) {
   s.ver = BREED_STATE_VER;
 }
 
-// ---------- 8.15: leer la NVS (formato de ahora o el de la 7.15) ----------
+// ---------- 8.15 / 10.D1: leer la NVS (formato de ahora o el de la 8.15 / 7.15) ----------
 
 // una criacion de la 7.15 (108 B) pasa al formato nuevo: los padres sin golpes, pasiva ni brillo conocidos (no heredan eso); lo demas igual
 static inline void breedStateFromV1(const BreedStateV1 &o, BreedState &s) {
@@ -253,12 +265,36 @@ static inline void breedStateFromV1(const BreedStateV1 &o, BreedState &s) {
   }
   memcpy(s.lim, o.lim, sizeof(s.lim));
 }
+// una criacion de la 8.15 (124 B) pasa al formato nuevo: ensancha golpes de 8 a 16 bits
+static inline void breedStateFromV2(const BreedStateV2 &o, BreedState &s) {
+  memset(&s, 0, sizeof(s));
+  s.ver = BREED_STATE_VER;
+  s.active = o.active; s.stockN = o.stockN; s.limPos = o.limPos; s.start = o.start;
+  auto par = [](const BreedParentV2 &p, BreedParent &q) {
+    q.dex = p.dex; q.nat = p.nat; memcpy(q.gene, p.gene, sizeof(q.gene));
+    q.pas = p.pas; q.flags = p.flags;
+    for (int i = 0; i < 4; ++i) q.mv[i] = p.mv[i];
+  };
+  par(o.a, s.a);
+  par(o.b, s.b);
+  for (int i = 0; i < BREED_STOCK_MAX; i++) {
+    s.stock[i].dex = o.stock[i].dex; s.stock[i].nat = o.stock[i].nat; s.stock[i].mask = o.stock[i].mask;
+    memcpy(s.stock[i].gene, o.stock[i].gene, sizeof(s.stock[i].gene));
+    s.stock[i].pas = o.stock[i].pas; s.stock[i].mv = o.stock[i].mv;
+  }
+  memcpy(s.lim, o.lim, sizeof(s.lim));
+}
 // los n bytes de la clave "brd" -> el estado. false (y `out` sin criacion) si el largo no es de ninguna version o el contenido no es de fiar
 static inline bool breedStateLoad(const void *buf, size_t n, BreedState &out) {
   breedStateInit(out);
   BreedState t;
   if (n == sizeof(BreedState)) {
     memcpy(&t, buf, sizeof(t));
+  } else if (n == sizeof(BreedStateV2)) {
+    BreedStateV2 o;
+    memcpy(&o, buf, sizeof(o));
+    if (o.ver != 2) return false;
+    breedStateFromV2(o, t);
   } else if (n == sizeof(BreedStateV1)) {
     BreedStateV1 o;
     memcpy(&o, buf, sizeof(o));
@@ -271,13 +307,19 @@ static inline bool breedStateLoad(const void *buf, size_t n, BreedState &out) {
   out = t;
   return true;
 }
-// la clave "ebr": el huevo criado de ahora (12 B, o 10 B de la 7.15). false si no es de fiar
+// la clave "ebr": el huevo criado de ahora (14 B, 12 B de la 8.15, o 10 B de la 7.15). false si no es de fiar
 static inline bool breedEggLoad(const void *buf, size_t n, BredEgg &out) {
   memset(&out, 0, sizeof(out));
   BredEgg t;
   memset(&t, 0, sizeof(t));
   if (n == sizeof(BredEgg)) {
     memcpy(&t, buf, sizeof(t));
+  } else if (n == sizeof(BredEggV2)) {
+    BredEggV2 o;
+    memcpy(&o, buf, sizeof(o));
+    t.dex = o.dex; t.nat = o.nat; t.mask = o.mask;
+    memcpy(t.gene, o.gene, sizeof(t.gene));
+    t.pas = o.pas; t.mv = o.mv;
   } else if (n == sizeof(BredEggV1)) {
     BredEggV1 o;
     memcpy(&o, buf, sizeof(o));

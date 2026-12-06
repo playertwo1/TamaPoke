@@ -254,8 +254,9 @@ static const uint16_t ACC_PRICE[ACC_COUNT] = { 15, 15, 25, 30, 40, 80 };
 // Se escribe tal cual en la SD (/farm/fNNNN.bin); PET_REC_VER cambia si cambia
 // la estructura.
 // v2: nacimiento; v3: entrada en granja; v4: evoluciones; v5: mega; v6: habilidades;
-// v7: XP; v8: naturaleza real, genes/entrenamiento de HP-AtqE-DefE y objeto; v9: golpes; v10: golpe heredado de la cria (8.15).
-#define PET_REC_VER 10
+// v7: XP; v8: naturaleza real, genes/entrenamiento de HP-AtqE-DefE y objeto; v9: golpes; v10: golpe heredado de la cria (8.15);
+// v11: golpes en 16 bits (10.D1).
+#define PET_REC_VER 11
 struct PetRec {
   uint8_t ver;
   uint8_t shiny, fullness, joy, energy, hygiene, poops, weight;
@@ -278,9 +279,12 @@ struct PetRec {
   uint8_t geneHp, geneSpA, geneSpD;  // v8: genes 90..110 de HP, AtqEsp y DefEsp; 0 = el del par de antes (Def, Atq, Def)
   uint8_t trHp, trSpA, trSpD;      // v8: entrenamiento 0..100 de HP (todo el HP) y extra de AtqEsp/DefEsp sobre trAtk/trDef
   uint8_t heldItem;                // v8: objeto que lleva (HELD_*, 0 = ninguno)
-  uint8_t moves[4];                // v9: indice de BMOVES + 1; 0 = hueco automatico
-  uint8_t eggMove;                 // v10: golpe heredado en la cria (indice de BMOVES + 1; 0 = ninguno): vale aunque la especie no lo aprenda
-  uint8_t eggRsv[3];               // v10: reservado (0); sin relleno sin nombre al final
+  uint8_t moves8[4];               // v9: legado 8 bits (leido si ver 9..10)
+  uint8_t eggMove8;                // v10: legado 8 bits (leido si ver 10)
+  uint8_t eggRsv[3];               // v10: reservado (0)
+  uint16_t moves[4];               // v11: indice de BMOVES + 1; 0 = hueco automatico
+  uint16_t eggMove;                // v11: golpe heredado en la cria (indice de BMOVES + 1; 0 = ninguno)
+  uint16_t moveRsv;                // v11: reservado (0); sin relleno sin nombre al final
 };
 // la naturaleza real de quien no la tiene (ficha o guardado de antes de la v8): estable, sale de sus genes
 static inline uint8_t natRealLegacy(int16_t dex, uint8_t gAtk, uint8_t gDef, uint8_t gSpe, uint32_t born) {
@@ -293,13 +297,15 @@ static inline uint8_t natRealLegacy(int16_t dex, uint8_t gAtk, uint8_t gDef, uin
 #define PET_REC_V5_SIZE offsetof(PetRec, supportSel)
 #define PET_REC_V6_SIZE offsetof(PetRec, xp)
 #define PET_REC_V7_SIZE offsetof(PetRec, natReal)
-#define PET_REC_V8_SIZE offsetof(PetRec, moves)
-#define PET_REC_V9_SIZE offsetof(PetRec, eggMove)
+#define PET_REC_V8_SIZE offsetof(PetRec, moves8)
+#define PET_REC_V9_SIZE offsetof(PetRec, eggMove8)
+#define PET_REC_V10_SIZE offsetof(PetRec, moves)
 static_assert(PET_REC_V6_SIZE == PET_REC_V5_SIZE + 4, "PetRec v6: 4 bytes mas que la v5");
 static_assert(PET_REC_V7_SIZE == PET_REC_V6_SIZE + 4, "PetRec v7: 4 bytes mas que la v6");
 static_assert(PET_REC_V8_SIZE == PET_REC_V7_SIZE + 8, "PetRec v8: 8 bytes mas que la v7");
 static_assert(PET_REC_V9_SIZE == PET_REC_V8_SIZE + 4, "PetRec v9: 4 bytes mas que la v8");
-static_assert(sizeof(PetRec) == PET_REC_V9_SIZE + 4, "PetRec v10: 4 bytes mas que la v9");
+static_assert(PET_REC_V10_SIZE == PET_REC_V9_SIZE + 4, "PetRec v10: 4 bytes mas que la v9");
+static_assert(sizeof(PetRec) == PET_REC_V10_SIZE + 12, "PetRec v11: 12 bytes mas que la v10");
 
 // 8.17: la Bolsa. Un huevo a abrir: un tipo de la mochila (0..EGG_KINDS-1), el de region o el criado
 enum : uint8_t { EGGSEL_REGION = 100, EGGSEL_BRED = 101 };
@@ -327,6 +333,7 @@ struct RecUse {
 static inline uint8_t petRecVersionOfSize(size_t n) {
   switch (n) {
     case sizeof(PetRec): return PET_REC_VER;
+    case PET_REC_V10_SIZE: return 10;
     case PET_REC_V9_SIZE: return 9;
     case PET_REC_V8_SIZE: return 8;
     case PET_REC_V7_SIZE: return 7;
@@ -353,6 +360,10 @@ static inline bool petRecFromBytes(const uint8_t *buf, size_t n, PetRec &r) {
   const uint8_t ver = petRecVersionOfSize(n);
   if (!ver) return false;
   memcpy(&r, buf, n);
+  if (ver == 9 || ver == 10) {
+    for (int i = 0; i < 4; ++i) r.moves[i] = r.moves8[i];
+    if (ver == 10) r.eggMove = r.eggMove8;
+  }
   return r.ver == ver && r.speciesId >= 1 && r.speciesId <= PET_DEX_MAX;
 }
 
@@ -602,8 +613,8 @@ public:
   uint8_t collectGrass(GrassPrize &g);  // lo coge: a la mochila; devuelve cual era (GRASS_NONE: nada)
   uint32_t megaUntil = 0;         // epoch en que vuelve a su forma (0 = no es mega)
   uint8_t supportSel = 0, passiveSel = 0;  // habilidad elegida (STATUS.md C1: 0 = la de la especie)
-  uint8_t moves[4] = {0, 0, 0, 0};  // indice de BMOVES + 1; los cuatro a 0 dejan el conjunto automatico
-  uint8_t eggMove = 0;            // 8.15: golpe heredado de la cria (indice de BMOVES + 1; 0 = ninguno; NVS mvx): vale como elegible aunque no lo aprenda por nivel
+  uint16_t moves[4] = {0, 0, 0, 0};  // indice de BMOVES + 1; los cuatro a 0 dejan el conjunto automatico
+  uint16_t eggMove = 0;            // 8.15: golpe heredado de la cria (indice de BMOVES + 1; 0 = ninguno; NVS mwx): vale como elegible aunque no lo aprenda por nivel
   bool skillDisc = false;         // uso el disco de habilidad: vale cualquier habilidad (NVS sksup, skpas, skdsc)
   bool takeMemoir(MemRec &r);  // el ultimo final, una vez, para guardarlo en el album
   bool buyAccessory(uint8_t a);   // paga y lo guarda (ya comprado: false)

@@ -166,6 +166,7 @@ bool backupPetRec(PetRec &r, uint32_t now) {
   static uint8_t buf[1024];
   bool ok = true;
   bool sawXp = false;  // una copia de antes del XP no la trae
+  bool hasMw[4] = {}, hasMwx = false;
   uint16_t lvFloor = 0;  // su "lvf": el piso del nivel de antes de evolucionar tarde
   for (uint16_t i = 0; i < count && ok; i++) {
     uint8_t ns, type, kl;
@@ -185,12 +186,20 @@ bool backupPetRec(PetRec &r, uint32_t now) {
       { "mist", &r.careMistakes }, { "bond", &r.bond }, { "sick", &r.sick }, { "nat", &r.nature },
       { "evoc", &r.evoCount }, { "evob", &r.evoBoost },
       { "sksup", &r.supportSel }, { "skpas", &r.passiveSel }, { "skdsc", &r.skillDisc },
-      { "mv0", &r.moves[0] }, { "mv1", &r.moves[1] }, { "mv2", &r.moves[2] }, { "mv3", &r.moves[3] }, { "mvx", &r.eggMove },
       { "rnat", &r.natReal }, { "ghp", &r.geneHp }, { "gsa", &r.geneSpA }, { "gsd", &r.geneSpD },
       { "thp", &r.trHp }, { "tsa", &r.trSpA }, { "tsd", &r.trSpD }, { "held", &r.heldItem } };
     for (auto &m : U8)
       if (!strcmp(key, m.k)) *m.p = u8;
     if (!strcmp(key, "dexn")) r.speciesId = (int16_t)u16;
+    else if (key[0] == 'm' && key[1] == 'w' && key[2] >= '0' && key[2] <= '3' && !key[3]) {
+      const int k = key[2] - '0';
+      r.moves[k] = u16;
+      hasMw[k] = true;
+    } else if (!strcmp(key, "mwx")) { r.eggMove = u16; hasMwx = true; }
+    else if (key[0] == 'm' && key[1] == 'v' && key[2] >= '0' && key[2] <= '3' && !key[3]) {
+      const int k = key[2] - '0';
+      if (!hasMw[k]) r.moves[k] = u8;
+    } else if (!strcmp(key, "mvx")) { if (!hasMwx) r.eggMove = u8; }
     else if (!strcmp(key, "sickm")) r.sickMinutes = u16;
     else if (!strcmp(key, "medal")) r.medals = u16 & ~MED_RETIRED;
     else if (!strcmp(key, "age")) r.ageMinutes = u32;
