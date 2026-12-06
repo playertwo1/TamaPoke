@@ -85,6 +85,8 @@ enum BattleEventType : uint8_t {
   ,
   BE_RECOIL        // 10.E: el golpe con recuo de actor le quito vida a el mismo; value = battleHpValue (0 = cayo). Sigue al evento del golpe
                    // (va en replayActionEnd) y no gasta rng. Solo existe en luchas con un golpe de recuo
+  ,
+  BE_HITS          // 10.E: el golpe multiple de actor acerto value veces (2..5); sigue al evento del golpe (va en replayActionEnd)
 };
 // 8.9: que objeto o baya aparece en BE_ITEM (actor = quien lo lleva)
 enum : uint8_t { BI_SASH = 1, BI_LEFTOVERS, BI_BERRY_FIRE, BI_BERRY_WATER, BI_BERRY_GRASS, BI_BERRY_HEAL, BI_BERRY_CURE };
@@ -1003,6 +1005,16 @@ static inline void battlePhaseCheck(BattleState& s, BattleLog& log, int slot) {
   }
 }
 
+// 10.E fatia 3: golpe multiple (BMF_HITS_*): cuantos acertos hace este turno. Solo ellos gastan UNA tirada de rng mas (las
+// demas luchas no cambian de camino): 2 fijos, o 2..5 (35 % 2, 35 % 3, 15 % 4, 15 % 5, como el juego original).
+static inline int battleHitsOf(BattleState& s, BMoveId move) {
+  if (move >= BMOVE_COUNT) return 1;
+  const uint8_t fl = BMOVES[move].fl;
+  if (fl & BMF_HITS_2) return 2;
+  if (!(fl & BMF_HITS_2_5)) return 1;
+  const uint32_t r = battleRandom(s.rng) % 100;
+  return r < 35 ? 2 : r < 70 ? 3 : r < 85 ? 4 : 5;
+}
 // 8.7: que golpe lanzo actor, tras el evento de su accion. Sin golpe elegido (estandar) no hay evento: el log no crece.
 static inline void battleNoteMove(BattleState& s, BattleLog& log, int actor, int target) {
   const BMoveId move = battleSlot(s, actor).move;
@@ -1044,6 +1056,8 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   int damage = battleDamage(a, d, defenders.reflectT != 0, roll, fxn, fxd);
   if (crit) damage = damage * 3 / 2;
   damage = battlePositionDamage(damage, atk.physical, defenders, target % 3);
+  const int hits = battleHitsOf(s, a.move);  // 10.E: cada acerto hace el dano del golpe
+  if (hits > 1) damage *= hits;
   // 7.11: baya de resistencia: un golpe superefectivo del tipo de la baya hace la mitad (minimo 1) y la baya se gasta
   uint8_t usedItem = 0;  // 8.9: BI_* que se gasto en este golpe; se anota tras el evento del golpe (no gasta rng)
   if (d.item & (KIT_BERRY_RESIST_FIRE | KIT_BERRY_RESIST_WATER | KIT_BERRY_RESIST_GRASS)) {
@@ -1074,6 +1088,7 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   }
   battleEmit(s, log, actor, target, (d.hp ? BE_ATTACK : BE_FAINT) + effectiveness, battleHpValue(d));
   battleNoteMove(s, log, actor, target);
+  if (hits > 1 && effectiveness) battleEmit(s, log, actor, target, BE_HITS, hits);
   if (usedItem) battleEmit(s, log, target, BATTLE_NO_SLOT, BE_ITEM, usedItem);
   if (crit && effectiveness) battleEmit(s, log, actor, target, BE_CRIT, 0);  // sin efecto no hay golpe que sea critico
   if (sturdy) battlePassiveNote(s, log, target, EFF_STURDY);

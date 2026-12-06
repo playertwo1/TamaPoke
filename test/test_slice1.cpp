@@ -14,8 +14,8 @@ TEST(slice1, catalogo_crece_al_fin_y_los_162_primeros_no_se_mueven) {
     CHECK(m.power > 0);
     CHECK_EQ((int)m.eff, 255);  // sin efecto de estado
     CHECK_EQ((int)(m.fl & BMF_RECHARGE), 0);
-    CHECK(i < 271 || battleRecoilPct(i) > 0);  // 162..270 fatia 1 sin recuo; 271.. fatia 2 con recuo
-    CHECK(i >= 271 || battleRecoilPct(i) == 0);
+    CHECK_EQ(i >= 271 && i < 281, battleRecoilPct(i) > 0);  // 271..280 fatia 2 con recuo; el resto no
+    CHECK_EQ(i >= 281, (m.fl & (BMF_HITS_2 | BMF_HITS_2_5)) != 0);  // 281.. fatia 3 multigolpe
     CHECK(m.prio >= 0);
   }
 }

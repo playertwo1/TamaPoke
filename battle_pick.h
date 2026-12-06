@@ -110,6 +110,11 @@ static inline StrId battlePickEffectStr(BMoveId move) {
   if (move >= BMOVE_COUNT) return STR_COUNT;
   const BMove &m = BMOVES[move];
   if (m.fl & BMF_RECHARGE) return S_MP_FX_RECHARGE;
+  if (m.fl & BMF_RECOIL_50) return S_MP_FX_RECOIL_H;  // 10.E
+  if (m.fl & BMF_RECOIL_33) return S_MP_FX_RECOIL_T;
+  if (m.fl & BMF_RECOIL_25) return S_MP_FX_RECOIL_Q;
+  if (m.fl & BMF_HITS_2_5) return S_MP_FX_HITS25;
+  if (m.fl & BMF_HITS_2) return S_MP_FX_HITS2;
   if (m.eff == EFF_NONE) return STR_COUNT;
   if (m.eff <= EFF_INTIMIDATE || (m.eff >= EFF_PROTECT && m.eff <= EFF_CHARM) ||
       (m.eff >= EFF_POISON && m.eff <= EFF_FREEZE)) {

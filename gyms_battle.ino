@@ -530,8 +530,10 @@ static bool gymReplayItemText(char *out, size_t size) {
   if (pick < 0) {  // 10.E: sin objeto, el recuo del golpe va en la misma pastilla
     for (uint16_t i = gyReplayHead; i < end; ++i) {
       const BattleEvent &r = gyBattleLog.ev[i];
-      if (r.type != BE_RECOIL || (r.actor & 15) >= 6) continue;
-      gymReplayFormat(out, size, S_REPLAY_RECOIL, dexName(battleSlot(gyBattleState, r.actor & 15).dex), "");
+      if ((r.type != BE_RECOIL && r.type != BE_HITS) || (r.actor & 15) >= 6) continue;
+      char n[8];
+      snprintf(n, sizeof(n), "%u", (unsigned)r.value);
+      gymReplayFormat(out, size, r.type == BE_HITS ? S_REPLAY_HITS : S_REPLAY_RECOIL, dexName(battleSlot(gyBattleState, r.actor & 15).dex), n);
       return true;
     }
     return false;

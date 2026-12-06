@@ -22,7 +22,7 @@ static inline uint16_t replayActionEnd(const BattleLog& log, uint16_t head) {
   uint16_t pos = head + 1;
   while (pos < log.n && log.ev[pos].turn == log.ev[head].turn &&
          (log.ev[pos].type == BE_HEAL || log.ev[pos].type == BE_STAGE || log.ev[pos].type == BE_WEATHER ||
-          log.ev[pos].type == BE_STATUS || log.ev[pos].type == BE_PASSIVE || log.ev[pos].type == BE_CRIT || log.ev[pos].type == BE_MOVE || log.ev[pos].type == BE_ITEM || log.ev[pos].type == BE_TERRAIN || log.ev[pos].type == BE_PHASE || log.ev[pos].type == BE_RECOIL)) ++pos;
+          log.ev[pos].type == BE_STATUS || log.ev[pos].type == BE_PASSIVE || log.ev[pos].type == BE_CRIT || log.ev[pos].type == BE_MOVE || log.ev[pos].type == BE_ITEM || log.ev[pos].type == BE_TERRAIN || log.ev[pos].type == BE_PHASE || log.ev[pos].type == BE_RECOIL || log.ev[pos].type == BE_HITS)) ++pos;
   return pos;
 }
 
