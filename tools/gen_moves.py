@@ -20,6 +20,7 @@ PA_TYPES = ('normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', '
             'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy')
 CAT = {'physical': 0, 'special': 1, 'status': 2}
 HITS_BIT = {(2, 2): 16, (2, 5): 32}  # 10.E fatia 3: BMF_HITS_2 / BMF_HITS_2_5
+SELF_BIT = 64  # 10.E fatia 4: BMF_SELF = el golpe cambia los atributos de quien lo lanza (tabla BSELF)
 RECOIL_BIT = {25: 2, 33: 4, 50: 8}  # 10.E fatia 2: BMF_RECOIL_25/33/50
 LEGACY_N = 162  # 10.E: los golpes con indice >= LEGACY_N (fatias nuevas) no cambian el relleno ni los conjuntos de antes
 MIN_DANO = 2  # una especie con menos golpes de dano que esto recibe los de su tipo (nivel 1 y 15)
@@ -59,7 +60,7 @@ def main():
     for m in curated:
         eff = eff_de.get(m['identifier'], 255) if (m['category'] == 'status' or m['identifier'] == 'fake-out') else 255
         rows.append((game_type[m['type']], CAT[m['category']], m['power'] or 0, m['accuracy'] or 0,
-                     m['pp'], m['priority'], eff, (1 if m.get('recharge') else 0) | RECOIL_BIT.get(m.get('recoil', 0), 0) | HITS_BIT.get(tuple(m.get('hits', ())), 0)))
+                     m['pp'], m['priority'], eff, (1 if m.get('recharge') else 0) | RECOIL_BIT.get(m.get('recoil', 0), 0) | HITS_BIT.get(tuple(m.get('hits', ())), 0) | (SELF_BIT if m.get('self') else 0)))
 
     # que aprende cada especie por nivel, en el ultimo grupo de versiones donde aparece
     por_vg = defaultdict(lambda: defaultdict(list))  # especie -> vg -> [(move_id, nivel)]
@@ -142,15 +143,23 @@ def main():
            '// type = TY_* de battle_data.h; cat: 0 fisico, 1 especial, 2 estado; power 0 si no daña;',
            '// acc 0 = no falla; prio = prioridad (-7..+5); eff = EFF_* de battle_data.h o 255 (ninguno);',
            '// fl = bits BMF_* (8.12: BMF_RECHARGE = golpe fuerte tras el que el Pokemon pierde la accion del turno siguiente).',
-           'enum : uint8_t { BMF_RECHARGE = 1, BMF_RECOIL_25 = 2, BMF_RECOIL_33 = 4, BMF_RECOIL_50 = 8, BMF_HITS_2 = 16, BMF_HITS_2_5 = 32 };  // 10.E: recuo = 25/33/50 % del dano causado',
+           'enum : uint8_t { BMF_RECHARGE = 1, BMF_RECOIL_25 = 2, BMF_RECOIL_33 = 4, BMF_RECOIL_50 = 8, BMF_HITS_2 = 16, BMF_HITS_2_5 = 32, BMF_SELF = 64 };  // 10.E: recuo = 25/33/50 % del dano causado',
            'using BMoveId = uint16_t;',
            'struct BMove { uint8_t type, cat, power, acc, pp; int8_t prio; uint8_t eff, fl; };',
+           'struct BSelfStage { BMoveId move; int8_t d[5]; };  // 10.E: estadio que gana/pierde quien lanza el golpe (Atq, Def, AtqEsp, DefEsp, Vel)',
            'struct BLearn { uint8_t level; BMoveId move; };  // move = indice en BMOVES',
            '',
            'static const BMove BMOVES[BMOVE_COUNT] = {']
     for m, r in zip(curated, rows):
         out.append('  { %d, %d, %d, %d, %d, %d, %d, %d },  // %d %s' % (*r, m['id'], m['identifier']))
-    out += ['};', '', 'static const char *const BMOVE_NAME_EN[BMOVE_COUNT] = {']
+    selfs = [(idx[m['id']], m['self']) for m in curated if m.get('self')]
+    out += ['};', '', 'static const BSelfStage BSELF[%d] = {' % max(len(selfs), 1)]
+    for i, ch in selfs:
+        out.append('  { %d, { %s } },' % (i, ', '.join(str(ch.get(str(k), 0)) for k in range(5))))
+    if not selfs:
+        out.append('  { 0, { 0, 0, 0, 0, 0 } },')
+    out += ['};', 'constexpr int BSELF_COUNT = %d;' % len(selfs)]
+    out += ['', 'static const char *const BMOVE_NAME_EN[BMOVE_COUNT] = {']
     out += ['  "%s",' % m['name_en'] for m in curated]
     out += ['};', '', '// sin acentos: la fuente del juego es ASCII', 'static const char *const BMOVE_NAME_PT[BMOVE_COUNT] = {']
     out += ['  "%s",' % unicodedata.normalize('NFD', pt[m['identifier']]).encode('ascii', 'ignore').decode() for m in curated]

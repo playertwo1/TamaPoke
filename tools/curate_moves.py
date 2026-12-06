@@ -66,6 +66,12 @@ MULTI = {'double-slap': (2, 5), 'comet-punch': (2, 5), 'double-kick': (2, 2), 'f
          'double-hit': (2, 2), 'dual-chop': (2, 2), 'tail-slap': (2, 5), 'gear-grind': (2, 2), 'water-shuriken': (2, 5),
          'dual-wingbeat': (2, 2)}
 
+# Fase 10.E fatia 4: o ATACANTE muda seus atributos DEPOIS de causar dano (100%, sem chance). stat: 0 Atq 1 Def 2 AtqEsp
+# 3 DefEsp 4 Vel (st[] do motor); estagio -2..+2. Fora: os de chance (Steel Wing...), Fell Stinger (so se derruba) e os
+# de dois turnos (Skull Bash). Close Combat e Superpower ja estao no catalogo antigo sem o custo: nao se mexe.
+SELF = {'overheat': {2: -2}, 'leaf-storm': {2: -2}, 'hammer-arm': {4: -1}, 'ice-hammer': {4: -1},
+        'power-up-punch': {0: 1}, 'rapid-spin': {4: 1}}
+
 # Apoio FIXO: grupo -> (quantos escolher, golpes da lista)
 APOIO = [
     ('cura-propria', 2, ['recover', 'roost', 'slack-off', 'soft-boiled', 'milk-drink',
@@ -369,6 +375,20 @@ def main():
         x['hits'] = [mn, mx]
         fatia3_linhas.append(x)
     saida.extend(fatia3_linhas)
+    # 10.E fatia 4: autoajuste de atributo, depois do multigolpe
+    fatia4_linhas = []
+    usados = {x['id'] for x in saida}
+    for ident, ch in SELF.items():
+        mid = by_ident[ident]
+        mv = moves[mid]
+        if mid in usados or CATEGORIA.get(mv['damage_class_id']) not in ('physical', 'special') or not num(mv['power'])                 or len(aprendem.get(mid, ())) < FATIA1_MIN_ESPECIES:
+            raise SystemExit('golpe de autoajuste invalido: %s' % ident)
+        c = {'id': mid, 'cat': CATEGORIA[mv['damage_class_id']], 'power': num(mv['power']), 'type_id': int(mv['type_id']),
+             'score': len(aprendem.get(mid, ())), 'ident': ident}
+        x = linha(c, 'fatia4-autoajuste')
+        x['self'] = {str(k): v for k, v in ch.items()}
+        fatia4_linhas.append(x)
+    saida.extend(fatia4_linhas)
     fora_linhas = [linha(c, 'nao-escolhido') for c in fora]
 
     with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
@@ -389,7 +409,7 @@ def main():
     print('candidatos de dano que passam no filtro:', len(dano))
     print('excluidos no filtro 1:', dict(motivos_fora))
     print('golpes de recarga (fim da lista):', ', '.join(x['identifier'] for x in recarga_linhas))
-    print('golpes da fatia 1 (10.E):', len(fatia1_linhas), 'fatia 2 (recuo):', len(fatia2_linhas), 'fatia 3 (multigolpe):', len(fatia3_linhas))
+    print('golpes da fatia 1 (10.E):', len(fatia1_linhas), 'fatia 2 (recuo):', len(fatia2_linhas), 'fatia 3 (multigolpe):', len(fatia3_linhas), 'fatia 4 (autoajuste):', len(fatia4_linhas))
     print('golpes de terreno (fim da lista):', ', '.join(x['identifier'] for x in terreno_linhas))
     marcas = ['flamethrower', 'thunderbolt', 'ice-beam', 'earthquake', 'protect', 'swords-dance']
     for ident in marcas:

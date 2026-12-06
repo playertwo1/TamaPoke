@@ -526,6 +526,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Recoil 1/2 of damage",  // S_MP_FX_RECOIL_H
     "Hits twice",  // S_MP_FX_HITS2
     "Hits 2-5 times",  // S_MP_FX_HITS25
+    "Atk +1 after hitting",  // S_MP_FX_SELF_ATK_UP
+    "SpAtk -2 after hitting",  // S_MP_FX_SELF_SPA_DOWN
+    "Speed -1 after hitting",  // S_MP_FX_SELF_SPE_DOWN
+    "Speed +1 after hitting",  // S_MP_FX_SELF_SPE_UP
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1341,6 +1345,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Recuo 1/2 do dano",  // S_MP_FX_RECOIL_H
     "Acerta 2 vezes",  // S_MP_FX_HITS2
     "Acerta 2 a 5 vezes",  // S_MP_FX_HITS25
+    "Atq +1 ao acertar",  // S_MP_FX_SELF_ATK_UP
+    "AtqEsp -2 ao acertar",  // S_MP_FX_SELF_SPA_DOWN
+    "Vel -1 ao acertar",  // S_MP_FX_SELF_SPE_DOWN
+    "Vel +1 ao acertar",  // S_MP_FX_SELF_SPE_UP
   },
 };
 

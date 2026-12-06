@@ -6140,5 +6140,143 @@
       2,
       2
     ]
+  },
+  {
+    "id": 315,
+    "identifier": "overheat",
+    "name_en": "Overheat",
+    "name_pt": "Overheat",
+    "type": "fire",
+    "category": "special",
+    "power": 130,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target_id": 10,
+    "effect_id": 205,
+    "meta_category_id": 7,
+    "meta_ailment_id": 0,
+    "drain": 0,
+    "healing": 0,
+    "score": 21,
+    "reason": "fatia4-autoajuste",
+    "self": {
+      "2": -2
+    }
+  },
+  {
+    "id": 437,
+    "identifier": "leaf-storm",
+    "name_en": "Leaf Storm",
+    "name_pt": "Leaf Storm",
+    "type": "grass",
+    "category": "special",
+    "power": 130,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target_id": 10,
+    "effect_id": 205,
+    "meta_category_id": 7,
+    "meta_ailment_id": 0,
+    "drain": 0,
+    "healing": 0,
+    "score": 46,
+    "reason": "fatia4-autoajuste",
+    "self": {
+      "2": -2
+    }
+  },
+  {
+    "id": 359,
+    "identifier": "hammer-arm",
+    "name_en": "Hammer Arm",
+    "name_pt": "Hammer Arm",
+    "type": "fighting",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target_id": 10,
+    "effect_id": 219,
+    "meta_category_id": 7,
+    "meta_ailment_id": 0,
+    "drain": 0,
+    "healing": 0,
+    "score": 37,
+    "reason": "fatia4-autoajuste",
+    "self": {
+      "4": -1
+    }
+  },
+  {
+    "id": 665,
+    "identifier": "ice-hammer",
+    "name_en": "Ice Hammer",
+    "name_pt": "Ice Hammer",
+    "type": "ice",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target_id": 10,
+    "effect_id": 219,
+    "meta_category_id": 7,
+    "meta_ailment_id": 0,
+    "drain": 0,
+    "healing": 0,
+    "score": 3,
+    "reason": "fatia4-autoajuste",
+    "self": {
+      "4": -1
+    }
+  },
+  {
+    "id": 612,
+    "identifier": "power-up-punch",
+    "name_en": "Power-Up Punch",
+    "name_pt": "Power-Up Punch",
+    "type": "fighting",
+    "category": "physical",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target_id": 10,
+    "effect_id": 375,
+    "meta_category_id": 7,
+    "meta_ailment_id": 0,
+    "drain": 0,
+    "healing": 0,
+    "score": 21,
+    "reason": "fatia4-autoajuste",
+    "self": {
+      "0": 1
+    }
+  },
+  {
+    "id": 229,
+    "identifier": "rapid-spin",
+    "name_en": "Rapid Spin",
+    "name_pt": "Rapid Spin",
+    "type": "normal",
+    "category": "physical",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 40,
+    "priority": 0,
+    "target_id": 10,
+    "effect_id": 130,
+    "meta_category_id": 7,
+    "meta_ailment_id": 0,
+    "drain": 0,
+    "healing": 0,
+    "score": 38,
+    "reason": "fatia4-autoajuste",
+    "self": {
+      "4": 1
+    }
   }
 ]
