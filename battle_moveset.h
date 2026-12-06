@@ -28,12 +28,12 @@ static inline BMoveId legacySupport(uint8_t supportSel) {
 
 static inline BMoveId fallbackAttack(uint8_t type) {
   BMoveId weakest = BATTLE_MOVE_STD;
-  for (int i = 0; i < BMOVE_COUNT; ++i) {
+  for (int i = 0; i < 162; ++i) {  // 10.E: solo los 162 de antes (BMOVE_LEGACY, definido mas abajo)
     if (BMOVES[i].type != type || !isDamage(i) || battleIsRechargeMove(i)) continue;
     if (weakest == BATTLE_MOVE_STD || BMOVES[i].power < BMOVES[weakest].power) weakest = (BMoveId)i;
   }
   if (weakest != BATTLE_MOVE_STD) return weakest;
-  for (int i = 0; i < BMOVE_COUNT; ++i)
+  for (int i = 0; i < 162; ++i)
     if (isDamage(i) && strcmp(BMOVE_NAME_EN[i], "Tackle") == 0) return (BMoveId)i;
   return BATTLE_MOVE_STD;
 }
@@ -55,7 +55,12 @@ static inline int bestAttack(const BMoveId learned[], const int scores[], int co
 
 }  // namespace battle_moveset_detail
 
-static inline int battleLearned(uint16_t dex, uint16_t level, BMoveId out[40]) {
+// 10.E: los golpes con indice >= BMOVE_LEGACY (fatias nuevas del catalogo) no entran en lo automatico (rivales, lideres,
+// Copa, rutas, conjunto automatico del pet): el equilibrio de las fases 7-9 no cambia. Solo el jugador los elige en
+// Escolher golpe (all = true). Los BMOVE_LEGACY primeros son identicos a los de antes.
+constexpr int BMOVE_LEGACY = 162;
+
+static inline int battleLearned(uint16_t dex, uint16_t level, BMoveId out[40], bool all = false) {
   using battle_moveset_detail::LEARNED_MAX;
   if (dex < 1 || dex > BMOVE_SPECIES) return 0;
   bool seen[BMOVE_COUNT] = {};
@@ -63,7 +68,7 @@ static inline int battleLearned(uint16_t dex, uint16_t level, BMoveId out[40]) {
   for (int i = BLEARN_START[dex - 1]; i < BLEARN_START[dex]; ++i) {
     const BLearn& entry = BLEARN[i];
     if (entry.level > level) break;
-    if (entry.move >= BMOVE_COUNT || seen[entry.move]) continue;
+    if (entry.move >= (all ? BMOVE_COUNT : BMOVE_LEGACY) || seen[entry.move]) continue;
     seen[entry.move] = true;
     if (count == LEARNED_MAX) {
       memmove(out, out + 1, (LEARNED_MAX - 1) * sizeof(BMoveId));
@@ -209,7 +214,7 @@ static inline void battleResolveMoves(uint16_t dex, uint16_t level, const BMoveI
   }
 
   BMoveId learned[LEARNED_MAX];
-  const int count = battleLearned(dex, level, learned);
+  const int count = battleLearned(dex, level, learned, true);
   const BMoveId support = legacySupport(supportSel);
   const BMoveId extraMove = extra >= 1 && extra <= BMOVE_COUNT ? BMoveId(extra - 1) : BMoveId(BATTLE_MOVE_STD);
   int used = 0;
@@ -242,9 +247,9 @@ static inline uint8_t battleMoveLearnLevel(uint16_t dex, BMoveId move) {
 }
 
 static inline int battleEligibleMoves(uint16_t dex, uint16_t level, uint8_t supportSel, BMoveId extra,
-                                      BMoveId out[battle_moveset_detail::LEARNED_MAX + 2]) {
+                                      BMoveId out[battle_moveset_detail::LEARNED_MAX + 2], bool all = true) {
   using namespace battle_moveset_detail;
-  int count = battleLearned(dex, level, out);
+  int count = battleLearned(dex, level, out, all);
   const BMoveId support = legacySupport(supportSel);
   if (support != BATTLE_MOVE_STD && !contains(out, count, support)) out[count++] = support;
   if (extra >= 1 && extra <= BMOVE_COUNT && !contains(out, count, BMoveId(extra - 1))) out[count++] = BMoveId(extra - 1);  // 8.15
@@ -257,7 +262,7 @@ static inline BMoveId battleNextMove(uint16_t dex, uint16_t level, const BMoveId
   if (slot < 0 || slot >= 4) return BATTLE_MOVE_STD;
 
   BMoveId choices[LEARNED_MAX + 3];
-  int count = battleEligibleMoves(dex, level, supportSel, extra, choices);
+  int count = battleEligibleMoves(dex, level, supportSel, extra, choices, false);  // el ciclo antiguo sigue en los 162 de antes
   if (slot != 0) choices[count++] = BATTLE_MOVE_STD;
 
   BMoveId others[3];
