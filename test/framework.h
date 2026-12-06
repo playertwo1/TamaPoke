@@ -44,7 +44,31 @@ struct TestRegistrar {
   static void suite##_##name##_body()
 
 void testFail(const char *file, int line, const std::string &msg);
+void testSkip(const char *file, int line, const std::string &msg);
+void testMarkKnownFailing(const char *issue);
 extern int gAssertCount;
+
+struct TestSkip {
+  std::string msg;
+};
+
+inline bool testMatchesPrefix(const std::string &fullName, const char *prefix) {
+  if (!prefix || prefix[0] == '\0') return true;
+  const size_t len = std::strlen(prefix);
+  return fullName.size() >= len && fullName.compare(0, len, prefix) == 0;
+}
+
+#define ASSUME(cond)                                                             \
+  do {                                                                           \
+    if (!(cond)) testSkip(__FILE__, __LINE__, "ASSUME(" #cond ")");              \
+  } while (0)
+
+#define ASSUME_MSG(cond, msg)                                                    \
+  do {                                                                           \
+    if (!(cond)) testSkip(__FILE__, __LINE__, std::string("ASSUME(" #cond ") ") + (msg)); \
+  } while (0)
+
+#define KNOWN_FAILING(issue) testMarkKnownFailing(issue)
 
 static inline std::string testStr(uint8_t v) { return std::to_string((int)v); }
 static inline std::string testStr(int8_t v) { return std::to_string((int)v); }

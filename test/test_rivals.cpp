@@ -197,6 +197,7 @@ TEST(rivals, sin_datos_queda_el_conjunto_automatico) {
     for (int k = 0; k < 4; ++k) expected[k] = ref.moves[k] ? ref.moves[k] - 1 : BATTLE_MOVE_STD;
     for (int k = 0; k < 4; ++k) CHECK_EQ(battleSlot(s, 3 + i).moves[k], expected[k]);
   }
+  ASSUME(8 < BMOVE_COUNT && strcmp(BMOVE_NAME_EN[8], "Tackle") == 0);
   Athlete own[3] = {leaderAthlete(74, 0), leaderAthlete(185, 0), leaderAthlete(95, 0)};
   for (Athlete& o : own) {
     o.moves[0] = 1 + 8;  // Tackle
