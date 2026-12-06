@@ -206,7 +206,7 @@ void onSwipeV(int dir) {
   }
   if (movePickOpen) return;
   if (farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || kbOpen || pet.ceremony) return;
-  if (clockOpen) { clockOpen = statsOpen = false; backupAsk = BK_NONE; bootAsk = BOOT_NONE; return; }
+  if (clockOpen) { clockOpen = statsOpen = restOpen = false; backupAsk = BK_NONE; bootAsk = BOOT_NONE; return; }
   if (idleOverlayVisible()) return;  // con el relatorio idle visible, solo el toque
   if (cardOpen) {
     if (dir < 0) cardOpen = false;  // arriba cierra la ficha

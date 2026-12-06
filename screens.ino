@@ -102,8 +102,9 @@ static void trocarParaBento(uint8_t slot) {
 #endif
 }
 // unidad de la temperatura: una pildora pequeña entre el reloj y los botones
-#define TEMP_PILL_X (CX - TEMP_PILL_W - 6)  // dos pildoras bajo la hora: grados (C/F) y reloj (24 h / 12 h)
-#define H12_PILL_X (CX + 6)
+#define TEMP_PILL_X (CX - 128)  // tres pildoras bajo la hora: grados (C/F), reloj (24 h / 12 h) y repouso
+#define H12_PILL_X (CX - 40)
+#define REST_PILL_X (CX + 48)  // abre a escolha do repouso da tela
 #define TEMP_PILL_W 80
 #define TEMP_PILL_Y 154
 #define TEMP_PILL_H 48
@@ -192,6 +193,13 @@ void renderClock() {
     setCur(H12_PILL_X + (TEMP_PILL_W - textW(u, 2)) / 2, TEMP_PILL_Y + (TEMP_PILL_H - 14) / 2);
     printT(u);
   }
+
+  gfx->fillRoundRect(REST_PILL_X, TEMP_PILL_Y, TEMP_PILL_W, TEMP_PILL_H, 10, UI_WHITE);
+  gfx->drawRoundRect(REST_PILL_X, TEMP_PILL_Y, TEMP_PILL_W, TEMP_PILL_H, 10, UI_INK);
+  setSize(2);
+  gfx->setTextColor(UI_INK);
+  setCur(REST_PILL_X + (TEMP_PILL_W - textW(T(S_REST_BTN), 2)) / 2, TEMP_PILL_Y + (TEMP_PILL_H - 14) / 2);
+  printT(T(S_REST_BTN));
 
   // sonido, wi-fi (verde si ya hay red), idioma, la copia de seguridad (su fecha debajo)
   char lp[10];
@@ -400,6 +408,15 @@ void clockTap(int16_t x, int16_t y) {
       pet.flushSave();
       toast(T(S_NO_BACKUP));
     }
+    return;
+  }
+  if (restOpen) {
+    if (restSettingsTap(x, y)) restOpen = false;
+    return;
+  }
+  if (x >= REST_PILL_X && x < REST_PILL_X + TEMP_PILL_W && y >= TEMP_PILL_Y && y < TEMP_PILL_Y + TEMP_PILL_H) {
+    restOpen = true;
+    sfxPlay(SFX_TAP);
     return;
   }
   if (statsOpen) {  // en las estadisticas, cualquier toque vuelve

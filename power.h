@@ -29,6 +29,7 @@ struct PowerCtx {
   int batPct;         // 0-100, -1 si no hay bateria
   uint8_t userDim;    // nivel de brillo elegido en ajustes: 0 = alto (el de siempre), 1 = medio, 2 = bajo
   uint8_t restOpt = REST_DEFAULT;  // indice 0..3 da opcao "Tela" (chave NVS "rest")
+  bool restBlocked = false;  // fora da tela inicial nao ha repouso (nao cobre menus, jogos nem lutas)
 };
 
 // niveles de brillo de ajustes (portado de socquique#34): el porcentaje se
@@ -70,7 +71,7 @@ inline bool isRestTimeout(uint32_t idleMs, uint8_t opt) {
 }
 
 inline bool restActive(const PowerCtx &c) {
-  return !c.screenOff && isRestTimeout(c.idleMs, c.restOpt);
+  return !c.screenOff && !c.restBlocked && isRestTimeout(c.idleMs, c.restOpt);
 }
 
 struct RestOffset { int16_t dx, dy; };
@@ -97,7 +98,12 @@ inline uint8_t restBrightness(const PowerCtx &c) {
 // y escalado por el nivel elegido en ajustes
 inline uint8_t brightnessFor(const PowerCtx &c) {
   if (c.screenOff) return 0;
-  if (restActive(c)) return restBrightness(c);
+  if (restActive(c)) {  // nunca mais claro do que a tela estaria sem o repouso
+    PowerCtx n = c;
+    n.restBlocked = true;
+    uint8_t r = restBrightness(c), v = brightnessFor(n);
+    return r < v ? r : v;
+  }
   uint8_t t;
   if (standbyClock(c)) {
     t = c.sleeping ? 12 : 45;  // reloj: legible, y de noche muy suave

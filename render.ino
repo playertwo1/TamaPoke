@@ -72,7 +72,8 @@ bool render() {
     return true;
   }
   if (clockOpen) {
-    if (statsOpen) renderStats();
+    if (restOpen) restSettingsRender();
+    else if (statsOpen) renderStats();
     else renderClock();
     return true;
   }

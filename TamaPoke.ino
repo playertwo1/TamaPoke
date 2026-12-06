@@ -280,6 +280,8 @@ uint8_t bootAsk = BOOT_NONE;
 #define BK_NO_X ASK_NO_X
 #define BK_YN_W ASK_BTN_W
 bool statsOpen = false;   // ajustes: pagina de estadisticas
+bool evoSceneOn = false;
+bool restOpen = false;    // ajustes: escolha do tempo de repouso (rest_ui.ino)
 // cima del ultimo sprite PMD dibujado (gorros, complementos, mareo, bocadillo)
 int gPmdTopY = 304 - 150, gPmdTopX = CX;
 uint32_t lastRender = 0;
@@ -899,6 +901,8 @@ PowerCtx powerCtx(uint32_t now) {
   c.batPct = batPercent();
   c.userDim = userDim;
   c.restOpt = restOpt;
+  c.restBlocked = clockOpen || cardOpen || kbOpen || galleryOpen || farmOpen || hubOpen || gymsOpen || funOpen ||
+                  shopOpen || bagOpen || movePickOpen || evoSceneOn || pet.awaitingStarter() || wifiPortalActive();
   return c;
 }
 

@@ -27,6 +27,18 @@ TEST(rest, quatro_limites_exatos_acordado_no_limite_e_repouso_1ms_depois) {
   CHECK(!restActive(off));  // PWR apagado sempre manda
 }
 
+TEST(rest, so_na_tela_inicial_e_nunca_mais_claro_que_sem_repouso) {
+  PowerCtx menu = restCtx(5000, 0);
+  menu.restBlocked = true;
+  CHECK(!restActive(menu));
+
+  for (uint32_t idle : { 5000UL, 120000UL, 400000UL, 4000000UL }) {
+    PowerCtx c = restCtx(idle, 0), n = c;
+    n.restBlocked = true;
+    CHECK(brightnessFor(c) <= brightnessFor(n));
+  }
+}
+
 TEST(rest, rollover_de_millis_via_idleSince) {
   uint32_t last = 0xFFFFFFF0u;
   // 0xFFFFFFF0 -> 0xFFFFFFFF (16 ticks) + 0..2984 = 3000 ms exatos

@@ -3,7 +3,6 @@
 // nueva alternando cada vez mas rapido, fogonazo y la forma nueva con felicitacion. Un toque cancela hasta el fogonazo.
 // El tiempo de las fases esta en evo_scene.h (con pruebas). Usa las miniaturas 40x40 de la SD (thumbs.bin) ampliadas 5x.
 
-bool evoSceneOn = false;
 static uint8_t esSrc;            // 0 = companero, 1 = uno de la granja
 static int16_t esFrom, esTo;
 static bool esShiny, esApplied;

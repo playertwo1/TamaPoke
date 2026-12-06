@@ -7,9 +7,9 @@
 **Pré-requisito:** CP5 aprovado.
 
 ## Subfases
-- [ ] **F10-F.1** Estados AWAKE, PET_ONLY e PANEL_OFF em `power.h`/`TamaPoke.ino` sem reutilizar `screenOff`; escolha em NVS; save antigo mantém o comportamento de hoje; padrão de 10 min (D8).
-- [ ] **F10-F.2** Repouso visual: Pokémon sobre preto, brilho baixo, deslocamento ocasional contra retenção; acorda no primeiro toque sem acionar o fundo.
-- [ ] **F10-F.3** Testes com relógio falso nos 4 limites, rollover de `millis`, USB e bateria, avisos críticos e desligamento de segurança.
+- [x] **F10-F.1** Estados AWAKE, PET_ONLY e PANEL_OFF em `power.h`/`TamaPoke.ino` sem reutilizar `screenOff`; escolha em NVS; save antigo mantém o comportamento de hoje; padrão de 10 min (D8).
+- [x] **F10-F.2** Repouso visual: Pokémon sobre preto, brilho baixo, deslocamento ocasional contra retenção; acorda no primeiro toque sem acionar o fundo.
+- [x] **F10-F.3** Testes com relógio falso nos 4 limites, rollover de `millis`, USB e bateria, avisos críticos e desligamento de segurança.
 - [ ] **F10-F.4** Confirmar na placa os pinos dos dois botões superiores laterais (sem adivinhar GPIO); se não der, o #10 sai sem travar o resto.
 - [ ] **F10-F.5** Botões = `onSwipe(+1)`/`onSwipe(-1)` nas mesmas telas e travas do gesto; cliques longos e reset/boot intactos; `PLACA-FASE10-F.md`.
 
