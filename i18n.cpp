@@ -474,6 +474,23 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Pick up to 2 (none = auto)",  // S_RT_PICK_HINT
     "Save",  // S_RT_SAVE
     "A chosen Pokemon is gone",  // S_RT_MISSING
+    "Kanto Trail",  // S_RN_0
+    "Forest Path",  // S_RN_1
+    "Beach Walk",  // S_RN_2
+    "Mountain Pass",  // S_RN_3
+    "Volcano Road",  // S_RN_4
+    "Open Field",  // S_RN_5
+    "Meadow",  // S_BIOME_0
+    "Beach",  // S_BIOME_1
+    "Forest",  // S_BIOME_2
+    "Volcano",  // S_BIOME_3
+    "Mountain",  // S_BIOME_4
+    "Snow",  // S_BIOME_5
+    "Mixed",  // S_BIOME_ANY
+    "Band %d  Lv %d+",  // S_RT_BAND_FMT
+    "Needs Lv %d",  // S_RT_LOCK_FMT
+    "%u/10 lap %u",  // S_RT_NODE_FMT
+    "Tap: fight  Swipe: back",  // S_RT_SUB_HINT
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1237,6 +1254,23 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Escolha ate 2 (nenhum = auto)",  // S_RT_PICK_HINT
     "Salvar",  // S_RT_SAVE
     "Um escolhido nao esta mais",  // S_RT_MISSING
+    "Trilha de Kanto",  // S_RN_0
+    "Trilha do Bosque",  // S_RN_1
+    "Caminho da Praia",  // S_RN_2
+    "Passo da Montanha",  // S_RN_3
+    "Estrada do Vulcao",  // S_RN_4
+    "Campo Aberto",  // S_RN_5
+    "Campo",  // S_BIOME_0
+    "Praia",  // S_BIOME_1
+    "Bosque",  // S_BIOME_2
+    "Vulcao",  // S_BIOME_3
+    "Montanha",  // S_BIOME_4
+    "Neve",  // S_BIOME_5
+    "Misto",  // S_BIOME_ANY
+    "Faixa %d  Nv %d+",  // S_RT_BAND_FMT
+    "Pede Nv %d",  // S_RT_LOCK_FMT
+    "%u/10 volta %u",  // S_RT_NODE_FMT
+    "Toque: lutar  Deslize: voltar",  // S_RT_SUB_HINT
   },
 };
 

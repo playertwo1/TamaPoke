@@ -21,6 +21,10 @@ static void idleLoad() {
     uint8_t b[IDLE_V1_SIZE];
     if (p.getBytes("st", b, sizeof(b)) == sizeof(b) && idleMigrateV1(s, b) && idleValid(s)) gIdle = s;
   }
+  if (p.isKey("rp") && p.getBytesLength("rp") == sizeof(gRouteProg)) {  // 10.B
+    RouteProg rp = {};
+    if (p.getBytes("rp", &rp, sizeof(rp)) == sizeof(rp) && routeProgValid(rp, TRAIL_LEN)) gRouteProg = rp;
+  }
   if (p.isKey("rt") && p.getBytesLength("rt") == sizeof(routeTeamDex)) p.getBytes("rt", routeTeamDex, sizeof(routeTeamDex));  // 10.A
   if (p.isKey("wx")) battleWxLoaded(p.getULong64("wx", 0));  // ultimo clima conocido (FASE6-EFEITOS.md 2.5)
   p.end();
@@ -30,6 +34,7 @@ void idleSave() {
   Preferences p;
   if (!p.begin("tpidle", false)) return;
   p.putBytes("st", &gIdle, sizeof(gIdle));
+  p.putBytes("rp", &gRouteProg, sizeof(gRouteProg));  // 10.B
   if (gWxLastDirty && gIdle.region != IDLE_OFF) {  // solo con la ruta encendida
     p.putULong64("wx", battleWxToSave());
     battleWxSaved();

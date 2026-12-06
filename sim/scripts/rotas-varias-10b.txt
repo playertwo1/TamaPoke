@@ -1,0 +1,22 @@
+# Fase 10.B: varias rotas por faixa de nivel (ingles y portugues).
+WAIT 1500
+LANG 0
+WAKE
+DEMO
+WAIT 800
+DRAG 420 240 60 240
+WAIT 700
+CLICK 240 150
+WAIT 800
+SHOT en-01-regiones-con-boton
+CLICK 355 108
+WAIT 800
+SHOT en-02-lista-de-rutas
+LANG 1
+WAIT 600
+SHOT pt-03-lista-de-rotas
+LANG 0
+WAIT 600
+CLICK 240 170
+WAIT 1500
+SHOT en-04-luta-ruta-bosque

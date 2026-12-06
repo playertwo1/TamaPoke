@@ -10,11 +10,14 @@
 #define RT_H 50
 #define RT_PER_PAGE 6
 #define RT_AUTO_W 96
+#define RT_MORE_W 44  // 10.B: el boton ">" (lista de rutas)
 
 #define RT_MARK_STEP 31  // paso entre las 10 marcas de la trilla (FASE6-MAPA.md)
 
 static uint8_t routeHave = 1;   // cuantos del equipo hay (el tamaño de la lucha de la trilla depende de ello)
 static uint8_t routeTeamMiss = 0;  // 10.A: ranuras elegidas cuya ficha ya no esta
+static uint8_t routeAvgLv = 1;   // 10.B: nivel medio del equipo (las faixas piden uno)
+static int8_t routeSub = -1;     // 10.B: region cuya lista de rutas esta abierta (-1 = la lista de regiones)
 static uint8_t routeFoeLv = 1;  // nivel de los rivales de ahora (leer el equipo toca la SD: solo al abrir y tras luchar)
 
 #define RT_TEAM_Y 40
@@ -25,6 +28,7 @@ static void routesRefresh() {
   IdlePet p;
   idleBuildPet(p);
   routeFoeLv = idleFoeLevel(p, gIdle);
+  routeAvgLv = idleTeamLevel(p);
   routeHave = 0;
   for (int i = 0; i < 3; ++i) routeHave += p.team[i].dex >= 1;
   routeTeamMiss = p.teamMissing;
@@ -38,6 +42,7 @@ void openRoutes() {
   gyMode = GM_ROUTES;
   gyStage = GY_ROUTES;
   gyPage = 0;
+  routeSub = -1;
   routesRefresh();
 }
 
@@ -64,9 +69,79 @@ static void routesDrawTrail(int x0, int cy, uint8_t r, bool locked) {
   }
 }
 
+// ---------- 10.B: la lista de rutas de una region (faixas de nivel -> varias rutas) ----------
+#define RL_HDR0 74
+#define RL_HDR1 242
+#define RL_CARD0 96
+#define RL_CARD1 264
+#define RL_CARD_STEP 48
+#define RL_CARD_H 44
+
+static int routeCardY(uint8_t band, int k) { return (band ? RL_CARD1 : RL_CARD0) + k * RL_CARD_STEP; }
+
+static const char *routeName(const RouteDef *d) { return T((StrId)(S_RN_0 + d->nameIdx)); }
+
+static uint8_t routeNodeOf(const RouteDef *d) {
+  return routeIsLegacy(d->id) ? trailNode(gIdle, d->region) : (uint8_t)(gRouteProg.trail[d->id - ROUTE_ID_EXTRA] & 15);
+}
+static uint8_t routeLapOf(const RouteDef *d) {
+  return routeIsLegacy(d->id) ? trailLap(gIdle, d->region) : (uint8_t)(gRouteProg.trail[d->id - ROUTE_ID_EXTRA] >> 4);
+}
+
+static void renderRouteList() {
+  uiBg(UI_BG_DAY);
+  const uint8_t r = (uint8_t)routeSub;
+  gfx->setTextColor(UI_INK);
+  setSize(3);
+  setCur(centerX(T((StrId)(S_REGION_1 + r)), 3), 34);
+  printT(T((StrId)(S_REGION_1 + r)));
+  const bool bloqueado = sportsBlocked() != nullptr;
+  for (uint8_t b = 0; b < ROUTE_BANDS; b++) {
+    char hd[32];
+    snprintf(hd, sizeof(hd), T(S_RT_BAND_FMT), (int)b + 1, (int)routeBandMinLv(b));
+    gfx->setTextColor(UI_HINT);
+    setSize(2);
+    setCur(UI_M + 4, b ? RL_HDR1 : RL_HDR0);
+    printT(hd);
+    for (int k = 0; k < ROUTE_PER_BAND; k++) {
+      const RouteDef *d = routeAt(r, b, k);
+      if (!d) break;
+      const int y = routeCardY(b, k);
+      const bool lock = routeAvgLv < routeBandMinLv(b);
+      gfx->fillRoundRect(UI_M, y, UI_TEXT_W, RL_CARD_H, 12, lock || bloqueado ? UI_TRACK : UI_WHITE);
+      gfx->drawRoundRect(UI_M, y, UI_TEXT_W, RL_CARD_H, 12, UI_TRACK);
+      gfx->setTextColor(lock || bloqueado ? UI_HINT : UI_INK);
+      setSize(2);
+      setCur(UI_M + 12, y + 4);
+      printT(routeName(d));
+      char pr[24];
+      snprintf(pr, sizeof(pr), T(S_RT_NODE_FMT), (unsigned)routeNodeOf(d) + 1u, (unsigned)routeLapOf(d));
+      gfx->setTextColor(UI_HINT);
+      setCur(SCR_W - UI_M - 12 - textW(pr, 2), y + 4);
+      printT(pr);
+      char l2[48];
+      if (lock) snprintf(l2, sizeof(l2), T(S_RT_LOCK_FMT), (int)routeBandMinLv(b));
+      else if (d->favItem >= 0)
+        snprintf(l2, sizeof(l2), "%s  +%s", T((StrId)(S_BIOME_0 + d->biome)), T((StrId)(S_ITEM_CANDY + d->favItem)));
+      else snprintf(l2, sizeof(l2), "%s", T(d->biome >= 0 ? (StrId)(S_BIOME_0 + d->biome) : S_BIOME_ANY));
+      gfx->setTextColor(lock ? UI_BAR_WARN : UI_HINT);
+      setSize(1);
+      setCur(UI_M + 12, y + 28);
+      printT(l2);
+    }
+  }
+  gfx->setTextColor(UI_HINT);
+  const char *h = T(S_RT_SUB_HINT);
+  setSize(2);
+  setCur(centerX(h, 2), 444);
+  printT(h);
+  drawToast();
+}
+
 static int routesPages() { return (pet.unlockedRegions() + RT_PER_PAGE - 1) / RT_PER_PAGE; }
 
 static void renderRoutes() {
+  if (routeSub >= 0) { renderRouteList(); return; }
   uiBg(UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
@@ -97,7 +172,9 @@ static void renderRoutes() {
     const int r = gyPage * RT_PER_PAGE + i;
     if (r >= n) break;
     const int y = RT_Y0 + i * RT_STEP;
-    const int wFight = UI_TEXT_W - RT_AUTO_W - 6;
+    const bool multi = routeCount((uint8_t)r) > 1;  // 10.B: tiene varias rutas: boton ">" al lado de AUTO
+    const int autoW = multi ? RT_AUTO_W - 16 : RT_AUTO_W;
+    const int wFight = UI_TEXT_W - autoW - 6 - (multi ? RT_MORE_W + 6 : 0);
     gfx->fillRoundRect(UI_M, y, wFight, RT_H, 12, bloqueado ? UI_TRACK : UI_WHITE);
     gfx->drawRoundRect(UI_M, y, wFight, RT_H, 12, UI_TRACK);
     char t[48];
@@ -111,13 +188,21 @@ static void renderRoutes() {
     printT(t);
     routesDrawTrail(UI_M + (wFight - 9 * RT_MARK_STEP) / 2, y + 36, (uint8_t)r, bloqueado);
     const bool on = idleRouteRegion() == r;  // la automatica de esta region
-    const int xa = SCR_W - UI_M - RT_AUTO_W;
-    gfx->fillRoundRect(xa, y, RT_AUTO_W, RT_H, 12, on ? UI_BAR_OK : UI_WHITE);
-    if (!on) gfx->drawRoundRect(xa, y, RT_AUTO_W, RT_H, 12, UI_TRACK);
+    const int xa = SCR_W - UI_M - autoW;
+    gfx->fillRoundRect(xa, y, autoW, RT_H, 12, on ? UI_BAR_OK : UI_WHITE);
+    if (!on) gfx->drawRoundRect(xa, y, autoW, RT_H, 12, UI_TRACK);
     gfx->setTextColor(on ? UI_WHITE : UI_HINT);
     setSize(2);
-    setCur(xa + (RT_AUTO_W - textW(T(S_ROUTE_AUTO), 2)) / 2, y + 17);
+    setCur(xa + (autoW - textW(T(S_ROUTE_AUTO), 2)) / 2, y + 17);
     printT(T(S_ROUTE_AUTO));
+    if (multi) {  // 10.B
+      const int xm = xa - 6 - RT_MORE_W;
+      gfx->fillRoundRect(xm, y, RT_MORE_W, RT_H, 12, UI_BAR_WARN);
+      gfx->setTextColor(UI_WHITE);
+      setSize(3);
+      setCur(xm + (RT_MORE_W - textW(">", 3)) / 2, y + 13);
+      printT(">");
+    }
   }
   gfx->setTextColor(UI_HINT);
   const char *h = T(S_ROUTES_HINT);
@@ -130,10 +215,18 @@ static void renderRoutes() {
 
 // una lucha facil ya, en la region r: lo mismo que una de la ruta automatica (idleFightRun), pero con el
 // replay en pantalla. Orden de grabacion: ficha en la SD (recluta) -> tpidle -> tpteam -> el pet.
-static void routeFight(uint8_t region) {
+static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
   const char *why = sportsBlocked();
   if (why) { toast(why); return; }
   if (region >= pet.unlockedRegions()) return;
+  const RouteDef *rd = routeId != 0xFF && !routeIsLegacy(routeId) ? routeById(routeId) : nullptr;
+  if (routeId != 0xFF && !routeIsLegacy(routeId) && (!rd || rd->region != region)) return;
+  if (rd && routeAvgLv < routeBandMinLv(rd->band)) {  // 10.B: la faixa aun esta cerrada
+    static char lk[32];
+    snprintf(lk, sizeof(lk), T(S_RT_LOCK_FMT), (int)routeBandMinLv(rd->band));
+    toast(lk);
+    return;
+  }
   const uint32_t now = pet.lastSeenEpoch;
   IdlePet p;
   idleBuildPet(p);
@@ -147,7 +240,7 @@ static void routeFight(uint8_t region) {
   p.team[0].kit = kit;
   uint8_t lvBefore[3];
   for (int i = 0; i < 3; ++i) lvBefore[i] = p.team[i].dex >= 1 ? (uint8_t)p.levels[i] : 0;
-  const IdleFight f = idleFightRun(s, p, region, now, false, esp_random(), gyBattleState, gyBattleLog);
+  const IdleFight f = idleFightRun(s, p, region, now, false, esp_random(), gyBattleState, gyBattleLog, true, routeId, &gRouteProg);
   if (!f.fought) { pet.returnBattleKit(kit); toast(T(S_TOO_TIRED)); return; }
   if (pet.mealKind) {  // se gasto en esta lucha
     pet.mealKind = pet.mealPct = 0;
@@ -203,15 +296,28 @@ static void routeFight(uint8_t region) {
     gyRouteItem = ITEM_EGG_COMMON;
   }
   gyRouteNote = f.node == NODE_LEADER && f.won ? 1 : f.won ? 0 : 2;  // lider vencido / volta ao nodo 1
-  snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s - %s", T((StrId)(S_REGION_1 + region)),
+  snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s - %s", rd ? routeName(rd) : T((StrId)(S_REGION_1 + region)),
            T((StrId)(S_TRAIL_NODE_TRAINER + f.node)));
   gymBattleBegin(nullptr);
-  Serial.printf("rota: region=%u nv=%u %s pts=%u energia=%u\n", region, routeFoeLv,
+  Serial.printf("rota: region=%u ruta=%u nv=%u %s pts=%u energia=%u\n", region, rd ? rd->id : region, routeFoeLv,
                 f.won ? "gana" : "pierde", f.points, pet.energy);
   routesRefresh();
 }
 
 static void routesTap(int16_t x, int16_t y) {
+  if (routeSub >= 0) {  // 10.B: la lista de rutas de la region
+    for (uint8_t b = 0; b < ROUTE_BANDS; b++)
+      for (int k = 0; k < ROUTE_PER_BAND; k++) {
+        const RouteDef *d = routeAt((uint8_t)routeSub, b, k);
+        const int cy = routeCardY(b, k);
+        if (d && x >= UI_M && x < SCR_W - UI_M && y >= cy && y < cy + RL_CARD_H) {
+          sfxPlay(SFX_TAP);
+          routeFight(d->region, d->id);
+          return;
+        }
+      }
+    return;
+  }
   if (x >= UI_M && x < UI_M + RT_TEAM_W && y >= RT_TEAM_Y && y < RT_TEAM_Y + RT_TEAM_H) {  // 10.A: elegir el equipo
     sfxPlay(SFX_TAP);
     openRouteTeamPicker();
@@ -222,7 +328,14 @@ static void routesTap(int16_t x, int16_t y) {
   if (i >= RT_PER_PAGE || (y - RT_Y0) % RT_STEP >= RT_H) return;
   const int r = gyPage * RT_PER_PAGE + i;
   if (r >= pet.unlockedRegions()) return;
-  if (x >= SCR_W - UI_M - RT_AUTO_W) {  // AUTO: enciende o apaga la ruta automatica de esa region
+  const bool multi = routeCount((uint8_t)r) > 1;
+  const int autoW = multi ? RT_AUTO_W - 16 : RT_AUTO_W;
+  if (multi && x >= SCR_W - UI_M - autoW - 6 - RT_MORE_W && x < SCR_W - UI_M - autoW) {  // 10.B: abrir la lista de rutas
+    sfxPlay(SFX_TAP);
+    routeSub = (int8_t)r;
+    return;
+  }
+  if (x >= SCR_W - UI_M - autoW) {  // AUTO: enciende o apaga la ruta automatica de esa region
     if (idleToggleRoute(r)) sfxPlay(SFX_TAP);
     routesRefresh();
     return;
@@ -232,6 +345,7 @@ static void routesTap(int16_t x, int16_t y) {
 }
 
 static void routesSwipe(int dir) {
+  if (routeSub >= 0) { routeSub = -1; return; }  // 10.B: de la lista de rutas a la de regiones
   if (dir > 0) {
     if (gyPage > 0) gyPage--;
     else closeGyms();

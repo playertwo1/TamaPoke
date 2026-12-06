@@ -6,6 +6,7 @@
 #include "battle_gym.h"
 #include "idle_trainer.h"
 #include "xp.h"
+#include "routes_cat.h"  // 10.B: catalogo de rutas
 #include "team.h"  // recrutas (docs/battle/TEAM.md); inclui idle_trail.h (FASE6-MAPA.md)
 
 constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 2,  // v2: trilha de nos (FASE6-MAPA.md); v1 = 24 B
@@ -201,8 +202,10 @@ static inline uint8_t idleFoeTraining(const IdlePet& p) {
 }
 
 // Um item ganho: soma em p.itemGain e anota em f (e no relatorio)
-static inline void idleGiveItem(IdleState& s, IdlePet& p, IdleFight& f, uint32_t rnd, uint8_t eggPct) {
-  const uint8_t k = trailItemRoll(rnd, eggPct);
+static inline void idleGiveItem(IdleState& s, IdlePet& p, IdleFight& f, uint32_t rnd, uint8_t eggPct,
+                                int8_t favItem = -1) {
+  uint8_t k = trailItemRoll(rnd, eggPct);
+  if (favItem >= 0 && k != IDLE_ITEM_KINDS - 1 && (rnd >> 12 & 1)) k = (uint8_t)favItem;  // 10.B: la recompensa de la ruta (mitad de las veces)
   if (p.itemGain[k] < 255) ++p.itemGain[k];
   idleSat8(s.repItems);
   ++f.items;
@@ -251,37 +254,53 @@ static inline void idleGiveXp(IdlePet& p, IdleFight& f, uint32_t foeLevel, uint8
 // resultado fica em state/log (o replay da tela le dali).
 static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, uint32_t t,
                                      bool offline, uint32_t salt, BattleState& state,
-                                     BattleLog& log, bool rivalMoves = true) {
+                                     BattleLog& log, bool rivalMoves = true, uint8_t routeId = 0xFF,
+                                     RouteProg* rp = nullptr) {
   IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0, 0, 0, false};
   if (region >= REGION_COUNT || p.team[0].dex < 1) return f;
+  // 10.B: una ruta nueva (routeId >= ROUTE_ID_EXTRA) lleva su propio progreso (rp) y su terreno/recompensa;
+  // la trilha legada (routeId == 0xFF o la region) es identica a antes
+  const RouteDef* rd = routeId != 0xFF && !routeIsLegacy(routeId) ? routeById(routeId) : nullptr;
+  if (routeId != 0xFF && !routeIsLegacy(routeId) && (!rd || !rp || rd->region != region)) return f;
+  if (routeId != 0xFF && routeIsLegacy(routeId) && routeId != region) return f;  // la legada de otra region no es de esta
+  const uint8_t rid = rd ? rd->id : region;  // la identidad de la ruta: entra en el layout y en la semente
+  const uint8_t slot = rd ? (uint8_t)(rd->id - ROUTE_ID_EXTRA) : 0;
+  if (rd && slot >= ROUTE_EXTRA_N) return f;
   if (!offline) {
     if (p.energy < IDLE_ENERGY) return f;
     p.energy -= IDLE_ENERGY;  // antes do item: sem energia nada muda
   }
+  const uint8_t oriTrail = rd ? s.trail[region] : 0;  // la ruta nueva presta su progreso a la region mientras dura la luta
+  const bool oriItem = rd ? trailItemTaken(s, region) : false;
+  if (rd) {
+    s.trail[region] = rp->trail[slot];
+    trailItemMark(s, region, rp->itemDone >> slot & 1);
+  }
   uint8_t node = trailNode(s, region);
   uint8_t lap = trailLap(s, region);
   uint8_t lay[TRAIL_LEN];
-  trailLayout(region, lap, lay);
-  const uint32_t base = t ^ (uint32_t(uint16_t(p.team[0].dex)) << 16) ^ region ^ salt;
+  trailLayout(rid, lap, lay);
+  const uint32_t base = t ^ (uint32_t(uint16_t(p.team[0].dex)) << 16) ^ rid ^ salt;
   if (lay[node] == NODE_ITEM) {  // nunca e o ultimo: o lider fecha a trilha
     ++node;
     if (!trailItemTaken(s, region)) {
       trailItemMark(s, region, true);
-      idleGiveItem(s, p, f, idleHash(base ^ 0x17E3), IDLE_ITEM_EGG_PCT);
+      idleGiveItem(s, p, f, idleHash(base ^ 0x17E3), IDLE_ITEM_EGG_PCT, rd ? rd->favItem : (int8_t)-1);
     }
   }
   const uint8_t kind = lay[node];
   f.node = kind;
   const uint32_t seed = idleHash(base ^ (uint32_t(node + 1) << 24));
   int16_t foes[3];
-  idleTrainer(region, kind == NODE_WILD ? seed ^ 0x57174Du : seed, foes);
+  idleTrainer(region, kind == NODE_WILD ? seed ^ 0x57174Du : seed, foes, rd ? rd->biome : (int8_t)-1);
   int have = 0;
   for (int i = 0; i < 3; ++i) have += p.team[i].dex >= 1;
-  const uint8_t size = idleTrailSize(region, lap, have);
+  const uint8_t size = rd ? (uint8_t)(have < 3 ? have : 3) : idleTrailSize(region, lap, have);  // las rutas nuevas: siempre 3v3
   f.mask = idleFightMask(p, size);
   for (int i = size; i < 3; ++i) foes[i] = 0;  // 1v1 / 2v2: os rivais sobrando nao entram
   const uint8_t diff = idleDifficultyFor(region, s.routeLv);
   int foeLv = idleFoeLevel(p, s);
+  if (rd) foeLv = foeLv + rd->foeAdj > 100 ? 100 : foeLv + rd->foeAdj;  // 10.B: la dificultad propia de la ruta
   Athlete rivals[3];  // treinadores comuns: genes 100 e el entrenamiento medio del equipo
   const uint8_t foeTr = idleFoeTraining(p);
   for (int i = 0; i < 3; ++i) {
@@ -312,7 +331,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
   if (f.won) {
     idleSat8(s.repWins);
     f.points = kind == NODE_LEADER ? battleReward(diff, 0).points : IDLE_WIN_BASE + diff / 9;
-    if (kind == NODE_WILD && p.tstate && p.nRec < TEAM_PEND_MAX) {  // D9: solo el nodo selvaje recluta
+    if (!rd && kind == NODE_WILD && p.tstate && p.nRec < TEAM_PEND_MAX) {  // 10.B: sin reclutas dobles en las rutas nuevas  // D9: solo el nodo selvaje recluta
       const int16_t dex = teamRecruitWild(*p.tstate, t, foes, p.farmOk, p.petDex, p.farmReg);
       if (dex) {
         p.rec[p.nRec++] = {dex, (uint8_t)foeLv, TEAM_KIND_RECRUIT};
@@ -323,7 +342,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
     s.repPoints = s.repPoints > 65535 - f.points ? 65535 : s.repPoints + f.points;
     if (kind == NODE_LEADER) {  // la trilla vuelve al nodo 1, con rivales +1 nivel (D7)
       node = 0;
-      if (region == 0 && lap < 2) {  // as duas primeiras voltas de Kanto: um ovo comum garantido
+      if (!rd && region == 0 && lap < 2) {  // (solo la legada) as duas primeiras voltas de Kanto: um ovo comum garantido
         f.egg = true;
         if (p.eggGain < 255) ++p.eggGain;
       }
@@ -332,7 +351,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
       if (s.routeLv < IDLE_ROUTE_MAX) ++s.routeLv;
       s.streak = 0;
       idleSat8(s.repLeaders);
-      idleGiveItem(s, p, f, idleHash(base ^ 0x1EAD), IDLE_LEADER_EGG_PCT);
+      idleGiveItem(s, p, f, idleHash(base ^ 0x1EAD), IDLE_LEADER_EGG_PCT, rd ? rd->favItem : (int8_t)-1);
     } else {
       ++node;
       s.streak = s.streak > 0 ? s.streak + 1 : 1;
@@ -363,6 +382,13 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, uint8_t region, u
     }
   }
   trailSet(s, region, node, lap);
+  if (rd) {  // devuelve el progreso de la ruta a su sitio y deja intacta la trilha legada de la region
+    rp->trail[slot] = s.trail[region];
+    if (trailItemTaken(s, region)) rp->itemDone |= (uint8_t)(1u << slot);
+    else rp->itemDone &= (uint8_t)~(1u << slot);
+    s.trail[region] = oriTrail;
+    trailItemMark(s, region, oriItem);
+  }
   return f;
 }
 
