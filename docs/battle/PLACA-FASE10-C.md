@@ -56,3 +56,8 @@ Todas dentro de **56–82%**.
 - Achado e corrigido: depois de **mais de 30 dias desligada** com a reserva abaixo do teto, o "salto suspeito" congelava a recarga para sempre (nada revalidava no boot). Agora `energyBoot` (boot com RTC válido) enche até o teto nesse caso e re-ancora uma âncora que ficou no futuro (relógio que voltou), sem lutas simuladas. Teste: `boot_apos_mais_de_30_dias_enche_ate_o_teto_e_reancora_relogio_que_voltou`.
 - Decisão a confirmar (D4): o prêmio da vitória comum caiu (`IDLE_WIN_DIFF_DIV` 9→30). Em regiões iniciais quase não muda; nas altas (diff grande) cai de ~11 para ~4 pts por vitória comum. Foi o que manteve o perfil intenso (24 lutas/dia) em 87 pts/dia em vez de 126.
 - Firmware compila: flash 2.204.967 B (70%), RAM 91.372 B (27%). Suite: 909/909. Não gravado na placa (F10-Z).
+
+## Decisão do dono (2026-12-06): prêmio como era
+O dono preferiu **manter os pontos como estavam** (`IDLE_WIN_DIFF_DIV` volta a 9) e o ritmo de até 24 lutas/dia: encolher o prêmio tira a graça e vira trabalho. As seções acima sobre `DIV = 30` ficam só como histórico.
+Economia medida de novo com `DIV = 9` (Sinnoh nv 60, pts/dia): casual (3 lutas/dia) 46,3 · regular (12 lutas/dia) 86,6 · intenso (24 lutas/dia) **126,0**. Só o perfil intenso passa de 99 (a faixa 44–99 era uma meta da Fase 8, não uma regra do jogo); regular e casual ficam dentro. Suíte: 909/909 com `DIV = 9`.
+Revisar se: o ganho de pontos de quem joga no máximo desequilibrar a loja/progressão (então descer o prêmio só acima de certo número de lutas/dia, ou aumentar o custo de energia).

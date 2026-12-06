@@ -17,7 +17,7 @@ constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 2,  // v2: trilha de nos (FASE6-MA
                   IDLE_ROUTE_START = 3,  // routeLv neutro: rival = media del equipo (TEAM.md)
                   IDLE_WINS_UP = 6,      // vitorias seguidas que sobem routeLv (era 3 antes da trilha: FASE6-MAPA.md 8)
                   IDLE_WIN_BASE = 2,     // pontos de uma vitoria comum: IDLE_WIN_BASE + diff / IDLE_WIN_DIFF_DIV
-                  IDLE_WIN_DIFF_DIV = 30,// F10-C (D4): reequilibrado para o ritmo de ate 24 lutas/dia (era 9)
+                  IDLE_WIN_DIFF_DIV = 9, // premio como sempre (decisao do dono 2026-12-06: manter os pontos, nao encolher o premio para caber na faixa)
                   IDLE_LOSSES_DOWN = 1,  // derrotas seguidas que lo bajan (ruta facil, TEAM.md)
                   IDLE_FOE_OVER_MAX = 2,  // el rival nunca pasa de la media + 2
                   IDLE_STEP_DIV = 10,     // niveles por escalon de routeLv: 1 + media / 10
