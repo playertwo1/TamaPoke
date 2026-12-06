@@ -230,16 +230,34 @@ static inline void battleResolveMoves(uint16_t dex, uint16_t level, const BMoveI
   }
 }
 
+static inline bool battleIsDamageMove(BMoveId move) {
+  return battle_moveset_detail::isDamage(move);
+}
+
+static inline uint8_t battleMoveLearnLevel(uint16_t dex, BMoveId move) {
+  if (dex < 1 || dex > BMOVE_SPECIES || move >= BMOVE_COUNT) return 0;
+  for (int i = BLEARN_START[dex - 1]; i < BLEARN_START[dex]; ++i)
+    if (BLEARN[i].move == move) return BLEARN[i].level;
+  return 0;
+}
+
+static inline int battleEligibleMoves(uint16_t dex, uint16_t level, uint8_t supportSel, BMoveId extra,
+                                      BMoveId out[battle_moveset_detail::LEARNED_MAX + 2]) {
+  using namespace battle_moveset_detail;
+  int count = battleLearned(dex, level, out);
+  const BMoveId support = legacySupport(supportSel);
+  if (support != BATTLE_MOVE_STD && !contains(out, count, support)) out[count++] = support;
+  if (extra >= 1 && extra <= BMOVE_COUNT && !contains(out, count, BMoveId(extra - 1))) out[count++] = BMoveId(extra - 1);  // 8.15
+  return count;
+}
+
 static inline BMoveId battleNextMove(uint16_t dex, uint16_t level, const BMoveId cur[4],
                                      int slot, uint8_t supportSel, BMoveId extra = 0) {
   using namespace battle_moveset_detail;
   if (slot < 0 || slot >= 4) return BATTLE_MOVE_STD;
 
   BMoveId choices[LEARNED_MAX + 3];
-  int count = battleLearned(dex, level, choices);
-  const BMoveId support = legacySupport(supportSel);
-  if (support != BATTLE_MOVE_STD && !contains(choices, count, support)) choices[count++] = support;
-  if (extra >= 1 && extra <= BMOVE_COUNT && !contains(choices, count, BMoveId(extra - 1))) choices[count++] = BMoveId(extra - 1);  // 8.15
+  int count = battleEligibleMoves(dex, level, supportSel, extra, choices);
   if (slot != 0) choices[count++] = BATTLE_MOVE_STD;
 
   BMoveId others[3];

@@ -33,6 +33,10 @@ bool render() {
     renderBag();
     return true;
   }
+  if (movePickOpen) {  // F10-D.3: Escolher golpe (ficha do parceiro ou da fazenda)
+    renderMovePick();
+    return true;
+  }
   if (shopOpen) {
     renderShop();
     return true;

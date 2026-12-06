@@ -40,6 +40,7 @@
 #include "sdmon.h"
 #include "rtcbat.h"
 #include "i18n.h"
+#include "battle_pick.h"  // F10-D.3: escolha de golpe na ficha de status
 #include "audio.h"
 #include "blit.h"
 #include "xp_art.h"   // arte del XP y la comemoracion de nivel (tools/gen_xp_art.py)
@@ -136,6 +137,7 @@ uint8_t userDim = 0;          // nivel de brillo elegido en ajustes (power.h): 0
 bool tempF = false;           // temperatura en grados F (ajustes; solo lo que se enseña)
 bool clock12 = false;         // relojes en 12 h con AM/PM (ajustes, issue #15; por defecto 24 h)
 bool cardOpen = false;        // ficha del bicho (deslizar vertical)
+bool movePickOpen = false;    // F10-D.3: tela Escolher golpe (sobre a ficha do pet ou fazenda)
 bool kbOpen = false;          // teclado para renombrar al bicho
 char nameBuf[12] = "";
 uint8_t nameLen = 0;

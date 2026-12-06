@@ -288,12 +288,10 @@ bool statusCardTap(int x, int y) {
     pet.bag[ITEM_ABILITY_DISC]--;
     toast(T(S_SK_DISC_USED));
     sfxPlay(SFX_MEDAL);
-  } else if (hit >= 4) {  // un golpe: el siguiente de los aprendidos (se guarda el conjunto ya resuelto)
-    BMoveId cur[4];
-    memcpy(cur, v.mv, sizeof(cur));
-    cur[hit - 4] = battleNextMove(pet.speciesId, v.level, cur, hit - 4, v.a.supportSel, pet.eggMove);
-    battleEncodeMoves(cur, pet.moves);
+  } else if (hit >= 4) {  // F10-D.3: abre Escolher golpe para o slot tocado
     sfxPlay(SFX_TAP);
+    openMovePickPartner(hit - 4);
+    return true;
   } else {
     pet.passiveSel = skillNextSel(pet.speciesId, pet.passiveSel, pet.skillDisc, true);
     sfxPlay(SFX_TAP);
@@ -369,6 +367,11 @@ bool statusFarmTap(int x, int y) {
   const StatusView v = statusOfFarm();
   const int hit = statusHit(v, x, y);
   if (!hit) return false;
+  if (hit >= 4) {  // F10-D.3: abre Escolher golpe para o slot tocado
+    sfxPlay(SFX_TAP);
+    openMovePickFarm(hit - 4);
+    return true;
+  }
   PetRec r;
   const int16_t dex = farmAt(farmDetail).speciesId;
   if (!farmPeek(dex, r)) return true;
@@ -379,14 +382,7 @@ bool statusFarmTap(int x, int y) {
     toast(T(S_SK_DISC_USED));
     sfxPlay(SFX_MEDAL);
   } else {
-    if (hit >= 4) {
-      BMoveId cur[4];
-      memcpy(cur, v.mv, sizeof(cur));
-      cur[hit - 4] = battleNextMove(dex, v.level, cur, hit - 4, v.a.supportSel, r.eggMove);
-      battleEncodeMoves(cur, r.moves);
-    } else {
-      r.passiveSel = skillNextSel(dex, r.passiveSel, r.skillDisc, true);
-    }
+    r.passiveSel = skillNextSel(dex, r.passiveSel, r.skillDisc, true);
     if (!farmPut(pet, r)) { toast(T(S_NEED_SD)); return true; }
     sfxPlay(SFX_TAP);
   }

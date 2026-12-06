@@ -14,7 +14,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | F10-A | Escolher e salvar o time das Rotas (#9) | CP1 | Implementada no PC | [F10-A — Time das Rotas](fase10/F10-A-TIME-ROTAS.md) |
 | F10-B | Várias rotas por faixa de nível, piloto Kanto (#11) | CP2 | Piloto Kanto implementado no PC | [F10-B — Várias rotas](fase10/F10-B-VARIAS-ROTAS.md) |
 | F10-C | Energia de Rotas e Lazer, sem lutas offline (#12) | CP3 | Implementada no PC | [F10-C — Energia](fase10/F10-C-ENERGIA.md) |
-| F10-D | Golpes: base e Escolher golpe (#6) | CP4 | Condicional a CP3 | [F10-D — Golpes, base](fase10/F10-D-GOLPES-BASE.md) |
+| F10-D | Golpes: base e Escolher golpe (#6) | CP4 | Implementada no PC | [F10-D — Golpes, base](fase10/F10-D-GOLPES-BASE.md) |
 | F10-E | Golpes: efeitos novos rumo a 500 (#6) | CP5 | Condicional a CP4 | [F10-E — Golpes, efeitos](fase10/F10-E-GOLPES-EFEITOS.md) |
 | F10-F | Tela em repouso e botões laterais (#7, #10) | CP6 | Condicional a CP5 | [F10-F — Tela e botões](fase10/F10-F-TELA-BOTOES.md) |
 | F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Condicional a CP5 | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |

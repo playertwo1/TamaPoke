@@ -12,7 +12,7 @@ bool inPetZone(int16_t x, int16_t y) {
 // no debe accionar botones, pero sostenerlo 3 s sobre el bicho es a proposito
 // (antes se tragaba y "la pulsacion larga no hacia nada" al volver a la placa).
 bool holdOnPet() {
-  return !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !gymsOpen && !funOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
+  return !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !gymsOpen && !funOpen && !cardOpen && !movePickOpen && !pet.questAway() && !kbOpen && !clockOpen &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
          !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !idleOverlayVisible();
 }
@@ -147,11 +147,13 @@ void handleTouch() {
     strokeLastX = strokeExt = x;
     swallowGesture = dimStage > 0;  // si estaba atenuada, solo despierta
     wakeUI();
+    if (movePickOpen) movePickDragStart();
     if (gTouchLog) Serial.printf("down %d,%d swallow=%d pet=%d\n", x, y, swallowGesture, inPetZone(x, y));
   } else if (pressed) {  // sigue apoyado
     tXl = x;
     tYl = y;
     if (abs(x - tX0) > 30 || abs(y - tY0) > 30) gestureMoved = true;
+    if (movePickOpen && !swallowGesture) movePickDrag(x - tX0, y - tY0);
     if (!dragOn) strokeTrack(x, y);
     dragTrack(x, y);
     circleTrack(x, y);
@@ -202,6 +204,7 @@ void onSwipeV(int dir) {
     bagSwipeV(dir);
     return;
   }
+  if (movePickOpen) return;
   if (farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || kbOpen || pet.ceremony) return;
   if (clockOpen) { clockOpen = statsOpen = false; backupAsk = BK_NONE; bootAsk = BOOT_NONE; return; }
   if (idleOverlayVisible()) return;  // con el relatorio idle visible, solo el toque
@@ -224,6 +227,10 @@ void onSwipe(int dir) {
   if (kbOpen || clockOpen) return;
   if (bagOpen) {
     bagSwipe(dir);
+    return;
+  }
+  if (movePickOpen) {
+    movePickSwipe(dir);
     return;
   }
   if (shopOpen) {
@@ -322,6 +329,10 @@ void onTap(int16_t x, int16_t y) {
   }
   if (bagOpen) {
     bagTap(x, y);
+    return;
+  }
+  if (movePickOpen) {
+    movePickTap(x, y);
     return;
   }
   if (shopOpen) {

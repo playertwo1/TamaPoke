@@ -32,7 +32,7 @@ void printT(const char *s) { gfx->print(s); }
 static bool staticScreen() {
   if (evoSceneOn) return false;  // 8.21: la escena de evolucion se anima
   if (pet.awaitingStarter()) return true;
-  if (galleryOpen || farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || bagOpen) return false;  // gestionan su propio repintado
+  if (galleryOpen || farmOpen || hubOpen || gymsOpen || funOpen || shopOpen || bagOpen || movePickOpen) return false;  // gestionan su propio repintado
   if (kbOpen || clockOpen) return true;
   return cardOpen && cardPage != 0;  // la pagina 0 tiene el retrato animado
 }

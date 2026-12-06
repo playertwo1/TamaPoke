@@ -317,6 +317,10 @@ enum StrId : uint16_t {  // mas de 256 textos
   // 10.C: reservas de energia (Rotas e Lazer): falta, saldo, recarga, custo e confirmacao
   S_EN_LACK_M_FMT, S_EN_LACK_HM_FMT, S_EN_FULL, S_EN_NEXT_FMT, S_EN_BAL_FMT, S_EN_COST_FMT,
   S_EN_ROUTE_COST_FMT, S_SPEND_EN_PTS_FMT, S_SPEND_EN_COOK_FMT, S_EN_SAVE_ERR,
+  // 10.D3: tela Escolher golpe
+  S_MP_TITLE, S_MP_SUB_FMT, S_MP_IN_USE, S_MP_CAT_PHYS, S_MP_CAT_SPEC, S_MP_CAT_STAT,
+  S_MP_PWR_FMT, S_MP_ACC_FMT, S_MP_ACC_ALWAYS, S_MP_PRIO_FMT, S_MP_LV_FMT, S_MP_LOCKED_FMT,
+  S_MP_EMPTY, S_MP_FX_RECHARGE, S_MP_FX_T_ELEC, S_MP_FX_T_GRASS, S_MP_FX_T_MISTY, S_MP_FX_T_PSYCH,
   STR_COUNT
 };
 
