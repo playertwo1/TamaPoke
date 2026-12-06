@@ -1,0 +1,24 @@
+# F10-H.3: capturas do Lazer (lista, falta de energia, resultado do Safari)
+WAIT 1500
+LANG 1
+WAKE
+DEMO
+PTS 500
+WAIT 31000
+DRAG 420 240 60 240
+WAIT 700
+CLICK 240 315
+WAIT 800
+SHOT 04-lazer-lista
+CLICK 354 389
+WAIT 600
+SHOT 05-safari
+CLICK 240 404
+WAIT 600
+CLICK 175 278
+WAIT 150
+SHOT 06-safari-resultado
+WAIT 900
+CLICK 240 240
+WAIT 700
+SHOT 07-lazer-depois

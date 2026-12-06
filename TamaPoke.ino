@@ -44,6 +44,7 @@
 #include "audio.h"
 #include "blit.h"
 #include "xp_art.h"   // arte del XP y la comemoracion de nivel (tools/gen_xp_art.py)
+#include "fase10_art.h"  // F10-H.3: arte de Rotas, Gimnasio de Piedra y Lazer (tools/gen_fase10_art.py)
 #include "evo_scene.h"  // 8.21: tiempo de la escena de evolucion manual
 #include "farm_art.h"  // arte de la fazenda y de la Bolsa (tools/gen_farm_art.py)
 #include "power.h"

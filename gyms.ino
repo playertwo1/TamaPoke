@@ -163,7 +163,8 @@ static void renderGymList() {
     bool won = pet.hasBadge(gyRegion, k), open = pet.gymOpen(gyRegion, k);
     gfx->fillRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, won ? 0xFFDF : UI_WHITE);
     gfx->drawRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, UI_TRACK);
-    drawBadge(x + 26, y + 24, 16, g.leader.type, won);
+    if (won && gyRegion == 0 && k == 0) f10Art(F10_ROCK[0], x + 10, y + 8);  // F10-H.3: emblema piloto
+    else drawBadge(x + 26, y + 24, 16, g.leader.type, won);
     if (!open && !won) drawGymLock(x + 26, y + 26);
     gfx->setTextColor(open || won ? UI_INK : UI_HINT);
     const char *n = gymLeaderName(gyRegion, k);
@@ -226,7 +227,9 @@ static void drawTeamThumbs(const int16_t dex[3], int y) {
 }
 
 static void renderGymDetail() {
-  uiBg(UI_BG_DAY);
+  const bool pilot = f10RockPilot();
+  if (pilot) { f10Bg(F10_BG_ARENA); f10Art(F10_LEADER[3], 52, 76); }
+  else uiBg(UI_BG_DAY);
   const GymPerson &p = foe();
   uint8_t type = p.type < TY_COUNT ? p.type : TY_NORMAL;
   char t[64];
@@ -242,11 +245,13 @@ static void renderGymDetail() {
   if (p.type < TY_COUNT) {
     gfx->setTextColor(TYPE_COL[type]);
     setSize(2);
+    if (pilot) f10Art(F10_ROCK[1], centerX(T((StrId)(S_TY_NORMAL + type)), 2) - 28, 93);
     setCur(centerX(T((StrId)(S_TY_NORMAL + type)), 2), 98);
     printT(T((StrId)(S_TY_NORMAL + type)));
   }
   bool won = pet.hasBadge(gyRegion, gySel);  // su medalla
-  drawBadge(CX - 90, 140, 14, type, true);
+  if (pilot) f10Art(F10_ROCK[0], CX - 106, 124);
+  else drawBadge(CX - 90, 140, 14, type, true);
   gfx->setTextColor(won ? UI_BAR_OK : UI_INK);
   setSize(2);
   setCur(CX - 68, 132);
@@ -582,7 +587,8 @@ static void renderGymEnd() {
     }
   } else {
     const GymInfo &g = GYMS[gyRegion][gySel];
-    drawBadge(CX, 150, 40, g.leader.type, true);
+    if (f10RockPilot()) f10Art(F10_ROCK[0], CX - 32, 118, 4);
+    else drawBadge(CX, 150, 40, g.leader.type, true);
     snprintf(t, sizeof(t), T(S_GOT_BADGE_FMT), gymBadgeName(gyRegion, gySel));
     gfx->setTextColor(UI_INK);
     int ts = gyNewBadge && textW(t, 3) <= UI_TEXT_W ? 3 : 2;

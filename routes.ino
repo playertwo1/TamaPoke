@@ -22,7 +22,7 @@ static int8_t routeSub = -1;     // 10.B: region cuya lista de rutas esta abiert
 static uint8_t routeFoeLv = 1;  // nivel de los rivales de ahora (leer el equipo toca la SD: solo al abrir y tras luchar)
 
 #define RT_TEAM_Y 40
-#define RT_TEAM_W 150
+#define RT_TEAM_W 168
 #define RT_TEAM_H 30
 
 // 10.C: por que nao pode lutar nas Rotas agora (usa a reserva de Rotas, nao pet.energy < 15)
@@ -51,12 +51,12 @@ static void routesDrawEnergyBadge(int y) {
   gfx->drawRoundRect(x, y, RT_EN_W, RT_EN_H, 10, low ? UI_BAR_BAD : UI_TRACK);
   char bal[16];
   snprintf(bal, sizeof(bal), "%u/%u", (unsigned)gEnergy.routes.cur, (unsigned)gEnergy.routes.cap);
-  const int bw = 14 + textW(bal, 2);
+  const int bw = 28 + textW(bal, 2);
   const int bx = x + (RT_EN_W - bw) / 2;
-  drawEnergyBolt(bx, y + 7, low ? UI_BAR_BAD : UI_BAR_WARN);
+  f10Art(F10_ENERGY[low ? 0 : 1], bx, y + 2);
   gfx->setTextColor(low ? UI_BAR_BAD : UI_INK);
   setSize(2);
-  setCur(bx + 14, y + 6);
+  setCur(bx + 28, y + 6);
   printT(bal);
   char nx[24];
   if (full) {
@@ -96,8 +96,8 @@ void openRoutes() {
   routesRefresh();
 }
 
-// la trilla de la region r: una marca por nodo. Circulo = entrenador, rombo = item, triangulo = selvaje,
-// circulo grande = lider. Verde = ya vencido, anillo = el nodo de ahora, gris = por venir (el lider, dorado).
+// la trilla de la region r: una marca por nodo (F10-H.3: arte por tipo y estado; el item, un rombo de codigo).
+// Anillo = el nodo de ahora.
 static void routesDrawTrail(int x0, int cy, uint8_t r, bool locked) {
   uint8_t lay[TRAIL_LEN];
   trailLayout(r, trailLap(gIdle, r), lay);
@@ -106,14 +106,14 @@ static void routesDrawTrail(int x0, int cy, uint8_t r, bool locked) {
     const int cx = x0 + i * RT_MARK_STEP;
     const uint16_t col = locked ? UI_HINT : i < cur ? UI_BAR_OK : i == cur ? UI_INK
                        : lay[i] == NODE_LEADER ? UI_BAR_WARN : UI_HINT;
-    switch (lay[i]) {
+    const int st = locked || i > cur ? 0 : i == cur ? 1 : 2;  // pendiente, actual, hecho
+    const int kind = lay[i] == NODE_WILD ? 0 : lay[i] == NODE_LEADER ? 2 : lay[i] == NODE_ITEM ? -1 : 1;
+    if (kind >= 0) f10Art(F10_MARK[kind * 3 + st], cx - 8, cy - 8);
+    else switch (lay[i]) {  // el nodo de item no tiene arte: sigue el rombo
       case NODE_ITEM:
         gfx->fillTriangle(cx - 5, cy, cx, cy - 6, cx + 5, cy, col);
         gfx->fillTriangle(cx - 5, cy, cx, cy + 6, cx + 5, cy, col);
         break;
-      case NODE_WILD: gfx->fillTriangle(cx - 6, cy + 5, cx + 6, cy + 5, cx, cy - 6, col); break;
-      case NODE_LEADER: gfx->fillCircle(cx, cy, 7, col); break;
-      default: gfx->fillCircle(cx, cy, 4, col); break;
     }
     if (i == cur && !locked) gfx->drawCircle(cx, cy, 10, UI_INK);
   }
@@ -139,8 +139,11 @@ static uint8_t routeLapOf(const RouteDef *d) {
 }
 
 static void renderRouteList() {
-  uiBg(UI_BG_DAY);
   const uint8_t r = (uint8_t)routeSub;
+  bool art = false;
+  if (r == 0) art = f10Bg(F10_BG_KANTO);
+  else uiBg(UI_BG_DAY);
+  if (art) f10Pill(CX, 28, textW(T((StrId)(S_REGION_1 + r)), 3), 36);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T((StrId)(S_REGION_1 + r)), 3), 34);
@@ -150,7 +153,8 @@ static void renderRouteList() {
   for (uint8_t b = 0; b < ROUTE_BANDS; b++) {
     char hd[32];
     snprintf(hd, sizeof(hd), T(S_RT_BAND_FMT), (int)b + 1, (int)routeBandMinLv(b));
-    gfx->setTextColor(UI_HINT);
+    if (art) f10Pill(UI_M + 4 + textW(hd, 2) / 2, (b ? RL_HDR1 : RL_HDR0) - 3, textW(hd, 2), 22);
+    gfx->setTextColor(art ? UI_INK : UI_HINT);
     setSize(2);
     setCur(UI_M + 4, b ? RL_HDR1 : RL_HDR0);
     printT(hd);
@@ -160,10 +164,15 @@ static void renderRouteList() {
       const int y = routeCardY(b, k);
       const bool lock = routeAvgLv < routeBandMinLv(b);
       gfx->fillRoundRect(UI_M, y, UI_TEXT_W, RL_CARD_H, 12, lock || bloqueado ? UI_TRACK : UI_WHITE);
+      const int ter = f10Terrain(d->biome);
+      if (ter >= 0 && !lock && !bloqueado) f10Strip(F10_STRIP[ter], UI_M, y, UI_TEXT_W, RL_CARD_H, 12);
       gfx->drawRoundRect(UI_M, y, UI_TEXT_W, RL_CARD_H, 12, UI_TRACK);
+      if (lock) f10Art(F10_LOCK[0], UI_M + 12, y + 10);
+      else if (ter >= 0) f10Art(F10_TERRAIN[ter], UI_M + 8, y + 6);
+      const int tx = UI_M + (lock || ter >= 0 ? 48 : 12);
       gfx->setTextColor(lock || bloqueado ? UI_HINT : UI_INK);
       setSize(2);
-      setCur(UI_M + 12, y + 4);
+      setCur(tx, y + 4);
       printT(routeName(d));
       char pr[24];
       snprintf(pr, sizeof(pr), T(S_RT_NODE_FMT), (unsigned)routeNodeOf(d) + 1u, (unsigned)routeLapOf(d));
@@ -177,18 +186,19 @@ static void renderRouteList() {
       else snprintf(l2, sizeof(l2), "%s", T(d->biome >= 0 ? (StrId)(S_BIOME_0 + d->biome) : S_BIOME_ANY));
       gfx->setTextColor(lock ? UI_BAR_WARN : UI_HINT);
       setSize(1);
-      setCur(UI_M + 12, y + 28);
+      setCur(tx, y + 28);
       printT(l2);
     }
   }
   char rc[32];
   snprintf(rc, sizeof(rc), T(S_EN_ROUTE_COST_FMT), (unsigned)ENERGY_ROUTE_FIGHT_COST);
+  const char *h = T(S_RT_SUB_HINT);
+  if (art) f10Pill(CX, 410, max(textW(rc, 2), textW(h, 2)), 54);
   gfx->setTextColor(UI_INK);
   setSize(2);
   setCur(centerX(rc, 2), 416);
   printT(rc);
   gfx->setTextColor(UI_HINT);
-  const char *h = T(S_RT_SUB_HINT);
   setSize(2);
   setCur(centerX(h, 2), 444);
   printT(h);
@@ -212,9 +222,10 @@ static void renderRoutes() {
     gfx->fillRoundRect(UI_M, RT_TEAM_Y, RT_TEAM_W, RT_TEAM_H, 10, routeTeamMiss ? UI_BAR_WARN : man ? UI_BAR_OK : UI_WHITE);
     if (!man && !routeTeamMiss) gfx->drawRoundRect(UI_M, RT_TEAM_Y, RT_TEAM_W, RT_TEAM_H, 10, UI_TRACK);
     gfx->setTextColor(man || routeTeamMiss ? UI_WHITE : UI_HINT);
-    const int ts = textW(tl, 2) <= RT_TEAM_W - 12 ? 2 : 1;
+    f10Art(F10_TEAM[man ? 1 : 0], UI_M + 4, RT_TEAM_Y + 3);
+    const int ts = textW(tl, 2) <= RT_TEAM_W - 36 ? 2 : 1;
     setSize(ts);
-    setCur(UI_M + (RT_TEAM_W - textW(tl, ts)) / 2, RT_TEAM_Y + (ts == 2 ? 7 : 11));
+    setCur(UI_M + 30 + (RT_TEAM_W - 32 - textW(tl, ts)) / 2, RT_TEAM_Y + (ts == 2 ? 7 : 11));
     printT(tl);
   }
   routesDrawEnergyBadge(28);

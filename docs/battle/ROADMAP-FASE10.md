@@ -18,7 +18,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | F10-E | Golpes: efeitos novos rumo a 500 (#6) | CP5 | Implementada no PC (5 fatias, catálogo 312) | [F10-E — Golpes, efeitos](fase10/F10-E-GOLPES-EFEITOS.md) |
 | F10-F | Tela em repouso e botões laterais (#7, #10) | CP6 | Condicional a CP5 | [F10-F — Tela e botões](fase10/F10-F-TELA-BOTOES.md) |
 | F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Condicional a CP5 | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |
-| F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | Em paralelo | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
+| F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | H.3 integrada; falta aprovar (H.4) | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
 | F10-Z | Gravação única e aceite de 3 dias | CP9 | Condicional a CP0 | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
 | F10-I | Todos os golpes (~900), só em português (futura) | CP10 | Futura, depois de F10-Z | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
 

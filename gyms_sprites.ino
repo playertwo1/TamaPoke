@@ -27,3 +27,10 @@ static bool gymSpriteDraw(int slot, uint8_t act, int cx, int groundY, uint32_t p
   drawPmdActM(m, act, cx, groundY, t, !once, sil, 3);
   return true;
 }
+
+// ---------- piloto del lider de Piedra (Kanto, gimnasio 0) ----------
+
+static bool f10RockPilot() { return gyMode == GM_GYMS && !gyLeague && gyRegion == 0 && gySel == 0; }
+
+// pose del lider detras de su equipo, pies (24,46 de la imagen) en (x, footY)
+static void f10Leader(uint8_t pose, int x, int footY) { f10Art(F10_LEADER[pose], x - 48, footY - 92); }
