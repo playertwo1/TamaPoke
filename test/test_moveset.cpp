@@ -1,9 +1,18 @@
 #include "framework.h"
 #include "../battle_moveset.h"
 
-static BMoveId idxDe(const char* nombre) {
+static bool tryIdxDe(const char* nombre, BMoveId& out) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (strcmp(BMOVE_NAME_EN[i], nombre) == 0) return (BMoveId)i;
+    if (strcmp(BMOVE_NAME_EN[i], nombre) == 0) {
+      out = (BMoveId)i;
+      return true;
+    }
+  return false;
+}
+
+static BMoveId idxDe(const char* nombre) {
+  BMoveId out = BATTLE_MOVE_STD;
+  if (tryIdxDe(nombre, out)) return out;
   CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
   return BATTLE_MOVE_STD;
 }
@@ -43,8 +52,16 @@ TEST(moveset, sin_aprendidos_usa_el_golpe_mas_flojo_del_tipo_principal) {
 }
 
 TEST(moveset, descarta_golpes_invalidos_y_duplicados_y_compacta_el_save) {
-  const BMoveId flamethrower = idxDe("Flamethrower"), airSlash = idxDe("Air Slash");
-  const BMoveId original[] = {idxDe("Dragon Rush"), airSlash, airSlash, flamethrower};
+  BMoveId flamethrower = BATTLE_MOVE_STD, airSlash = BATTLE_MOVE_STD, dragonRush = BATTLE_MOVE_STD;
+  ASSUME(tryIdxDe("Flamethrower", flamethrower));
+  ASSUME(tryIdxDe("Air Slash", airSlash));
+  ASSUME(tryIdxDe("Dragon Rush", dragonRush));
+  BMoveId learned[40];
+  const int nLearned = battleLearned(6, 36, learned);
+  ASSUME(battle_moveset_detail::contains(learned, nLearned, flamethrower));
+  ASSUME(battle_moveset_detail::contains(learned, nLearned, airSlash));
+  ASSUME(!battle_moveset_detail::contains(learned, nLearned, dragonRush));
+  const BMoveId original[] = {dragonRush, airSlash, airSlash, flamethrower};
   BMoveId saved[4], moves[4];
   battleEncodeMoves(original, saved);
   battleResolveMoves(6, 36, saved, 0, moves);
@@ -65,7 +82,18 @@ TEST(moveset, descarta_golpes_invalidos_y_duplicados_y_compacta_el_save) {
 }
 
 TEST(moveset, repone_un_ataque_si_el_save_no_tiene_dano) {
-  const BMoveId status[] = {idxDe("Growth"), idxDe("Poison Powder"), idxDe("Sleep Powder"), idxDe("Amnesia")};
+  BMoveId growth = BATTLE_MOVE_STD, poison = BATTLE_MOVE_STD, sleep = BATTLE_MOVE_STD, amnesia = BATTLE_MOVE_STD;
+  ASSUME(tryIdxDe("Growth", growth) && tryIdxDe("Poison Powder", poison) &&
+         tryIdxDe("Sleep Powder", sleep) && tryIdxDe("Amnesia", amnesia));
+  BMoveId learned[40];
+  const int nLearned = battleLearned(1, 50, learned);
+  ASSUME(battle_moveset_detail::contains(learned, nLearned, growth) &&
+         battle_moveset_detail::contains(learned, nLearned, poison) &&
+         battle_moveset_detail::contains(learned, nLearned, sleep) &&
+         battle_moveset_detail::contains(learned, nLearned, amnesia));
+  ASSUME(BMOVES[growth].cat == 2 && BMOVES[poison].cat == 2 &&
+         BMOVES[sleep].cat == 2 && BMOVES[amnesia].cat == 2);
+  const BMoveId status[] = {growth, poison, sleep, amnesia};
   BMoveId saved[4], moves[4], automatic[4];
   battleEncodeMoves(status, saved);
   battleAutoMoves(1, 50, 0, automatic);
@@ -82,7 +110,12 @@ TEST(moveset, repone_un_ataque_si_el_save_no_tiene_dano) {
 }
 
 TEST(moveset, auto_y_validacion_aceptan_el_apoyo_elegido_del_save_viejo) {
-  const BMoveId protect = idxDe("Protect");
+  BMoveId protect = BATTLE_MOVE_STD, sleepPowder = BATTLE_MOVE_STD;
+  ASSUME(tryIdxDe("Protect", protect) && tryIdxDe("Sleep Powder", sleepPowder));
+  ASSUME(BMOVES[protect].cat == 2);
+  BMoveId learned[40];
+  const int nLearned = battleLearned(1, 50, learned);
+  ASSUME(battle_moveset_detail::contains(learned, nLearned, sleepPowder));
   const uint8_t supportSel = EFF_PROTECT + 1;
   const BMoveId empty[4] = {};
   BMoveId moves[4], automatic[4];
@@ -103,7 +136,7 @@ TEST(moveset, auto_y_validacion_aceptan_el_apoyo_elegido_del_save_viejo) {
   CHECK_EQ(moves[1], BATTLE_MOVE_STD);
 
   battleAutoMoves(1, 50, 0, moves);
-  CHECK_EQ(moves[3], idxDe("Sleep Powder"));  // ultimo apoyo aprendido que la IA sabe usar
+  CHECK_EQ(moves[3], sleepPowder);  // ultimo apoyo aprendido que la IA sabe usar
 }
 
 TEST(moveset, cicla_por_aprendidos_apoyo_y_vacio_sin_repetir) {
@@ -271,7 +304,11 @@ TEST(moveset88, coincide_con_la_diferencia_de_la_ficha_en_todas_las_especies) {
 
 TEST(moveset88, texto_dos_primeros_y_mas_n) {
   char t[64];
-  const BMoveId m[] = {idxDe("Slash"), idxDe("Flamethrower"), idxDe("Fire Fang"), idxDe("Tackle")};
+  BMoveId slash = BATTLE_MOVE_STD, flamethrower = BATTLE_MOVE_STD, fireFang = BATTLE_MOVE_STD, tackle = BATTLE_MOVE_STD;
+  ASSUME(tryIdxDe("Slash", slash) && tryIdxDe("Flamethrower", flamethrower) &&
+         tryIdxDe("Fire Fang", fireFang) && tryIdxDe("Tackle", tackle));
+  ASSUME(strcmp(BMOVE_NAME_PT[slash], "Talho") == 0);
+  const BMoveId m[] = {slash, flamethrower, fireFang, tackle};
   battleNewMovesText(t, sizeof(t), m, 0, false);
   CHECK_EQ(std::string(t), std::string(""));
   battleNewMovesText(t, sizeof(t), m, 1, false);
