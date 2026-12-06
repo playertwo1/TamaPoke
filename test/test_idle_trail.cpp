@@ -26,6 +26,10 @@ static int indiceDe(uint8_t region, uint8_t lap, uint8_t tipo) {
   return -1;
 }
 
+static EnergyPool trilhaEn() {
+  return energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+}
+
 // o primeiro salt que faz a luta do no atual terminar como pedido (a luta e deterministica na semente)
 static uint32_t saltQue(const IdleState& s, const IdlePet& p, uint8_t region, bool ganha) {
   static BattleState st;
@@ -33,27 +37,30 @@ static uint32_t saltQue(const IdleState& s, const IdlePet& p, uint8_t region, bo
   for (uint32_t salt = 1; salt < 5000; ++salt) {
     IdleState s2 = s;
     IdlePet p2 = p;
+    EnergyPool en = trilhaEn();
     p2.tstate = nullptr;  // a busca nao pode gastar o teto de recrutas do TeamState compartilhado
-    const IdleFight f = idleFightRun(s2, p2, region, T0, true, salt, st, lg);
+    const IdleFight f = idleFightRun(s2, p2, en, region, T0, salt, st, lg);
     if (f.fought && f.won == ganha) return salt;
   }
   return 0;
 }
 
-static IdleFight luta(IdleState& s, IdlePet& p, uint8_t region, uint32_t salt, bool offline = true) {
+static IdleFight luta(IdleState& s, IdlePet& p, uint8_t region, uint32_t salt, EnergyPool* en = nullptr) {
   static BattleState st;
   static BattleLog lg;
-  return idleFightRun(s, p, region, T0, offline, salt, st, lg);
+  EnergyPool tmp = trilhaEn();
+  return idleFightRun(s, p, en ? *en : tmp, region, T0, salt, st, lg);
 }
 
 TEST(trail, golpes_do_rival_usam_nivel_da_rota_e_deixam_vagas_vazias) {
   IdleState route;
   idleDefaults(route);
   IdlePet pet = petTrilha();
+  EnergyPool en = trilhaEn();
   const uint8_t level = idleFoeLevel(pet, route);
   BattleState state;
   BattleLog log;
-  CHECK(idleFightRun(route, pet, 0, T0, true, 0, state, log).fought);
+  CHECK(idleFightRun(route, pet, en, 0, T0, 0, state, log).fought);
   const BattleMon& rival = battleSlot(state, 3);
   CHECK_EQ(rival.lv, level);
   CHECK(rival.moves[0] < BMOVE_COUNT);
@@ -248,12 +255,14 @@ TEST(trail, item_nao_gasta_energia_nem_horario_e_so_paga_uma_vez_por_volta) {
   trailSet(s, 0, it, 0);
   const uint32_t sw = saltQue(s, p, 0, true), sl = saltQue(s, p, 0, false);
   CHECK(sw && sl);
-  // ligada: 10 de energia pela luta e o item vem junto, na mesma chamada
+  // 10.C: 2 da reserva de Rotas pela luta (pet.energy intacta) e o item vem junto, na mesma chamada
   IdleState a = s;
   IdlePet pa = p;
-  IdleFight f = luta(a, pa, 0, sw, false);
+  EnergyPool ea = trilhaEn();
+  IdleFight f = luta(a, pa, 0, sw, &ea);
   CHECK(f.fought && f.won);
-  CHECK_EQ(pa.energy, 90);
+  CHECK_EQ(ea.cur, (uint8_t)(ENERGY_ROUTES_CAP - ENERGY_ROUTE_FIGHT_COST));
+  CHECK_EQ(pa.energy, 100);
   CHECK_EQ(f.items, 1);
   CHECK(f.itemKind >= 0);
   CHECK_EQ(pa.itemGain[f.itemKind], 1);
@@ -285,12 +294,13 @@ TEST(trail, sem_energia_ligada_nao_muda_nada_nem_recolhe_o_item) {
   idleDefaults(s);
   IdlePet p = petTrilha();
   trailSet(s, 0, indiceDe(0, 0, NODE_ITEM), 0);
-  p.energy = IDLE_ENERGY - 1;
+  EnergyPool en = energyPoolInit(ENERGY_ROUTE_FIGHT_COST - 1, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, T0);
   const IdleState antes = s;
-  const IdleFight f = luta(s, p, 0, 1, false);
+  const IdleFight f = luta(s, p, 0, 1, &en);
   CHECK(!f.fought);
   CHECK_EQ(memcmp(&antes, &s, sizeof s), 0);
-  CHECK_EQ(p.energy, IDLE_ENERGY - 1);
+  CHECK_EQ(en.cur, (uint8_t)(ENERGY_ROUTE_FIGHT_COST - 1));
+  CHECK_EQ(p.energy, 100);
   for (int k = 0; k < IDLE_ITEM_KINDS; ++k) CHECK_EQ(p.itemGain[k], 0);
   CHECK_EQ(f.itemKind, -1);
 }
@@ -409,14 +419,17 @@ TEST(trail, mesma_entrada_mesmo_resultado_e_o_no_entra_na_semente) {
   CHECK_EQ(fa.points, fb.points);
 }
 
-TEST(trail, offline_24h_dao_12_lutas_com_a_trilha_valida) {
+TEST(trail, ligada_24h_dao_12_lutas_com_a_trilha_valida) {
   IdleState s;
   idleDefaults(s);
   idleEnable(s, 0, T0);
   s.nextAt = T0;
   IdlePet p = petTrilha();
+  EnergyPool en = trilhaEn();
   uint32_t pts = 0;
-  CHECK_EQ(idleAdvance(s, p, T0 + 24 * 3600 - 1, true, IDLE_CATCHUP_MAX, &pts), 12);
+  uint16_t total = 0;
+  while (s.nextAt <= T0 + 24 * 3600 - 1) total += idleAdvance(s, p, en, s.nextAt, &pts);
+  CHECK_EQ(total, 12);
   CHECK_EQ(s.repFights, 12);
   CHECK_EQ(s.foughtToday, 12);
   CHECK(idleValid(s));
@@ -430,11 +443,13 @@ TEST(trail, trilhas_longas_ficam_validas_e_o_item_ganho_tem_tipo_valido) {
   idleEnable(s, 3, T0);
   s.nextAt = T0;
   IdlePet p = petTrilha();
+  EnergyPool en = trilhaEn();
   p.levels[0] = p.levels[1] = p.levels[2] = 60;
   for (int dia = 0; dia < 30; ++dia) {
     const uint8_t saved[4] = {};
     for (int i = 0; i < 3; ++i) athleteApplyMoves(p.team[i], p.levels[i], saved);
-    idleAdvance(s, p, T0 + (dia + 1) * 86400u, true, IDLE_CATCHUP_MAX, nullptr);
+    const uint32_t ate = T0 + (dia + 1) * 86400u;
+    while (s.nextAt <= ate) idleAdvance(s, p, en, s.nextAt, nullptr);
     CHECK(idleValid(s));
   }
   int itens = 0;

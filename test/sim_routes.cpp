@@ -33,7 +33,8 @@ int main(int argc, char **argv) {
         RouteProg rp = {};
         for (int n = 0; n < 3000; ++n) {
           simApplyPlayerMoves(p.team, p.levels);
-          IdleFight f = idleFightRun(s, p, 0, 40000u * 86400u + k, true, rnd(), st, lg, simRivalMovesEnabled(), id, &rp);
+          EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+          IdleFight f = idleFightRun(s, p, en, 0, 40000u * 86400u + k, rnd(), st, lg, simRivalMovesEnabled(), id, &rp);
           if (!f.fought) break;
           ++tot; vit += f.won; ++lutas;
           if (f.node == NODE_LEADER && f.won) break;

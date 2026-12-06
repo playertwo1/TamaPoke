@@ -3,7 +3,8 @@
 #include <cstdio>
 #include <cstring>
 
-// Lutas idle em rotas (docs/battle/IDLE.md, secao "Testes"). Tempo: epoch local, meia-noite.
+// Lutas idle em rotas (docs/battle/IDLE.md; 10.C, docs/battle/fase10/F10-C-ENERGIA.md).
+// Tempo: epoch local, meia-noite.
 static const uint32_t T0 = 20000u * 86400u;
 static const uint32_t HORA = 3600u;
 static const uint32_t DIA = 86400u;
@@ -22,6 +23,10 @@ static IdlePet petIdle(bool eligible) {
   return p;
 }
 
+static EnergyPool reservaCheia() {
+  return energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+}
+
 // rota 0 ligada; a proxima luta cai em nextAt
 static IdleState rotaLigada(uint32_t nextAt) {
   IdleState s;
@@ -29,6 +34,15 @@ static IdleState rotaLigada(uint32_t nextAt) {
   idleEnable(s, 0, T0);
   s.nextAt = nextAt;
   return s;
+}
+
+// Simula a placa ligada avancando de horario em horario (cadencia normal de 2 h) ate `ate`
+static uint16_t rodarLigada(IdleState &s, IdlePet &p, EnergyPool &en, uint32_t ate, uint32_t *pontos = nullptr) {
+  uint16_t n = 0;
+  while (s.region < REGION_COUNT && s.nextAt && s.nextAt <= ate) {
+    n += idleAdvance(s, p, en, s.nextAt, pontos);
+  }
+  return n;
 }
 
 static int treinoTotal(const IdlePet &p) {
@@ -39,7 +53,7 @@ static bool mesmosBytes(const IdleState &a, const IdleState &b) {
   return memcmp(&a, &b, sizeof a) == 0;
 }
 
-TEST(idle, offline_24h_de_tres_fases_da_12_lutas) {
+TEST(idle, ligada_24h_de_tres_fases_da_12_lutas_sem_gastar_energia_do_pet) {
   const uint32_t fases[] = {0, 15 * HORA, 23 * HORA};
   for (uint32_t fase : fases) {
     const uint32_t inicio = T0 + fase;
@@ -47,11 +61,12 @@ TEST(idle, offline_24h_de_tres_fases_da_12_lutas) {
 
     IdleState s = rotaLigada(inicio);
     IdlePet p = petIdle(true);
+    EnergyPool en = reservaCheia();
     const int antes = treinoTotal(p);
     uint32_t pontos = 0;
-    CHECK_EQ(idleAdvance(s, p, agora, true, IDLE_CATCHUP_MAX, &pontos), 12);
+    CHECK_EQ(rodarLigada(s, p, en, agora, &pontos), 12);
     CHECK_EQ(s.repFights, 12);
-    CHECK_EQ(p.energy, 100);
+    CHECK_EQ(p.energy, 100);  // pet.energy intacta: debito sai da reserva de Rotas
     CHECK(s.trainToday <= IDLE_TRAIN_MAX_DAY);
     CHECK(treinoTotal(p) - antes <= 12);
     CHECK(s.nextAt > agora);
@@ -59,10 +74,11 @@ TEST(idle, offline_24h_de_tres_fases_da_12_lutas) {
     // treino por dia local: uma luta por vez, contando o que cada dia ganhou
     IdleState s2 = rotaLigada(inicio);
     IdlePet p2 = petIdle(true);
+    EnergyPool en2 = reservaCheia();
     int porDia[3] = {0, 0, 0};
     while (s2.nextAt <= agora) {
       const int b = treinoTotal(p2);
-      idleAdvance(s2, p2, agora, true, 1, nullptr);
+      idleAdvance(s2, p2, en2, s2.nextAt, nullptr);
       const uint32_t idx = s2.day - DAY0;
       CHECK(idx < 3);
       if (idx < 3) porDia[idx] += treinoTotal(p2) - b;
@@ -74,49 +90,60 @@ TEST(idle, offline_24h_de_tres_fases_da_12_lutas) {
   }
 }
 
-TEST(idle, ligado_12_horarios_com_energia_cheia_da_10_lutas) {
-  IdleState s = rotaLigada(T0 + IDLE_INTERVAL_S);
+TEST(idle, reserva_cheia_permite_10_lutas_e_a_11a_bloqueia_sem_gasto) {
+  IdleState s = rotaLigada(T0);
   IdlePet p = petIdle(true);
-  p.energy = 100;
-  const uint32_t agora = s.nextAt + 11 * IDLE_INTERVAL_S;
-  CHECK_EQ(idleAdvance(s, p, agora, false, 12, nullptr), 10);
-  CHECK_EQ(p.energy, 0);
-  CHECK_EQ(s.repFights, 10);
-  CHECK_EQ(s.nextAt, agora + IDLE_INTERVAL_S);
+  EnergyPool en = reservaCheia();
+  for (int i = 0; i < 10; ++i) {
+    const IdleFight f = idleFight(s, p, en, T0);
+    CHECK(f.fought);
+    CHECK_EQ(en.cur, (uint8_t)(ENERGY_ROUTES_CAP - (i + 1) * ENERGY_ROUTE_FIGHT_COST));
+  }
+  CHECK_EQ(en.cur, 0);
+  CHECK_EQ(p.energy, 100);  // pet.energy nao foi tocada
+  const IdleState antes = s;
+  const IdleFight f11 = idleFight(s, p, en, T0);
+  CHECK(!f11.fought);
+  CHECK_EQ(en.cur, 0);
+  CHECK(mesmosBytes(s, antes));
 }
 
-TEST(idle, ligado_sem_energia_pula_o_horario_sem_desconto) {
+TEST(idle, ligado_sem_energia_pula_o_horario_sem_desconto_nem_fila) {
   IdleState s = rotaLigada(T0 + IDLE_INTERVAL_S);
   IdlePet p = petIdle(true);
-  p.energy = 5;
+  EnergyPool en = energyPoolInit(1, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, s.nextAt);
   const uint32_t antes = s.nextAt;
-  // um horario vencido: agora == nextAt
-  CHECK_EQ(idleAdvance(s, p, antes, false, 12, nullptr), 0);
-  CHECK_EQ(p.energy, 5);
+  // um horario vencido: agora == nextAt, saldo 1 < custo 2
+  CHECK_EQ(idleAdvance(s, p, en, antes, nullptr), 0);
+  CHECK_EQ(en.cur, 1);
+  CHECK_EQ(p.energy, 100);
   CHECK_EQ(s.nextAt, antes + IDLE_INTERVAL_S);
   CHECK_EQ(s.repFights, 0);
 }
 
-TEST(idle, inelegivel_nao_luta_nem_acumula) {
+TEST(idle, inelegivel_nao_luta_nem_acumula_nem_debita) {
   IdleState s = rotaLigada(T0 + IDLE_INTERVAL_S);
   IdlePet p = petIdle(false);
+  EnergyPool en = reservaCheia();
   const uint32_t agora = s.nextAt + 24 * HORA - 1;
-  CHECK_EQ(idleAdvance(s, p, agora, true, IDLE_CATCHUP_MAX, nullptr), 0);
+  CHECK_EQ(rodarLigada(s, p, en, agora, nullptr), 0);
   CHECK_EQ(s.repFights, 0);
   CHECK(s.nextAt > agora);
+  CHECK_EQ(en.cur, ENERGY_ROUTES_CAP);
   CHECK_EQ(p.energy, 100);
 }
 
 TEST(idle, virada_do_dia_zera_contadores_so_quando_o_dia_avanca) {
-  // dia D: os 12 horarios (00h..22h) enchem o limite de lutas do dia
+  // dia D: os 12 horarios (00h..22h) enchem o limite de lutas do dia (ligada)
   IdleState s = rotaLigada(T0);
   IdlePet p = petIdle(true);
-  CHECK_EQ(idleAdvance(s, p, T0 + 23 * HORA, true, IDLE_CATCHUP_MAX, nullptr), 12);
+  EnergyPool en = reservaCheia();
+  CHECK_EQ(rodarLigada(s, p, en, T0 + 23 * HORA, nullptr), 12);
   CHECK_EQ(s.foughtToday, 12);
   CHECK_EQ(s.day, DAY0);
 
   // dia D+1: o horario das 00h zera os contadores antes de lutar
-  CHECK_EQ(idleAdvance(s, p, T0 + DIA, true, IDLE_CATCHUP_MAX, nullptr), 1);
+  CHECK_EQ(idleAdvance(s, p, en, T0 + DIA, nullptr), 1);
   CHECK_EQ(s.foughtToday, 1);
   CHECK_EQ(s.day, DAY0 + 1);
   CHECK(s.trainToday <= 1);
@@ -127,44 +154,50 @@ TEST(idle, virada_do_dia_zera_contadores_so_quando_o_dia_avanca) {
   r.foughtToday = 3;
   r.trainToday = 4;
   IdlePet q = petIdle(true);
-  CHECK_EQ(idleAdvance(r, q, T0, true, 1, nullptr), 1);
+  EnergyPool en2 = reservaCheia();
+  CHECK_EQ(idleAdvance(r, q, en2, T0, nullptr), 1);
   CHECK_EQ(r.foughtToday, 4);
   CHECK(r.trainToday >= 4 && r.trainToday <= 5);
   CHECK_EQ(r.day, DAY0 + 1);
 }
 
-TEST(idle, offline_14_dias_no_maximo_84_lutas_nos_7_dias_recentes) {
-  const uint32_t agora = T0 + 14 * DIA;
+TEST(idle, offline_48h_e_7_dias_zero_lutas_retroativas_e_reserva_cheia) {
+  for (uint32_t span : {48u * HORA, 7u * DIA}) {
+    const uint32_t agora = T0 + span;
+    IdleState s = rotaLigada(T0);
+    IdlePet p = petIdle(true);
+    EnergyState es;
+    energyDefaults(es);
+    es.routes = energyPoolInit(0, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, T0);
+    es.lazer = energyPoolInit(0, ENERGY_LAZER_CAP, ENERGY_LAZER_REGEN, T0);
 
-  IdleState s = rotaLigada(T0);
-  s.nextAt = T0;
-  IdlePet p = petIdle(true);
-  const uint16_t total = idleAdvance(s, p, agora, true, IDLE_CATCHUP_MAX, nullptr);
-  CHECK(total <= 84);
-  CHECK_EQ(total, 84);
-  CHECK_EQ(s.day, DAY0 + 13);
-  CHECK(s.nextAt > agora);
+    // boot/retorno: recarrega reserva offline, descarta horarios vencidos sem lutar
+    energyTickAll(es, agora);
+    CHECK(idleDiscardOverdue(s, agora));
+    CHECK_EQ(es.routes.cur, ENERGY_ROUTES_CAP);
+    CHECK_EQ(es.lazer.cur, ENERGY_LAZER_CAP);
+    CHECK_EQ(s.repFights, 0);
+    CHECK_EQ(s.region, 0);  // automatico permanece ligado
+    CHECK(s.nextAt > agora);
+    CHECK(s.nextAt <= agora + IDLE_INTERVAL_S);
 
-  // passo a passo (uma luta por chamada): nenhuma luta antes de agora - 7 dias
-  IdleState w = rotaLigada(T0);
-  w.nextAt = T0;
-  IdlePet q = petIdle(true);
-  int lutas = 0;
-  int menorDia = 99;
-  for (int i = 0; i < 84 && w.nextAt <= agora; ++i) {
-    if (idleAdvance(w, q, agora, true, 1, nullptr)) {
-      ++lutas;
-      const int idx = (int)(w.day - DAY0);
-      if (idx < menorDia) menorDia = idx;
-    }
+    // mesmo chamando idleAdvance direto com um salto longo: zero lutas retroativas
+    IdleState s2 = rotaLigada(T0);
+    EnergyPool en2 = energyPoolInit(0, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, T0);
+    uint32_t pts = 0;
+    CHECK_EQ(idleAdvance(s2, p, en2, agora, &pts), 0);
+    CHECK_EQ(pts, 0u);
+    CHECK_EQ(s2.repFights, 0);
+    CHECK_EQ(en2.cur, ENERGY_ROUTES_CAP);
+    CHECK(s2.nextAt > agora);
+    CHECK(s2.nextAt <= agora + IDLE_INTERVAL_S);
   }
-  CHECK_EQ(lutas, 84);
-  CHECK_EQ(menorDia, 7);
 }
 
 TEST(idle, rota_desligada_ou_sem_agenda_ou_sem_relogio_nao_muda_nada) {
   const uint32_t agora = T0 + DIA;
   IdlePet p = petIdle(true);
+  EnergyPool en = reservaCheia();
 
   // rota desligada (idleDisable zera a agenda)
   IdleState a = rotaLigada(T0 + IDLE_INTERVAL_S);
@@ -172,7 +205,7 @@ TEST(idle, rota_desligada_ou_sem_agenda_ou_sem_relogio_nao_muda_nada) {
   IdleState antesA;
   memcpy(&antesA, &a, sizeof a);
   uint32_t ptsA = 0;
-  CHECK_EQ(idleAdvance(a, p, agora, true, IDLE_CATCHUP_MAX, &ptsA), 0);
+  CHECK_EQ(idleAdvance(a, p, en, agora, &ptsA), 0);
   CHECK(mesmosBytes(a, antesA));
   CHECK_EQ(ptsA, 0u);
 
@@ -181,14 +214,14 @@ TEST(idle, rota_desligada_ou_sem_agenda_ou_sem_relogio_nao_muda_nada) {
   b.nextAt = 0;
   IdleState antesB;
   memcpy(&antesB, &b, sizeof b);
-  CHECK_EQ(idleAdvance(b, p, agora, true, IDLE_CATCHUP_MAX, nullptr), 0);
+  CHECK_EQ(idleAdvance(b, p, en, agora, nullptr), 0);
   CHECK(mesmosBytes(b, antesB));
 
   // rota ligada e agendada, mas sem relogio (now == 0)
   IdleState c = rotaLigada(T0);
   IdleState antesC;
   memcpy(&antesC, &c, sizeof c);
-  CHECK_EQ(idleAdvance(c, p, 0, true, IDLE_CATCHUP_MAX, nullptr), 0);
+  CHECK_EQ(idleAdvance(c, p, en, 0, nullptr), 0);
   CHECK(mesmosBytes(c, antesC));
 }
 
@@ -197,7 +230,8 @@ TEST(idle, relogio_para_tras_nao_luta_e_puxa_a_agenda) {
   IdleState s = rotaLigada(T0);
   s.nextAt = agora + 5 * DIA;
   IdlePet p = petIdle(true);
-  CHECK_EQ(idleAdvance(s, p, agora, true, IDLE_CATCHUP_MAX, nullptr), 0);
+  EnergyPool en = reservaCheia();
+  CHECK_EQ(idleAdvance(s, p, en, agora, nullptr), 0);
   CHECK(s.nextAt <= agora + IDLE_INTERVAL_S);
   CHECK_EQ(s.repFights, 0);
 }
@@ -243,15 +277,12 @@ TEST(idle, valid_reprova_versao_regiao_rota_e_rotacao_fora_de_faixa) {
   CHECK(!idleValid(rot));
 }
 
-TEST(idle, saturacao_30_dias_sem_fechar_relatorio) {
+TEST(idle, saturacao_30_dias_ligada_sem_fechar_relatorio) {
   IdleState s = rotaLigada(T0);
   IdlePet p = petIdle(true);
+  EnergyPool en = reservaCheia();
   uint32_t pontos = 0;
-  uint32_t agora = T0;
-  for (int dia = 0; dia < 30; ++dia) {
-    agora += DIA;
-    idleAdvance(s, p, agora, true, IDLE_CATCHUP_MAX, &pontos);
-  }
+  rodarLigada(s, p, en, T0 + 30 * DIA, &pontos);
   CHECK_EQ(s.repFights, 255);
   CHECK(s.repWins <= 255);
 }
@@ -261,19 +292,21 @@ TEST(idle, vagas_vazias_rodam_lutas_sem_travar) {
   {
     IdleState s = rotaLigada(T0 + IDLE_INTERVAL_S);
     IdlePet p = petIdle(true);
+    EnergyPool en = reservaCheia();
     p.team[1] = athleteOf(0);
     p.team[2] = athleteOf(0);
     const uint32_t agora = s.nextAt + 24 * HORA - 1;
-    idleAdvance(s, p, agora, true, IDLE_CATCHUP_MAX, nullptr);
+    rodarLigada(s, p, en, agora, nullptr);
     CHECK(s.repFights > 0);
   }
   // so a ultima vaga vazia
   {
     IdleState s = rotaLigada(T0 + IDLE_INTERVAL_S);
     IdlePet p = petIdle(true);
+    EnergyPool en = reservaCheia();
     p.team[2] = athleteOf(0);
     const uint32_t agora = s.nextAt + 24 * HORA - 1;
-    idleAdvance(s, p, agora, true, IDLE_CATCHUP_MAX, nullptr);
+    rodarLigada(s, p, en, agora, nullptr);
     CHECK(s.repFights > 0);
   }
 }
@@ -283,10 +316,12 @@ TEST(idle, mesmo_estado_e_mesmo_now_dao_o_mesmo_resultado) {
   IdleState b = rotaLigada(T0);
   IdlePet pa = petIdle(true);
   IdlePet pb = petIdle(true);
+  EnergyPool ea = reservaCheia();
+  EnergyPool eb = reservaCheia();
   const uint32_t agora = T0 + 3 * DIA;
   uint32_t ptsA = 0, ptsB = 0;
-  const uint16_t fa = idleAdvance(a, pa, agora, true, IDLE_CATCHUP_MAX, &ptsA);
-  const uint16_t fb = idleAdvance(b, pb, agora, true, IDLE_CATCHUP_MAX, &ptsB);
+  const uint16_t fa = rodarLigada(a, pa, ea, agora, &ptsA);
+  const uint16_t fb = rodarLigada(b, pb, eb, agora, &ptsB);
   CHECK(fa > 0);
   CHECK_EQ(fa, fb);
   CHECK_EQ(ptsA, ptsB);
@@ -294,6 +329,7 @@ TEST(idle, mesmo_estado_e_mesmo_now_dao_o_mesmo_resultado) {
   CHECK_EQ(pa.team[0].trAtk, pb.team[0].trAtk);
   CHECK_EQ(pa.team[0].trDef, pb.team[0].trDef);
   CHECK_EQ(pa.team[0].trSpe, pb.team[0].trSpe);
+  CHECK_EQ(ea.cur, eb.cur);
   CHECK_EQ(pa.energy, pb.energy);
 }
 
@@ -314,8 +350,10 @@ TEST(idle, route_level_sobe_com_6_vitorias_e_desce_com_1_derrota) {
 
   // sobe: IDLE_WINS_UP vitorias seguidas (6 desde a trilha, FASE6-MAPA.md)
   IdleState s = rotaLigada(T0);
+  EnergyPool en = reservaCheia();
   for (int k = 0; k < (int)IDLE_WINS_UP; ++k) {
-    const IdleFight f = idleFight(s, forte, T0 + k * HORA, true);
+    en.cur = ENERGY_ROUTES_CAP;
+    const IdleFight f = idleFight(s, forte, en, T0 + k * HORA);
     CHECK(f.fought);
     CHECK(f.won);
   }
@@ -324,13 +362,17 @@ TEST(idle, route_level_sobe_com_6_vitorias_e_desce_com_1_derrota) {
 
   // troca de sinal: uma derrota (streak -1) e depois uma vitoria recomeca em +1
   s.streak = -1;
-  CHECK(idleFight(s, forte, T0 + 10 * HORA, true).won);
+  en.cur = ENERGY_ROUTES_CAP;
+  CHECK(idleFight(s, forte, en, T0 + 10 * HORA).won);
   CHECK_EQ(s.streak, 1);
 
   // no teto: IDLE_WINS_UP vitorias nao passam de IDLE_ROUTE_MAX
   IdleState teto = rotaLigada(T0);
   teto.routeLv = IDLE_ROUTE_MAX;
-  for (int k = 0; k < (int)IDLE_WINS_UP; ++k) idleFight(teto, forte, T0 + k * HORA, true);
+  for (int k = 0; k < (int)IDLE_WINS_UP; ++k) {
+    en.cur = ENERGY_ROUTES_CAP;
+    idleFight(teto, forte, en, T0 + k * HORA);
+  }
   CHECK_EQ(teto.routeLv, IDLE_ROUTE_MAX);
   CHECK_EQ(teto.streak, 0);
 
@@ -343,7 +385,8 @@ TEST(idle, route_level_sobe_com_6_vitorias_e_desce_com_1_derrota) {
   IdleState d = rotaLigada(T0);
   d.routeLv = 20;  // rival no tope (media + 2 degraus): perde sempre
   for (int k = 0; k < 2; ++k) {
-    const IdleFight f = idleFight(d, fraco, T0 + k * HORA, true);
+    en.cur = ENERGY_ROUTES_CAP;
+    const IdleFight f = idleFight(d, fraco, en, T0 + k * HORA);
     CHECK(f.fought);
     CHECK(!f.won);
   }
@@ -353,20 +396,25 @@ TEST(idle, route_level_sobe_com_6_vitorias_e_desce_com_1_derrota) {
   // no chao: derrotas seguidas nunca levam routeLv abaixo de 0 nem acima do teto
   IdleState chao = rotaLigada(T0);
   chao.routeLv = 0;
-  for (int k = 0; k < 40; ++k) idleFight(chao, fraco, T0 + k * HORA, true);
+  for (int k = 0; k < 40; ++k) {
+    en.cur = ENERGY_ROUTES_CAP;
+    idleFight(chao, fraco, en, T0 + k * HORA);
+  }
   CHECK(chao.routeLv <= IDLE_ROUTE_MAX);
 }
 
-TEST(idle, simulacao_7_dias_kanto_taxa_e_pontos) {
+TEST(idle, simulacao_7_dias_ligada_kanto_taxa_e_pontos) {
   IdleState s = rotaLigada(T0);
   s.nextAt = T0;
   IdlePet p = petIdle(true);
+  EnergyPool en = reservaCheia();
   uint32_t pontos = 0;
-  const uint16_t lutas = idleAdvance(s, p, T0 + 7 * DIA, true, IDLE_CATCHUP_MAX, &pontos);
+  const uint16_t lutas = rodarLigada(s, p, en, T0 + 7 * DIA - 1, &pontos);
   const double taxa = lutas ? 100.0 * s.repWins / lutas : 0.0;
   const double porDia = pontos / 7.0;
   printf("  idle 7 dias (Kanto, nivel 30): %u lutas, %u vitorias (%.1f%%), %.1f pontos/dia, routeLv %u\n",
          (unsigned)lutas, (unsigned)s.repWins, taxa, porDia, (unsigned)s.routeLv);
+  CHECK_EQ(lutas, 84);
   CHECK(taxa >= 20.0 && taxa <= 95.0);
   CHECK(porDia <= 170.0);
 }
@@ -387,13 +435,14 @@ TEST(idle, trilha_de_kanto_comeca_1v1_depois_2v2_e_da_um_ovo_por_volta) {
   forte.team[0].trAtk = forte.team[0].trDef = forte.team[0].trSpe = 100;
   forte.levels[0] = 100;
   IdleState s = rotaLigada(T0);
+  EnergyPool en = reservaCheia();
   uint8_t ovos = 0;
   BattleState st;
   BattleLog lg;
   for (int volta = 0; volta < 3; ++volta) {
     for (int k = 0; k < 80 && trailLap(s, 0) == volta; ++k) {  // perder volta ao no 1: algumas tentativas
-      forte.energy = 100;
-      const IdleFight f = idleFightRun(s, forte, 0, T0 + (volta * 80 + k) * HORA, true, 0, st, lg);
+      en.cur = ENERGY_ROUTES_CAP;
+      const IdleFight f = idleFightRun(s, forte, en, 0, T0 + (volta * 80 + k) * HORA, 0, st, lg);
       CHECK(f.fought);
       CHECK_EQ(f.mask, 1);  // so o Mewtwo
       CHECK(st.side[0].mon[0].maxHp > 0);

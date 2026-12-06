@@ -432,7 +432,8 @@ static uint8_t wxDeLaLucha(const IdlePet& base, uint32_t t) {
   IdlePet p = base;
   static BattleState st;
   static BattleLog log;
-  const IdleFight f = idleFightRun(s, p, 0, t, true, 0, st, log);
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  const IdleFight f = idleFightRun(s, p, en, 0, t, 0, st, log);
   CHECK(f.fought);
   return st.wxBase;
 }

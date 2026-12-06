@@ -207,7 +207,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Routes",  // S_ROUTES_TITLE
     "%s  Lv %u",  // S_ROUTE_ROW_FMT
     "AUTO",  // S_ROUTE_AUTO
-    "Fight: costs 10 (needs 15)  AUTO: every 2h",  // S_ROUTES_HINT
+    "Fight: costs 2  AUTO: every 2h",  // S_ROUTES_HINT
     "%s Cup",  // S_CUP_TITLE_FMT
     "Fight %u/5",  // S_CUP_FIGHT_FMT
     "Prize",  // S_CUP_PRIZE
@@ -491,6 +491,16 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Needs Lv %d",  // S_RT_LOCK_FMT
     "%u/10 lap %u",  // S_RT_NODE_FMT
     "Tap: fight  Swipe: back",  // S_RT_SUB_HINT
+    "Need %u more (%um)",  // S_EN_LACK_M_FMT
+    "Need %u more (%uh%02um)",  // S_EN_LACK_HM_FMT
+    "Full",  // S_EN_FULL
+    "+%u in %s",  // S_EN_NEXT_FMT
+    "Energy %u/%u",  // S_EN_BAL_FMT
+    "%u en",  // S_EN_COST_FMT
+    "Fight: costs %u en",  // S_EN_ROUTE_COST_FMT
+    "%u en + %u pts?",  // S_SPEND_EN_PTS_FMT
+    "%u en + %u pts + items?",  // S_SPEND_EN_COOK_FMT
+    "Could not save energy",  // S_EN_SAVE_ERR
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -987,7 +997,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Rotas",  // S_ROUTES_TITLE
     "%s  Nv %u",  // S_ROUTE_ROW_FMT
     "AUTO",  // S_ROUTE_AUTO
-    "Lutar: custa 10 (pede 15)  AUTO: a cada 2h",  // S_ROUTES_HINT
+    "Lutar: custa 2  AUTO: a cada 2h",  // S_ROUTES_HINT
     "Torneio: %s",  // S_CUP_TITLE_FMT
     "Luta %u/5",  // S_CUP_FIGHT_FMT
     "Pr\202mio",  // S_CUP_PRIZE
@@ -1271,6 +1281,16 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Pede Nv %d",  // S_RT_LOCK_FMT
     "%u/10 volta %u",  // S_RT_NODE_FMT
     "Toque: lutar  Deslize: voltar",  // S_RT_SUB_HINT
+    "Faltam %u (%um)",  // S_EN_LACK_M_FMT
+    "Faltam %u (%uh%02um)",  // S_EN_LACK_HM_FMT
+    "Cheia",  // S_EN_FULL
+    "+%u em %s",  // S_EN_NEXT_FMT
+    "Energia %u/%u",  // S_EN_BAL_FMT
+    "%u en",  // S_EN_COST_FMT
+    "Lutar: custa %u en",  // S_EN_ROUTE_COST_FMT
+    "%u en + %u pts?",  // S_SPEND_EN_PTS_FMT
+    "%u en + %u pts + itens?",  // S_SPEND_EN_COOK_FMT
+    "Erro ao salvar energia",  // S_EN_SAVE_ERR
   },
 };
 

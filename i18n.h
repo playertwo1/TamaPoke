@@ -314,6 +314,9 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_RT_TEAM_AUTO, S_RT_TEAM_SET, S_RT_PICK_HINT, S_RT_SAVE, S_RT_MISSING,
   // 10.B: varias rotas por faixa
   S_RN_0, S_RN_1, S_RN_2, S_RN_3, S_RN_4, S_RN_5, S_BIOME_0, S_BIOME_1, S_BIOME_2, S_BIOME_3, S_BIOME_4, S_BIOME_5, S_BIOME_ANY, S_RT_BAND_FMT, S_RT_LOCK_FMT, S_RT_NODE_FMT, S_RT_SUB_HINT,
+  // 10.C: reservas de energia (Rotas e Lazer): falta, saldo, recarga, custo e confirmacao
+  S_EN_LACK_M_FMT, S_EN_LACK_HM_FMT, S_EN_FULL, S_EN_NEXT_FMT, S_EN_BAL_FMT, S_EN_COST_FMT,
+  S_EN_ROUTE_COST_FMT, S_SPEND_EN_PTS_FMT, S_SPEND_EN_COOK_FMT, S_EN_SAVE_ERR,
   STR_COUNT
 };
 

@@ -1,0 +1,167 @@
+# Fase 10.C (C.6): capturas EN e PT do toast de falta de energia em Rotas e Lazer.
+# Uso: sim/build/tamapoke_sim.exe --headless --script sim/scripts/energia-10c-falta.txt --shots docs/battle/img/energia-10c
+WAIT 1500
+LANG 0
+WAKE
+DEMO
+PTS 200
+WAIT 800
+
+# ---------- 1) ROTAS: 10/20 iniciais -> 5 lutas manuais -> 0/20 -> 6a luta mostra toast de falta ----------
+# Abre Hub -> Rotas
+# Nota: Charmander do DEMO (nv 25) pode evoluir, entao gymOfferEvolve() volta ao Hub apos cada luta;
+# por isso clicamos no botao Rotas (240 175) antes de cada luta.
+DRAG 420 240 60 240
+WAIT 700
+
+# Luta 1 (10 -> 8/20)
+CLICK 240 175
+WAIT 500
+CLICK 150 108
+WAIT 500
+HOLD 240 240 850
+WAIT 1800
+CLICK 240 240
+WAIT 500
+
+# Luta 2 (8 -> 6/20)
+CLICK 240 175
+WAIT 500
+CLICK 150 108
+WAIT 500
+HOLD 240 240 850
+WAIT 1800
+CLICK 240 240
+WAIT 500
+
+# Luta 3 (6 -> 4/20)
+CLICK 240 175
+WAIT 500
+CLICK 150 108
+WAIT 500
+HOLD 240 240 850
+WAIT 1800
+CLICK 240 240
+WAIT 500
+
+# Luta 4 (4 -> 2/20)
+CLICK 240 175
+WAIT 500
+CLICK 150 108
+WAIT 500
+HOLD 240 240 850
+WAIT 1800
+CLICK 240 240
+WAIT 500
+
+# Luta 5 (2 -> 0/20)
+CLICK 240 175
+WAIT 500
+CLICK 150 108
+WAIT 500
+HOLD 240 240 850
+WAIT 1800
+CLICK 240 240
+WAIT 500
+
+# Reabre Rotas com 0/20, avanca 12 min (+2 em 48:00) e tenta a 6a luta -> toast EN e PT
+ADVANCE 12m
+WAIT 1200
+CLICK 240 175
+WAIT 600
+LANG 0
+WAIT 300
+CLICK 150 108
+WAIT 350
+SHOT en-11-routes-lack
+WAIT 3500
+LANG 1
+WAIT 300
+CLICK 150 108
+WAIT 350
+SHOT pt-12-rotas-falta
+WAIT 1000
+
+# ---------- 2) LAZER: 8/8 -> Dojo (2) + Quiz (1) + Safari (3) = 2/8 -> vira dia (+10m) -> Safari (custo 3) mostra toast ----------
+# Volta para Hub -> avanca para 23:55 -> espera >30s simulados para lastClock atualizar pet.lastSeenEpoch -> abre Lazer
+DRAG 60 240 420 240
+WAIT 600
+ADVANCETO 23:55
+WAIT 31000
+LANG 0
+WAIT 300
+CLICK 240 315
+WAIT 800
+
+# 1) Dojo (-2 -> 6/8)
+CLICK 126 305
+WAIT 600
+CLICK 90 165
+WAIT 600
+CLICK 240 230
+WAIT 600
+CLICK 175 278
+WAIT 900
+
+# 2) Quiz (-1 -> 5/8)
+CLICK 354 305
+WAIT 600
+CLICK 240 384
+WAIT 600
+CLICK 175 278
+WAIT 700
+# 5 perguntas
+CLICK 120 324
+WAIT 850
+CLICK 240 240
+WAIT 450
+CLICK 120 324
+WAIT 850
+CLICK 240 240
+WAIT 450
+CLICK 120 324
+WAIT 850
+CLICK 240 240
+WAIT 450
+CLICK 120 324
+WAIT 850
+CLICK 240 240
+WAIT 450
+CLICK 120 324
+WAIT 850
+CLICK 240 240
+WAIT 950
+# sai do placar do Quiz
+CLICK 240 240
+WAIT 700
+
+# 3) Safari (-3 -> 2/8)
+CLICK 354 389
+WAIT 600
+CLICK 240 404
+WAIT 600
+CLICK 175 278
+WAIT 950
+CLICK 240 240
+WAIT 700
+
+# Vira meia-noite (+10 min: 00:05 do dia 2; < 1h desde 23:55, logo Lazer segue 2/8)
+# WAIT 31000 garante que lastClock (30s) atualize pet.lastSeenEpoch/dayFull para o dia 2
+ADVANCE 10m
+WAIT 31000
+# Abre Safari (disponivel no dia 2) -> tenta Try (custo 3 > saldo 2/8) -> toast EN e PT
+CLICK 354 389
+WAIT 700
+LANG 0
+WAIT 300
+CLICK 240 404
+WAIT 350
+SHOT en-13-lazer-lack
+WAIT 3500
+LANG 1
+WAIT 300
+CLICK 240 404
+WAIT 350
+SHOT pt-14-lazer-falta
+WAIT 400
+QUIT

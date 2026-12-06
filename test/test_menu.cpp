@@ -204,14 +204,18 @@ TEST(menu, idleFightRun_igual_que_idleFight_con_sal_0) {
     idleEnable(s1, 1, T0);
     s2 = s1;
     IdlePet p1 = equipo(25), p2 = equipo(25);
+    EnergyPool e1 = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+    EnergyPool e2 = e1;
     static BattleState st;
     static BattleLog lg;
     const uint32_t t = T0 + k * 7200;
-    const IdleFight a = idleFight(s1, p1, t, false);
-    const IdleFight b = idleFightRun(s2, p2, 1, t, false, 0, st, lg);
+    const IdleFight a = idleFight(s1, p1, e1, t);
+    const IdleFight b = idleFightRun(s2, p2, e2, 1, t, 0, st, lg);
     CHECK_EQ(a.won, b.won);
     CHECK_EQ(a.points, b.points);
-    CHECK_EQ(p1.energy, p2.energy);
+    CHECK_EQ(e1.cur, e2.cur);
+    CHECK_EQ(p1.energy, 100);
+    CHECK_EQ(p2.energy, 100);
     CHECK(!memcmp(&s1, &s2, sizeof(s1)));
     CHECK(lg.n > 0);
   }
@@ -221,26 +225,32 @@ TEST(menu, luta_na_hora_usa_a_regiao_pedida_e_a_sal) {
   IdleState s;
   idleDefaults(s);  // rota desligada: a luta na hora funciona igual
   IdlePet p = equipo(25);
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
   static BattleState st;
   static BattleLog lg;
-  const IdleFight f = idleFightRun(s, p, 2, T0, false, 123, st, lg);
+  const IdleFight f = idleFightRun(s, p, en, 2, T0, 123, st, lg);
   CHECK(f.fought);
-  CHECK_EQ(p.energy, 100 - IDLE_ENERGY);
+  CHECK_EQ(en.cur, (uint8_t)(ENERGY_ROUTES_CAP - ENERGY_ROUTE_FIGHT_COST));
+  CHECK_EQ(p.energy, 100);  // 10.C: nao desconta pet.energy
   CHECK_EQ(s.region, IDLE_OFF);  // a regiao da rota automatica nao muda
   CHECK_EQ(s.nextAt, 0u);
   // sal diferente = outra luta (mesmo horario)
   IdleState s2 = s;
   IdlePet p2 = equipo(25);
+  EnergyPool en2 = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
   static BattleLog lg2;
   static BattleState st2;
-  idleFightRun(s2, p2, 2, T0, false, 124, st2, lg2);
+  idleFightRun(s2, p2, en2, 2, T0, 124, st2, lg2);
   bool igual = lg.n == lg2.n && !memcmp(lg.ev, lg2.ev, lg.n * sizeof(BattleEvent));
   CHECK(!igual);
-  // regiao invalida ou sem energia: nao luta
+  // regiao invalida ou sem energia: nao luta nem debita
   IdlePet p3 = equipo(25);
-  CHECK(!idleFightRun(s, p3, REGION_COUNT, T0, false, 0, st, lg).fought);
-  p3.energy = IDLE_ENERGY - 1;
-  CHECK(!idleFightRun(s, p3, 0, T0, false, 0, st, lg).fought);
+  EnergyPool en3 = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  CHECK(!idleFightRun(s, p3, en3, REGION_COUNT, T0, 0, st, lg).fought);
+  CHECK_EQ(en3.cur, ENERGY_ROUTES_CAP);
+  en3.cur = ENERGY_ROUTE_FIGHT_COST - 1;
+  CHECK(!idleFightRun(s, p3, en3, 0, T0, 0, st, lg).fought);
+  CHECK_EQ(en3.cur, (uint8_t)(ENERGY_ROUTE_FIGHT_COST - 1));
 }
 
 TEST(menu, idleRollDay_so_zera_quando_o_dia_avanca) {
@@ -424,7 +434,8 @@ TEST(menu, economia_de_puntos_de_una_semana_en_rotas) {
         simApplyAutoMoves(p.team, p.levels);
         static BattleState st;
         static BattleLog lg;
-        const IdleFight f = idleFightRun(s, p, region, T0 + i * 7200, true, i * 31u, st, lg);
+        EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+        const IdleFight f = idleFightRun(s, p, en, region, T0 + i * 7200, i * 31u, st, lg);
         ganadas += f.won;
         pts += f.points;
       }

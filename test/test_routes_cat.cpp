@@ -18,10 +18,11 @@ IdlePet equipo(uint16_t lv) {
   return p;
 }
 
-IdleFight luta(IdleState &s, IdlePet &p, RouteProg &rp, uint8_t id, uint32_t salt) {
+IdleFight luta(IdleState &s, IdlePet &p, RouteProg &rp, uint8_t id, uint32_t salt, EnergyPool *en = nullptr) {
   static BattleState st;
   static BattleLog lg;
-  return idleFightRun(s, p, 0, T0, true, salt, st, lg, true, id, &rp);
+  EnergyPool tmp = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  return idleFightRun(s, p, en ? *en : tmp, 0, T0, salt, st, lg, true, id, &rp);
 }
 }  // namespace
 
@@ -126,12 +127,15 @@ TEST(routes_cat, sin_bonus_ni_reclutas_dobles_y_ruta_invalida_no_hace_nada) {
   }
   CHECK(lider);
   IdlePet q = equipo(30);
-  const uint8_t e = q.energy;
-  CHECK(!luta(s, q, rp, 99, 1).fought);   // ID que no existe
-  CHECK(!luta(s, q, rp, 3, 1).fought);    // legada de otra region: no es una ruta nueva de Kanto
-  CHECK_EQ(q.energy, e);                  // y no gasta nada
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  CHECK(!luta(s, q, rp, 99, 1, &en).fought);   // ID que no existe
+  CHECK(!luta(s, q, rp, 3, 1, &en).fought);    // legada de otra region: no es una ruta nueva de Kanto
+  CHECK_EQ(en.cur, ENERGY_ROUTES_CAP);         // y no gasta nada
   IdleState s3 = s;
-  CHECK(!idleFightRun(s3, q, 0, T0, true, 1, *new BattleState, *new BattleLog, true, 16, nullptr).fought);
+  static BattleState st3;
+  static BattleLog lg3;
+  CHECK(!idleFightRun(s3, q, en, 0, T0, 1, st3, lg3, true, 16, nullptr).fought);
+  CHECK_EQ(en.cur, ENERGY_ROUTES_CAP);
 }
 
 TEST(routes_cat, legada_identica_con_o_sin_id) {
@@ -139,14 +143,17 @@ TEST(routes_cat, legada_identica_con_o_sin_id) {
   idleDefaults(a);
   idleDefaults(b);
   IdlePet pa = equipo(30), pb = equipo(30);
+  EnergyPool ea = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  EnergyPool eb = ea;
   RouteProg rp = {};
   for (int i = 0; i < 5; ++i) {
     static BattleState st;
     static BattleLog lg;
-    const IdleFight fa = idleFightRun(a, pa, 0, T0, true, 10 + i, st, lg);
-    const IdleFight fb = idleFightRun(b, pb, 0, T0, true, 10 + i, st, lg, true, 0, &rp);  // id 0 = la legada
+    const IdleFight fa = idleFightRun(a, pa, ea, 0, T0, 10 + i, st, lg);
+    const IdleFight fb = idleFightRun(b, pb, eb, 0, T0, 10 + i, st, lg, true, 0, &rp);  // id 0 = la legada
     CHECK_EQ(fa.won, fb.won);
     CHECK_EQ(fa.node, fb.node);
   }
+  CHECK_EQ(ea.cur, eb.cur);
   CHECK(memcmp(&a, &b, sizeof(a)) == 0);
 }

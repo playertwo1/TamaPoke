@@ -88,6 +88,7 @@ void openFun() {
   funOpen = true;
   fnPractice = false;
   fnStage = FN_LIST;
+  energySync();
   countWho();
 }
 
@@ -251,11 +252,18 @@ static void funButton(int y, const char *label, uint16_t fill) {
 }
 static bool inButton(int16_t x, int16_t y, int by) { return y >= by && y <= by + FUN_BTN_H && abs(x - CX) < FUN_BTN_W / 2; }
 
-// "plantar 8 pts": la accion con su precio
+// "plantar 8 pts" (ou "Comecar  1 en  3 pts" nas atividades com energia de Lazer)
 static void costLabel(char *b, size_t n, StrId what, uint8_t act) {
   char c[16];
   snprintf(c, sizeof(c), T(S_PTS_COST_FMT), (unsigned)FUN_COST[act]);
-  snprintf(b, n, "%s  %s", T(what), c);
+  const uint8_t en = funEnergyCost(act);
+  if (en) {
+    char e[16];
+    snprintf(e, sizeof(e), T(S_EN_COST_FMT), (unsigned)en);
+    snprintf(b, n, "%s  %s  %s", T(what), e, c);
+  } else {
+    snprintf(b, n, "%s  %s", T(what), c);
+  }
 }
 
 // lo que falta ("3 h left"); corto: sin el "falta", para debajo de las parcelas
@@ -268,16 +276,53 @@ static void timeLeftText(char *b, size_t n, uint32_t secs, bool corto = false) {
 // ---------- lista ----------
 
 #define FL_X0 UI_M
-#define FL_Y0 92
+#define FL_Y0 98
 #define FL_GAP 6
 #define FL_W ((UI_TEXT_W - FL_GAP) / 2)
-#define FL_H 80
+#define FL_H 78
 #define FL_ROWS 4
 static void renderFunList() {
   uiBg(UI_BG_DAY);
+  energySync();
   char t[40];
   snprintf(t, sizeof(t), T(S_FUN_TITLE_FMT), (long)pet.points);
-  funHeader(t, UI_INK);
+  gfx->setTextColor(UI_INK);
+  setSize(3);
+  setCur(centerX(t, 3), 14);
+  printT(t);
+  {
+    const uint8_t l = pet.luck();
+    const char *s = T(l == LUCK_WON ? S_LUCK_WON : l == LUCK_PLAYED ? S_LUCK_PLAYED : S_LUCK_NONE);
+    gfx->setTextColor(l == LUCK_WON ? 0xE5CC : l == LUCK_PLAYED ? UI_BAR_OK : UI_INK);
+    setSize(2);
+    setCur(centerX(s, 2), 44);
+    printT(s);
+  }
+  {  // 10.C: barra de energia do Lazer (saldo n/8 e proxima recarga)
+    const bool empty = gEnergy.lazer.cur == 0;
+    const bool full = gEnergy.lazer.cur >= gEnergy.lazer.cap;
+    gfx->fillRoundRect(UI_M, 66, UI_TEXT_W, 26, 10, UI_WHITE);
+    gfx->drawRoundRect(UI_M, 66, UI_TEXT_W, 26, 10, empty ? UI_BAR_BAD : UI_TRACK);
+    drawEnergyBolt(UI_M + 10, 72, empty ? UI_BAR_BAD : UI_BAR_WARN);
+    char bal[24];
+    snprintf(bal, sizeof(bal), T(S_EN_BAL_FMT), (unsigned)gEnergy.lazer.cur, (unsigned)gEnergy.lazer.cap);
+    gfx->setTextColor(empty ? UI_BAR_BAD : UI_INK);
+    setSize(2);
+    setCur(UI_M + 26, 71);
+    printT(bal);
+    char nx[24];
+    if (full) {
+      snprintf(nx, sizeof(nx), "%s", T(S_EN_FULL));
+    } else {
+      char tm[16];
+      energyFormatNext(tm, sizeof(tm), energyPoolNextSecs(true));
+      snprintf(nx, sizeof(nx), T(S_EN_NEXT_FMT), (unsigned)gEnergy.lazer.regen, tm);
+    }
+    gfx->setTextColor(full ? UI_BAR_OK : UI_HINT);
+    setSize(2);
+    setCur(SCR_W - UI_M - 10 - textW(nx, 2), 71);
+    printT(nx);
+  }
   uint32_t now = fnNow();
   for (int a = 0; a < FUN_COUNT; a++) {
     int x = FL_X0 + (a % 2) * (FL_W + FL_GAP), y = FL_Y0 + (a / 2) * (FL_H + FL_GAP);
@@ -285,15 +330,33 @@ static void renderFunList() {
     const bool libre = nuevo ? !lzUsed(a) : fnWho[a] > 0;
     gfx->fillRoundRect(x, y, FL_W, FL_H, 16, libre ? FUN_COL[a] : UI_TRACK);
     gfx->drawRoundRect(x, y, FL_W, FL_H, 16, UI_INK);
-    drawFunIcon(a, x + 8, y + 16);
+    drawFunIcon(a, x + 8, y + 6);
     gfx->setTextColor(UI_INK);
     setSize(2);
-    setCur(x + 62, y + 10);
+    setCur(x + 62, y + 8);
     printT(T(FUN_NAME[a]));
+    const uint8_t enCost = funEnergyCost(a);
     snprintf(t, sizeof(t), T(S_PTS_COST_FMT), (unsigned)FUN_COST[a]);
-    gfx->setTextColor(C565(0xb0, 0x60, 0x10));
-    setCur(x + 62, y + 32);
-    printT(t);
+    if (enCost) {
+      char ec[16];
+      snprintf(ec, sizeof(ec), T(S_EN_COST_FMT), (unsigned)enCost);
+      const bool falta = !energyCanSpend(gEnergy.lazer, enCost);
+      const int maxW = FL_W - 66;
+      const int cs = textW(ec, 2) + 8 + textW(t, 2) <= maxW ? 2 : 1;
+      const int cy = y + (cs == 2 ? 30 : 34);
+      setSize(cs);
+      gfx->setTextColor(falta ? UI_BAR_BAD : 0x039F);
+      setCur(x + 62, cy);
+      printT(ec);
+      gfx->setTextColor(C565(0xb0, 0x60, 0x10));
+      setCur(x + 62 + textW(ec, cs) + 8, cy);
+      printT(t);
+    } else {
+      gfx->setTextColor(C565(0xb0, 0x60, 0x10));
+      setSize(2);
+      setCur(x + 62, y + 30);
+      printT(t);
+    }
     // como va: el huerto y la expedicion siguen solos; las nuevas, si estan libres hoy; si no, cuantos pueden ir
     t[0] = 0;
     if (nuevo) {
@@ -322,7 +385,7 @@ static void renderFunList() {
     gfx->setTextColor(UI_INK);
     int ts = textW(t, 2) <= FL_W - 16 ? 2 : 1;
     setSize(ts);
-    setCur(x + 10, y + (ts == 2 ? 56 : 60));
+    setCur(x + 10, y + (ts == 2 ? 56 : 59));
     printT(t);
   }
   gfx->setTextColor(UI_HINT);
@@ -786,10 +849,17 @@ void renderFun() {
       else if (fnAct >= FUN_OLD) lazerRender();
       else renderQuest();
   }
-  if (fnAsk && fnStage == FN_PLAY) {  // ¿gastar los puntos?
+  if (fnAsk && fnStage == FN_PLAY) {  // ¿gastar los puntos (y energia de Lazer / ingredientes)?
     static const StrId QUE[9] = { S_PLANT, S_PLANT, S_CAST, S_DIG, S_GO_OUT, S_ASK_DOJO, S_ASK_QUIZ, S_ASK_COOK, S_ASK_SAFARI };
-    char l2[32];
-    snprintf(l2, sizeof(l2), T(S_SPEND_Q_FMT), (unsigned)FUN_COST[fnAct]);
+    char l2[40];
+    const uint8_t enCost = funEnergyCost(fnAct);
+    if (fnAsk == ASK_COOK) {
+      snprintf(l2, sizeof(l2), T(S_SPEND_EN_COOK_FMT), (unsigned)enCost, (unsigned)FUN_COST[fnAct]);
+    } else if (enCost) {
+      snprintf(l2, sizeof(l2), T(S_SPEND_EN_PTS_FMT), (unsigned)enCost, (unsigned)FUN_COST[fnAct]);
+    } else {
+      snprintf(l2, sizeof(l2), T(S_SPEND_Q_FMT), (unsigned)FUN_COST[fnAct]);
+    }
     drawAskBox(T(QUE[fnAsk]), l2);
   }
   drawToast();
