@@ -527,7 +527,15 @@ static bool gymReplayItemText(char *out, size_t size) {
     if (e.type != BE_ITEM || (e.actor & 15) >= 6 || e.value < BI_SASH || e.value > BI_BERRY_CURE) continue;
     if (pick < 0 || (gyBattleLog.ev[pick].value == BI_LEFTOVERS && e.value != BI_LEFTOVERS)) pick = i;
   }
-  if (pick < 0) return false;
+  if (pick < 0) {  // 10.E: sin objeto, el recuo del golpe va en la misma pastilla
+    for (uint16_t i = gyReplayHead; i < end; ++i) {
+      const BattleEvent &r = gyBattleLog.ev[i];
+      if (r.type != BE_RECOIL || (r.actor & 15) >= 6) continue;
+      gymReplayFormat(out, size, S_REPLAY_RECOIL, dexName(battleSlot(gyBattleState, r.actor & 15).dex), "");
+      return true;
+    }
+    return false;
+  }
   const BattleEvent &e = gyBattleLog.ev[pick];
   StrId fmt = S_REPLAY_ITEM_RESIST, name = static_cast<StrId>(S_ITEM_BERRY_RESIST_FIRE + (e.value - BI_BERRY_FIRE));
   if (e.value == BI_SASH) { fmt = S_REPLAY_ITEM_SASH; name = S_ITEM_HELD_SASH; }

@@ -4,7 +4,7 @@ Gerado por `tools/curate_moves.py` a partir do CSV do PokeAPI. Lista para revisa
 
 Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga e os terrenos de campo entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
 
-Total: **271 golpes**
+Total: **281 golpes**
 
 ## Por tipo (dano)
 
@@ -42,6 +42,8 @@ Total: **271 golpes**
 | 306 | Crush Claw | normal | physical | 75 | 95 | 12 | fatia1 |
 | 343 | Covet | normal | physical | 60 | 100 | 43 | fatia1 |
 | 431 | Rock Climb | normal | physical | 90 | 85 | 9 | fatia1 |
+| 36 | Take Down | normal | physical | 90 | 85 | 207 | fatia2-recuo |
+| 38 | Double-Edge | normal | physical | 120 | 100 | 197 | fatia2-recuo |
 
 ### Lutador (fighting)
 
@@ -64,6 +66,7 @@ Total: **271 golpes**
 | 480 | Storm Throw | fighting | physical | 60 | 100 | 2 | fatia1 |
 | 490 | Low Sweep | fighting | physical | 65 | 100 | 15 | fatia1 |
 | 776 | Body Press | fighting | physical | 80 | 100 | 3 | fatia1 |
+| 66 | Submission | fighting | physical | 80 | 80 | 9 | fatia2-recuo |
 
 ### Voador (flying)
 
@@ -78,6 +81,7 @@ Total: **271 golpes**
 | 620 | Dragon Ascent | flying | physical | 120 | 100 | 1 | tipo-faixa |
 | 65 | Drill Peck | flying | physical | 80 | 100 | 19 | fatia1 |
 | 314 | Air Cutter | flying | special | 60 | 95 | 29 | fatia1 |
+| 413 | Brave Bird | flying | physical | 120 | 100 | 34 | fatia2-recuo |
 
 ### Veneno (poison)
 
@@ -122,6 +126,7 @@ Total: **271 golpes**
 | 444 | Stone Edge | rock | physical | 100 | 80 | 45 | tipo-faixa |
 | 157 | Rock Slide | rock | physical | 75 | 90 | 75 | fatia1 |
 | 408 | Power Gem | rock | special | 80 | 100 | 31 | fatia1 |
+| 457 | Head Smash | rock | physical | 150 | 80 | 23 | fatia2-recuo |
 
 ### Inseto (bug)
 
@@ -187,6 +192,7 @@ Total: **271 golpes**
 | 517 | Inferno | fire | special | 100 | 50 | 20 | fatia1 |
 | 595 | Mystical Fire | fire | special | 75 | 100 | 19 | fatia1 |
 | 680 | Fire Lash | fire | physical | 80 | 100 | 4 | fatia1 |
+| 394 | Flare Blitz | fire | physical | 120 | 100 | 34 | fatia2-recuo |
 
 ### Água (water)
 
@@ -209,6 +215,7 @@ Total: **271 golpes**
 | 503 | Scald | water | special | 80 | 100 | 3 | fatia1 |
 | 710 | Liquidation | water | physical | 85 | 100 | 41 | fatia1 |
 | 812 | Flip Turn | water | physical | 60 | 100 | 4 | fatia1 |
+| 834 | Wave Crash | water | physical | 120 | 100 | 13 | fatia2-recuo |
 
 ### Planta (grass)
 
@@ -229,6 +236,7 @@ Total: **271 golpes**
 | 536 | Leaf Tornado | grass | special | 65 | 90 | 9 | fatia1 |
 | 572 | Petal Blizzard | grass | physical | 90 | 100 | 18 | fatia1 |
 | 785 | Branch Poke | grass | physical | 40 | 100 | 5 | fatia1 |
+| 452 | Wood Hammer | grass | physical | 120 | 100 | 18 | fatia2-recuo |
 
 ### Elétrico (electric)
 
@@ -248,6 +256,8 @@ Total: **271 golpes**
 | 521 | Volt Switch | electric | special | 70 | 100 | 12 | fatia1 |
 | 527 | Electroweb | electric | special | 55 | 95 | 3 | fatia1 |
 | 716 | Zing Zap | electric | physical | 80 | 100 | 2 | fatia1 |
+| 344 | Volt Tackle | electric | physical | 120 | 100 | 3 | fatia2-recuo |
+| 528 | Wild Charge | electric | physical | 90 | 100 | 23 | fatia2-recuo |
 
 ### Psíquico (psychic)
 
@@ -328,7 +338,7 @@ Total: **271 golpes**
 
 ## Golpes fortes com recarga (8.12, D8)
 
-Entram **depois** dos 259 golpes acima (indices 259 a 266 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
+Entram **depois** dos 269 golpes acima (indices 269 a 276 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
@@ -343,7 +353,7 @@ Entram **depois** dos 259 golpes acima (indices 259 a 266 de `BMOVES`: os indice
 
 ## Terrenos de campo (8.13, D9)
 
-Entram **no fim** de `BMOVES` (indices 267 a 270, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
+Entram **no fim** de `BMOVES` (indices 277 a 280, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
