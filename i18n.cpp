@@ -277,6 +277,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} thawed out!",  // S_REPLAY_END_FREEZE
     "{1} is hurt by poison",  // S_REPLAY_DMG_POISON
     "{1} is hurt by its burn",  // S_REPLAY_DMG_BURN
+    "{1} is hurt by recoil",  // S_REPLAY_RECOIL
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Kitchen",  // S_FUN_COOK
@@ -1085,6 +1086,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} descongelou!",  // S_REPLAY_END_FREEZE
     "{1} sofre com o veneno",  // S_REPLAY_DMG_POISON
     "{1} sofre com a queimadura",  // S_REPLAY_DMG_BURN
+    "{1} sofre o recuo",  // S_REPLAY_RECOIL
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Cozinha",  // S_FUN_COOK

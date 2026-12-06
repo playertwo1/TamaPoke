@@ -53,6 +53,11 @@ FATIA1_NEGAR = re.compile(r"Lowers the user|Can only|Only works|Fails|Removes|En
 # golpes que o texto nao denuncia: poder variavel (HP), so apos protecao, deixa com 1 PS
 FATIA1_RECUSA = ['eruption', 'water-spout', 'feint', 'false-swipe', 'hidden-power', 'stored-power', 'power-trip']
 
+# Fase 10.E fatia 2: golpes com RECUO (o atacante perde % do dano que causou). Ao fim da fatia 1; o % vem do PokeAPI
+# (move_meta.drain negativo); Wave Crash esta sem o dado no CSV e leva 33 (valor oficial).
+RECUO = {'take-down': 25, 'double-edge': 33, 'submission': 25, 'volt-tackle': 33, 'flare-blitz': 33,
+         'brave-bird': 33, 'wood-hammer': 33, 'head-smash': 50, 'wild-charge': 25, 'wave-crash': 33}
+
 # Apoio FIXO: grupo -> (quantos escolher, golpes da lista)
 APOIO = [
     ('cura-propria', 2, ['recover', 'roost', 'slack-off', 'soft-boiled', 'milk-drink',
@@ -323,6 +328,22 @@ def main():
              'score': len(aprendem.get(mid, ())), 'ident': mv['identifier']}
         fatia1_linhas.append(linha(c, 'fatia1'))
     saida.extend(fatia1_linhas)
+    # 10.E fatia 2: recuo, depois da fatia 1 (ordem da lista RECUO: estavel)
+    fatia2_linhas = []
+    usados = {x['id'] for x in saida}
+    for ident, pct in RECUO.items():
+        mid = by_ident[ident]
+        mv = moves[mid]
+        mt = meta.get(mid, {})
+        drain = int(mt.get('drain') or 0)
+        if mid in usados or CATEGORIA.get(mv['damage_class_id']) not in ('physical', 'special') or not num(mv['power'])                 or (drain and drain != -pct) or len(aprendem.get(mid, ())) < FATIA1_MIN_ESPECIES:
+            raise SystemExit('golpe de recuo invalido: %s' % ident)
+        c = {'id': mid, 'cat': CATEGORIA[mv['damage_class_id']], 'power': num(mv['power']), 'type_id': int(mv['type_id']),
+             'score': len(aprendem.get(mid, ())), 'ident': ident}
+        x = linha(c, 'fatia2-recuo')
+        x['recoil'] = pct
+        fatia2_linhas.append(x)
+    saida.extend(fatia2_linhas)
     fora_linhas = [linha(c, 'nao-escolhido') for c in fora]
 
     with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
@@ -343,7 +364,7 @@ def main():
     print('candidatos de dano que passam no filtro:', len(dano))
     print('excluidos no filtro 1:', dict(motivos_fora))
     print('golpes de recarga (fim da lista):', ', '.join(x['identifier'] for x in recarga_linhas))
-    print('golpes da fatia 1 (10.E):', len(fatia1_linhas))
+    print('golpes da fatia 1 (10.E):', len(fatia1_linhas), 'fatia 2 (recuo):', len(fatia2_linhas))
     print('golpes de terreno (fim da lista):', ', '.join(x['identifier'] for x in terreno_linhas))
     marcas = ['flamethrower', 'thunderbolt', 'ice-beam', 'earthquake', 'protect', 'swords-dance']
     for ident in marcas:

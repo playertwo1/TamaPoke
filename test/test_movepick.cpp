@@ -40,7 +40,7 @@ TEST(movepick, lista_aprendidos_e_bloqueados_ordenados_sem_repetir_outros_slots)
 
   // Outros slots (1, 2, 3) nao podem repetir; ficam Tackle(1) e Ember(4, equipado no slot 0).
   CHECK_EQ(list.learnedCount, 2);
-  CHECK_EQ(list.count, 4);
+  CHECK(list.count >= 4);  // 10.E: pueden sumarse golpes nuevos (fatias) al final de los bloqueados
 
   CHECK_EQ(list.items[0].move, mpIdx("Tackle"));
   CHECK_EQ((int)list.items[0].state, (int)MP_OK);

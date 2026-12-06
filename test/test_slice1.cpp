@@ -12,8 +12,10 @@ TEST(slice1, catalogo_crece_al_fin_y_los_162_primeros_no_se_mueven) {
     const BMove &m = BMOVES[i];
     CHECK(m.cat < 2);          // fatia 1: solo dano
     CHECK(m.power > 0);
-    CHECK_EQ((int)m.eff, 255);  // sin efecto nuevo
+    CHECK_EQ((int)m.eff, 255);  // sin efecto de estado
     CHECK_EQ((int)(m.fl & BMF_RECHARGE), 0);
+    CHECK(i < 271 || battleRecoilPct(i) > 0);  // 162..270 fatia 1 sin recuo; 271.. fatia 2 con recuo
+    CHECK(i >= 271 || battleRecoilPct(i) == 0);
     CHECK(m.prio >= 0);
   }
 }

@@ -82,6 +82,9 @@ enum BattleEventType : uint8_t {
   BE_PHASE         // 8.14: el campeon actor entra en su fase 2; value = region del campeon (0..8, indice de CHAMPION_PHASES). Sigue al evento del golpe
                    // (o del dano de status) que lo bajo del 50 % y va en replayActionEnd (como BE_ITEM): lo que gana viene como BE_HEAL, BE_STAGE,
                    // BE_WEATHER y BE_TERRAIN. Solo existe en la lucha del campeon, una vez, y no gasta rng
+  ,
+  BE_RECOIL        // 10.E: el golpe con recuo de actor le quito vida a el mismo; value = battleHpValue (0 = cayo). Sigue al evento del golpe
+                   // (va en replayActionEnd) y no gasta rng. Solo existe en luchas con un golpe de recuo
 };
 // 8.9: que objeto o baya aparece en BE_ITEM (actor = quien lo lleva)
 enum : uint8_t { BI_SASH = 1, BI_LEFTOVERS, BI_BERRY_FIRE, BI_BERRY_WATER, BI_BERRY_GRASS, BI_BERRY_HEAL, BI_BERRY_CURE };
@@ -120,6 +123,12 @@ static_assert(sizeof(BattleMon) == 52, "BattleMon: el test de estado compara byt
 
 // 8.12: golpe fuerte tras el que el Pokemon pierde la accion del turno siguiente (BMF_RECHARGE de battle_moves.h)
 static inline bool battleIsRechargeMove(BMoveId move) { return move < BMOVE_COUNT && (BMOVES[move].fl & BMF_RECHARGE); }
+// 10.E fatia 2: % del dano causado que el atacante recibe de recuo (0 = el golpe no tiene)
+static inline int battleRecoilPct(BMoveId move) {
+  if (move >= BMOVE_COUNT) return 0;
+  const uint8_t fl = BMOVES[move].fl;
+  return fl & BMF_RECOIL_50 ? 50 : fl & BMF_RECOIL_33 ? 33 : fl & BMF_RECOIL_25 ? 25 : 0;
+}
 
 static inline void battleEmit(BattleState& s, BattleLog& log, int actor, int target,
                               int type, int value) {
@@ -1056,6 +1065,7 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     d.held = HELD_NONE;
     usedItem = BI_SASH;
   }
+  const int dealt = damage >= d.hp ? d.hp : damage;  // 10.E: el dano que de verdad quito (base del recuo)
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
   int effectiveness = battleEffectiveness(a, d);
   if (effectiveness && battleIsRechargeMove(a.move)) {  // 8.12: si entro y hizo dano, recarga el turno siguiente
@@ -1069,7 +1079,15 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   if (sturdy) battlePassiveNote(s, log, target, EFF_STURDY);
   if (a.passive == EFF_POWER) battlePassiveNote(s, log, actor, EFF_POWER, true);
   if (d.passive == EFF_ARMOR) battlePassiveNote(s, log, target, EFF_ARMOR, true);
-  if (!d.hp && a.passive == EFF_MOXIE && a.stage[0] < 2) {
+  if (effectiveness && dealt > 0) {  // 10.E: recuo = % del dano causado (minimo 1); puede derribar al atacante
+    const int pct = battleRecoilPct(a.move);
+    if (pct && a.hp) {
+      const int recoil = dealt * pct / 100 ? dealt * pct / 100 : 1;
+      a.hp = recoil >= a.hp ? 0 : a.hp - recoil;
+      battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_RECOIL, battleHpValue(a));
+    }
+  }
+  if (!d.hp && a.hp && a.passive == EFF_MOXIE && a.stage[0] < 2) {
     battlePassiveNote(s, log, actor, EFF_MOXIE);
     ++a.stage[0];
     battleLogStage(s, log, actor, actor, 0);

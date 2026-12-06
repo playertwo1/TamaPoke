@@ -8,7 +8,7 @@ Golpes de dano (Gen 1–9, aprendidos por nível por 2+ espécies) que **ainda n
 | Efeito | Golpes | Mais comuns (espécies) | Custo no motor | Decisão |
 |---|---|---|---|---|
 | Dano puro (a fatia 1) | 109 | Rock Slide 75, Swift 71, Hyper Voice 44 | nenhum | **Feito (fatia 1)** |
-| Recuo | 14 | Take Down 207, Double-Edge 197 | médio: dano ao atacante + evento | fatia 2 (maior frequência) |
+| Recuo | 14 (10 entram) | Take Down 207, Double-Edge 197 | médio: dano ao atacante + evento | **Feito (fatia 2)** |
 | Multigolpe | 23 | Fury Swipes 79, Rock Blast 49 | médio: n acertos por golpe | fatia 3 |
 | Autoajuste de atributo | 13 | Leaf Storm 46, Rapid Spin 38 | médio: usa os estágios que já existem | fatia 4 |
 | Dois turnos | 12 | Solar Beam 38, Dig 47 | alto: estado de carga, esquiva | só se sobrar fôlego |
@@ -32,3 +32,10 @@ Sem as fatias com efeito o catálogo passa de 162 para **271**. O alvo de 500 s�
 
 ## Não provado
 Na placa; equilíbrio com o jogador usando golpes novos (só o automático foi medido); efeitos novos (fatias 2+ não feitas).
+
+## Fatia 2 — Recuo (10 golpes, catálogo 281)
+- Take Down, Double-Edge, Submission, Volt Tackle, Flare Blitz, Brave Bird, Wood Hammer, Head Smash, Wild Charge, Wave Crash (índices 271..280). Percentuais do PokeAPI (25/33/50% do dano causado); Wave Crash sem o dado no CSV, 33% (valor oficial).
+- Motor (`battle.h`): bits `BMF_RECOIL_25/33/50` no `fl` do golpe; após o golpe que entra e causa dano, o atacante perde `dano causado × %` (mínimo 1) e emite `BE_RECOIL` (valor = HP restante, 0 = caiu). Não gasta rng. Pode derrubar o atacante; se os dois lados caem na mesma ação, vale a regra de sempre do fim de luta (empate = derrota do lado 0).
+- Replay: `BE_RECOIL` vai colado à ação do golpe; a vista atualiza o HP do atacante; o texto "X sofre o recuo" / "X is hurt by recoil" aparece na pastilha (a mesma dos objetos).
+- O automático continua só nos 162 antigos: nenhum rival usa recuo; o equilíbrio das fases 7–9 não muda.
+- Testes (`test_recoil.cpp`, 5): percentuais, dano de recuo exato, sem recuo nos demais e rng igual, recuo que derruba (replay), automático nunca escolhe recuo. Suíte 932/932. Firmware: flash 2.257.359 B (71%, +4,4 KB), RAM 91.932 B (28%, igual).
