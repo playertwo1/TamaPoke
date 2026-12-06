@@ -3,6 +3,12 @@
 
 // Dibuja un frame y devuelve true si lo ha volcado al panel.
 bool render() {
+  // repouso visual (PET_ONLY): fundo preto e so o Pokemon ativo
+  if (!pet.awaitingStarter() && !wifiPortalActive() && restActive(powerCtx(millis()))) {
+    screenKeyValid = false;
+    renderRest();
+    return true;
+  }
   // enchufado y sin tocar: reloj de espera (antes que nada: no es una pantalla "quieta")
   if (!pet.awaitingStarter() && !wifiPortalActive() && standbyClock(powerCtx(millis()))) {
     screenKeyValid = false;
@@ -627,6 +633,40 @@ void drawPet() {
 
   if (pet.showHeart()) drawMap(SPR_HEART, 32, x + 20 * s, y - 2 * s, 2, false);
   if (timeLeft(dizzyUntil) && !pet.sleeping) drawDizzy(CX, y, millis());
+}
+
+// repouso visual (PET_ONLY): fundo preto e somente o Pokemon ativo com deslocamento anti-burn-in
+void renderRest() {
+  gfx->fillScreen(RGB565_BLACK);
+  if (!pet.vacant && !pet.questAway()) {
+    RestOffset off = restSpriteOffset(millis());
+    if (pet.isEgg()) {
+      int s = 5;
+      drawMap(SPR_EGG, SPRITE_H, CX - 16 * s + off.dx, CY - 16 * s + off.dy, s, false);
+    } else if (pmd.loaded) {
+      uint8_t act = (pet.sleeping && pmd.has(PMD_SLEEP)) ? PMD_SLEEP : PMD_IDLE;
+      drawPmdAct(act, CX + off.dx, PET_GROUND - 20 + off.dy, millis(), true, false, 5);
+    } else if (mon.loaded) {
+      int s = mon.scale, w = mon.w * s, h = mon.h * s;
+      int x = CX - w / 2 + off.dx, y = CY - h / 2 + off.dy;
+      uint16_t fm = mon.frameMs ? mon.frameMs : 100;
+      uint16_t fi = pet.sleeping ? 0 : (millis() / fm) % mon.frames;
+      const uint8_t *fr = mon.data + (uint32_t)fi * mon.w * mon.h;
+      for (int r = 0; r < mon.h; r++) {
+        const uint8_t *row = fr + r * mon.w;
+        forRuns(mon.w, [&](int c) { return indexedKey(row[c], false); },
+                [&](int c0, int len, int k) { gfx->fillRect(x + c0 * s, y + r * s, len * s, s, mon.pal[k]); });
+      }
+    } else {
+      int fi = flashIdxForDex(pet.speciesId);
+      if (fi >= 0) {
+        const Species &sp = SPECIES[fi];
+        int s = sp.scale;
+        drawMap(sp.sprite, SPRITE_H, CX - 16 * s + off.dx, CY - 16 * s + off.dy, s, false);
+      }
+    }
+  }
+  gfx->flush();
 }
 
 // mareo: tres estrellas girando en un anillo sobre la cabeza

@@ -145,7 +145,7 @@ void handleTouch() {
     strokeTurns = 0;
     strokeDir = 0;
     strokeLastX = strokeExt = x;
-    swallowGesture = dimStage > 0;  // si estaba atenuada, solo despierta
+    swallowGesture = dimStage > 0 || restActive(powerCtx(millis()));  // si estaba atenuada o en repouso, solo despierta
     wakeUI();
     if (movePickOpen) movePickDragStart();
     if (gTouchLog) Serial.printf("down %d,%d swallow=%d pet=%d\n", x, y, swallowGesture, inPetZone(x, y));

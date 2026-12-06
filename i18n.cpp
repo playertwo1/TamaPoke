@@ -531,6 +531,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Speed -1 after hitting",  // S_MP_FX_SELF_SPE_DOWN
     "Speed +1 after hitting",  // S_MP_FX_SELF_SPE_UP
     "Heals 1/2 of damage",  // S_MP_FX_DRAIN
+    "SCREEN",  // S_REST_BTN
+    "SCREEN REST",  // S_REST_TITLE
+    "3 s",  // S_REST_3S
+    "1 min",  // S_REST_1M
+    "10 min",  // S_REST_10M
+    "1 h",  // S_REST_1H
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1351,6 +1357,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Vel -1 ao acertar",  // S_MP_FX_SELF_SPE_DOWN
     "Vel +1 ao acertar",  // S_MP_FX_SELF_SPE_UP
     "Cura 1/2 do dano",  // S_MP_FX_DRAIN
+    "TELA",  // S_REST_BTN
+    "REPOUSO DA TELA",  // S_REST_TITLE
+    "3 s",  // S_REST_3S
+    "1 min",  // S_REST_1M
+    "10 min",  // S_REST_10M
+    "1 h",  // S_REST_1H
   },
 };
 

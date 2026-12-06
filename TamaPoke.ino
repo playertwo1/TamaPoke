@@ -134,6 +134,7 @@ bool galleryShowAll = false;
 
 bool screenOff = false;       // pulsacion corta del boton PWR
 uint8_t userDim = 0;          // nivel de brillo elegido en ajustes (power.h): 0 alto, 1 medio, 2 bajo
+uint8_t restOpt = REST_DEFAULT;  // tempo para repouso visual (power.h): 0=3s, 1=1m, 2=10m, 3=1h
 bool tempF = false;           // temperatura en grados F (ajustes; solo lo que se enseña)
 bool clock12 = false;         // relojes en 12 h con AM/PM (ajustes, issue #15; por defecto 24 h)
 bool cardOpen = false;        // ficha del bicho (deslizar vertical)
@@ -435,6 +436,7 @@ void setup() {
     Preferences p;
     p.begin("tamapoke", true);
     userDim = p.getUChar("bri", 0) % BRIGHT_LEVELS;
+    restOpt = restOptSanitize(p.getUChar("rest", REST_DEFAULT));
     tempF = p.getBool("tempf", false);
     clock12 = p.getBool("h12", false);
     p.end();
@@ -896,6 +898,7 @@ PowerCtx powerCtx(uint32_t now) {
   c.charging = batCharging();
   c.batPct = batPercent();
   c.userDim = userDim;
+  c.restOpt = restOpt;
   return c;
 }
 
@@ -909,8 +912,9 @@ void wakeUI() {
 
 // solo la pantalla (lo usan tambien los eventos visibles, que no son un toque)
 void wakeScreen(uint32_t now) {
-  uint32_t iv = frameIntervalMs(powerCtx(now));
-  bool slow = !iv || iv > 100;  // pantalla apagada o ritmo lento: se dibuja ya, sin esperar al frame
+  PowerCtx ctx = powerCtx(now);
+  uint32_t iv = frameIntervalMs(ctx);
+  bool slow = !iv || iv > 100 || restActive(ctx);  // pantalla apagada, repouso o ritmo lento: se dibuja ya, sin esperar al frame
   lastInteract = now;
   // el frame forzado respeta los 85 ms entre redibujados (si no, solapa el DMA del anterior)
   if (slow) lastRender = (now - lastRender >= 85) ? 0 : lastRender - 15;
@@ -921,7 +925,8 @@ void wakeScreen(uint32_t now) {
 void updateBrightness(uint32_t now) {
   // los eventos visibles despiertan la pantalla solos
   if (!screenOff && (pet.evolving() || pet.ceremony || pet.eating() || pet.showHeart())) {
-    if (dimStageFor(idleSince(now, lastInteract)) != DIM_AWAKE) wakeScreen(now);  // comer solo no es un toque
+    PowerCtx cur = powerCtx(now);
+    if (dimStageFor(cur.idleMs) != DIM_AWAKE || restActive(cur)) wakeScreen(now);  // comer solo no es un toque
     else lastInteract = now;
   }
   PowerCtx c = powerCtx(now);

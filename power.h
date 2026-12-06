@@ -15,6 +15,11 @@
 
 enum DimStage : uint8_t { DIM_AWAKE = 0, DIM_LOW = 1, DIM_OFF = 2 };
 
+// Repouso visual da tela (PET_ONLY): opcoes de tempo e deslocamento anti-retencao
+#define REST_OPTS 4
+#define REST_DEFAULT 2  // 10 min
+#define REST_SHIFT_MS 60000UL
+
 struct PowerCtx {
   uint32_t idleMs;    // ms sin interaccion
   bool screenOff;     // apagada con el boton PWR
@@ -23,6 +28,7 @@ struct PowerCtx {
   bool charging;
   int batPct;         // 0-100, -1 si no hay bateria
   uint8_t userDim;    // nivel de brillo elegido en ajustes: 0 = alto (el de siempre), 1 = medio, 2 = bajo
+  uint8_t restOpt = REST_DEFAULT;  // indice 0..3 da opcao "Tela" (chave NVS "rest")
 };
 
 // niveles de brillo de ajustes (portado de socquique#34): el porcentaje se
@@ -52,10 +58,46 @@ inline bool standbyClock(const PowerCtx &c) {
   return c.usb && !c.screenOff && dimStageFor(c.idleMs) >= DIM_LOW;
 }
 
+inline uint8_t restOptSanitize(uint8_t opt) { return opt < REST_OPTS ? opt : REST_DEFAULT; }
+
+inline uint32_t restTimeoutMs(uint8_t opt) {
+  static const uint32_t MS[REST_OPTS] = { 3000UL, 60000UL, 600000UL, 3600000UL };
+  return MS[restOptSanitize(opt)];
+}
+
+inline bool isRestTimeout(uint32_t idleMs, uint8_t opt) {
+  return idleMs > restTimeoutMs(opt);
+}
+
+inline bool restActive(const PowerCtx &c) {
+  return !c.screenOff && isRestTimeout(c.idleMs, c.restOpt);
+}
+
+struct RestOffset { int16_t dx, dy; };
+inline RestOffset restSpriteOffset(uint32_t nowMs) {
+  static const int8_t DX[12] = { 0, 28, -32, 40, -18, 36, -44, 14, -28, 44, -12, -38 };
+  static const int8_t DY[12] = { 0, -24, 30, 18, -36, -12, 8, 40, -20, -28, 34, -8 };
+  uint32_t slot = (nowMs / REST_SHIFT_MS) % 12;
+  return { DX[slot], DY[slot] };
+}
+
+// Brilho do repouso visual (PET_ONLY): baixo, respeita bateria critica e userDim
+inline uint8_t restBrightness(const PowerCtx &c) {
+  if (c.screenOff) return 0;
+  uint8_t t = c.sleeping ? 10 : (c.usb ? 25 : 20);
+  if (batteryCritical(c) && t > 12) t = 12;
+  if (c.userDim) {
+    t = (uint8_t)((uint16_t)t * userBrightPct(c.userDim) / 100);
+    if (t < 2) t = 2;
+  }
+  return t;
+}
+
 // brillo del panel (0-255): el de siempre, con un tope cuando queda poca bateria
 // y escalado por el nivel elegido en ajustes
 inline uint8_t brightnessFor(const PowerCtx &c) {
   if (c.screenOff) return 0;
+  if (restActive(c)) return restBrightness(c);
   uint8_t t;
   if (standbyClock(c)) {
     t = c.sleeping ? 12 : 45;  // reloj: legible, y de noche muy suave
@@ -78,6 +120,11 @@ inline uint8_t brightnessFor(const PowerCtx &c) {
 // completo y el volcado del lienzo por QSPI, y el panel solo cambia si se redibuja.
 inline uint32_t frameIntervalMs(const PowerCtx &c) {
   if (c.screenOff) return 0;
+  if (restActive(c)) {
+    uint32_t ms = dimStageFor(c.idleMs) == DIM_OFF ? 1000 : 500;
+    if (batteryLow(c)) ms *= 2;
+    return ms;
+  }
   uint32_t ms;
   uint8_t stage = dimStageFor(c.idleMs);
   if (stage == DIM_OFF) ms = 1000;
