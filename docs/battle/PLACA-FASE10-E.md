@@ -9,7 +9,7 @@ Golpes de dano (Gen 1–9, aprendidos por nível por 2+ espécies) que **ainda n
 |---|---|---|---|---|
 | Dano puro (a fatia 1) | 109 | Rock Slide 75, Swift 71, Hyper Voice 44 | nenhum | **Feito (fatia 1)** |
 | Recuo | 14 (10 entram) | Take Down 207, Double-Edge 197 | médio: dano ao atacante + evento | **Feito (fatia 2)** |
-| Multigolpe | 23 | Fury Swipes 79, Rock Blast 49 | médio: n acertos por golpe | fatia 3 |
+| Multigolpe | 23 (21 entram) | Fury Swipes 79, Rock Blast 49 | médio: n acertos por golpe | **Feito (fatia 3)** |
 | Autoajuste de atributo | 13 | Leaf Storm 46, Rapid Spin 38 | médio: usa os estágios que já existem | fatia 4 |
 | Dois turnos | 12 | Solar Beam 38, Dig 47 | alto: estado de carga, esquiva | só se sobrar fôlego |
 | Poder variável/fixo | 33 | Flail 87, Counter 46 | alto: cada um é uma regra | provavelmente não (D7) |
@@ -39,3 +39,10 @@ Na placa; equilíbrio com o jogador usando golpes novos (só o automático foi m
 - Replay: `BE_RECOIL` vai colado à ação do golpe; a vista atualiza o HP do atacante; o texto "X sofre o recuo" / "X is hurt by recoil" aparece na pastilha (a mesma dos objetos).
 - O automático continua só nos 162 antigos: nenhum rival usa recuo; o equilíbrio das fases 7–9 não muda.
 - Testes (`test_recoil.cpp`, 5): percentuais, dano de recuo exato, sem recuo nos demais e rng igual, recuo que derruba (replay), automático nunca escolhe recuo. Suíte 932/932. Firmware: flash 2.257.359 B (71%, +4,4 KB), RAM 91.932 B (28%, igual).
+
+## Fatia 3 — Multigolpe (21 golpes, catálogo 302)
+- Fixos em 2 acertos: Double Kick, Twineedle, Bonemerang, Double Hit, Dual Chop, Gear Grind, Dual Wingbeat. De 2 a 5: Double Slap, Comet Punch, Fury Attack, Pin Missile, Spike Cannon, Barrage, Fury Swipes, Bone Rush, Arm Thrust, Bullet Seed, Icicle Spear, Rock Blast, Tail Slap, Water Shuriken (índices 281..301). Ficam de fora Triple Kick/Axel (poder cresce por acerto), Beat Up e os com efeito extra.
+- Motor: bits `BMF_HITS_2`/`BMF_HITS_2_5`; o golpe faz o dano por acerto × nº de acertos (uma só checagem de precisão, crítico e posição para todos). 2–5 acertos: 35% 2, 35% 3, 15% 4, 15% 5 (como o original), com **uma** tirada de rng extra só nesses golpes; os fixos e os demais golpes não gastam rng novo. Evento `BE_HITS` (valor = acertos), colado à ação no replay; "Acertou N vezes!" / "Hit N times!" na pastilha do replay.
+- Escolher golpe: o cartão agora diz "Acerta 2 vezes" / "Acerta 2 a 5 vezes" e, para os de recuo, "Recuo 1/4, 1/3 ou 1/2 do dano" (faltava na fatia 2).
+- Faixa/Faixa Focal e Sturdy valem sobre o dano total do golpe (não acerto a acerto).
+- Testes (`test_multihit.cpp`, 4): lista com acertos, fixo = 2 acertos sem rng extra e dano na faixa, 2–5 com uma tirada e distribuição (2 e 3 mais comuns que 4 e 5), replay e automático sem multigolpe. Suíte 936/936. Firmware: flash 2.260.991 B (71%, +3,6 KB), RAM 91.932 B (28%, igual).

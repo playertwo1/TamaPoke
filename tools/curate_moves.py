@@ -58,6 +58,14 @@ FATIA1_RECUSA = ['eruption', 'water-spout', 'feint', 'false-swipe', 'hidden-powe
 RECUO = {'take-down': 25, 'double-edge': 33, 'submission': 25, 'volt-tackle': 33, 'flare-blitz': 33,
          'brave-bird': 33, 'wood-hammer': 33, 'head-smash': 50, 'wild-charge': 25, 'wave-crash': 33}
 
+# Fase 10.E fatia 3: MULTIGOLPE. (min, max) de acertos do PokeAPI; cada acerto faz o dano do golpe (poder por acerto).
+# Fora: Triple Kick/Axel (poder cresce por acerto), Beat Up, Population Bomb e os de efeito extra (Scale Shot, ...).
+MULTI = {'double-slap': (2, 5), 'comet-punch': (2, 5), 'double-kick': (2, 2), 'fury-attack': (2, 5), 'twineedle': (2, 2),
+         'pin-missile': (2, 5), 'spike-cannon': (2, 5), 'barrage': (2, 5), 'fury-swipes': (2, 5), 'bonemerang': (2, 2),
+         'bone-rush': (2, 5), 'arm-thrust': (2, 5), 'bullet-seed': (2, 5), 'icicle-spear': (2, 5), 'rock-blast': (2, 5),
+         'double-hit': (2, 2), 'dual-chop': (2, 2), 'tail-slap': (2, 5), 'gear-grind': (2, 2), 'water-shuriken': (2, 5),
+         'dual-wingbeat': (2, 2)}
+
 # Apoio FIXO: grupo -> (quantos escolher, golpes da lista)
 APOIO = [
     ('cura-propria', 2, ['recover', 'roost', 'slack-off', 'soft-boiled', 'milk-drink',
@@ -344,6 +352,23 @@ def main():
         x['recoil'] = pct
         fatia2_linhas.append(x)
     saida.extend(fatia2_linhas)
+    # 10.E fatia 3: multigolpe, depois do recuo
+    fatia3_linhas = []
+    usados = {x['id'] for x in saida}
+    for ident, (mn, mx) in MULTI.items():
+        mid = by_ident[ident]
+        mv = moves[mid]
+        mt = meta.get(mid, {})
+        if mid in usados or CATEGORIA.get(mv['damage_class_id']) not in ('physical', 'special') or not num(mv['power']) \
+                or (int(mt.get('min_hits') or 0), int(mt.get('max_hits') or 0)) != (mn, mx) \
+                or len(aprendem.get(mid, ())) < FATIA1_MIN_ESPECIES:
+            raise SystemExit('golpe multigolpe invalido: %s' % ident)
+        c = {'id': mid, 'cat': CATEGORIA[mv['damage_class_id']], 'power': num(mv['power']), 'type_id': int(mv['type_id']),
+             'score': len(aprendem.get(mid, ())), 'ident': ident}
+        x = linha(c, 'fatia3-multigolpe')
+        x['hits'] = [mn, mx]
+        fatia3_linhas.append(x)
+    saida.extend(fatia3_linhas)
     fora_linhas = [linha(c, 'nao-escolhido') for c in fora]
 
     with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
@@ -364,7 +389,7 @@ def main():
     print('candidatos de dano que passam no filtro:', len(dano))
     print('excluidos no filtro 1:', dict(motivos_fora))
     print('golpes de recarga (fim da lista):', ', '.join(x['identifier'] for x in recarga_linhas))
-    print('golpes da fatia 1 (10.E):', len(fatia1_linhas), 'fatia 2 (recuo):', len(fatia2_linhas))
+    print('golpes da fatia 1 (10.E):', len(fatia1_linhas), 'fatia 2 (recuo):', len(fatia2_linhas), 'fatia 3 (multigolpe):', len(fatia3_linhas))
     print('golpes de terreno (fim da lista):', ', '.join(x['identifier'] for x in terreno_linhas))
     marcas = ['flamethrower', 'thunderbolt', 'ice-beam', 'earthquake', 'protect', 'swords-dance']
     for ident in marcas:

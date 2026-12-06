@@ -278,6 +278,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} is hurt by poison",  // S_REPLAY_DMG_POISON
     "{1} is hurt by its burn",  // S_REPLAY_DMG_BURN
     "{1} is hurt by recoil",  // S_REPLAY_RECOIL
+    "Hit {2} times!",  // S_REPLAY_HITS
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Kitchen",  // S_FUN_COOK
@@ -520,6 +521,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Grass x1.3, +1/16 HP, 5t",  // S_MP_FX_T_GRASS
     "Dragon x0.5, no status, 5t",  // S_MP_FX_T_MISTY
     "Psy x1.3, blocks prio, 5t",  // S_MP_FX_T_PSYCH
+    "Recoil 1/4 of damage",  // S_MP_FX_RECOIL_Q
+    "Recoil 1/3 of damage",  // S_MP_FX_RECOIL_T
+    "Recoil 1/2 of damage",  // S_MP_FX_RECOIL_H
+    "Hits twice",  // S_MP_FX_HITS2
+    "Hits 2-5 times",  // S_MP_FX_HITS25
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1087,6 +1093,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "{1} sofre com o veneno",  // S_REPLAY_DMG_POISON
     "{1} sofre com a queimadura",  // S_REPLAY_DMG_BURN
     "{1} sofre o recuo",  // S_REPLAY_RECOIL
+    "Acertou {2} vezes!",  // S_REPLAY_HITS
     "Dojo",  // S_FUN_DOJO
     "Quiz",  // S_FUN_QUIZ
     "Cozinha",  // S_FUN_COOK
@@ -1329,6 +1336,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Planta x1,3, +1/16 HP, 5t",  // S_MP_FX_T_GRASS
     "Dragao x0,5, sem status, 5t",  // S_MP_FX_T_MISTY
     "Ps\241q x1,3, sem prio, 5t",  // S_MP_FX_T_PSYCH
+    "Recuo 1/4 do dano",  // S_MP_FX_RECOIL_Q
+    "Recuo 1/3 do dano",  // S_MP_FX_RECOIL_T
+    "Recuo 1/2 do dano",  // S_MP_FX_RECOIL_H
+    "Acerta 2 vezes",  // S_MP_FX_HITS2
+    "Acerta 2 a 5 vezes",  // S_MP_FX_HITS25
   },
 };
 

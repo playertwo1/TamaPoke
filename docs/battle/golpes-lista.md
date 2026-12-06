@@ -4,7 +4,7 @@ Gerado por `tools/curate_moves.py` a partir do CSV do PokeAPI. Lista para revisa
 
 Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga e os terrenos de campo entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
 
-Total: **281 golpes**
+Total: **302 golpes**
 
 ## Por tipo (dano)
 
@@ -44,6 +44,14 @@ Total: **281 golpes**
 | 431 | Rock Climb | normal | physical | 90 | 85 | 9 | fatia1 |
 | 36 | Take Down | normal | physical | 90 | 85 | 207 | fatia2-recuo |
 | 38 | Double-Edge | normal | physical | 120 | 100 | 197 | fatia2-recuo |
+| 3 | Double Slap | normal | physical | 15 | 85 | 35 | fatia3-multigolpe |
+| 4 | Comet Punch | normal | physical | 18 | 85 | 7 | fatia3-multigolpe |
+| 31 | Fury Attack | normal | physical | 15 | 85 | 49 | fatia3-multigolpe |
+| 131 | Spike Cannon | normal | physical | 20 | 100 | 6 | fatia3-multigolpe |
+| 140 | Barrage | normal | physical | 15 | 85 | 2 | fatia3-multigolpe |
+| 154 | Fury Swipes | normal | physical | 18 | 80 | 79 | fatia3-multigolpe |
+| 458 | Double Hit | normal | physical | 35 | 90 | 47 | fatia3-multigolpe |
+| 541 | Tail Slap | normal | physical | 25 | 85 | 5 | fatia3-multigolpe |
 
 ### Lutador (fighting)
 
@@ -67,6 +75,8 @@ Total: **281 golpes**
 | 490 | Low Sweep | fighting | physical | 65 | 100 | 15 | fatia1 |
 | 776 | Body Press | fighting | physical | 80 | 100 | 3 | fatia1 |
 | 66 | Submission | fighting | physical | 80 | 80 | 9 | fatia2-recuo |
+| 24 | Double Kick | fighting | physical | 30 | 100 | 45 | fatia3-multigolpe |
+| 292 | Arm Thrust | fighting | physical | 15 | 100 | 10 | fatia3-multigolpe |
 
 ### Voador (flying)
 
@@ -82,6 +92,7 @@ Total: **281 golpes**
 | 65 | Drill Peck | flying | physical | 80 | 100 | 19 | fatia1 |
 | 314 | Air Cutter | flying | special | 60 | 95 | 29 | fatia1 |
 | 413 | Brave Bird | flying | physical | 120 | 100 | 34 | fatia2-recuo |
+| 814 | Dual Wingbeat | flying | physical | 40 | 90 | 9 | fatia3-multigolpe |
 
 ### Veneno (poison)
 
@@ -114,6 +125,8 @@ Total: **281 golpes**
 | 426 | Mud Bomb | ground | special | 65 | 85 | 28 | fatia1 |
 | 529 | Drill Run | ground | physical | 80 | 95 | 11 | fatia1 |
 | 667 | High Horsepower | ground | physical | 95 | 95 | 22 | fatia1 |
+| 155 | Bonemerang | ground | physical | 50 | 90 | 2 | fatia3-multigolpe |
+| 198 | Bone Rush | ground | physical | 25 | 90 | 4 | fatia3-multigolpe |
 
 ### Pedra (rock)
 
@@ -127,6 +140,7 @@ Total: **281 golpes**
 | 157 | Rock Slide | rock | physical | 75 | 90 | 75 | fatia1 |
 | 408 | Power Gem | rock | special | 80 | 100 | 31 | fatia1 |
 | 457 | Head Smash | rock | physical | 150 | 80 | 23 | fatia2-recuo |
+| 350 | Rock Blast | rock | physical | 25 | 90 | 49 | fatia3-multigolpe |
 
 ### Inseto (bug)
 
@@ -144,6 +158,8 @@ Total: **281 golpes**
 | 537 | Steamroller | bug | physical | 65 | 100 | 5 | fatia1 |
 | 679 | Lunge | bug | physical | 80 | 100 | 31 | fatia1 |
 | 806 | Skitter Smack | bug | physical | 70 | 90 | 5 | fatia1 |
+| 41 | Twineedle | bug | physical | 25 | 100 | 3 | fatia3-multigolpe |
+| 42 | Pin Missile | bug | physical | 25 | 95 | 32 | fatia3-multigolpe |
 
 ### Fantasma (ghost)
 
@@ -171,6 +187,7 @@ Total: **281 golpes**
 | 429 | Mirror Shot | steel | special | 65 | 85 | 15 | fatia1 |
 | 443 | Magnet Bomb | steel | physical | 60 | - | 6 | fatia1 |
 | 684 | Smart Strike | steel | physical | 70 | - | 2 | fatia1 |
+| 544 | Gear Grind | steel | physical | 50 | 85 | 3 | fatia3-multigolpe |
 
 ### Fogo (fire)
 
@@ -216,6 +233,7 @@ Total: **281 golpes**
 | 710 | Liquidation | water | physical | 85 | 100 | 41 | fatia1 |
 | 812 | Flip Turn | water | physical | 60 | 100 | 4 | fatia1 |
 | 834 | Wave Crash | water | physical | 120 | 100 | 13 | fatia2-recuo |
+| 594 | Water Shuriken | water | special | 15 | 100 | 2 | fatia3-multigolpe |
 
 ### Planta (grass)
 
@@ -237,6 +255,7 @@ Total: **281 golpes**
 | 572 | Petal Blizzard | grass | physical | 90 | 100 | 18 | fatia1 |
 | 785 | Branch Poke | grass | physical | 40 | 100 | 5 | fatia1 |
 | 452 | Wood Hammer | grass | physical | 120 | 100 | 18 | fatia2-recuo |
+| 331 | Bullet Seed | grass | physical | 25 | 100 | 34 | fatia3-multigolpe |
 
 ### Elétrico (electric)
 
@@ -287,6 +306,7 @@ Total: **281 golpes**
 | 196 | Icy Wind | ice | special | 55 | 95 | 46 | fatia1 |
 | 524 | Frost Breath | ice | special | 60 | 90 | 5 | fatia1 |
 | 573 | Freeze-Dry | ice | special | 70 | 100 | 17 | fatia1 |
+| 333 | Icicle Spear | ice | physical | 25 | 100 | 5 | fatia3-multigolpe |
 
 ### Dragão (dragon)
 
@@ -299,6 +319,7 @@ Total: **281 golpes**
 | 239 | Twister | dragon | special | 40 | 100 | 31 | fatia1 |
 | 692 | Dragon Hammer | dragon | physical | 90 | 100 | 2 | fatia1 |
 | 784 | Breaking Swipe | dragon | physical | 60 | 100 | 26 | fatia1 |
+| 530 | Dual Chop | dragon | physical | 40 | 90 | 12 | fatia3-multigolpe |
 
 ### Sombrio (dark)
 
@@ -338,7 +359,7 @@ Total: **281 golpes**
 
 ## Golpes fortes com recarga (8.12, D8)
 
-Entram **depois** dos 269 golpes acima (indices 269 a 276 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
+Entram **depois** dos 290 golpes acima (indices 290 a 297 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
@@ -353,7 +374,7 @@ Entram **depois** dos 269 golpes acima (indices 269 a 276 de `BMOVES`: os indice
 
 ## Terrenos de campo (8.13, D9)
 
-Entram **no fim** de `BMOVES` (indices 277 a 280, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
+Entram **no fim** de `BMOVES` (indices 298 a 301, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
