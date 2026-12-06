@@ -115,6 +115,7 @@ static inline StrId battlePickEffectStr(BMoveId move) {
   if (m.fl & BMF_RECOIL_25) return S_MP_FX_RECOIL_Q;
   if (m.fl & BMF_HITS_2_5) return S_MP_FX_HITS25;
   if (m.fl & BMF_HITS_2) return S_MP_FX_HITS2;
+  if (m.fl & BMF_DRAIN) return S_MP_FX_DRAIN;
   if (m.fl & BMF_SELF) {  // 10.E fatia 4: el cambio de atributo del propio atacante (primer estadio distinto de 0)
     for (int i = 0; i < BSELF_COUNT; ++i) {
       if (BSELF[i].move != move) continue;

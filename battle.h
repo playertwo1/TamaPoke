@@ -1115,6 +1115,12 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
       break;
     }
   }
+  if (effectiveness && dealt > 0 && a.hp && a.hp < a.maxHp && a.move < BMOVE_COUNT && (BMOVES[a.move].fl & BMF_DRAIN)) {
+    // 10.E fatia 5: dreno = cura la mitad del dano causado (minimo 1, sin pasar del maximo); no gasta rng
+    const int heal = dealt / 2 ? dealt / 2 : 1;
+    a.hp = a.hp + heal > a.maxHp ? a.maxHp : a.hp + heal;
+    battleEmit(s, log, actor, actor, BE_HEAL, battleHpValue(a));
+  }
   if (!d.hp && a.hp && a.passive == EFF_MOXIE && a.stage[0] < 2) {
     battlePassiveNote(s, log, actor, EFF_MOXIE);
     ++a.stage[0];

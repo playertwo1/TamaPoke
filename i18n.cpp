@@ -530,6 +530,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SpAtk -2 after hitting",  // S_MP_FX_SELF_SPA_DOWN
     "Speed -1 after hitting",  // S_MP_FX_SELF_SPE_DOWN
     "Speed +1 after hitting",  // S_MP_FX_SELF_SPE_UP
+    "Heals 1/2 of damage",  // S_MP_FX_DRAIN
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1349,6 +1350,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "AtqEsp -2 ao acertar",  // S_MP_FX_SELF_SPA_DOWN
     "Vel -1 ao acertar",  // S_MP_FX_SELF_SPE_DOWN
     "Vel +1 ao acertar",  // S_MP_FX_SELF_SPE_UP
+    "Cura 1/2 do dano",  // S_MP_FX_DRAIN
   },
 };
 

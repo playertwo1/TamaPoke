@@ -16,7 +16,8 @@ TEST(slice1, catalogo_crece_al_fin_y_los_162_primeros_no_se_mueven) {
     CHECK_EQ((int)(m.fl & BMF_RECHARGE), 0);
     CHECK_EQ(i >= 271 && i < 281, battleRecoilPct(i) > 0);  // 271..280 fatia 2 con recuo; el resto no
     CHECK_EQ(i >= 281 && i < 302, (m.fl & (BMF_HITS_2 | BMF_HITS_2_5)) != 0);  // 281..301 fatia 3 multigolpe
-    CHECK_EQ(i >= 302, (m.fl & BMF_SELF) != 0);  // 302.. fatia 4 autoajuste
+    CHECK_EQ(i >= 302 && i < 308, (m.fl & BMF_SELF) != 0);  // 302..307 fatia 4 autoajuste
+    CHECK_EQ(i >= 308, (m.fl & BMF_DRAIN) != 0);  // 308.. fatia 5 dreno
     CHECK(m.prio >= 0);
   }
 }
