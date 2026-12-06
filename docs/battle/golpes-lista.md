@@ -4,7 +4,7 @@ Gerado por `tools/curate_moves.py` a partir do CSV do PokeAPI. Lista para revisa
 
 Regra: golpes de dano com poder numerico, alvo unico, sem acerto multiplo, sem OHKO e sem dois turnos/recarga/recuo/desmaio/prisao (os golpes fortes com recarga e os terrenos de campo entram a parte, ver o fim da lista); pontuacao = especies (<=1025) que aprendem o golpe por nivel. Cobertura por tipo (melhor de cada categoria x faixa de poder fraco/medio/forte), apoio fixo por grupo, complemento ate o total.
 
-Total: **302 golpes**
+Total: **308 golpes**
 
 ## Por tipo (dano)
 
@@ -52,6 +52,7 @@ Total: **302 golpes**
 | 154 | Fury Swipes | normal | physical | 18 | 80 | 79 | fatia3-multigolpe |
 | 458 | Double Hit | normal | physical | 35 | 90 | 47 | fatia3-multigolpe |
 | 541 | Tail Slap | normal | physical | 25 | 85 | 5 | fatia3-multigolpe |
+| 229 | Rapid Spin | normal | physical | 50 | 100 | 38 | fatia4-autoajuste |
 
 ### Lutador (fighting)
 
@@ -77,6 +78,8 @@ Total: **302 golpes**
 | 66 | Submission | fighting | physical | 80 | 80 | 9 | fatia2-recuo |
 | 24 | Double Kick | fighting | physical | 30 | 100 | 45 | fatia3-multigolpe |
 | 292 | Arm Thrust | fighting | physical | 15 | 100 | 10 | fatia3-multigolpe |
+| 359 | Hammer Arm | fighting | physical | 100 | 90 | 37 | fatia4-autoajuste |
+| 612 | Power-Up Punch | fighting | physical | 40 | 100 | 21 | fatia4-autoajuste |
 
 ### Voador (flying)
 
@@ -210,6 +213,7 @@ Total: **302 golpes**
 | 595 | Mystical Fire | fire | special | 75 | 100 | 19 | fatia1 |
 | 680 | Fire Lash | fire | physical | 80 | 100 | 4 | fatia1 |
 | 394 | Flare Blitz | fire | physical | 120 | 100 | 34 | fatia2-recuo |
+| 315 | Overheat | fire | special | 130 | 90 | 21 | fatia4-autoajuste |
 
 ### Água (water)
 
@@ -256,6 +260,7 @@ Total: **302 golpes**
 | 785 | Branch Poke | grass | physical | 40 | 100 | 5 | fatia1 |
 | 452 | Wood Hammer | grass | physical | 120 | 100 | 18 | fatia2-recuo |
 | 331 | Bullet Seed | grass | physical | 25 | 100 | 34 | fatia3-multigolpe |
+| 437 | Leaf Storm | grass | special | 130 | 90 | 46 | fatia4-autoajuste |
 
 ### Elétrico (electric)
 
@@ -307,6 +312,7 @@ Total: **302 golpes**
 | 524 | Frost Breath | ice | special | 60 | 90 | 5 | fatia1 |
 | 573 | Freeze-Dry | ice | special | 70 | 100 | 17 | fatia1 |
 | 333 | Icicle Spear | ice | physical | 25 | 100 | 5 | fatia3-multigolpe |
+| 665 | Ice Hammer | ice | physical | 100 | 90 | 3 | fatia4-autoajuste |
 
 ### Dragão (dragon)
 
@@ -359,7 +365,7 @@ Total: **302 golpes**
 
 ## Golpes fortes com recarga (8.12, D8)
 
-Entram **depois** dos 290 golpes acima (indices 290 a 297 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
+Entram **depois** dos 296 golpes acima (indices 296 a 303 de `BMOVES`: os indices antigos, o save e `gyms_plans.h` nao mudam). Dano alto (poder do PokeAPI: 150, Prismatic Laser 160) e o Pokemon perde a acao do turno seguinte. Aprendem por nivel (PokeAPI) ou, os tres dos iniciais, por `tools/gen_moves.py`. Detalhe e regra da IA: `docs/battle/RECARGA-8-12.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|
@@ -374,7 +380,7 @@ Entram **depois** dos 290 golpes acima (indices 290 a 297 de `BMOVES`: os indice
 
 ## Terrenos de campo (8.13, D9)
 
-Entram **no fim** de `BMOVES` (indices 298 a 301, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
+Entram **no fim** de `BMOVES` (indices 304 a 307, depois de recarga: nenhum indice anterior muda). Golpes de apoio fixo de campo por 5 turnos, coexistindo com o clima. Detalhe e regra da IA: `docs/battle/TERRENOS-8-13.md`.
 
 | id | nome (en) | tipo | categoria | poder | precisao | score | motivo |
 |---|---|---|---|---|---|---|---|

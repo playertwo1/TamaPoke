@@ -10,7 +10,7 @@ Golpes de dano (Gen 1–9, aprendidos por nível por 2+ espécies) que **ainda n
 | Dano puro (a fatia 1) | 109 | Rock Slide 75, Swift 71, Hyper Voice 44 | nenhum | **Feito (fatia 1)** |
 | Recuo | 14 (10 entram) | Take Down 207, Double-Edge 197 | médio: dano ao atacante + evento | **Feito (fatia 2)** |
 | Multigolpe | 23 (21 entram) | Fury Swipes 79, Rock Blast 49 | médio: n acertos por golpe | **Feito (fatia 3)** |
-| Autoajuste de atributo | 13 | Leaf Storm 46, Rapid Spin 38 | médio: usa os estágios que já existem | fatia 4 |
+| Autoajuste de atributo | 13 (6 entram) | Leaf Storm 46, Rapid Spin 38 | médio: usa os estágios que já existem | **Feito (fatia 4)** |
 | Dois turnos | 12 | Solar Beam 38, Dig 47 | alto: estado de carga, esquiva | só se sobrar fôlego |
 | Poder variável/fixo | 33 | Flail 87, Counter 46 | alto: cada um é uma regra | provavelmente não (D7) |
 | Dreno | 5 | Leech Life 39 | baixo: cura por dano | fatia 5 |
@@ -46,3 +46,9 @@ Na placa; equilíbrio com o jogador usando golpes novos (só o automático foi m
 - Escolher golpe: o cartão agora diz "Acerta 2 vezes" / "Acerta 2 a 5 vezes" e, para os de recuo, "Recuo 1/4, 1/3 ou 1/2 do dano" (faltava na fatia 2).
 - Faixa/Faixa Focal e Sturdy valem sobre o dano total do golpe (não acerto a acerto).
 - Testes (`test_multihit.cpp`, 4): lista com acertos, fixo = 2 acertos sem rng extra e dano na faixa, 2–5 com uma tirada e distribuição (2 e 3 mais comuns que 4 e 5), replay e automático sem multigolpe. Suíte 936/936. Firmware: flash 2.260.991 B (71%, +3,6 KB), RAM 91.932 B (28%, igual).
+
+## Fatia 4 — Autoajuste de atributo (6 golpes, catálogo 308)
+- Overheat e Leaf Storm (AtqEsp −2), Hammer Arm e Ice Hammer (Vel −1), Power-Up Punch (Atq +1), Rapid Spin (Vel +1) (índices 302..307). Só os de 100% de chance: os de chance (Steel Wing, Charge Beam, Ominous Wind...) e Fell Stinger/Skull Bash ficam de fora; Close Combat e Superpower já estavam no catálogo antigo sem o custo e não se mexe neles.
+- Motor: bit `BMF_SELF` + tabela `BSELF` (golpe → variação por atributo). Depois de causar dano, quem lança muda o estágio (limite −2..+2) e emite `BE_STAGE`; no teto não muda nem emite. Sem rng. O Rapid Spin não remove prisão/Spikes (o motor não os tem).
+- Cartão do Escolher golpe: "AtqEsp −2 ao acertar", "Vel −1 ao acertar" etc.
+- Testes (`test_selfstage.cpp`, 3): tabela, golpe que entra muda sem gastar rng e respeita o teto, golpe bloqueado não muda e o automático não usa. Suíte 939/939. Firmware: flash 2.262.815 B (71%, +1,8 KB), RAM 91.932 B (28%, igual).

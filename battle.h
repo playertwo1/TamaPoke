@@ -1102,6 +1102,19 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
       battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_RECOIL, battleHpValue(a));
     }
   }
+  if (effectiveness && dealt > 0 && a.hp && a.move < BMOVE_COUNT && (BMOVES[a.move].fl & BMF_SELF)) {
+    // 10.E fatia 4: tras causar dano, quien lanza el golpe gana/pierde estadios (-2..+2); no gasta rng
+    for (int i = 0; i < BSELF_COUNT; ++i) {
+      if (BSELF[i].move != a.move) continue;
+      for (int stat = 0; stat < 5; ++stat) {
+        const int next = battleClamp(a.stage[stat] + BSELF[i].d[stat], -2, 2);
+        if (!BSELF[i].d[stat] || next == a.stage[stat]) continue;
+        a.stage[stat] = int8_t(next);
+        battleLogStage(s, log, actor, actor, stat);
+      }
+      break;
+    }
+  }
   if (!d.hp && a.hp && a.passive == EFF_MOXIE && a.stage[0] < 2) {
     battlePassiveNote(s, log, actor, EFF_MOXIE);
     ++a.stage[0];

@@ -115,6 +115,16 @@ static inline StrId battlePickEffectStr(BMoveId move) {
   if (m.fl & BMF_RECOIL_25) return S_MP_FX_RECOIL_Q;
   if (m.fl & BMF_HITS_2_5) return S_MP_FX_HITS25;
   if (m.fl & BMF_HITS_2) return S_MP_FX_HITS2;
+  if (m.fl & BMF_SELF) {  // 10.E fatia 4: el cambio de atributo del propio atacante (primer estadio distinto de 0)
+    for (int i = 0; i < BSELF_COUNT; ++i) {
+      if (BSELF[i].move != move) continue;
+      for (int stat = 0; stat < 5; ++stat) {
+        const int d = BSELF[i].d[stat];
+        if (!d) continue;
+        return stat == 0 ? S_MP_FX_SELF_ATK_UP : stat == 2 ? S_MP_FX_SELF_SPA_DOWN : d < 0 ? S_MP_FX_SELF_SPE_DOWN : S_MP_FX_SELF_SPE_UP;
+      }
+    }
+  }
   if (m.eff == EFF_NONE) return STR_COUNT;
   if (m.eff <= EFF_INTIMIDATE || (m.eff >= EFF_PROTECT && m.eff <= EFF_CHARM) ||
       (m.eff >= EFF_POISON && m.eff <= EFF_FREEZE)) {
