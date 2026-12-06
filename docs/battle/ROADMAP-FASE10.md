@@ -20,6 +20,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Condicional a CP5 | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |
 | F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | Em paralelo | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
 | F10-Z | Gravação única e aceite de 3 dias | CP9 | Condicional a CP0 | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
+| F10-I | Todos os golpes (~900), só em português (futura) | CP10 | Futura, depois de F10-Z | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
 
 ## Regras da etapa
 - Uma branch por fatia e `fechar-etapa` no fim de cada uma; nada vai para a placa antes de F10-Z (D10); os CPs de F10-A a F10-G se provam no PC (testes, simulador, capturas) e a prova na placa é o aceite de F10-Z.
