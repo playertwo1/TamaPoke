@@ -14,6 +14,9 @@ static uint32_t lzAt = 0;           // millis de la ultima respuesta (para no sa
 static int16_t lzDex = 0;           // safari: el encuentro del dia
 static uint8_t lzReg = 0;
 static bool lzCaught = false;
+static LazerSession lzSess = {};    // 10.C: ID de sessao para debito unico na reserva de Lazer
+static uint32_t lzSessSeq = 0;
+static bool lzQuizPaid = false;     // 10.C: garante que o premio do Quiz so e pago uma vez
 
 
 static void lzMarkDone(uint8_t act) { pet.lzDay[act - FUN_DOJO] = (uint16_t)pet.dayFull(); }
@@ -22,6 +25,38 @@ static bool quizHas(int16_t dex) { return thumbs.get(dex) != nullptr; }
 static void lzDeny(const char *msg) {
   toast(msg);
   sfxPlay(SFX_DENY);
+}
+
+// 10.C: valida saldo na reserva de Lazer antes de abrir a confirmacao (sem debitar)
+static bool lzHasEnergy(uint8_t act) {
+  const uint8_t cost = funEnergyCost(act);
+  if (!cost) return true;
+  energySync();
+  if (energyCanSpend(gEnergy.lazer, cost)) return true;
+  energyToastLack(true, cost);
+  sfxPlay(SFX_DENY);
+  return false;
+}
+
+// 10.C: debita 1 vez na reserva de Lazer e grava energySave() antes dos outros saves.
+// Falha de saldo ou de persistencia informa erro e nao consolida a atividade.
+static bool lzCommitEnergy(uint8_t act, EnergyPool &enBackup) {
+  energySync();
+  bool wasFull = false;
+  const uint32_t now = gEnergyClockOk ? energyClockNow() : 0u;
+  const LazerCommitRes res =
+      lazerSessionCharge(lzSess, gEnergy.lazer, act, now, energySave, &wasFull, &enBackup);
+  if (res == LZ_COMMIT_OK) {
+    energyNoteSpend(true, wasFull);
+    return true;
+  }
+  if (res == LZ_COMMIT_NO_ENERGY) {
+    energyToastLack(true, funEnergyCost(act));
+    sfxPlay(SFX_DENY);
+  } else if (res == LZ_COMMIT_SAVE_ERR) {
+    lzDeny(T(S_EN_SAVE_ERR));
+  }
+  return false;
 }
 
 // ---------- entrar ----------
@@ -54,6 +89,9 @@ bool lazerStart(uint8_t act) {
   fnAct = act;
   fnMine = false;
   fnStage = FN_PLAY;
+  energySync();
+  lazerSessionBegin(lzSess, lzSessSeq);
+  lzQuizPaid = false;
   sfxPlay(SFX_TAP);
   return true;
 }
@@ -120,9 +158,10 @@ static void renderDojo() {
     snprintf(b, sizeof(b), "%s  %u/100", T(NM[s]), (unsigned)cur[s]);
     funButton(206 + s * 60, b, cur[s] >= 100 ? UI_TRACK : UI_BAR_OK);
   }
-  char c[16], l[48];
+  char e[16], c[16], l[56];
+  snprintf(e, sizeof(e), T(S_EN_COST_FMT), (unsigned)funEnergyCost(FUN_DOJO));
   snprintf(c, sizeof(c), T(S_PTS_COST_FMT), (unsigned)FUN_COST[FUN_DOJO]);
-  snprintf(l, sizeof(l), "+1   %s   %u/%u", c, (unsigned)gIdle.trainToday, (unsigned)IDLE_TRAIN_MAX_DAY);
+  snprintf(l, sizeof(l), "+1  %s  %s  %u/%u", e, c, (unsigned)gIdle.trainToday, (unsigned)IDLE_TRAIN_MAX_DAY);
   lzText(l, 396, 2, UI_INK);
 }
 
@@ -151,6 +190,7 @@ static void dojoTap(int16_t x, int16_t y) {
     }
     if (gIdle.trainToday >= IDLE_TRAIN_MAX_DAY) { lzDeny(T(S_DOJO_CAP)); return; }
     if (cur >= 100) { lzDeny(T(S_DOJO_MAXED)); return; }
+    if (!lzHasEnergy(FUN_DOJO)) return;
     if (!canPay(FUN_COST[FUN_DOJO])) return;
     dojoStat = s;
     fnAsk = ASK_DOJO;
@@ -160,8 +200,10 @@ static void dojoTap(int16_t x, int16_t y) {
 
 static int16_t dojoFarmDexAt(int i) { return farmAt(i).speciesId; }
 
-// confirmado: SD (la ficha de la granja) -> tpidle (el tope del dia) -> el pet, y solo despues se cobra
+// confirmado: valida tudo -> energia (energySave) -> SD (granja) -> pontos -> tpidle -> pet
 static void dojoDo() {
+  if (lzUsed(FUN_DOJO)) { lzDeny(T(S_LZ_DONE)); return; }
+  idleRollDay(gIdle, pet.lastSeenEpoch);
   uint8_t hoy = gIdle.trainToday;
   uint8_t tr;
   PetRec r;
@@ -174,11 +216,21 @@ static void dojoDo() {
     tr = dojoStat == 0 ? r.trAtk : dojoStat == 1 ? r.trDef : r.trSpe;
   }
   if (!dojoTrain(hoy, tr)) { lzDeny(T(S_DOJO_CAP)); return; }
+  if (!canPay(FUN_COST[FUN_DOJO])) return;
+  EnergyPool enBackup;
+  if (!lzCommitEnergy(FUN_DOJO, enBackup)) return;
   if (!mine) {
     (dojoStat == 0 ? r.trAtk : dojoStat == 1 ? r.trDef : r.trSpe) = tr;
-    if (!farmPut(pet, r)) { lzDeny(T(S_SAFARI_ERR)); return; }
+    if (!farmPut(pet, r)) {
+      lazerSessionRollback(lzSess, gEnergy.lazer, enBackup, energySave);
+      lzDeny(T(S_SAFARI_ERR));
+      return;
+    }
   }
-  if (!funPay(FUN_COST[FUN_DOJO])) return;
+  if (!funPay(FUN_COST[FUN_DOJO])) {
+    lazerSessionRollback(lzSess, gEnergy.lazer, enBackup, energySave);
+    return;
+  }
   if (mine) (dojoStat == 0 ? pet.trAtk : dojoStat == 1 ? pet.trDef : pet.trSpe) = tr;
   gIdle.trainToday = hoy;
   lzMarkDone(FUN_DOJO);
@@ -248,7 +300,8 @@ static void renderQuiz() {
 
 static void quizTap(int16_t x, int16_t y) {
   if (lzSt == 0) {
-    if (!inButton(x, y, 360) || !canPay(FUN_COST[FUN_QUIZ])) return;
+    if (!inButton(x, y, 360)) return;
+    if (!lzHasEnergy(FUN_QUIZ) || !canPay(FUN_COST[FUN_QUIZ])) return;
     fnAsk = ASK_QUIZ;
     return;
   }
@@ -259,11 +312,14 @@ static void quizTap(int16_t x, int16_t y) {
   }
   if (lzSt == 2) {
     if (millis() - lzAt < 700) return;
-    if (++lzQi >= QUIZ_ROUNDS) {  // se acabo: los puntos
-      lzPts = quizPoints(lzHits);
-      if (lzPts) pet.earn(lzPts, PT_OTHER);
-      pet.markDirty();
-      pet.flushSave();
+    if (++lzQi >= QUIZ_ROUNDS) {  // se acabo: los puntos (pagados uma unica vez)
+      if (!lzQuizPaid) {
+        lzQuizPaid = true;
+        lzPts = quizPoints(lzHits);
+        if (lzPts) pet.earn(lzPts, PT_OTHER);
+        pet.markDirty();
+        pet.flushSave();
+      }
       lzSt = 3;
       lzAt = millis();
       sfxPlay(lzPts ? SFX_MEDAL : SFX_TAP);
@@ -285,7 +341,15 @@ static void quizTap(int16_t x, int16_t y) {
 }
 
 static void quizDo() {
-  if (!funPay(FUN_COST[FUN_QUIZ])) return;  // se cobra al empezar, y ya cuenta como el de hoy
+  if (lzUsed(FUN_QUIZ)) { lzDeny(T(S_LZ_DONE)); return; }
+  if (!canPay(FUN_COST[FUN_QUIZ])) return;
+  EnergyPool enBackup;
+  if (!lzCommitEnergy(FUN_QUIZ, enBackup)) return;  // 10.C: debita energia e grava antes de iniciar
+  if (!funPay(FUN_COST[FUN_QUIZ])) {
+    lazerSessionRollback(lzSess, gEnergy.lazer, enBackup, energySave);
+    return;
+  }
+  lzQuizPaid = false;
   lzMarkDone(FUN_QUIZ);
   pet.markDirty();
   pet.flushSave();
@@ -328,6 +392,13 @@ static void renderCook() {
     setCur(UI_M + 68, y + (cs == 2 ? 36 : 40));
     printT(t);
   }
+  energySync();
+  char e[16], c[16], bal[24], foot[56];
+  snprintf(e, sizeof(e), T(S_EN_COST_FMT), (unsigned)funEnergyCost(FUN_COOK));
+  snprintf(c, sizeof(c), T(S_PTS_COST_FMT), (unsigned)FUN_COST[FUN_COOK]);
+  snprintf(bal, sizeof(bal), T(S_EN_BAL_FMT), (unsigned)gEnergy.lazer.cur, (unsigned)gEnergy.lazer.cap);
+  snprintf(foot, sizeof(foot), "%s  %s   %s", e, c, bal);
+  lzText(foot, 424, 2, UI_HINT);
 }
 
 static void cookTap(int16_t x, int16_t y) {
@@ -337,13 +408,23 @@ static void cookTap(int16_t x, int16_t y) {
   const uint8_t rc = i + 1;
   if (pet.mealKind) { lzDeny(T(S_COOK_ACTIVE)); return; }
   if (!kitchenCan(pet.bag, rc)) { lzDeny(T(S_COOK_LACKS)); return; }
+  if (!lzHasEnergy(FUN_COOK)) return;
   if (!canPay(FUN_COST[FUN_COOK])) return;
   lzSel = rc;
   fnAsk = ASK_COOK;
 }
 
 static void cookDo() {
-  if (pet.mealKind || !kitchenCan(pet.bag, lzSel) || !funPay(FUN_COST[FUN_COOK])) return;
+  if (lzUsed(FUN_COOK)) { lzDeny(T(S_LZ_DONE)); return; }
+  if (pet.mealKind) { lzDeny(T(S_COOK_ACTIVE)); return; }
+  if (!kitchenCan(pet.bag, lzSel)) { lzDeny(T(S_COOK_LACKS)); return; }
+  if (!canPay(FUN_COST[FUN_COOK])) return;
+  EnergyPool enBackup;
+  if (!lzCommitEnergy(FUN_COOK, enBackup)) return;
+  if (!funPay(FUN_COST[FUN_COOK])) {
+    lazerSessionRollback(lzSess, gEnergy.lazer, enBackup, energySave);
+    return;
+  }
   const Meal m = kitchenCook(pet.bag, lzSel);
   pet.mealKind = m.kind;
   pet.mealPct = m.pct;
@@ -389,17 +470,30 @@ static void safariTap(int16_t x, int16_t y) {
     lzBack();
     return;
   }
-  if (!inButton(x, y, 380) || !canPay(FUN_COST[FUN_SAFARI])) return;
+  if (!inButton(x, y, 380)) return;
+  if (!lzHasEnergy(FUN_SAFARI) || !canPay(FUN_COST[FUN_SAFARI])) return;
   fnAsk = ASK_SAFARI;
 }
 
-// confirmado: la tirada primero; si entra, la ficha en la SD y la celebracion (team.ino); solo despues se cobra
+// confirmado: valida tudo -> energia (energySave) -> tirada e SD -> pontos -> pet
 static void safariDo() {
+  if (lzUsed(FUN_SAFARI)) { lzDeny(T(S_LZ_DONE)); return; }
   const uint32_t now = pet.lastSeenEpoch;
   if (!now || safariRecent(pet.lzSaf, now) >= SAFARI_CAP) { lzDeny(T(S_SAFARI_CAP)); return; }
+  if (!farmLoadOk()) { lzDeny(T(S_LZ_NEED_SD)); return; }
+  if (!canPay(FUN_COST[FUN_SAFARI])) return;
+  EnergyPool enBackup;
+  if (!lzCommitEnergy(FUN_SAFARI, enBackup)) return;
   const bool got = safariRoll(esp_random(), pet.luck());
-  if (got && !teamSafariAdmit(lzDex, (uint8_t)pet.level(), now)) { lzDeny(T(S_SAFARI_ERR)); return; }
-  if (!funPay(FUN_COST[FUN_SAFARI])) return;
+  if (got && !teamSafariAdmit(lzDex, (uint8_t)pet.level(), now)) {
+    lazerSessionRollback(lzSess, gEnergy.lazer, enBackup, energySave);
+    lzDeny(T(S_SAFARI_ERR));
+    return;
+  }
+  if (!funPay(FUN_COST[FUN_SAFARI])) {
+    lazerSessionRollback(lzSess, gEnergy.lazer, enBackup, energySave);
+    return;
+  }
   lzMarkDone(FUN_SAFARI);
   if (got) safariStamp(pet.lzSaf, now);
   pet.markDirty();

@@ -50,6 +50,7 @@
 #include "farm_scene.h"  // 8.19: la fazenda viva (paseo, paginas, toque): logica pura
 #include "routes_cat.h"  // 10.B: catalogo de rutas (IDs estables)
 #include "routeteam.h"  // 10.A: equipo de las Rotas: logica pura
+#include "energy.h"     // 10.C: reservas de energia de Rotas e Lazer: logica pura
 #include "collection.h"  // 9.B: bonus de coleccion por tipo: logica pura
 #include "bag.h"   // 8.17: la Bolsa (pestañas, blancos, huevos): logica pura
 #include "regions.h"
@@ -313,6 +314,8 @@ int farmPage = 0;
 int farmDetail = -1;  // indice en la granja en vista detalle, -1 = rejilla
 bool farmCare = false;  // en detalle: false = pantalla de estado y habilidades (status_ui.ino), true = cuidarlo (frutas, favorito, sacarlo)
 RouteProg gRouteProg = {};  // 10.B: progreso de las rutas nuevas (NVS tpidle "rp")
+EnergyState gEnergy = {};   // 10.C: reservas de energia de Rotas e Lazer (NVS tpidle "en")
+bool gEnergyClockOk = false;  // 10.C: hora de parede validada (false = recarga monotonica ligado)
 int16_t routeTeamDex[2] = {0, 0};  // 10.A: equipo elegido para las Rotas (especies de la granja; 0,0 = automatico)
 bool routePicking = false;       // 10.A: la pantalla de equipo (gyms.ino) elige para las Rotas, no para un gimnasio
 bool colOpen = false;    // 9.B: pagina de la coleccion por tipo (dentro de la granja)
@@ -488,6 +491,7 @@ void setup() {
   batBegin();
   pwrSetup();
   uint32_t e = rtcEpoch();
+  const bool rtcValid = (e != 0);
   if (e == 0) {
     // Sin pila de respaldo, el PCF85063 pierde la hora al cortar la
     // alimentacion. Sembrar siempre la fecha fija haria RETROCEDER el tiempo de
@@ -503,9 +507,8 @@ void setup() {
     Serial.printf("RTC sin hora: sembrado en %lu%s\n", (unsigned long)seed,
                   seen > 1767225600UL ? " (desde la ultima hora guardada)" : "");
   }
-  const uint32_t idleSeen = pet.savedEpoch();  // antes de syncClock: cuanto estuvo apagada
   pet.syncClock(e);
-  idleBoot(e, idleSeen);  // luchas de la ruta mientras estaba apagada (idle.ino)
+  idleBoot(e, rtcValid);  // 10.C: recarga offline da reserva (se RTC valido) e descarte de horarios vencidos (idle.ino)
   powerBootLog(e);  // por que arranco (diagnostico de apagones: consola POWER)
   // arranca con la pantalla encendida: si dormia por tenerla apagada, despierta
   // (de noche sigue dormido hasta la mañana)
@@ -645,9 +648,12 @@ void loop() {
     uint32_t wall = wallFromUtc(utcNtp), rtc = rtcEpoch();
     int32_t diff = (int32_t)(wall - rtc);
     if (diff >= 10 || diff <= -10) {
+      energyOnClockChange(rtc, wall, true);  // 10.C: mudanca de fuso/NTP preserva saldo e fracao
       rtcSetEpoch(wall);
       pet.setClock(wall);
       Serial.printf("hora: corregida %+ld s\n", (long)diff);
+    } else if (!gEnergyClockOk) {
+      energyOnClockChange(rtc, wall, true);  // 10.C: primeira hora NTP valida apos boot sem RTC
     }
   }
   uint8_t lugar = netPlaceNews();  // ciudad nueva del portal Wi-Fi (el reloj se corrige con el NTP de detras)

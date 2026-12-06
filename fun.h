@@ -123,3 +123,67 @@ static inline bool fruitRaise(uint8_t item, uint8_t &sta, uint8_t &res, uint8_t 
   return subio;
 }
 static inline bool isFruit(uint8_t item) { return item >= ITEM_FRUIT_STA && item <= ITEM_FRUIT_GOLD; }
+
+// ---------- 10.C: energia de Lazer (energy.h, D12) ----------
+// Custo na reserva de Lazer (gEnergy.lazer) por atividade do menu Lazer:
+// Quiz=1, Culinaria=2, Dojo=2, Safari=3; atividades antigas por tipo (FUN_OLD) = 0 (so pontos).
+static inline uint8_t funEnergyCost(uint8_t act) {
+  switch (act) {
+    case FUN_DOJO:   return ENERGY_LAZER_DOJO_COST;
+    case FUN_QUIZ:   return ENERGY_LAZER_QUIZ_COST;
+    case FUN_COOK:   return ENERGY_LAZER_COOK_COST;
+    case FUN_SAFARI: return ENERGY_LAZER_SAFARI_COST;
+    default:         return 0;
+  }
+}
+
+// Commit de sessao do Lazer: vincula reserva e acao ao mesmo sessionId para impedir
+// cobranca/premio duplicado por toque duplo e desfazer o debito se a persistencia falhar.
+struct LazerSession {
+  uint32_t id;         // ID da sessao aberta (0 = nenhuma)
+  uint32_t committed;  // ultimo ID ja debitado/consolidado
+};
+
+enum LazerCommitRes : uint8_t {
+  LZ_COMMIT_OK = 0,
+  LZ_COMMIT_DUP,        // sessao ja consolidada (evento duplicado)
+  LZ_COMMIT_NO_ENERGY,  // saldo insuficiente na reserva de Lazer
+  LZ_COMMIT_SAVE_ERR    // falha ao persistir a reserva (rollback aplicado)
+};
+
+static inline void lazerSessionBegin(LazerSession &s, uint32_t &seq) {
+  s.id = ++seq;
+  if (!s.id) s.id = ++seq;
+  s.committed = 0;
+}
+
+template <typename SaveFn>
+static inline LazerCommitRes lazerSessionCharge(LazerSession &s, EnergyPool &lazerPool, uint8_t act,
+                                                uint32_t nowEpoch, SaveFn saveFn,
+                                                bool *outWasFull = nullptr, EnergyPool *outBackup = nullptr) {
+  if (!s.id || s.committed == s.id) return LZ_COMMIT_DUP;
+  const uint8_t cost = funEnergyCost(act);
+  if (outWasFull) *outWasFull = lazerPool.cur >= lazerPool.cap;
+  if (outBackup) *outBackup = lazerPool;
+  if (!cost) {
+    s.committed = s.id;
+    return LZ_COMMIT_OK;
+  }
+  if (!energyCanSpend(lazerPool, cost)) return LZ_COMMIT_NO_ENERGY;
+  const EnergyPool snap = lazerPool;
+  if (!energySpend(lazerPool, cost, nowEpoch)) return LZ_COMMIT_NO_ENERGY;
+  if (!saveFn()) {
+    lazerPool = snap;  // rollback: falha de gravacao nao debita nem trava a sessao
+    return LZ_COMMIT_SAVE_ERR;
+  }
+  s.committed = s.id;
+  return LZ_COMMIT_OK;
+}
+
+template <typename SaveFn>
+static inline void lazerSessionRollback(LazerSession &s, EnergyPool &lazerPool, const EnergyPool &backup,
+                                        SaveFn saveFn) {
+  lazerPool = backup;
+  if (s.committed == s.id) s.committed = 0;
+  saveFn();
+}

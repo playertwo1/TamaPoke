@@ -195,8 +195,10 @@ TEST(lazer, la_ruta_en_el_momento_aplica_la_comida_y_la_automatica_no) {
   IdlePet q = p;
   q.mealKind = MEAL_ATK;
   q.mealPct = 10;
-  idleFightRun(s1, p, 0, 20000u * 86400u, false, 7, sa, la);
-  idleFightRun(s2, q, 0, 20000u * 86400u, false, 7, sb, lb);
+  EnergyPool ea = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  EnergyPool eb = ea;
+  idleFightRun(s1, p, ea, 0, 20000u * 86400u, 7, sa, la);
+  idleFightRun(s2, q, eb, 0, 20000u * 86400u, 7, sb, lb);
   CHECK_EQ((int)sb.side[0].mon[0].st[0], sa.side[0].mon[0].st[0] * 110 / 100);
   CHECK_EQ((int)sb.side[0].mon[0].st[1], (int)sa.side[0].mon[0].st[1]);
 }

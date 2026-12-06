@@ -1,0 +1,66 @@
+# Fase 10.C: telas de energia de Rotas e Lazer (EN e PT).
+WAIT 1500
+LANG 0
+WAKE
+DEMO
+PTS 100
+ADVANCE 15m
+WAIT 800
+# Abre Hub (deslizar da direita para esquerda)
+DRAG 420 240 60 240
+WAIT 700
+# 1) Tela de Rotas (lista de regioes) — EN e PT
+CLICK 240 175
+WAIT 800
+SHOT en-01-routes
+LANG 1
+WAIT 500
+SHOT pt-02-rotas
+# 2) Lista de rotas F10-B — EN e PT
+LANG 0
+WAIT 500
+CLICK 355 108
+WAIT 700
+SHOT en-03-route-list
+LANG 1
+WAIT 500
+SHOT pt-04-lista-rotas
+# Volta para Rotas -> Hub
+DRAG 60 240 420 240
+WAIT 600
+DRAG 60 240 420 240
+WAIT 600
+# 3) Menu Lazer (cheia 8/8) — EN e PT
+LANG 0
+WAIT 500
+CLICK 240 315
+WAIT 800
+SHOT en-05-lazer-full
+LANG 1
+WAIT 500
+SHOT pt-06-lazer-cheia
+# 4) Dojo: escolhe Pet -> escolhe ATK -> caixa de confirmacao (2 en + 15 pts?)
+LANG 0
+WAIT 500
+CLICK 126 305
+WAIT 700
+CLICK 90 165
+WAIT 700
+CLICK 240 230
+WAIT 700
+SHOT en-07-dojo-confirm
+LANG 1
+WAIT 500
+SHOT pt-08-dojo-confirm
+# Confirma (SIM) -> debita 2 de energia do Lazer (8 -> 6/8) e volta para a lista
+CLICK 175 278
+WAIT 1200
+ADVANCE 12m
+WAIT 600
+# 5) Menu Lazer apos Dojo (6/8 com proxima recarga em mm:ss) — EN e PT
+LANG 0
+WAIT 500
+SHOT en-09-lazer-after-dojo
+LANG 1
+WAIT 500
+SHOT pt-10-lazer-apos-dojo

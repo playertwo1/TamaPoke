@@ -1,5 +1,6 @@
-// Lutas idle em rotas (Fase 5, docs/battle/IDLE.md): estado no NVS "tpidle", recuperacao pelo
-// RTC no boot, uma luta a cada 2 h com a placa ligada e o aviso do relatorio ao acordar.
+// Lutas idle em rotas (Fase 5, docs/battle/IDLE.md; 10.C, docs/battle/fase10/F10-C-ENERGIA.md):
+// estado no NVS "tpidle", reservas de energia em "tpidle"/"en", uma luta a cada 2 h com a placa
+// ligada (sem lutas offline no boot) e o aviso do relatorio ao acordar.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal; gyms.ino va antes)
 #include "idle_battle.h"
 
@@ -8,6 +9,130 @@ TeamState gTeam;               // trio y reclutas (team.ino; aqui porque las pes
 bool idleShowReport = false;   // pinta el panel del relatorio en la pantalla principal
 bool idleReportFake = false;   // IDLEREPORT: el panel con numeros de prueba (no se graba)
 static bool idleDirty = false;
+static bool energyDirty = false;
+static uint32_t energyMonoLastMs = 0;
+static uint32_t energyMonoRoutes = 0;  // segundos monotonicos acumulados sem RTC validado
+static uint32_t energyMonoLazer = 0;
+
+// 10.C: persiste gEnergy em NVS "tpidle"/"en" (devolve false se falhar)
+bool energySave() {
+  Preferences p;
+  if (!p.begin(ENERGY_NVS_NS, false)) return false;
+  uint8_t buf[sizeof(EnergyState)];
+  const size_t n = energySaveBlob(gEnergy, buf, sizeof(buf));
+  const bool ok = n == sizeof(EnergyState) && p.putBytes(ENERGY_NVS_KEY, buf, n) == n;
+  p.end();
+  if (ok) energyDirty = false;
+  return ok;
+}
+
+// 10.C: carrega gEnergy de NVS "tpidle"/"en"; devolve true se houve migracao unica de save antigo
+static bool energyLoad() {
+  energyDefaults(gEnergy);
+  Preferences p;
+  if (!p.begin(ENERGY_NVS_NS, true)) return true;
+  uint8_t buf[sizeof(EnergyState)];
+  const size_t n = p.isKey(ENERGY_NVS_KEY) ? p.getBytesLength(ENERGY_NVS_KEY) : 0;
+  bool migrated = true;
+  if (n == sizeof(EnergyState) && p.getBytes(ENERGY_NVS_KEY, buf, n) == n) {
+    energyLoadBlob(gEnergy, buf, n, &migrated);
+  }
+  p.end();
+  return migrated;
+}
+
+// 10.C: relogio de parede ao segundo (rtcEpoch vivo, fallback para pet.lastSeenEpoch)
+uint32_t energyClockNow() {
+  const uint32_t e = rtcEpoch();
+  return e ? e : pet.lastSeenEpoch;
+}
+
+// 10.C: atualiza a recarga de Rotas e Lazer (RTC validado ou tempo monotonico enquanto ligado)
+void energySync() {
+  const uint32_t nowMs = millis();
+  if (!energyMonoLastMs) energyMonoLastMs = nowMs;
+  const uint32_t dtS = (nowMs - energyMonoLastMs) / 1000u;
+  if (dtS) energyMonoLastMs += dtS * 1000u;
+
+  const EnergyState antes = gEnergy;
+  const uint32_t now = energyClockNow();
+  if (gEnergyClockOk && now) {
+    energyTickAll(gEnergy, now);
+  } else if (dtS) {
+    energyTickMono(gEnergy.routes, dtS, energyMonoRoutes);
+    energyTickMono(gEnergy.lazer, dtS, energyMonoLazer);
+  }
+  if (memcmp(&antes, &gEnergy, sizeof(gEnergy)) != 0) energyDirty = true;
+}
+
+// 10.C: zera o acumulador monotonico ao sair de cheia sem RTC validado (nova hora comeca ao gastar)
+void energyNoteSpend(bool isLazer, bool wasFull) {
+  if (!gEnergyClockOk && wasFull) {
+    if (isLazer) { gEnergy.lazer.stamp = 0; energyMonoLazer = 0; }
+    else { gEnergy.routes.stamp = 0; energyMonoRoutes = 0; }
+  }
+}
+
+// 10.C: espera (s) ate caber `cost` na reserva (Rotas ou Lazer), considerando RTC ou monotonico
+uint32_t energyPoolWaitSecs(bool isLazer, uint8_t cost) {
+  const EnergyPool &pool = isLazer ? gEnergy.lazer : gEnergy.routes;
+  const uint32_t now = energyClockNow();
+  if (gEnergyClockOk && now) return energyWaitSecs(pool, cost, now);
+  return energyWaitSecsMono(pool, cost, isLazer ? energyMonoLazer : energyMonoRoutes);
+}
+
+// 10.C: segundos ate a proxima recarga (+2) na reserva (Rotas ou Lazer)
+uint32_t energyPoolNextSecs(bool isLazer) {
+  const EnergyPool &pool = isLazer ? gEnergy.lazer : gEnergy.routes;
+  const uint32_t now = energyClockNow();
+  if (gEnergyClockOk && now) return energyNextTickSecs(pool, now);
+  return energyNextTickSecsMono(pool, isLazer ? energyMonoLazer : energyMonoRoutes);
+}
+
+// 10.C: formata tempo ate a proxima recarga em mm:ss (< 1h) ou XhYYm (>= 1h)
+void energyFormatNext(char *buf, size_t cap, uint32_t secs) {
+  if (secs >= 3600u) {
+    snprintf(buf, cap, "%uh%02um", (unsigned)(secs / 3600u), (unsigned)((secs % 3600u) / 60u));
+  } else {
+    snprintf(buf, cap, "%02u:%02u", (unsigned)(secs / 60u), (unsigned)(secs % 60u));
+  }
+}
+
+// 10.C: toast padronizado de falta de energia (quanto falta e quando volta a caber)
+void energyToastLack(bool isLazer, uint8_t cost) {
+  static char msg[48];
+  const EnergyPool &pool = isLazer ? gEnergy.lazer : gEnergy.routes;
+  const uint8_t miss = energyMissing(pool, cost);
+  const uint32_t wait = energyPoolWaitSecs(isLazer, cost);
+  uint32_t mins = (wait + 59u) / 60u;
+  if (mins == 0 && wait > 0) mins = 1;
+  if (mins >= 60u) {
+    snprintf(msg, sizeof(msg), T(S_EN_LACK_HM_FMT), (unsigned)miss, (unsigned)(mins / 60u), (unsigned)(mins % 60u));
+  } else {
+    snprintf(msg, sizeof(msg), T(S_EN_LACK_M_FMT), (unsigned)miss, (unsigned)mins);
+  }
+  toast(msg);
+}
+
+// 10.C: icone pequeno de raio (10x14) para badges de energia em Rotas e Lazer
+void drawEnergyBolt(int x, int y, uint16_t col) {
+  gfx->fillTriangle(x + 6, y, x, y + 8, x + 5, y + 8, col);
+  gfx->fillTriangle(x + 4, y + 6, x + 10, y + 6, x + 3, y + 14, col);
+}
+
+// 10.C: mudanca de fuso/NTP ou primeira validacao do relogio apos boot sem RTC
+void energyOnClockChange(uint32_t oldEpoch, uint32_t newEpoch, bool validated) {
+  if (!newEpoch) return;
+  energySync();
+  if (gEnergyClockOk) {
+    energyRebaseAll(gEnergy, oldEpoch, newEpoch);
+  } else if (validated) {
+    energyRevalidateAll(gEnergy, newEpoch, energyMonoRoutes, energyMonoLazer);
+    energyMonoRoutes = energyMonoLazer = 0;
+    gEnergyClockOk = true;
+  }
+  energySave();
+}
 
 static void idleLoad() {
   idleDefaults(gIdle);
@@ -108,7 +233,7 @@ static void idleApply(IdlePet &p, uint32_t points) {
   }
   if (p.xpGain[0]) pet.addXp(p.xpGain[0]);
   p.xpGain[0] = 0;
-  pet.energy = p.energy;
+  // 10.C: lutas de rota debitam da reserva gEnergy.routes, nunca de pet.energy
   for (int k = 0; k < IDLE_ITEM_KINDS; k++) {  // los objetos de los nodos de item y del lider (FASE6-MAPA.md)
     const uint8_t it = IDLE_ITEM_ID[k];
     if (p.itemGain[k]) pet.bag[it] = (uint16_t)min<int>(999, pet.bag[it] + p.itemGain[k]);
@@ -123,29 +248,37 @@ static void idleApply(IdlePet &p, uint32_t points) {
   pet.markDirty();
 }
 
-// setup: tras pet.syncClock(e). seenBefore = pet.savedEpoch() leido ANTES de syncClock
-void idleBoot(uint32_t e, uint32_t seenBefore) {
+// setup: tras pet.syncClock(e). rtcValid = rtcEpoch() era valido antes de sembrar
+void idleBoot(uint32_t e, bool rtcValid) {
   idleLoad();
+  const bool enMigrated = energyLoad();
   teamLoad();  // migracion de routeLv incluida: antes de cualquier lucha (team.ino)
+  gEnergyClockOk = rtcValid && e != 0;
+  energyMonoLastMs = millis();
+  energyMonoRoutes = energyMonoLazer = 0;
+
+  const EnergyState enAntes = gEnergy;
+  if (gEnergyClockOk) {
+    energyBoot(gEnergy.routes, e);  // >30 dias desligada: enche ate o teto; relogio que voltou: reancora
+    energyBoot(gEnergy.lazer, e);
+    energyTickAll(gEnergy, e);  // recarga offline da reserva ate o teto (sem lutas offline)
+  }
+  if (enMigrated || memcmp(&enAntes, &gEnergy, sizeof(gEnergy)) != 0) energySave();
+
   if (!e) return;
-  teamStarterTick(e);  // el trio llega antes de recuperar lo que paso apagada
-  const bool offline = seenBefore && e >= seenBefore + IDLE_OFFLINE_MIN_S;
-  IdlePet p;
-  idleBuildPet(p);
-  IdleState antes = gIdle;
-  uint32_t points = 0;
-  uint16_t n = idleAdvance(gIdle, p, e, offline, IDLE_CATCHUP_MAX, &points);
-  teamCommitRecruits(p, e);  // los reclutas, a la granja (SD) antes de grabar nada
-  if (memcmp(&antes, &gIdle, sizeof(gIdle))) idleSave();  // primero el estado idle (I8)...
-  teamSave();  // ...luego el de los reclutas...
-  if (n) idleApply(p, points);
-  pet.flushSave();  // ...y despues el pet (idleApply, el trio y los reclutas lo marcaron)
+  teamStarterTick(e);  // el trio llega no boot se pendente
+  // 10.C (D3): SEM lutas offline. Descarta todos os horarios vencidos e agenda so o proximo futuro.
+  if (idleDiscardOverdue(gIdle, e)) idleSave();
+  teamSave();
+  pet.flushSave();
   if (idleReportPending(gIdle)) idleShowReport = true;
-  Serial.printf("idle: rota=%u nv=%u luchas=%u pts=%lu offline=%d proxima=%lu\n", gIdle.region,
-                gIdle.routeLv, n, (unsigned long)points, offline, (unsigned long)gIdle.nextAt);
+  Serial.printf("idle: rota=%u nv=%u proxima=%lu energia=%u/%u lazer=%u/%u rtc=%d\n", gIdle.region,
+                gIdle.routeLv, (unsigned long)gIdle.nextAt, (unsigned)gEnergy.routes.cur,
+                (unsigned)gEnergy.routes.cap, (unsigned)gEnergy.lazer.cur,
+                (unsigned)gEnergy.lazer.cap, (int)gEnergyClockOk);
 }
 
-// loop: cada 60 s, una lucha como mucho; el aviso al despertar la pantalla
+// loop: cada 60 s, recarrega reservas e roda no maximo 1 luta na cadencia de 2 h; aviso ao acordar
 void idleLoop(uint32_t nowMs) {
   const bool asleep = screenOff || dimStage > 0;
   static bool wasAsleep = false;
@@ -155,6 +288,7 @@ void idleLoop(uint32_t nowMs) {
   static uint32_t last = 0;
   if (nowMs - last >= 60000) {
     last = nowMs;
+    energySync();
     const uint32_t now = pet.lastSeenEpoch;
     teamLoop(now);  // el trio de un save nuevo (team.ino)
     battleWxNote(now);  // recordar el tiempo en vivo para la ruta sin red
@@ -168,14 +302,19 @@ void idleLoop(uint32_t nowMs) {
       idleBuildPet(p);
       uint32_t points = 0;
       IdleState antes = gIdle;
-      if (idleAdvance(gIdle, p, now, false, 1, &points)) {
+      const EnergyPool enAntes = gEnergy.routes;
+      const bool wasFull = gEnergy.routes.cur >= gEnergy.routes.cap;
+      if (idleAdvance(gIdle, p, gEnergy.routes, now, &points, gEnergyClockOk)) {
+        energyNoteSpend(false, wasFull);
         idleApply(p, points);  // el pet se graba con su autoguardado (pendingSave)
-        Serial.printf("idle: lucha nv=%u pts=%lu energia=%u\n", gIdle.routeLv,
-                      (unsigned long)points, pet.energy);
+        Serial.printf("idle: lucha nv=%u pts=%lu energia=%u/%u\n", gIdle.routeLv,
+                      (unsigned long)points, (unsigned)gEnergy.routes.cur, (unsigned)gEnergy.routes.cap);
       }
-      if (memcmp(&antes, &gIdle, sizeof(gIdle))) idleDirty = true;
+      if (memcmp(&enAntes, &gEnergy.routes, sizeof(enAntes)) != 0) energyDirty = true;
+      if (memcmp(&antes, &gIdle, sizeof(gIdle)) != 0) idleDirty = true;
       if (p.nRec) {  // un recluta: a la granja y todo a la NVS ya (idle antes que team, que el pet)
         teamCommitRecruits(p, now);
+        energySave();
         idleSave();
         teamSave();
         pet.flushSave();
@@ -184,7 +323,10 @@ void idleLoop(uint32_t nowMs) {
   }
   // como el autoguardado del pet: solo con la pantalla atenuada/apagada o durmiendo (la
   // escritura congela ~1 s); el estado idle antes que el pet (I8)
-  if (idleDirty && (screenOff || dimStage >= 1 || pet.sleeping)) idleSave();
+  if ((idleDirty || energyDirty) && (screenOff || dimStage >= 1 || pet.sleeping)) {
+    if (idleDirty) idleSave();
+    if (energyDirty) energySave();
+  }
 }
 
 // ---------- para la UI (ginasios y panel del relatorio) ----------
@@ -233,15 +375,19 @@ void idleCloseReport() {
 // consola: IDLE, IDLESIM h, IDLEREPORT
 void idleConsole(const String &line) {
   if (line == "IDLE") {
+    energySync();
     Serial.printf("idle: rota=%u nv=%u nodo=%u vuelta=%u racha=%d proxima=%lu ahora=%lu dia=%lu hoy=%u tr_hoy=%u "
-                  "rep=%u/%u pts=%u tr=%u/%u/%u items=%u lideres=%u\n",
+                  "rep=%u/%u pts=%u tr=%u/%u/%u items=%u lideres=%u en=%u/%u lz=%u/%u\n",
                   gIdle.region, gIdle.routeLv, trailNode(gIdle, gIdle.region) + 1u, trailLap(gIdle, gIdle.region), gIdle.streak, (unsigned long)gIdle.nextAt,
                   (unsigned long)pet.lastSeenEpoch, (unsigned long)gIdle.day, gIdle.foughtToday,
                   gIdle.trainToday, gIdle.repWins, gIdle.repFights, gIdle.repPoints,
-                  gIdle.repTrain[0], gIdle.repTrain[1], gIdle.repTrain[2], gIdle.repItems, gIdle.repLeaders);
-  } else if (line.startsWith("IDLESIM ")) {  // h horas apagada, sobre copias (no graba)
+                  gIdle.repTrain[0], gIdle.repTrain[1], gIdle.repTrain[2], gIdle.repItems, gIdle.repLeaders,
+                  (unsigned)gEnergy.routes.cur, (unsigned)gEnergy.routes.cap,
+                  (unsigned)gEnergy.lazer.cur, (unsigned)gEnergy.lazer.cap);
+  } else if (line.startsWith("IDLESIM ")) {  // h horas ligada (1 luta a cada 2h), sobre copias (no graba)
     const uint32_t h = (uint32_t)line.substring(8).toInt();
     IdleState s = gIdle;
+    EnergyPool en = gEnergy.routes;
     const uint32_t now = pet.lastSeenEpoch;
     if (s.region == IDLE_OFF) idleEnable(s, 0, now);  // sin ruta: Kanto, para probar
     else s.nextAt = now + IDLE_INTERVAL_S;
@@ -250,17 +396,22 @@ void idleConsole(const String &line) {
     idleBuildPet(p);
     p.tstate = nullptr;  // la simulacion no recluta: gastaria el tope de verdad
     Serial.printf("idlesim: apto=%d huevo=%d vacio=%d ceremonia=%u expedicion=%d enfermo=%d "
-                  "regiones=%u equipo=%d/%d/%d nv=%u/%u/%u\n",
+                  "regiones=%u equipo=%d/%d/%d nv=%u/%u/%u en=%u/%u\n",
                   p.eligible, pet.isEgg(), pet.vacant, pet.ceremony, pet.questAway(), pet.sick,
                   pet.unlockedRegions(), p.team[0].dex, p.team[1].dex, p.team[2].dex, p.levels[0],
-                  p.levels[1], p.levels[2]);
+                  p.levels[1], p.levels[2], (unsigned)en.cur, (unsigned)en.cap);
     p.eligible = true;  // simulacion: como si estuviera apto (el estado real va en la linea de arriba)
     uint32_t points = 0;
     const uint32_t t0 = millis();
-    uint16_t n = idleAdvance(s, p, now + h * 3600, true, IDLE_CATCHUP_MAX, &points);
-    Serial.printf("idlesim %luh: luchas=%u victorias=%u pts=%lu tr=+%u/+%u/+%u nv=%u ms=%lu\n",
+    uint16_t n = 0;
+    const uint32_t fim = now + h * 3600u;
+    for (uint32_t t = s.nextAt; t <= fim; t += IDLE_INTERVAL_S) {
+      n += idleAdvance(s, p, en, t, &points);
+    }
+    Serial.printf("idlesim %luh: luchas=%u victorias=%u pts=%lu tr=+%u/+%u/+%u nv=%u en=%u/%u ms=%lu\n",
                   (unsigned long)h, n, s.repWins, (unsigned long)points, s.repTrain[0],
-                  s.repTrain[1], s.repTrain[2], s.routeLv, (unsigned long)(millis() - t0));
+                  s.repTrain[1], s.repTrain[2], s.routeLv, (unsigned)en.cur, (unsigned)en.cap,
+                  (unsigned long)(millis() - t0));
   } else if (line.startsWith("IDLETRAIL ")) {  // IDLETRAIL r n [volta]: pone la trilla de la region r en el nodo n (1..10), de prueba
     const int r = line.substring(10).toInt();
     const int sp = line.indexOf(' ', 10);

@@ -1,7 +1,8 @@
-// Rotas (docs/battle/MENU.md): una fila por region abierta. Tocar la fila lucha ya, con replay, contra
-// los rivales faciles de la ruta (mismas reglas que la ruta automatica: nivel del equipo, puntos,
-// entrenamiento, reclutas; 10 de energia). El boton AUTO de cada fila enciende o apaga la ruta
-// automatica de esa region (cada 2 h, idle.ino). Usa la misma pantalla de luchas que los gimnasios.
+// Rotas (docs/battle/MENU.md; 10.C, docs/battle/fase10/F10-C-ENERGIA.md): una fila por region abierta.
+// Tocar la fila lucha ya, con replay, contra los rivales de la ruta (mismas reglas que la ruta automatica:
+// nivel del equipo, puntos, entrenamiento, reclutas; 2 de la reserva de Rotas, sin gastar pet.energy).
+// El boton AUTO de cada fila enciende o apaga la ruta automatica de esa region (cada 2 h, idle.ino).
+// Usa la misma pantalla de luchas que los gimnasios.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal; va despues de idle.ino y
 // gyms*.ino, de los que usa idleBuildPet, idleApply y el replay)
 
@@ -24,6 +25,54 @@ static uint8_t routeFoeLv = 1;  // nivel de los rivales de ahora (leer el equipo
 #define RT_TEAM_W 150
 #define RT_TEAM_H 30
 
+// 10.C: por que nao pode lutar nas Rotas agora (usa a reserva de Rotas, nao pet.energy < 15)
+const char *routesBlocked() {
+  if (pet.vacant || pet.isEgg()) return T(S_NO_PARTNER);
+  if (pet.sleeping) return T(S_ASLEEP);
+  if (pet.sick) return T(S_SICK);
+  if (pet.evolving()) return T(S_EVOLVING);
+  if (pet.questAway()) return T(S_AWAY);
+  return nullptr;
+}
+
+static void routeToastNoEnergy() {
+  energyToastLack(false, ENERGY_ROUTE_FIGHT_COST);
+}
+
+// 10.C: badge de energia de Rotas no topo direito (saldo n/20 + proxima recarga), simetrica ao botao de time
+#define RT_EN_W 150
+#define RT_EN_H 48
+static void routesDrawEnergyBadge(int y) {
+  energySync();
+  const int x = SCR_W - UI_M - RT_EN_W;
+  const bool low = !energyCanSpend(gEnergy.routes, ENERGY_ROUTE_FIGHT_COST);
+  const bool full = gEnergy.routes.cur >= gEnergy.routes.cap;
+  gfx->fillRoundRect(x, y, RT_EN_W, RT_EN_H, 10, UI_WHITE);
+  gfx->drawRoundRect(x, y, RT_EN_W, RT_EN_H, 10, low ? UI_BAR_BAD : UI_TRACK);
+  char bal[16];
+  snprintf(bal, sizeof(bal), "%u/%u", (unsigned)gEnergy.routes.cur, (unsigned)gEnergy.routes.cap);
+  const int bw = 14 + textW(bal, 2);
+  const int bx = x + (RT_EN_W - bw) / 2;
+  drawEnergyBolt(bx, y + 7, low ? UI_BAR_BAD : UI_BAR_WARN);
+  gfx->setTextColor(low ? UI_BAR_BAD : UI_INK);
+  setSize(2);
+  setCur(bx + 14, y + 6);
+  printT(bal);
+  char nx[24];
+  if (full) {
+    snprintf(nx, sizeof(nx), "%s", T(S_EN_FULL));
+  } else {
+    char tm[16];
+    energyFormatNext(tm, sizeof(tm), energyPoolNextSecs(false));
+    snprintf(nx, sizeof(nx), T(S_EN_NEXT_FMT), (unsigned)gEnergy.routes.regen, tm);
+  }
+  const int ns = textW(nx, 2) <= RT_EN_W - 8 ? 2 : 1;
+  gfx->setTextColor(full ? UI_BAR_OK : UI_HINT);
+  setSize(ns);
+  setCur(x + (RT_EN_W - textW(nx, ns)) / 2, y + (ns == 2 ? 27 : 31));
+  printT(nx);
+}
+
 static void routesRefresh() {
   IdlePet p;
   idleBuildPet(p);
@@ -43,6 +92,7 @@ void openRoutes() {
   gyStage = GY_ROUTES;
   gyPage = 0;
   routeSub = -1;
+  energySync();
   routesRefresh();
 }
 
@@ -95,7 +145,8 @@ static void renderRouteList() {
   setSize(3);
   setCur(centerX(T((StrId)(S_REGION_1 + r)), 3), 34);
   printT(T((StrId)(S_REGION_1 + r)));
-  const bool bloqueado = sportsBlocked() != nullptr;
+  routesDrawEnergyBadge(22);
+  const bool bloqueado = routesBlocked() != nullptr;
   for (uint8_t b = 0; b < ROUTE_BANDS; b++) {
     char hd[32];
     snprintf(hd, sizeof(hd), T(S_RT_BAND_FMT), (int)b + 1, (int)routeBandMinLv(b));
@@ -130,6 +181,12 @@ static void renderRouteList() {
       printT(l2);
     }
   }
+  char rc[32];
+  snprintf(rc, sizeof(rc), T(S_EN_ROUTE_COST_FMT), (unsigned)ENERGY_ROUTE_FIGHT_COST);
+  gfx->setTextColor(UI_INK);
+  setSize(2);
+  setCur(centerX(rc, 2), 416);
+  printT(rc);
   gfx->setTextColor(UI_HINT);
   const char *h = T(S_RT_SUB_HINT);
   setSize(2);
@@ -147,7 +204,7 @@ static void renderRoutes() {
   setSize(3);
   setCur(centerX(T(S_ROUTES_TITLE), 3), 34);
   printT(T(S_ROUTES_TITLE));
-  const bool bloqueado = sportsBlocked() != nullptr;
+  const bool bloqueado = routesBlocked() != nullptr;
   const int n = pet.unlockedRegions();
   {  // 10.A: boton del equipo (automatico o elegido)
     const bool man = rtIsManual(routeTeamDex);
@@ -160,12 +217,13 @@ static void renderRoutes() {
     setCur(UI_M + (RT_TEAM_W - textW(tl, ts)) / 2, RT_TEAM_Y + (ts == 2 ? 7 : 11));
     printT(tl);
   }
+  routesDrawEnergyBadge(28);
   if (routesPages() > 1) {
     char pg[12];
     snprintf(pg, sizeof(pg), "%u/%u", (unsigned)gyPage + 1, (unsigned)routesPages());
     gfx->setTextColor(UI_HINT);
     setSize(2);
-    setCur(SCR_W - UI_M - textW(pg, 2), 44);
+    setCur(centerX(pg, 2), 420);
     printT(pg);
   }
   for (int i = 0; i < RT_PER_PAGE; i++) {
@@ -214,9 +272,9 @@ static void renderRoutes() {
 }
 
 // una lucha facil ya, en la region r: lo mismo que una de la ruta automatica (idleFightRun), pero con el
-// replay en pantalla. Orden de grabacion: ficha en la SD (recluta) -> tpidle -> tpteam -> el pet.
+// replay en pantalla. Orden de grabacion: ficha en la SD (recluta) -> energia -> tpidle -> tpteam -> el pet.
 static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
-  const char *why = sportsBlocked();
+  const char *why = routesBlocked();
   if (why) { toast(why); return; }
   if (region >= pet.unlockedRegions()) return;
   const RouteDef *rd = routeId != 0xFF && !routeIsLegacy(routeId) ? routeById(routeId) : nullptr;
@@ -227,10 +285,16 @@ static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
     toast(lk);
     return;
   }
-  const uint32_t now = pet.lastSeenEpoch;
+  energySync();
+  const uint32_t now = energyClockNow();
   IdlePet p;
   idleBuildPet(p);
   if (p.team[0].dex < 1) { toast(T(S_NO_PARTNER)); return; }
+  // 10.C: valida saldo de Rotas antes de consumir kit/comida ou avancar trilha
+  if (!energyCanSpend(gEnergy.routes, ENERGY_ROUTE_FIGHT_COST)) {
+    routeToastNoEnergy();
+    return;
+  }
   p.wxFixed = battleWxLive();  // "Luchar ya": solo el clima en vivo (sin datos de hace 4 h = sin clima), no el ultimo conocido
   p.mealKind = pet.mealKind;  // la comida de la cocina vale para esta lucha (la automatica nunca la usa)
   p.mealPct = pet.mealPct;
@@ -240,8 +304,20 @@ static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
   p.team[0].kit = kit;
   uint8_t lvBefore[3];
   for (int i = 0; i < 3; ++i) lvBefore[i] = p.team[i].dex >= 1 ? (uint8_t)p.levels[i] : 0;
-  const IdleFight f = idleFightRun(s, p, region, now, false, esp_random(), gyBattleState, gyBattleLog, true, routeId, &gRouteProg);
-  if (!f.fought) { pet.returnBattleKit(kit); toast(T(S_TOO_TIRED)); return; }
+  const bool wasFull = gEnergy.routes.cur >= gEnergy.routes.cap;
+  const EnergyPool enSnap = gEnergy.routes;
+  const RouteProg rpSnap = gRouteProg;
+  const IdleFight f = idleFightRun(s, p, gEnergy.routes, region, now, esp_random(), gyBattleState, gyBattleLog, true, routeId, &gRouteProg);
+  if (!f.fought) { pet.returnBattleKit(kit); routeToastNoEnergy(); return; }
+  energyNoteSpend(false, wasFull);
+  // 10.C: persiste a reserva antes de consolidar a luta; se falhar, desfaz sem cobrar nem avancar
+  if (!energySave()) {
+    gEnergy.routes = enSnap;
+    gRouteProg = rpSnap;
+    pet.returnBattleKit(kit);
+    toast(T(S_EN_SAVE_ERR));
+    return;
+  }
   if (pet.mealKind) {  // se gasto en esta lucha
     pet.mealKind = pet.mealPct = 0;
     pet.markDirty();
@@ -299,8 +375,8 @@ static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
   snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s - %s", rd ? routeName(rd) : T((StrId)(S_REGION_1 + region)),
            T((StrId)(S_TRAIL_NODE_TRAINER + f.node)));
   gymBattleBegin(nullptr);
-  Serial.printf("rota: region=%u ruta=%u nv=%u %s pts=%u energia=%u\n", region, rd ? rd->id : region, routeFoeLv,
-                f.won ? "gana" : "pierde", f.points, pet.energy);
+  Serial.printf("rota: region=%u ruta=%u nv=%u %s pts=%u energia=%u/%u\n", region, rd ? rd->id : region, routeFoeLv,
+                f.won ? "gana" : "pierde", f.points, (unsigned)gEnergy.routes.cur, (unsigned)gEnergy.routes.cap);
   routesRefresh();
 }
 

@@ -301,13 +301,21 @@ TEST(team, ginasio_sem_nivel_novo_segue_igual) {
 
 // ---------- integracion luta + recruta ----------
 
+static uint16_t teamRodarOnline(IdleState &s, IdlePet &p, EnergyPool &en, uint32_t ate, uint32_t *pts = nullptr) {
+  uint16_t n = 0;
+  while (s.region < REGION_COUNT && s.nextAt && s.nextAt <= ate)
+    n += idleAdvance(s, p, en, s.nextAt, pts);
+  return n;
+}
+
 TEST(team, idleFight_recruta_con_estado_y_sin_estado) {
   // sin tstate: igual que antes, nunca recluta
   IdleState s;
   idleDefaults(s);
   idleEnable(s, 0, T0);
   IdlePet p = equipo(30, 30, 30);
-  idleAdvance(s, p, T0 + 7 * DIA, true, IDLE_CATCHUP_MAX, nullptr);
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  teamRodarOnline(s, p, en, T0 + 7 * DIA);
   CHECK_EQ(p.nRec, 0);
 
   // con tstate y SD: recluta, cada nuevo no esta en la granja, <= 3, sale en rec[]
@@ -317,12 +325,13 @@ TEST(team, idleFight_recruta_con_estado_y_sin_estado) {
   idleDefaults(s2);
   idleEnable(s2, 0, T0);
   IdlePet q = equipo(30, 30, 30);
+  EnergyPool en2 = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
   q.tstate = &t;
   q.farmOk = true;
   q.petDex = 7;
   uint16_t total = 0;
   for (int d = 0; d < 28; ++d) {
-    idleAdvance(s2, q, T0 + (d + 1) * DIA, true, IDLE_CATCHUP_MAX, nullptr);
+    teamRodarOnline(s2, q, en2, T0 + (d + 1) * DIA);
     total += q.nRec;
     for (int i = 0; i < q.nRec; ++i) {
       CHECK(q.rec[i].dex >= 1);
@@ -353,6 +362,7 @@ static SimRes simRecrutas(uint16_t lv, uint8_t region, int semanas, uint32_t sem
   idleEnable(s, region, T0 + semente * 7 * DIA);
   const uint32_t base = T0 + semente * 7 * DIA;
   IdlePet p = equipo(lv, lv, lv);
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
   p.tstate = &t;
   p.farmOk = true;
   p.petDex = 7;
@@ -360,7 +370,7 @@ static SimRes simRecrutas(uint16_t lv, uint8_t region, int semanas, uint32_t sem
   uint32_t lutas = 0, vit = 0;
   for (int d = 0; d < semanas * 7; ++d) {
     const uint32_t antesV = s.repWins;
-    const uint16_t n = idleAdvance(s, p, base + (d + 1) * DIA, true, IDLE_CATCHUP_MAX, nullptr);
+    const uint16_t n = teamRodarOnline(s, p, en, base + (d + 1) * DIA);
     lutas += n;
     vit += (uint8_t)(s.repWins - antesV);
     for (int i = 0; i < p.nRec; ++i) quando.push_back(base + d * DIA);
@@ -413,8 +423,9 @@ TEST(team, simulacao_rota_7_dias_equipe_nivel_2_e_30) {
       idleEnable(s, region, T0);
       s.nextAt = T0;
       IdlePet p = equipo(lv, lv, lv);
+      EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
       uint32_t pts = 0;
-      const uint16_t lutas = idleAdvance(s, p, T0 + 7 * DIA, true, IDLE_CATCHUP_MAX, &pts);
+      const uint16_t lutas = teamRodarOnline(s, p, en, T0 + 7 * DIA - 1, &pts);
       const double taxa = lutas ? 100.0 * s.repWins / lutas : 0.0;
       printf("  rota 7 dias (regiao %u, equipe nv %u): %u lutas, %u vitorias (%.1f%%), routeLv %u, %.1f pts/dia\n",
              (unsigned)region, (unsigned)lv, (unsigned)lutas, (unsigned)s.repWins, taxa,
@@ -449,13 +460,14 @@ TEST(team, simulacion_inflacion_de_nivel_8_semanas) {
   idleDefaults(s);
   idleEnable(s, 0, T0);
   IdlePet p = equipo(5, 5, 5);
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
   p.tstate = &t;
   p.farmOk = true;
   p.petDex = 7;
   std::vector<uint16_t> granja;
   unsigned maxRota = 0, maxRec = 0;
   for (int d = 0; d < 56; ++d) {
-    idleAdvance(s, p, T0 + (d + 1) * DIA, true, IDLE_CATCHUP_MAX, nullptr);
+    teamRodarOnline(s, p, en, T0 + (d + 1) * DIA);
     for (int i = 0; i < p.nRec; ++i) {
       granja.push_back(p.rec[i].level);
       if (p.rec[i].level > maxRec) maxRec = p.rec[i].level;
@@ -501,9 +513,10 @@ TEST(team, tabla_victorias_ruta_7_dias) {
           p.team[2] = athleteOf(6);
         }
         const uint8_t saved[4] = {};
+        EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
         for (uint32_t day = 1; day <= 7; ++day) {
           for (int i = 0; i < 3; ++i) athleteApplyMoves(p.team[i], p.levels[i], saved);
-          lutas += idleAdvance(s, p, base + day * DIA, true, IDLE_CATCHUP_MAX, nullptr);
+          lutas += teamRodarOnline(s, p, en, base + day * DIA);
         }
         vit += s.repWins;
       }

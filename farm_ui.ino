@@ -145,7 +145,7 @@ void renderHub() {
   char n[24];
   snprintf(n, sizeof(n), T(S_FARM_SUB_FMT), (unsigned)farmCount());
   hubRow(HUB_FARM, 0xB6F2, SPR_ICON_FARM, true, T(S_HUB_FARM), farmReady() ? n : T(S_NEED_SD));
-  const char *why = sportsBlocked();
+  const char *why = routesBlocked();
   hubRow(HUB_ROUTES, 0xFF2E, SPR_ICON_LINK, true, T(S_HUB_ROUTES), why ? why : T(S_HUB_ROUTES_HINT));
   char b[32];
   snprintf(b, sizeof(b), T(S_BADGES_TOTAL_FMT), (unsigned)pet.totalBadges());

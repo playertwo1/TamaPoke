@@ -122,7 +122,8 @@ TEST(xp, a_luta_automatica_da_um_terco_a_cada_um_dos_tres) {
   idleEnable(s, 0, 40000u * 86400);
   trailSet(s, 0, 0, 2);  // volta 3 de Kanto: 3v3 (as duas primeiras sao 1v1 e 2v2)
   IdlePet p = xpEquipo(20);
-  const IdleFight f = idleFightRun(s, p, 0, 40000u * 86400, true, 0, st, lg);
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  const IdleFight f = idleFightRun(s, p, en, 0, 40000u * 86400, 0, st, lg);
   CHECK(f.fought);
   CHECK(f.xp > 0);
   for (int i = 0; i < 3; ++i) {
@@ -186,7 +187,8 @@ TEST(xp, uma_semana_de_rota_sobe_o_equipo_a_um_ritmo_razoavel) {
   idleEnable(s, 0, base);
   s.nextAt = base;
   IdlePet p = xpEquipo(10);
-  idleAdvance(s, p, base + 7 * 86400, true, IDLE_CATCHUP_MAX, nullptr);
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  while (s.nextAt <= base + 7 * 86400 - 1) idleAdvance(s, p, en, s.nextAt, nullptr);
   CHECK(p.levels[0] >= 30 && p.levels[0] <= 70);
 }
 

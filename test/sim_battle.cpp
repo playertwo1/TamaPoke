@@ -155,7 +155,8 @@ int main() {
         idleEnable(st, region, 20000u * 86400u);
         static BattleState bs;
         static BattleLog bl;
-        const IdleFight f = idleFightRun(st, p, region, 20000u * 86400u + 7200u * (uint32_t)(k / 10), true, 0, bs, bl);
+        EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+        const IdleFight f = idleFightRun(st, p, en, region, 20000u * 86400u + 7200u * (uint32_t)(k / 10), 0, bs, bl);
         win += f.won;
         ++n;
       }

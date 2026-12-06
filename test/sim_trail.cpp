@@ -51,7 +51,8 @@ int main(int argc, char **argv) {
         for (; lutas < 3000; ) {
           // O XP da luta anterior pode ter mudado o nivel do time.
           simApplyPlayerMoves(p.team, p.levels);
-          IdleFight f = idleFightRun(s, p, r, 40000u * 86400u + k, true, rnd(), st, lg, simRivalMovesEnabled());
+          EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+          IdleFight f = idleFightRun(s, p, en, r, 40000u * 86400u + k, rnd(), st, lg, simRivalMovesEnabled());
           ++lutas;
           ++tot[f.node];
           vit[f.node] += f.won;
@@ -86,7 +87,8 @@ int main(int argc, char **argv) {
         idleRollDay(s, t0);
         for (int i = 0; i < 12; ++i) {
           simApplyPlayerMoves(p.team, p.levels);
-          IdleFight f = idleFightRun(s, p, 3, t0 + i * 7200u + k * 13, true, 0, st, lg, simRivalMovesEnabled());
+          EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+          IdleFight f = idleFightRun(s, p, en, 3, t0 + i * 7200u + k * 13, 0, st, lg, simRivalMovesEnabled());
           pt += f.points;
         }
         s.foughtToday = 0;
