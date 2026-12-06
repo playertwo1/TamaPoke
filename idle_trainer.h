@@ -56,7 +56,8 @@ static inline int16_t idlePick(uint8_t region, int biome, const int16_t *taken,
 // tiver 3, sorteia na regiao toda. Cada sorteio encadeia r = idleHash(r) e escolhe
 // pelo indice r % n entre os candidatos ainda nao usados.
 // Determinista: mesma (region, seed) da o mesmo out. region invalida: out = {0,0,0}.
-static inline void idleTrainer(uint8_t region, uint32_t seed, int16_t out[3]) {
+// forceBiome >= 0 (10.B: el terreno de una ruta): ese bioma si tiene 3 elegibles; si no, como siempre.
+static inline void idleTrainer(uint8_t region, uint32_t seed, int16_t out[3], int8_t forceBiome = -1) {
   out[0] = out[1] = out[2] = 0;
   if (region >= REGION_COUNT) return;
   const int16_t lo = REGIONS[region].first, hi = REGIONS[region].last;
@@ -71,7 +72,9 @@ static inline void idleTrainer(uint8_t region, uint32_t seed, int16_t out[3]) {
 
   uint32_t r = idleHash(seed);
   int biome = -1;  // -1 = regiao toda
-  if (valid > 0) {
+  if (forceBiome >= 0 && forceBiome < 6 && cnt[forceBiome] >= 3) {
+    biome = forceBiome;
+  } else if (valid > 0) {
     int pick = (int)(r % (uint32_t)valid);
     for (int b = 0; b < 6 && biome < 0; ++b)
       if (cnt[b] >= 3 && pick-- == 0) biome = b;
