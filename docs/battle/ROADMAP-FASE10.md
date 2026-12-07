@@ -1,6 +1,6 @@
 # Etapa: Fase 10 — Rotas, golpes, repouso/botões, painel e testes
 
-**Estado:** F10-0 aguarda aceite físico. A–E estão no PC, o repouso e a arte estão em branches locais, e o painel está em validação.
+**Estado:** Todo o trabalho de PC da Fase 10 (A–E, F.1–F.3, G.1–G.4, H.1–H.3, Z.1–Z.2) está integrado na branch `fase10-z-integracao` (74% flash, 28% RAM, 957 testes / 0 falhas). Pendentes apenas checkpoints físicos (CP0, pinos F.4/F.5, aceite visual H.4, gravação Z.3 e 3 dias Z.4).
 
 **Objetivo:** o dono escolhe o time das Rotas, tem várias rotas por faixa de nível com energia que limita as lutas (sem lutas offline), até 500 golpes aprendíveis com Escolher golpe, repouso de tela e botões laterais, painel de estado da luta e testes mais robustos, sem tirar o jogo das faixas de equilíbrio da Fase 8 (ginásios 39–50%, Copa 12–40%, Rotas 56–82%, economia 44–99 pts/dia) e com flash abaixo de 80%.
 
@@ -19,7 +19,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | F10-F | Tela em repouso e botões laterais (#7, #10) | CP6 | Repouso no PC (`8fe1374`), pinos e teste físico pendentes | [F10-F — Tela e botões](fase10/F10-F-TELA-BOTOES.md) |
 | F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Implementada no PC (G.1–G.4) | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |
 | F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | H.3 integrada; H.4 aguarda aceite no dispositivo | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
-| F10-Z | Gravação única e aceite de 3 dias | CP9 | Condicional a CP0 | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
+| F10-Z | Gravação única e aceite de 3 dias | CP9 | Z.1–Z.2 no PC (74% flash, 28% RAM); Z.3–Z.4 aguardam CP0 | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
 | F10-I | Todos os golpes (~900), só em português (futura) | CP10 | Futura, depois de F10-Z | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
 
 ## Regras da etapa
