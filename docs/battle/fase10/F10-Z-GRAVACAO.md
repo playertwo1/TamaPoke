@@ -9,7 +9,7 @@
 ## Subfases
 - [x] **F10-Z.1** Lista de verificação de migração: `BACKUP` antes; auditoria das 5 migrações de save (time, rotas, energia, golpes, tela) e suíte completa no PC (957 testes, 0 falhas) em [PLACA-FASE10-Z](../PLACA-FASE10-Z.md).
 - [x] **F10-Z.2** Compilar o firmware completo integrado (A–H); medir flash (**2.339.243 B / 74%**, abaixo do alerta de 80%) e RAM estática (**91.988 B / 28%**), zero avisos nos arquivos tocados.
-- [ ] **F10-Z.3** Gravar na placa (`ota_2`, `0x610000`, nunca `arduino-cli upload`) e conferir com `HEALTH`.
+- [x] **F10-Z.3** Gravar na placa (`ota_2`, `0x610000`, nunca `arduino-cli upload`) e conferir com `HEALTH` (`heap=209836`, `psram=6382976`, `sd=1`, `mon=1`, `nvs=357/630`).
 - [ ] **F10-Z.4** Aceite de 3 dias; se falhar sem causa isolável, voltar a um grupo por vez (Revisar se da D10).
 
 ## Aceite (CP9)

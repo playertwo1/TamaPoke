@@ -19,8 +19,9 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | F10-F | Tela em repouso e botões laterais (#7, #10) | CP6 | Repouso no PC (`8fe1374`), pinos e teste físico pendentes | [F10-F — Tela e botões](fase10/F10-F-TELA-BOTOES.md) |
 | F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Implementada no PC (G.1–G.4) | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |
 | F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | H.3 integrada; H.4 aguarda aceite no dispositivo | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
-| F10-Z | Gravação única e aceite de 3 dias | CP9 | Z.1–Z.2 no PC (74% flash, 28% RAM); Z.3–Z.4 aguardam CP0 | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
-| F10-I | Todos os golpes (~900), só em português (futura) | CP10 | Futura, depois de F10-Z | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
+| F10-Z | Gravação única e aceite de 3 dias | CP9 | Z.1–Z.3 concluídas (gravada em `ota_2`, `HEALTH` OK); Z.4 (3 dias) em andamento | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
+| F10-I | Todos os golpes (~900), só em português | CP10 | Em andamento (iniciando F10-I.1) | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
+| F10-J | Remover todo o texto em inglês (somente PT-BR, ~15,3 KB livres) | CP11 | Futura, depois de F10-I | [F10-J — Somente PT-BR](fase10/F10-J-SO-PTBR.md) |
 
 ## Regras da etapa
 - Uma branch por fatia e `fechar-etapa` no fim de cada uma; nada vai para a placa antes de F10-Z (D10); os CPs de F10-A a F10-G se provam no PC (testes, simulador, capturas) e a prova na placa é o aceite de F10-Z.

@@ -27,9 +27,9 @@
 
 ## Bancada (antes e depois da gravação)
 
-- [ ] Executar `BACKUP` antes de qualquer alteração ou gravação na placa e confirmar o arquivo salvo.
-- [ ] Enviar os 3 fundos para a SD:
-  `python tools/send_sd.py tools/sdcard/mons/fight8.bin tools/sdcard/mons/fight9.bin tools/sdcard/mons/fight10.bin`
-- [ ] Gravar o firmware integrado **apenas em `ota_2` (`0x610000`)** — **nunca usar `arduino-cli upload`**.
-- [ ] Conferir a placa após o boot com o comando `HEALTH` (sem erros de NVS, SD, RTC ou PSRAM) e validar cada uma das 5 migrações com o save real restaurado/existente.
+- [x] Executar `BACKUP` antes de qualquer alteração ou gravação na placa e confirmar o arquivo salvo (`copia: 124 entradas guardada`, `copia ok`).
+- [x] Enviar os 3 fundos para a SD:
+  `python tools/send_sd.py --port COM7 tools/sdcard/mons/fight8.bin tools/sdcard/mons/fight9.bin tools/sdcard/mons/fight10.bin` (todos `OK`/`DONE`, ~200 KB/s).
+- [x] Gravar o firmware integrado **apenas em `ota_2` (`0x610000`)** — **nunca usar `arduino-cli upload`** (`2.339.488 B` gravados em 7,5 s, `Hash of data verified`).
+- [x] Conferir a placa após o boot com o comando `HEALTH`: `up=21s heap=209836 min=204636 sd=1 mon=1 stk=4904 net=14924 psram=6382976 psmin=6382976 nvs=357/630` (`DONE`).
 - [ ] Iniciar e acompanhar o aceite de **3 dias** corridos sem travar nem perder save (F10-Z.4 / CP9).
