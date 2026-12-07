@@ -7,12 +7,15 @@ import csv
 import json
 import os
 import re
+import sys
 from collections import defaultdict
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, 'downloads', 'pokeapi')
 OUT_JSON = os.path.join(BASE, 'moves_curated.json')
 OUT_MD = os.path.normpath(os.path.join(BASE, '..', 'docs', 'battle', 'golpes-lista.md'))
+PT_JSON = os.path.join(BASE, 'moves_pt.json')
+EFF_MAP_JSON = os.path.join(BASE, 'moves_effects_map.json')
 
 TOTAL_ALVO = 150          # total aproximado pedido no contrato
 MAX_ESPECIE = 1025        # so especies base (formas >10000 ficam de fora)
@@ -107,6 +110,130 @@ TIPO_PT = {
     'fire': 'Fogo', 'water': 'Água', 'grass': 'Planta', 'electric': 'Elétrico',
     'psychic': 'Psíquico', 'ice': 'Gelo', 'dragon': 'Dragão', 'dark': 'Sombrio', 'fairy': 'Fada',
 }
+
+# Fase 10.I (docs/battle/FASE10-I-EFEITOS.md): expansao 312 -> 920 (todos os golpes id < 10000).
+# Indices 0..311 permanecem 100% identicos; indices 312..919 entram ordenados por id do PokeAPI.
+F10I_RECOIL = {'head-charge': 25, 'light-of-ruin': 50, 'chloroblast': 50}
+F10I_DRAIN = {'dream-eater': 50, 'oblivion-wing': 75, 'bouncy-bubble': 100, 'bitter-blade': 50, 'matcha-gotcha': 50}
+F10I_RECHARGE = {'meteor-assault', 'eternabeam'}
+F10I_HITS_EX = {'twin-beam': (2, 2), 'triple-dive': (3, 3), 'population-bomb': (1, 10)}
+F10I_SELF_DMG = {
+    'psycho-boost': {2: -2}, 'draco-meteor': {2: -2}, 'fleur-cannon': {2: -2},
+    'v-create': {1: -1, 3: -1, 4: -1}, 'clanging-scales': {1: -1},
+    'armor-cannon': {1: -1, 3: -1}, 'headlong-rush': {1: -1, 3: -1},
+    'make-it-rain': {2: -1}, 'spin-out': {4: -2}, 'torch-song': {2: 1},
+    'aqua-step': {4: 1}, 'trailblaze': {4: 1}, 'aura-wheel': {4: 1},
+    'esper-wing': {4: 1}, 'psyshield-bash': {1: 1}, 'mystical-power': {2: 1},
+    'hyperspace-fury': {1: -1}, 'scale-shot': {1: -1, 4: 1},
+}
+
+# Tags de efeito especial para I.2b (BMV_*), I.2c (BMT_*) e I.2d (I2D_*)
+F10I_BMV_TAG = {
+    'guillotine': 'BMV_OHKO', 'horn-drill': 'BMV_OHKO', 'fissure': 'BMV_OHKO', 'sheer-cold': 'BMV_OHKO',
+    'seismic-toss': 'BMV_FIXED_LEVEL', 'night-shade': 'BMV_FIXED_LEVEL',
+    'sonic-boom': 'BMV_FIXED_20', 'dragon-rage': 'BMV_FIXED_40', 'psywave': 'BMV_PSYWAVE',
+    'super-fang': 'BMV_HALF_HP', 'natures-madness': 'BMV_HALF_HP', 'ruination': 'BMV_HALF_HP',
+    'guardian-of-alola': 'BMV_THREE_QUARTER_HP', 'endeavor': 'BMV_ENDEAVOR', 'final-gambit': 'BMV_FINAL_GAMBIT',
+    'flail': 'BMV_FLAIL', 'reversal': 'BMV_FLAIL',
+    'eruption': 'BMV_ERUPTION', 'water-spout': 'BMV_ERUPTION', 'dragon-energy': 'BMV_ERUPTION',
+    'wring-out': 'BMV_CRUSH_GRIP', 'crush-grip': 'BMV_CRUSH_GRIP', 'hard-press': 'BMV_CRUSH_GRIP',
+    'low-kick': 'BMV_WEIGHT_TARGET', 'grass-knot': 'BMV_WEIGHT_TARGET',
+    'heavy-slam': 'BMV_WEIGHT_RATIO', 'heat-crash': 'BMV_WEIGHT_RATIO',
+    'gyro-ball': 'BMV_GYRO_BALL', 'electro-ball': 'BMV_ELECTRO_BALL',
+    'counter': 'BMV_COUNTER', 'mirror-coat': 'BMV_MIRROR_COAT', 'metal-burst': 'BMV_METAL_BURST',
+    'comeuppance': 'BMV_METAL_BURST',
+    'false-swipe': 'BMV_FALSE_SWIPE', 'hold-back': 'BMV_FALSE_SWIPE',
+    'psyshock': 'BMV_PSYSHOCK', 'psystrike': 'BMV_PSYSHOCK', 'secret-sword': 'BMV_PSYSHOCK',
+    'body-press': 'BMV_BODY_PRESS',
+    'facade': 'BMV_FACADE', 'hex': 'BMV_HEX', 'infernal-parade': 'BMV_HEX',
+    'venoshock': 'BMV_VENOSHOCK', 'barb-barrage': 'BMV_VENOSHOCK',
+    'brine': 'BMV_BRINE', 'smelling-salts': 'BMV_SMELLING_SALTS',
+    'wake-up-slap': 'BMV_WAKE_UP_SLAP', 'dream-eater': 'BMV_DREAM_EATER', 'snore': 'BMV_SNORE',
+    'stored-power': 'BMV_STORED_POWER', 'power-trip': 'BMV_STORED_POWER', 'punishment': 'BMV_PUNISHMENT',
+    'chip-away': 'BMV_IGNORE_DEF_STAGE', 'sacred-sword': 'BMV_IGNORE_DEF_STAGE', 'darkest-lariat': 'BMV_IGNORE_DEF_STAGE',
+    'weather-ball': 'BMV_WEATHER_BALL', 'terrain-pulse': 'BMV_TERRAIN_PULSE',
+    'rising-voltage': 'BMV_RISING_VOLTAGE', 'expanding-force': 'BMV_EXPANDING_FORCE',
+    'psyblade': 'BMV_PSYBLADE', 'hydro-steam': 'BMV_HYDRO_STEAM', 'steel-roller': 'BMV_TERRAIN_PULSE',
+    'acrobatics': 'BMV_ACROBATICS',
+    'jump-kick': 'BMV_JUMP_KICK', 'high-jump-kick': 'BMV_JUMP_KICK', 'axe-kick': 'BMV_JUMP_KICK',
+    'mind-blown': 'BMV_MIND_BLOWN', 'steel-beam': 'BMV_MIND_BLOWN',
+    'revenge': 'BMV_REVENGE', 'avalanche': 'BMV_REVENGE',
+    'fishious-rend': 'BMV_FISHIOUS_REND', 'bolt-beak': 'BMV_FISHIOUS_REND',
+    'future-sight': 'BMV_FUTURE_SIGHT', 'doom-desire': 'BMV_FUTURE_SIGHT',
+    'feint': 'BMV_FEINT', 'hyperspace-hole': 'BMV_HYPERSPACE', 'hyperspace-fury': 'BMV_HYPERSPACE',
+    'return': 'BMV_RETURN', 'frustration': 'BMV_FRUSTRATION', 'hidden-power': 'BMV_HIDDEN_POWER',
+    'magnitude': 'BMV_MAGNITUDE', 'present': 'BMV_PRESENT', 'natural-gift': 'BMV_NATURAL_GIFT',
+    'fling': 'BMV_FLING', 'poltergeist': 'BMV_POLTERGEIST',
+    'last-respects': 'BMV_LAST_RESPECTS', 'rage-fist': 'BMV_RAGE_FIST',
+}
+
+F10I_BMT_TAG = {
+    'self-destruct': 'BMT_AUTOKO', 'explosion': 'BMT_AUTOKO', 'misty-explosion': 'BMT_AUTOKO_MISTY',
+    'razor-wind': 'BMT_CHARGE_BASIC', 'sky-attack': 'BMT_CHARGE_BASIC',
+    'freeze-shock': 'BMT_CHARGE_BASIC', 'ice-burn': 'BMT_CHARGE_BASIC',
+    'fly': 'BMT_CHARGE_FLY', 'bounce': 'BMT_CHARGE_FLY', 'sky-drop': 'BMT_CHARGE_FLY',
+    'dig': 'BMT_CHARGE_DIG', 'dive': 'BMT_CHARGE_DIVE',
+    'phantom-force': 'BMT_CHARGE_SHADOW', 'shadow-force': 'BMT_CHARGE_SHADOW',
+    'solar-beam': 'BMT_CHARGE_SOLAR', 'solar-blade': 'BMT_CHARGE_SOLAR',
+    'skull-bash': 'BMT_CHARGE_SKULL_BASH', 'meteor-beam': 'BMT_CHARGE_METEOR',
+    'electro-shot': 'BMT_CHARGE_ELECTRO', 'geomancy': 'BMT_CHARGE_GEOMANCY',
+    'triple-kick': 'BMT_TRIPLE_KICK', 'triple-axel': 'BMT_TRIPLE_AXEL',
+    'surging-strikes': 'BMT_SURGING_STRIKES', 'population-bomb': 'BMT_POPULATION_BOMB',
+    'thrash': 'BMT_THRASH', 'petal-dance': 'BMT_THRASH', 'outrage': 'BMT_THRASH', 'raging-fury': 'BMT_THRASH',
+    'rollout': 'BMT_ROLLOUT', 'ice-ball': 'BMT_ROLLOUT', 'fury-cutter': 'BMT_FURY_CUTTER',
+    'echoed-voice': 'BMT_ECHOED_VOICE', 'bide': 'BMT_BIDE', 'uproar': 'BMT_UPROAR',
+    'beat-up': 'BMT_BEAT_UP', 'triple-dive': 'BMT_TRIPLE_DIVE',
+}
+
+F10I_I2D_GROUPS = {
+    'I2D_HAZARD': {'spikes', 'toxic-spikes', 'stealth-rock', 'sticky-web', 'stone-axe', 'ceaseless-edge', 'g-max-stonesurge'},
+    'I2D_PROTECT': {'protect', 'detect', 'endure', 'quick-guard', 'wide-guard', 'spiky-shield', 'kings-shield',
+                    'crafty-shield', 'mat-block', 'baneful-bunker', 'obstruct', 'silk-trap', 'burning-bulwark', 'max-guard'},
+    'I2D_SUBSTITUTE': {'substitute', 'shed-tail'},
+    'I2D_LEECH_SEED': {'leech-seed', 'sappy-seed'},
+    'I2D_WISH_HEAL': {'wish', 'healing-wish', 'lunar-dance', 'rest', 'pain-split', 'revival-blessing', 'jungle-healing',
+                      'lunar-blessing', 'life-dew', 'purify', 'strength-sap'},
+    'I2D_CONTROL': {'encore', 'disable', 'torment', 'imprison', 'taunt', 'heal-block', 'embargo', 'throat-chop', 'yawn'},
+    'I2D_STAGE_RESET': {'haze', 'clear-smog', 'topsy-turvy', 'heart-swap', 'psych-up', 'belly-drum', 'shell-smash',
+                        'spectral-thief', 'power-swap', 'guard-swap', 'speed-swap', 'power-shift'},
+    'I2D_KO_LINK': {'perish-song', 'destiny-bond', 'nightmare', 'curse', 'memento', 'grudge', 'spite'},
+    'I2D_CONFUSE': {'confuse-ray', 'supersonic', 'sweet-kiss', 'teeter-dance', 'swagger', 'flatter', 'chatter', 'dynamic-punch'},
+    'I2D_ITEM_SCREEN': {'knock-off', 'trick', 'switcheroo', 'thief', 'covet', 'light-screen', 'aurora-veil',
+                        'safeguard', 'mist', 'reflect', 'brick-break', 'psychic-fangs', 'raging-bull', 'defog'},
+    'I2D_SWITCH_3V3': {'roar', 'whirlwind', 'dragon-tail', 'circle-throw', 'baton-pass', 'parting-shot', 'u-turn',
+                       'volt-switch', 'flip-turn', 'chilly-reception', 'ally-switch', 'teleport', 'court-change',
+                       'spotlight', 'after-you', 'quash', 'instruct', 'aromatic-mist', 'decorate', 'floral-healing',
+                       'pollen-puff', 'follow-me', 'rage-powder', 'helping-hand', 'coaching'},
+}
+
+
+def f10i_classify(slug, bucket, cat):
+    if slug in F10I_BMV_TAG:
+        return 'I.2b', F10I_BMV_TAG[slug]
+    if bucket == 'var_fixed_damage':
+        return 'I.2b', 'BMV_VAR_OTHER'
+    if slug in F10I_BMT_TAG:
+        return 'I.2c', F10I_BMT_TAG[slug]
+    if bucket == 'self_ko':
+        return ('I.2c', 'BMT_AUTOKO') if cat != 'status' else ('I.2d', 'I2D_KO_LINK')
+    if bucket == 'two_turn':
+        return 'I.2c', 'BMT_CHARGE_BASIC'
+    if bucket == 'trap':
+        return ('I.2c', 'BMT_TRAP') if cat != 'status' else ('I.2d', 'I2D_TRAP_STATUS')
+    if bucket == 'multi_special' and slug not in ('dragon-darts', 'scale-shot'):
+        return 'I.2c', 'BMT_MULTI_SPECIAL'
+    for tag, slugs in F10I_I2D_GROUPS.items():
+        if slug in slugs:
+            return 'I.2d', tag
+    if bucket in ('hazard', 'protect', 'substitute', 'leech_seed', 'control_status', 'other_status'):
+        return 'I.2d', 'I2D_' + bucket.upper()
+    if bucket == 'immediate_support':
+        return 'I.2a', 'I2A_SUPPORT'
+    if bucket == 'immediate_self_stage':
+        return 'I.2a', 'I2A_SELF_STAGE'
+    if bucket == 'immediate_special_flag':
+        return 'I.2a', 'I2A_SPECIAL_FLAG'
+    return 'I.2a', 'I2A_DAMAGE'
 
 
 def load(nome):
@@ -409,12 +536,64 @@ def main():
         x['drain_fx'] = pct
         fatia5_linhas.append(x)
     saida.extend(fatia5_linhas)
+    # 10.I: expandir 312 -> 920 (todos os golpes id < 10000 em moves.csv), preservando 0..311 100% identicos.
+    with open(PT_JSON, encoding='utf-8') as f:
+        pt_names = json.load(f)
+    with open(EFF_MAP_JSON, encoding='utf-8') as f:
+        eff_map = {m['id']: m for m in json.load(f)}
+    usados = {x['id'] for x in saida}
+    f10i_linhas = []
+    for mid in sorted(m for m in moves if m < 10000 and m not in usados):
+        mv = moves[mid]
+        ident = mv['identifier']
+        cat = CATEGORIA.get(mv['damage_class_id'])
+        if cat is None or int(mv['type_id']) > TIPOS_DANO_MAX:
+            raise SystemExit('golpe F10-I invalido: %s' % ident)
+        pt = pt_names.get(ident, '').strip()
+        if not pt:
+            raise SystemExit('falta nome PT-BR para: %s' % ident)
+        em = eff_map[mid]
+        bucket = em['bucket']
+        slc, eff_tag = f10i_classify(ident, bucket, cat)
+        mt = meta.get(mid, {})
+        c = {'id': mid, 'cat': cat, 'power': num(mv['power']), 'type_id': int(mv['type_id']),
+             'score': len(aprendem.get(mid, ())), 'ident': ident}
+        x = linha(c, 'f10i:' + bucket)
+        x['name_pt'] = pt
+        x['bucket'] = bucket
+        x['slice'] = slc
+        x['effect_tag'] = eff_tag
+        if ident in F10I_RECHARGE or num(mv['effect_id']) == 81:
+            x['recharge'] = True
+        if ident in F10I_RECOIL:
+            x['recoil'] = F10I_RECOIL[ident]
+        elif int(mt.get('drain') or 0) < 0:
+            x['recoil'] = -int(mt['drain'])
+        if ident in F10I_DRAIN:
+            x['drain_fx'] = F10I_DRAIN[ident]
+        elif int(mt.get('drain') or 0) > 0:
+            x['drain_fx'] = int(mt['drain'])
+        if ident in F10I_HITS_EX:
+            x['hits'] = list(F10I_HITS_EX[ident])
+        elif mt.get('min_hits', '') not in ('', None) and mt.get('max_hits', '') not in ('', None):
+            x['hits'] = [int(mt['min_hits']), int(mt['max_hits'])]
+        if ident in F10I_SELF_DMG:
+            ch = {str(k): v for k, v in F10I_SELF_DMG[ident].items()}
+            x['self'] = ch
+            x['self_stage'] = ch
+        elif bucket == 'immediate_self_stage' and em.get('stat_changes'):
+            ch = {str(sc['stat_id'] - 2): sc['change'] for sc in em['stat_changes'] if 2 <= sc['stat_id'] <= 6}
+            if ch:
+                x['self_stage'] = ch
+        f10i_linhas.append(x)
+    saida.extend(f10i_linhas)
     fora_linhas = [linha(c, 'nao-escolhido') for c in fora]
 
     with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
         f.write(json.dumps(saida, indent=2, ensure_ascii=False) + '\n')
 
-    escrever_md(saida, fora_linhas, tipos, sem_cobertura, motivos_fora, recarga_linhas, terreno_linhas)
+    if '--md' in sys.argv:
+        escrever_md(saida, fora_linhas, tipos, sem_cobertura, motivos_fora, recarga_linhas, terreno_linhas)
     # Resumo ASCII (o console do Windows pode ser cp1252)
     print('total:', len(saida))
     por_cat = defaultdict(int)

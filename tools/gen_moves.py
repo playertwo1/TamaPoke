@@ -36,6 +36,110 @@ TUTOR_NIVEL = 50
 # a TM: conservamos el aprendizaje por nivel (metodo 1) de la ultima generacion oficial en que la especie lo tuvo.
 TERRENO_EFF = {'electric-terrain': 31, 'grassy-terrain': 32, 'misty-terrain': 33, 'psychic-terrain': 34}
 
+EFF_BMV_BASE = 35
+EFF_BMT_BASE = 90
+EFF_BMC_BASE = 120
+
+BMV_ENUM = {
+    'BMV_OHKO': 1, 'BMV_FIXED_LEVEL': 2, 'BMV_FIXED_20': 3, 'BMV_FIXED_40': 4, 'BMV_PSYWAVE': 5,
+    'BMV_HALF_HP': 6, 'BMV_THREE_QUARTER_HP': 7, 'BMV_ENDEAVOR': 8, 'BMV_FINAL_GAMBIT': 9,
+    'BMV_FLAIL': 10, 'BMV_ERUPTION': 11, 'BMV_CRUSH_GRIP': 12,
+    'BMV_WEIGHT_TARGET': 13, 'BMV_WEIGHT_RATIO': 14, 'BMV_GYRO_BALL': 15, 'BMV_ELECTRO_BALL': 16,
+    'BMV_COUNTER': 17, 'BMV_MIRROR_COAT': 18, 'BMV_METAL_BURST': 19,
+    'BMV_FALSE_SWIPE': 20, 'BMV_PSYSHOCK': 21, 'BMV_BODY_PRESS': 22,
+    'BMV_FACADE': 23, 'BMV_HEX': 24, 'BMV_VENOSHOCK': 25, 'BMV_BRINE': 26,
+    'BMV_SMELLING_SALTS': 27, 'BMV_WAKE_UP_SLAP': 28, 'BMV_DREAM_EATER': 29, 'BMV_SNORE': 30,
+    'BMV_STORED_POWER': 31, 'BMV_PUNISHMENT': 32, 'BMV_IGNORE_DEF_STAGE': 33,
+    'BMV_WEATHER_BALL': 34, 'BMV_TERRAIN_PULSE': 35, 'BMV_RISING_VOLTAGE': 36,
+    'BMV_EXPANDING_FORCE': 37, 'BMV_PSYBLADE': 38, 'BMV_HYDRO_STEAM': 39,
+    'BMV_ACROBATICS': 40,
+}
+
+BMT_ENUM = {
+    'BMT_AUTOKO': 1, 'BMT_AUTOKO_MISTY': 2,
+    'BMT_CHARGE_BASIC': 3, 'BMT_CHARGE_FLY': 4, 'BMT_CHARGE_DIG': 5, 'BMT_CHARGE_DIVE': 6,
+    'BMT_CHARGE_SHADOW': 7, 'BMT_CHARGE_SOLAR': 8, 'BMT_CHARGE_SKULL_BASH': 9,
+    'BMT_CHARGE_METEOR': 10, 'BMT_CHARGE_ELECTRO': 11, 'BMT_CHARGE_GEOMANCY': 12,
+    'BMT_FUTURE_SIGHT': 13, 'BMV_FUTURE_SIGHT': 13,
+    'BMT_TRAP': 14,
+    'BMT_TRIPLE_KICK': 15, 'BMT_TRIPLE_AXEL': 16, 'BMT_SURGING_STRIKES': 17, 'BMT_POPULATION_BOMB': 18,
+}
+
+BMC_BY_NAME = {
+    'stealth-rock': 1, 'spikes': 2, 'toxic-spikes': 3, 'sticky-web': 4,
+    'defog': 5, 'tidy-up': 5, 'mortal-spin': 5, 'court-change': 6,
+    'substitute': 7, 'shed-tail': 8, 'leech-seed': 9, 'sappy-seed': 9,
+    'wish': 10, 'rest': 11, 'pain-split': 12,
+    'wide-guard': 13, 'quick-guard': 13, 'mat-block': 13, 'crafty-shield': 13, 'max-guard': 13,
+    'kings-shield': 14, 'spiky-shield': 15, 'baneful-bunker': 16, 'obstruct': 17,
+    'silk-trap': 18, 'burning-bulwark': 19, 'endure': 20,
+    'encore': 21, 'disable': 22, 'torment': 23, 'embargo': 23, 'heal-block': 23,
+    'haze': 24, 'clear-smog': 25, 'topsy-turvy': 26, 'heart-swap': 27, 'psych-up': 28,
+    'belly-drum': 29, 'shell-smash': 30,
+    'perish-song': 31, 'destiny-bond': 32, 'curse': 33,
+    'confuse-ray': 34, 'supersonic': 34, 'sweet-kiss': 34, 'teeter-dance': 34, 'chatter': 34,
+    'swagger': 35, 'flatter': 36,
+    'trick': 38, 'switcheroo': 38,
+    'light-screen': 40, 'aurora-veil': 40, 'safeguard': 41, 'mist': 42,
+    'roar': 43, 'whirlwind': 43, 'dragon-tail': 43, 'circle-throw': 43,
+    'baton-pass': 44, 'ally-switch': 45, 'teleport': 46, 'quash': 47,
+}
+
+AILMENT_TO_EFF = {1: 26, 2: 27, 3: 28, 4: 25, 5: 24, 6: EFF_BMC_BASE + 34}
+RECOVER_NAMES = {
+    'soft-boiled', 'milk-drink', 'morning-sun', 'synthesis', 'moonlight', 'slack-off',
+    'heal-order', 'shore-up', 'swallow', 'healing-wish', 'lunar-dance', 'lunar-blessing',
+    'jungle-healing', 'revival-blessing', 'purify', 'refresh', 'heal-bell', 'strength-sap',
+}
+
+
+def resolve_new_eff(m, eff_de):
+    ident = m['identifier']
+    tag = m.get('effect_tag') or ''
+    if ident in BMC_BY_NAME:
+        return EFF_BMC_BASE + BMC_BY_NAME[ident]
+    if tag in BMV_ENUM:
+        return EFF_BMV_BASE + BMV_ENUM[tag]
+    if tag in BMT_ENUM:
+        return EFF_BMT_BASE + BMT_ENUM[tag]
+    if ident in eff_de:
+        return eff_de[ident]
+    if ident in RECOVER_NAMES:
+        return 17  # EFF_RECOVER
+    if ident == 'snowscape':
+        return 15  # EFF_SNOW
+    if ident in ('rage-powder', 'spotlight'):
+        return 4   # EFF_REDIRECT
+    if ident in ('after-you', 'aromatic-mist', 'decorate', 'instruct', 'flower-shield', 'gear-up', 'magnetic-flux', 'rototiller'):
+        return 1   # EFF_COACHING
+    if ident == 'floral-healing':
+        return 2   # EFF_HEAL_PULSE
+    if tag == 'I2A_SELF_STAGE':
+        return 16  # EFF_SHARPEN
+    if tag in ('I2D_CONTROL_STATUS', 'I2D_CONFUSE', 'I2D_OTHER_STATUS'):
+        ail = m.get('meta_ailment_id', 0)
+        if ail in AILMENT_TO_EFF:
+            return AILMENT_TO_EFF[ail]
+        if tag == 'I2D_CONTROL_STATUS':
+            return 19  # EFF_CHARM
+    if m['category'] == 'status' and tag == 'I2D_SWITCH_3V3':
+        return 19  # EFF_CHARM
+    return 255
+
+
+def fallback_power(m, eff):
+    p = m['power'] or 0
+    if p > 0 or m['category'] == 'status' or eff != 255:
+        return p
+    ident = m['identifier']
+    if ident in ('return', 'frustration', 'pika-papow', 'veevee-volley'):
+        return 102
+    if ident in ('magnitude',):
+        return 70
+    if '--physical' in ident or '--special' in ident:
+        return 160
+    return 60
+
 
 def load(name):
     with open(CSV_DIR / name, encoding='utf-8', newline='') as f:
@@ -58,9 +162,14 @@ def main():
     eff_de.update(TERRENO_EFF)
     game_type = {t: i for i, t in enumerate(gen_battle.TYPES)}
     rows = []
-    for m in curated:
-        eff = eff_de.get(m['identifier'], 255) if (m['category'] == 'status' or m['identifier'] == 'fake-out') else 255
-        rows.append((game_type[m['type']], CAT[m['category']], m['power'] or 0, m['accuracy'] or 0,
+    for i, m in enumerate(curated):
+        if i < 312:
+            eff = eff_de.get(m['identifier'], 255) if (m['category'] == 'status' or m['identifier'] == 'fake-out') else 255
+            pwr = m['power'] or 0
+        else:
+            eff = resolve_new_eff(m, eff_de)
+            pwr = fallback_power(m, eff)
+        rows.append((game_type[m['type']], CAT[m['category']], pwr, m['accuracy'] or 0,
                      m['pp'], m['priority'], eff, (1 if m.get('recharge') else 0) | RECOIL_BIT.get(m.get('recoil', 0), 0) | HITS_BIT.get(tuple(m.get('hits', ())), 0) | (SELF_BIT if m.get('self') else 0) | (DRAIN_BIT if m.get('drain_fx') else 0)))
 
     # que aprende cada especie por nivel, en el ultimo grupo de versiones donde aparece
@@ -139,6 +248,7 @@ def main():
            '// Golpes curados (tools/curate_moves.py) y lo que aprende cada especie por nivel. Como dex.h:',
            '// en el ESP32 las tablas static const ya van en flash, sin PROGMEM.',
            '#define BMOVE_COUNT %d' % len(curated),
+           '#define BMOVE_AUTO_COUNT %d' % LEGACY_N,
            '#define BMOVE_SPECIES %d' % COUNT,
            '',
            '// type = TY_* de battle_data.h; cat: 0 fisico, 1 especial, 2 estado; power 0 si no daña;',

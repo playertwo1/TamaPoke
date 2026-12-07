@@ -150,8 +150,8 @@ TEST(terrain, lutas_sin_terreno_dan_exactamente_lo_de_antes_huella_del_motor_de_
 }
 
 TEST(terrain, tamanos_del_estado_y_del_log_y_evento_al_final_del_enum) {
-  CHECK_EQ(sizeof(BattleState), 340u);  // 296 + 4 B de terreno (8.13) + 4 B de la fase del campeon (8.14) + 36 B de golpes en 16 bits (10.D1)
-  CHECK_EQ(sizeof(BattleMon), 52u);
+  CHECK_EQ(sizeof(BattleState), 424u);  // 340 + 84 B de F10-I.2
+  CHECK_EQ(sizeof(BattleMon), 64u);
   CHECK_EQ(sizeof(BattleEvent), 4u);
   CHECK(sizeof(BattleLog) <= 2048);
   CHECK_EQ(BATTLE_LOG_MAX, 511);

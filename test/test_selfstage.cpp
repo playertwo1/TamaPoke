@@ -37,7 +37,8 @@ int count(const BattleLog& l, uint8_t t) { int n = 0; for (uint16_t i = 0; i < l
 TEST(selfstage, tabla_de_los_seis_golpes) {
   struct { const char* n; int stat, d; } t[] = {{"Overheat", 2, -2}, {"Leaf Storm", 2, -2}, {"Hammer Arm", 4, -1},
                                                  {"Ice Hammer", 4, -1}, {"Power-Up Punch", 0, 1}, {"Rapid Spin", 4, 1}};
-  CHECK_EQ(BSELF_COUNT, 6);
+  CHECK_EQ(BSELF_COUNT, 24);
+  CHECK(BSELF_COUNT >= 6);
   for (auto& x : t) {
     const BMoveId m = idxDe(x.n);
     CHECK(m >= BMOVE_LEGACY && (BMOVES[m].fl & BMF_SELF));

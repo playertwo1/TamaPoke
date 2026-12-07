@@ -34,30 +34,50 @@ static int countType(const BattleLog& log, uint8_t type) {
 // ---------- F10-D.3: battle_pick.h (lista ordenada, validacao, efeitos) ----------
 
 TEST(movepick, lista_aprendidos_e_bloqueados_ordenados_sem_repetir_outros_slots) {
-  // Charmander (dex 4) nv 25: aprendidos Tackle(1), Ember(4), Dragon Breath(12), Fire Fang(17), Slash(24);
-  // bloqueados: Flamethrower(30), Dragon Rush(42).
+  // Charmander (dex 4) nv 25 (catalogo 920): aprendidos Tackle(1), Growl(1), Ember(4), Smokescreen(8),
+  // Dragon Breath(12), Fire Fang(17), Fire Spin(20), Slash(24); bloqueados: Flamethrower(30), Dragon Rush(42).
   const BMoveId cur[4] = {mpIdx("Ember"), mpIdx("Dragon Breath"), mpIdx("Fire Fang"), mpIdx("Slash")};
   const MovePickList list = battlePickBuild(4, 25, cur, 0, 0);
 
-  // Outros slots (1, 2, 3) nao podem repetir; ficam Tackle(1) e Ember(4, equipado no slot 0).
-  CHECK_EQ(list.learnedCount, 2);
-  CHECK(list.count >= 4);  // 10.E: pueden sumarse golpes nuevos (fatias) al final de los bloqueados
+  // Outros slots (1, 2, 3) nao podem repetir; ficam Tackle(1), Growl(1), Ember(4, slot 0), Smokescreen(8), Fire Spin(20).
+  CHECK_EQ(list.learnedCount, 5);
+  CHECK(list.count >= 7);
 
   CHECK_EQ(list.items[0].move, mpIdx("Tackle"));
   CHECK_EQ((int)list.items[0].state, (int)MP_OK);
   CHECK_EQ((int)list.items[0].learnLv, 1);
 
-  CHECK_EQ(list.items[1].move, mpIdx("Ember"));
-  CHECK_EQ((int)list.items[1].state, (int)MP_EQUIPPED);
-  CHECK_EQ((int)list.items[1].learnLv, 4);
+  CHECK_EQ(list.items[1].move, mpIdx("Growl"));
+  CHECK_EQ((int)list.items[1].state, (int)MP_OK);
+  CHECK_EQ((int)list.items[1].learnLv, 1);
 
-  CHECK_EQ(list.items[2].move, mpIdx("Flamethrower"));
-  CHECK_EQ((int)list.items[2].state, (int)MP_LOCKED);
-  CHECK_EQ((int)list.items[2].learnLv, 30);
+  CHECK_EQ(list.items[2].move, mpIdx("Ember"));
+  CHECK_EQ((int)list.items[2].state, (int)MP_EQUIPPED);
+  CHECK_EQ((int)list.items[2].learnLv, 4);
 
-  CHECK_EQ(list.items[3].move, mpIdx("Dragon Rush"));
-  CHECK_EQ((int)list.items[3].state, (int)MP_LOCKED);
-  CHECK_EQ((int)list.items[3].learnLv, 42);
+  CHECK_EQ(list.items[3].move, mpIdx("Smokescreen"));
+  CHECK_EQ((int)list.items[3].state, (int)MP_OK);
+  CHECK_EQ((int)list.items[3].learnLv, 8);
+
+  CHECK_EQ(list.items[4].move, mpIdx("Fire Spin"));
+  CHECK_EQ((int)list.items[4].state, (int)MP_OK);
+  CHECK_EQ((int)list.items[4].learnLv, 20);
+
+  CHECK_EQ(list.items[5].move, mpIdx("Flamethrower"));
+  CHECK_EQ((int)list.items[5].state, (int)MP_LOCKED);
+  CHECK_EQ((int)list.items[5].learnLv, 30);
+
+  CHECK_EQ(list.items[6].move, mpIdx("Dragon Rush"));
+  CHECK_EQ((int)list.items[6].state, (int)MP_LOCKED);
+  CHECK_EQ((int)list.items[6].learnLv, 42);
+
+  for (int i = 0; i < list.count; ++i) {
+    CHECK(list.items[i].move != cur[1]);
+    CHECK(list.items[i].move != cur[2]);
+    CHECK(list.items[i].move != cur[3]);
+    if (i > 0 && i < list.learnedCount) CHECK(list.items[i - 1].learnLv <= list.items[i].learnLv);
+    if (i > list.learnedCount) CHECK(list.items[i - 1].learnLv <= list.items[i].learnLv);
+  }
 }
 
 TEST(movepick, mantem_regra_de_ao_menos_um_golpe_de_dano_e_valida_troca) {

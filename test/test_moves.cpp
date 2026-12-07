@@ -18,12 +18,12 @@ static int nivelDe(int dex, const char *nombre) {
 }
 
 TEST(moves, la_lista_tiene_unos_150_golpes_con_datos_validos) {
-  CHECK(BMOVE_COUNT >= 140 && BMOVE_COUNT <= 520);  // 162 de antes + as fatias de la 10.E (hasta ~500)
+  CHECK(BMOVE_COUNT >= 140 && BMOVE_COUNT <= 920);  // 162 de antes + 920 do catalogo F10-I
   for (int i = 0; i < BMOVE_COUNT; i++) {
     const BMove &m = BMOVES[i];
     CHECK(m.type < 18);
     CHECK(m.cat <= 2);
-    CHECK((m.cat == 2) == (m.power == 0));
+    CHECK((m.cat == 2) ? (m.power == 0) : (m.power > 0 || m.eff != EFF_NONE));
     CHECK(m.prio >= -7 && m.prio <= 5);
     CHECK(BMOVE_NAME_EN[i][0] && BMOVE_NAME_PT[i][0]);
   }

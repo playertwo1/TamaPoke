@@ -7,6 +7,12 @@
 #include "battle_wx.h"
 #include "battle_status.h"
 #include "gyms_plans.h"  // 8.14: CHAMPION_PHASES (la fase 2 de los 9 campeones)
+#include "battle_weight.h"
+#include "battle_moves_var.h"
+#include "battle_moves_turn.h"
+#include "battle_moves_ctrl.h"
+
+enum : uint8_t { EFF_BMV_BASE = 35, EFF_BMT_BASE = 90, EFF_BMC_BASE = 120 };
 
 // Golpe estandar (lo de antes de la Fase 7): poder 60, el tipo principal, fisico o especial segun su mejor ataque,
 // sin STAB y sin precision propia (falla solo por BATTLE_MISS_PCT).
@@ -32,11 +38,15 @@ struct BattleMon {
   BMoveId move = BATTLE_MOVE_STD;  // Fase 7: golpe elegido (indice de BMOVES); BATTLE_MOVE_STD = el golpe estandar de siempre
   BMoveId moves[4] = {BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD, BATTLE_MOVE_STD};
   BMoveId rechargeMove;
+  uint16_t subHp, lastDmg;
+  BMoveId chargeMove = BATTLE_MOVE_STD;
+  uint8_t trap, leechBy, confuseT, miscFlags, encore, disable;
 };
 
 struct BattleSide {
   BattleMon mon[3];
   uint8_t reflectT, tailwindT, followIdx, followT;
+  uint8_t hazards, wishT, wishVal, lightScreenT;
 };
 
 // El puesto 2 queda atras mientras siga en pie algun aliado del frente.
@@ -57,6 +67,8 @@ struct BattleState {
   // 8.14 (D10): fase 2 del campeon. phase = campeon + 1 de CHAMPION_PHASES (0 = ninguna: las demas luchas no cambian ni gastan rng), phaseSlot =
   // el puesto (0..5) del as al que vigila, phaseDone = ya entro en la fase (una vez por lucha), phaseTurn = el turno en que entro. 4 B, sin relleno.
   uint8_t phase, phaseSlot, phaseDone, phaseTurn;
+  uint8_t futureT[2];
+  uint8_t futureSrc[2];
 };
 
 // Las variantes de ataque y KO codifican eficacia en cuartos: 0, 1, 2, 4, 8, 16.
@@ -121,7 +133,9 @@ constexpr uint8_t BATTLE_NO_SLOT = 15, BATTLE_ONGOING = 2;
 struct BattleLog { BattleEvent ev[BATTLE_LOG_MAX]; uint16_t n; bool overflow; };
 static_assert(sizeof(BattleEvent) == 4 && sizeof(BattleLog) <= 2048, "Tamano del log");
 static_assert(BMOVE_COUNT <= 1023, "BattleEvent::value tiene 10 bits");
-static_assert(sizeof(BattleMon) == 52, "BattleMon: el test de estado compara bytes (46 hasta la 10.D1; +6 de golpes en 16 bits)");
+static_assert(sizeof(BattleMon) == 64, "BattleMon: 52 + 12 B de F10-I.2");
+static_assert(sizeof(BattleSide) == 200, "BattleSide: 3*64 + 8 B de F10-I.2");
+static_assert(sizeof(BattleState) == 424, "BattleState: 2*200 + 24 B de F10-I.2");
 
 // 8.12: golpe fuerte tras el que el Pokemon pierde la accion del turno siguiente (BMF_RECHARGE de battle_moves.h)
 static inline bool battleIsRechargeMove(BMoveId move) { return move < BMOVE_COUNT && (BMOVES[move].fl & BMF_RECHARGE); }
@@ -173,6 +187,24 @@ static inline bool battleIsSupportId(int id) {
 }
 static inline bool battleIsPassiveId(int id) {
   return (id >= EFF_INTIMIDATE && id <= EFF_MOXIE) || (id >= EFF_WEATHER_ABILITY && id <= EFF_ARMOR) || id == EFF_CONTACT;
+}
+static inline uint8_t battleBmvKind(BMoveId move) {
+  if (move >= BMOVE_COUNT) return BMV_NONE;
+  const uint8_t eff = BMOVES[move].eff;
+  return (eff > int(EFF_BMV_BASE) && eff < int(EFF_BMV_BASE) + int(BMV_COUNT)) ? uint8_t(eff - EFF_BMV_BASE) : uint8_t(BMV_NONE);
+}
+static inline uint8_t battleBmtKind(BMoveId move) {
+  if (move >= BMOVE_COUNT) return BMT_NONE;
+  const uint8_t eff = BMOVES[move].eff;
+  return (eff > int(EFF_BMT_BASE) && eff <= int(EFF_BMT_BASE) + int(BMT_POPULATION_BOMB)) ? uint8_t(eff - EFF_BMT_BASE) : uint8_t(BMT_NONE);
+}
+static inline uint8_t battleBmcKind(BMoveId move) {
+  if (move >= BMOVE_COUNT) return BMC_NONE;
+  const uint8_t eff = BMOVES[move].eff;
+  return (eff > int(EFF_BMC_BASE) && eff <= int(EFF_BMC_BASE) + int(BMC_QUASH)) ? uint8_t(eff - EFF_BMC_BASE) : uint8_t(BMC_NONE);
+}
+static inline bool battleIsBmcSupport(BMoveId move) {
+  return move < BMOVE_COUNT && BMOVES[move].cat == 2 && battleBmcKind(move) != BMC_NONE;
 }
 
 // clima que invoca la pasiva Invocador de una especie: su tabla; si la eligio con el disco, por el tipo
@@ -307,6 +339,43 @@ static inline BattleAtk battleAtkOf(const BattleMon& a) {
   return {a.type1, BATTLE_STD_POWER, 0, a.st[0] >= a.st[2], false};
 }
 
+static inline BattleAtk battleAtkOf(const BattleState& s, const BattleMon& a, const BattleMon& d) {
+  BattleAtk atk = battleAtkOf(a);
+  if (a.move >= BMOVE_COUNT || BMOVES[a.move].cat == 2) return atk;
+  const uint8_t bmv = battleBmvKind(a.move);
+  const uint8_t bmt = battleBmtKind(a.move);
+  const uint8_t bmc = battleBmcKind(a.move);
+  int p = atk.power;
+  switch (bmv) {
+    case BMV_WEATHER_BALL: atk.type = bmvWeatherBallType(s.wx); p = bmvWeatherBallPower(s.wx); break;
+    case BMV_TERRAIN_PULSE: atk.type = bmvTerrainPulseType(s.terrain); p = bmvTerrainPulsePower(s.terrain); break;
+    case BMV_WEIGHT_TARGET: p = bmvPowerWeightTarget(bmvWeightHg(d.dex)); break;
+    case BMV_WEIGHT_RATIO: p = bmvPowerWeightRatio(bmvWeightHg(a.dex), bmvWeightHg(d.dex)); break;
+    case BMV_FLAIL: p = bmvPowerFlail(a.hp, a.maxHp); break;
+    case BMV_ERUPTION: p = bmvPowerEruption(a.hp, a.maxHp); break;
+    case BMV_CRUSH_GRIP: p = bmvPowerCrushGrip(d.hp, d.maxHp); break;
+    case BMV_GYRO_BALL: p = bmvPowerGyroBall(a.st[4], d.st[4]); break;
+    case BMV_ELECTRO_BALL: p = bmvPowerElectroBall(a.st[4], d.st[4]); break;
+    case BMV_FACADE: case BMV_HEX: case BMV_VENOSHOCK: case BMV_BRINE:
+    case BMV_SMELLING_SALTS: case BMV_WAKE_UP_SLAP: case BMV_DREAM_EATER: case BMV_SNORE:
+      p = bmvPowerStatus(bmv, atk.power, a.status, d.status, d.hp, d.maxHp); break;
+    case BMV_STORED_POWER: p = bmvPowerStoredPower(a.stage, atk.power); break;
+    case BMV_PUNISHMENT: p = bmvPowerPunishment(d.stage); break;
+    case BMV_RISING_VOLTAGE: p = bmvPowerRisingVoltage(s.terrain, atk.power); break;
+    case BMV_EXPANDING_FORCE: p = bmvPowerExpandingForce(s.terrain, atk.power); break;
+    case BMV_PSYBLADE: p = bmvPowerPsyblade(s.terrain, atk.power); break;
+    case BMV_HYDRO_STEAM: p = bmvPowerHydroSteam(s.wx, atk.power); break;
+    case BMV_ACROBATICS: p = bmvPowerAcrobatics(a.held, atk.power); break;
+    default: break;
+  }
+  if (bmt == BMT_AUTOKO_MISTY) p = bmtAutoKoPower(bmt, uint16_t(p), s.terrain);
+  else if (bmt == BMT_CHARGE_SOLAR) p = bmtChargeWeatherPower(bmt, uint16_t(p), s.wx);
+  if (bmc == BMC_KNOCK_OFF) p = bmcKnockOffPower(uint16_t(p), d.held);
+  atk.power = uint8_t(p > 255 ? 255 : p);
+  atk.stab = atk.type == a.type1 || atk.type == a.type2;
+  return atk;
+}
+
 // Eficacia en cuartos (0, 1, 2, 4, 8, 16) de un ataque de tipo atkType contra los dos tipos de d.
 static inline int battleEffectivenessT(uint8_t atkType, const BattleMon& d) {
   const int quarters[] = {0, 1, 2, 4};
@@ -363,16 +432,17 @@ static inline void battleFx(const BattleState& s, const BattleMon& a, const Batt
   if (a.status == BS_BURN && atk.physical) den *= 2;  // quemado: el ataque fisico va a la mitad
 }
 
-static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barrier, int roll,
-                               int fxNum = 1, int fxDen = 1) {
-  int effectiveness = battleEffectiveness(a, d);
-  if (!effectiveness) return 0;
-  const BattleAtk atk = battleAtkOf(a);
-  int attack = atk.physical ? 0 : 2;
-  int defense = attack + 1;
+static inline int battleDamageWithAtk(const BattleMon& a, const BattleMon& d, const BattleAtk& atk, bool barrier, int roll,
+                                      int fxNum = 1, int fxDen = 1) {
+  int effectiveness = battleEffectivenessT(atk.type, d);
+  if (!effectiveness || !atk.power) return 0;
+  const uint8_t bmv = battleBmvKind(a.move);
+  int attack = (bmv == BMV_BODY_PRESS) ? 1 : (atk.physical ? 0 : 2);
+  int defense = (bmv == BMV_PSYSHOCK) ? 1 : (atk.physical ? 1 : 3);
   const int stageDen[] = {9, 3, 1, 2, 4};
   const int stageNum[] = {4, 2, 1, 3, 9};
-  int as = battleStage(a, attack) + 2, ds = battleStage(d, defense) + 2;
+  int as = battleStage(a, attack) + 2;
+  int ds = (bmv == BMV_IGNORE_DEF_STAGE) ? 2 : (battleStage(d, defense) + 2);
   uint32_t numerator = (2 * a.lv / 5 + 2) * atk.power * a.st[attack] * stageNum[as] * stageDen[ds];
   uint32_t denominator = 50 * d.st[defense] * stageDen[as] * stageNum[ds];
   uint32_t base = numerator / denominator + 2;
@@ -381,6 +451,11 @@ static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barr
   const int stab = atk.stab ? 3 : 2, stabDen = atk.stab ? 2 : 2;  // STAB x1.5 (3/2); sin STAB x1 (2/2, mismo redondeo)
   int damage = uint64_t(base) * 3 * effectiveness * help * roll * fxNum * stab / (uint64_t(80000) * (barrier ? 2 : 1) * fxDen * stabDen);
   return damage ? damage : 1;
+}
+
+static inline int battleDamage(const BattleMon& a, const BattleMon& d, bool barrier, int roll,
+                               int fxNum = 1, int fxDen = 1) {
+  return battleDamageWithAtk(a, d, battleAtkOf(a), barrier, roll, fxNum, fxDen);
 }
 
 static inline int battleHpValue(const BattleMon& m) {
@@ -496,14 +571,30 @@ static inline int battlePositionDamage(int damage, bool physical, const BattleSi
   return physical && battleIsBack(defenders, slot) ? (damage + 1) / 2 : damage;
 }
 
+static inline int battleSpecialDamage(const BattleMon& a, const BattleMon& d, int effectiveness, uint32_t draw) {
+  const uint8_t bmv = battleBmvKind(a.move);
+  if (bmv == BMV_OHKO) return bmvOhkoAcc(a.lv, d.lv, d.passive, effectiveness) ? d.hp : 0;
+  if (bmv >= BMV_FIXED_LEVEL && bmv <= BMV_PSYWAVE) return bmvFixedDamage(bmv, a.lv, effectiveness, draw);
+  if (bmv >= BMV_HALF_HP && bmv <= BMV_FINAL_GAMBIT) return bmvFractionDamage(bmv, a.hp, d.hp, effectiveness);
+  if (bmv >= BMV_COUNTER && bmv <= BMV_METAL_BURST) {
+    return bmvCounterDamage(bmv, a.lastDmg, bmcUnpackMiscFlags(a.miscFlags).lastWasSpec, effectiveness);
+  }
+  return -1;
+}
+
 static inline int battleEstimateDamage(const BattleState& s, const BattleMon& a, int target) {
   const BattleSide& defenders = s.side[target / 3];
   const int slot = target % 3;
   const BattleMon& d = defenders.mon[slot];
+  const BattleAtk atk = battleAtkOf(s, a, d);
+  const int eff = battleEffectivenessT(atk.type, d);
+  const int spec = battleSpecialDamage(a, d, eff, 50);
+  if (spec >= 0) return spec;
   int fxn, fxd;
   battleFx(s, a, d, fxn, fxd);
-  const int damage = battleDamage(a, d, defenders.reflectT != 0, 85, fxn, fxd);
-  return battlePositionDamage(damage, battleAtkOf(a).physical, defenders, slot);
+  const bool screen = (defenders.reflectT != 0) || (!atk.physical && defenders.lightScreenT != 0);
+  const int damage = battleDamageWithAtk(a, d, atk, screen, 85, fxn, fxd);
+  return battlePositionDamage(damage, atk.physical, defenders, slot);
 }
 
 // mejor dano esperado (85 %) de un puesto contra cualquier rival en pie con cualquiera de sus golpes de dano (o el estandar)
@@ -690,13 +781,14 @@ static inline uint8_t battleWxOfEffect(int effect) {
 
 // ---- status (FASE6-STATUS.md 2.2) ----
 static inline bool battleCanInflict(const BattleMon& m, uint8_t status, uint8_t terrain = BT_NONE) {
-  return status != BS_NONE && m.hp && m.status == BS_NONE && !battleStatusImmune(m.type1, m.type2, status) &&
+  return status != BS_NONE && m.hp && !m.subHp && m.status == BS_NONE && !battleStatusImmune(m.type1, m.type2, status) &&
          !battleTerrainBlocksStatus(terrain, status);  // 8.13: Electrico (sueno) y Nevoa (todos)
 }
 
 // da el status a target (ya comprobado con battleCanInflict); el sueno gasta una rolagem del rng
 static inline void battleInflict(BattleState& s, BattleLog& log, int source, int target, uint8_t status) {
   BattleMon& m = battleSlot(s, target);
+  if (m.subHp || bmcUnpackHazards(s.side[target / 3].hazards).safeguard) return;
   if (m.item & KIT_BERRY_CURE) {  // la baya antiestado: el estado no entra y se gasta
     m.item &= ~KIT_BERRY_CURE;
     battleEmit(s, log, target, BATTLE_NO_SLOT, BE_ITEM, BI_BERRY_CURE);
@@ -721,6 +813,15 @@ static inline bool battleActionBlocked(BattleState& s, BattleLog& log, int slot)
     --m.recharge;
     battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_RECHARGE, m.rechargeMove);
     return true;
+  }
+  if (m.confuseT) {
+    const BmcConfusionStep cs = bmcStepConfusion(m.confuseT, m.hp, m.lv, m.st[0], m.st[1], s.rng);
+    if (cs.cured) {
+      battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_END, 0);
+    } else if (cs.hitSelf) {
+      battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_STATUS_DMG, battleHpValue(m));
+      return true;
+    }
   }
   switch (m.status) {
     case BS_SLEEP:
@@ -877,6 +978,32 @@ static inline int battleSupportTarget(BattleState& s, int actor, int effect) {
       }
       break;
     }
+    default: {
+      if (effect > int(EFF_BMC_BASE) && effect <= int(EFF_BMC_BASE) + int(BMC_QUASH)) {
+        const uint8_t bmc = uint8_t(effect - int(EFF_BMC_BASE));
+        if (bmc == BMC_SUBSTITUTE || bmc == BMC_SHED_TAIL) {
+          if (!a.subHp && a.hp > a.maxHp / 4) target = actor;
+        } else if (bmc == BMC_REST) {
+          if (2 * a.hp < a.maxHp) target = actor;
+        } else if (bmc == BMC_WISH) {
+          if (!s.side[side].wishT && a.hp < a.maxHp) target = actor;
+        } else if (bmc == BMC_HAZARD_CLEAR) {
+          if (s.side[side].hazards & 0x3F) target = actor;
+        } else if (bmc == BMC_BELLY_DRUM) {
+          if (a.stage[0] < 2 && a.hp > a.maxHp / 2) target = actor;
+        } else if ((bmc >= BMC_PROTECT && bmc <= BMC_ENDURE) || bmc == BMC_HAZE || bmc == BMC_SHELL_SMASH ||
+                   bmc == BMC_PERISH_SONG || bmc == BMC_DESTINY_BOND || bmc == BMC_LIGHT_SCREEN ||
+                   bmc == BMC_SAFEGUARD || bmc == BMC_MIST || bmc == BMC_COURT_CHANGE ||
+                   bmc == BMC_BATON_PASS || bmc == BMC_ALLY_SWITCH || bmc == BMC_TELEPORT) {
+          target = actor;
+        } else {
+          for (int i = enemy; i < enemy + 3; ++i) {
+            if (battleSlot(s, i).hp) { target = i; break; }
+          }
+        }
+      }
+      break;
+    }
   }
   return target;
 }
@@ -887,14 +1014,24 @@ static inline BattleAction battleChoose(BattleState& s, int actor) {
   BattleAction action = {actor, -1, EFF_NONE, 0,
                          a.st[4] * (allies.tailwindT ? 2 : 1) / (a.status == BS_PARALYSIS ? 2 : 1), battleRandom(s.rng)};
   if (a.recharge) return action;  // 8.12: pierde este turno a prioridad 0
+  if (a.chargeMove != BATTLE_MOVE_STD && a.chargeMove < BMOVE_COUNT) {
+    BattleMon tmp = a;
+    tmp.move = a.chargeMove;
+    action.move = a.chargeMove;
+    action.priority = BMOVES[a.chargeMove].prio;
+    action.target = battleAttackTarget(s, actor, tmp);
+    return action;
+  }
   const bool canSupport = !a.cooldown && !a.tauntT;
   bool hasMoves = false;
-  for (BMoveId move : a.moves) {
+  for (int mi = 0; mi < 4; ++mi) {
+    const BMoveId move = a.moves[mi];
     if (move == BATTLE_MOVE_STD) continue;
     hasMoves = true;
     if (!canSupport || move >= BMOVE_COUNT) continue;
+    if ((a.encore || a.disable) && bmcIsMoveBlocked(a.encore, a.disable, a.tauntT, uint8_t(mi), BMOVES[move].cat)) continue;
     const int effect = BMOVES[move].eff;
-    if (!battleIsSupportId(effect)) continue;
+    if (!battleIsSupportId(effect) && !battleIsBmcSupport(move)) continue;
     const int target = battleSupportTarget(s, actor, effect);
     if (target < 0) continue;
     action.target = target;
@@ -966,7 +1103,7 @@ static inline void battlePhaseCheck(BattleState& s, BattleLog& log, int slot) {
   s.phaseDone = 1;
   s.phaseTurn = s.turn;
   battleEmit(s, log, slot, BATTLE_NO_SLOT, BE_PHASE, s.phase - 1);
-  if (p.to && p.to <= BMOVE_COUNT) {  // golpe unico: sustituye al que dice from (o, si no lo lleva, al de dano mas flojo)
+  if (p.to) {  // golpe unico: sustituye al que dice from (o, si no lo lleva, al de dano mas flojo)
     const BMoveId to = p.to - 1;
     int pick = -1;
     bool has = false;
@@ -1024,10 +1161,18 @@ static inline void battleNoteMove(BattleState& s, BattleLog& log, int actor, int
 static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int target) {
   BattleMon& a = battleSlot(s, actor);
   BattleMon& d = battleSlot(s, target);
+  const uint8_t bmv = battleBmvKind(a.move);
+  const uint8_t bmt = battleBmtKind(a.move);
+  const uint8_t bmc = battleBmcKind(a.move);
   if (d.protectT) {  // Proteger: el golpe no entra (no gasta rng)
     a.helped = false;
     battleEmit(s, log, actor, target, BE_BLOCK, EFF_PROTECT);
     battleNoteMove(s, log, actor, target);
+    if (d.protectT > 1 && a.move < BMOVE_COUNT && BMOVES[a.move].cat == 0) {
+      const BmcEffect shieldEff = BmcEffect(BMC_KINGS_SHIELD + (d.protectT - 2));
+      bmcResolveProtectContact(shieldEff, true, a.hp, a.maxHp, a.stage[0], a.stage[1], a.stage[4],
+                               a.status, a.type1, a.type2, -2);
+    }
     return;
   }
   if (battleTerrainStopsPriority(s.terrain, a.move)) {  // 8.13: Terreno Psiquico: un golpe con prioridad no entra (no gasta rng)
@@ -1036,28 +1181,90 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     battleNoteMove(s, log, actor, target);
     return;
   }
-  const uint32_t draw = battleRandom(s.rng);
-  int roll = 85 + draw % 16;
-  const int luck = draw / 16 % 100;
-  const BattleAtk atk = battleAtkOf(a);
-  // fallo: el golpe estandar por BATTLE_MISS_PCT; un golpe elegido por su precision (acc 0 = no falla)
-  const bool miss = atk.acc ? draw / 1600 % 100 >= atk.acc
-                            : luck >= BATTLE_CRIT_PCT && luck < BATTLE_CRIT_PCT + BATTLE_MISS_PCT;
-  if (miss) {  // no entra
+  if (bmt == BMT_FUTURE_SIGHT) {
+    BmtFutureSlot fs{s.futureT[target / 3], s.futureSrc[target / 3], a.move};
+    if (bmtFutureStart(fs, uint8_t(actor), a.move)) {
+      s.futureT[target / 3] = fs.turns;
+      s.futureSrc[target / 3] = fs.srcSlot;
+    }
+    return;
+  }
+  if (bmtIsChargeMove(bmt)) {
+    if (a.chargeMove == a.move) {
+      BmtChargeState cs{a.chargeMove, bmt, bmtInvulnOf(bmt)};
+      bmtResolveCharge(cs, a.stage);
+      for (int st = 0; st < 5; ++st) a.stage[st] = int8_t(battleClamp(a.stage[st], -2, 2));
+      a.chargeMove = BATTLE_MOVE_STD;
+      if (bmt == BMT_CHARGE_GEOMANCY) return;
+    } else {
+      BmtChargeState cs{BATTLE_MOVE_STD, BMT_NONE, BMT_INV_NONE};
+      const bool instant = bmtStartCharge(cs, a.move, bmt, s.wx, a.stage);
+      for (int st = 0; st < 5; ++st) a.stage[st] = int8_t(battleClamp(a.stage[st], -2, 2));
+      if (!instant) {
+        a.chargeMove = cs.move;
+        return;
+      }
+    }
+  }
+  if (d.chargeMove != BATTLE_MOVE_STD && bmtInvulnOf(battleBmtKind(d.chargeMove)) != BMT_INV_NONE) {
     a.helped = false;
     battleEmit(s, log, actor, target, BE_MISS, 0);
     battleNoteMove(s, log, actor, target);
     return;
   }
-  const bool crit = luck < BATTLE_CRIT_PCT;
+  const uint32_t draw = battleRandom(s.rng);
+  int roll = 85 + draw % 16;
+  const int luck = draw / 16 % 100;
+  const BattleAtk atk = battleAtkOf(s, a, d);
+  const int eff = battleEffectivenessT(atk.type, d);
+  // fallo: el golpe estandar por BATTLE_MISS_PCT; un golpe elegido por su precision (acc 0 = no falla)
+  int acc = atk.acc;
+  if (bmv == BMV_OHKO) acc = bmvOhkoAcc(a.lv, d.lv, d.passive, eff);
+  const bool miss = (bmv == BMV_OHKO && acc == 0) ||
+                    (acc ? draw / 1600 % 100 >= (uint32_t)acc
+                         : luck >= BATTLE_CRIT_PCT && luck < BATTLE_CRIT_PCT + BATTLE_MISS_PCT);
+  if (miss) {  // no entra
+    a.helped = false;
+    battleEmit(s, log, actor, target, BE_MISS, 0);
+    battleNoteMove(s, log, actor, target);
+    if (bmtIsAutoKo(bmt)) {
+      bmtAutoKoSelfSacrifice(a.hp, false);
+      battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_RECOIL, 0);
+    }
+    return;
+  }
+  bool crit = luck < BATTLE_CRIT_PCT;
   const BattleSide& defenders = s.side[target / 3];
   int fxn, fxd;
   battleFx(s, a, d, fxn, fxd);
-  int damage = battleDamage(a, d, defenders.reflectT != 0, roll, fxn, fxd);
-  if (crit) damage = damage * 3 / 2;
-  damage = battlePositionDamage(damage, atk.physical, defenders, target % 3);
-  const int hits = battleHitsOf(s, a.move);  // 10.E: cada acerto hace el dano del golpe
-  if (hits > 1) damage *= hits;
+  const bool screen = (defenders.reflectT != 0) || (!atk.physical && defenders.lightScreenT != 0);
+  int damage = 0;
+  int hits = 1;
+  if (bmt >= BMT_TRIPLE_KICK && bmt <= BMT_POPULATION_BOMB) {
+    const BmtMultiHitResult mh = bmtRollMultiHits(bmt, atk.power, uint8_t(acc), s.rng);
+    hits = mh.hits ? mh.hits : 1;
+    crit = bmtMultiAlwaysCrit(bmt);
+    for (int hi = 0; hi < mh.hits; ++hi) {
+      BattleAtk hatk = atk;
+      hatk.power = uint8_t(mh.hitPowers[hi] > 255 ? 255 : mh.hitPowers[hi]);
+      int hd = battleDamageWithAtk(a, d, hatk, screen, roll, fxn, fxd);
+      if (crit || mh.crits[hi]) hd = hd * 3 / 2;
+      damage += battlePositionDamage(hd, atk.physical, defenders, target % 3);
+    }
+  } else {
+    const int spec = battleSpecialDamage(a, d, eff, draw);
+    if (spec >= 0) {
+      damage = spec;
+      crit = false;
+    } else {
+      damage = battleDamageWithAtk(a, d, atk, screen, roll, fxn, fxd);
+      if (crit) damage = damage * 3 / 2;
+      damage = battlePositionDamage(damage, atk.physical, defenders, target % 3);
+    }
+    hits = battleHitsOf(s, a.move);  // 10.E: cada acerto hace el dano del golpe
+    if (hits > 1) damage *= hits;
+  }
+  if (bmv == BMV_FALSE_SWIPE) damage = bmvClampFalseSwipe(damage, d.hp);
   // 7.11: baya de resistencia: un golpe superefectivo del tipo de la baya hace la mitad (minimo 1) y la baya se gasta
   uint8_t usedItem = 0;  // 8.9: BI_* que se gasto en este golpe; se anota tras el evento del golpe (no gasta rng)
   if (d.item & (KIT_BERRY_RESIST_FIRE | KIT_BERRY_RESIST_WATER | KIT_BERRY_RESIST_GRASS)) {
@@ -1070,18 +1277,30 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     }
   }
   a.helped = false;
-  const bool sturdy = damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
+  if (d.subHp > 0 && damage > 0) {
+    bool brokeSub = false;
+    damage = bmcAbsorbSubstitute(d.subHp, uint16_t(damage > 65535 ? 65535 : damage), brokeSub);
+  }
+  const bool endured = bmcUnpackMiscFlags(d.miscFlags).endure && damage >= d.hp && d.hp > 0;
+  if (endured) damage = d.hp - 1;
+  const bool sturdy = !endured && damage >= d.hp && d.passive == EFF_STURDY && d.hp == d.maxHp;
   if (sturdy) damage = d.hp - 1;
   // Faixa Focal: con la vida llena, un golpe que lo derribaria lo deja con 1 PS; se gasta (solo en esta lucha).
   // El golpe ya lleva la vida que queda (1); 8.9: ademas se anota BE_ITEM tras el golpe
-  if (!sturdy && damage >= d.hp && d.held == HELD_SASH && d.hp == d.maxHp) {
+  if (!endured && !sturdy && damage >= d.hp && d.held == HELD_SASH && d.hp == d.maxHp) {
     damage = d.hp - 1;
     d.held = HELD_NONE;
     usedItem = BI_SASH;
   }
   const int dealt = damage >= d.hp ? d.hp : damage;  // 10.E: el dano que de verdad quito (base del recuo)
   d.hp = damage >= d.hp ? 0 : d.hp - damage;
-  int effectiveness = battleEffectiveness(a, d);
+  if (dealt > 0) {
+    d.lastDmg = uint16_t(dealt);
+    BmcMiscFlags mf = bmcUnpackMiscFlags(d.miscFlags);
+    mf.lastWasSpec = !atk.physical;
+    d.miscFlags = bmcPackMiscFlags(mf);
+  }
+  int effectiveness = eff;
   if (effectiveness && battleIsRechargeMove(a.move)) {  // 8.12: si entro y hizo dano, recarga el turno siguiente
     a.recharge = 1;
     a.rechargeMove = a.move;
@@ -1094,6 +1313,13 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   if (sturdy) battlePassiveNote(s, log, target, EFF_STURDY);
   if (a.passive == EFF_POWER) battlePassiveNote(s, log, actor, EFF_POWER, true);
   if (d.passive == EFF_ARMOR) battlePassiveNote(s, log, target, EFF_ARMOR, true);
+  if (bmtIsAutoKo(bmt)) {
+    bmtAutoKoSelfSacrifice(a.hp, false);
+    battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_RECOIL, 0);
+  } else if (bmv == BMV_FINAL_GAMBIT && effectiveness && dealt > 0) {
+    a.hp = 0;
+    battleEmit(s, log, actor, BATTLE_NO_SLOT, BE_RECOIL, 0);
+  }
   if (effectiveness && dealt > 0) {  // 10.E: recuo = % del dano causado (minimo 1); puede derribar al atacante
     const int pct = battleRecoilPct(a.move);
     if (pct && a.hp) {
@@ -1120,6 +1346,19 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
     const int heal = dealt / 2 ? dealt / 2 : 1;
     a.hp = a.hp + heal > a.maxHp ? a.maxHp : a.hp + heal;
     battleEmit(s, log, actor, actor, BE_HEAL, battleHpValue(a));
+  }
+  if (effectiveness && d.hp && bmt == BMT_TRAP) {
+    bmtTrapApply(d.trap, uint8_t(actor), s.rng);
+  }
+  if (effectiveness && dealt > 0) {
+    if (bmc == BMC_CLEAR_SMOG && d.hp) bmcResetStages(d.stage);
+    else if (bmc == BMC_KNOCK_OFF && d.hp) bmcKnockOffRemove(d.held);
+    else if (bmc == BMC_THIEF && a.hp) bmcThiefSteal(a.held, d.held);
+    else if (bmc == BMC_PHAZE && d.hp) bmcPhazeTarget(d.stage, d.chargeMove);
+    else if (bmc == BMC_HAZARD_CLEAR && a.hp) bmcClearHazards(s.side[actor / 3].hazards);
+  }
+  if (!d.hp) {
+    bmcResolveDestinyBond(d.miscFlags, d.hp, a.hp);
   }
   if (!d.hp && a.hp && a.passive == EFF_MOXIE && a.stage[0] < 2) {
     battlePassiveNote(s, log, actor, EFF_MOXIE);
@@ -1267,6 +1506,147 @@ static inline void battleSupportAction(BattleState& s, BattleLog& log, const Bat
     case EFF_POISON: case EFF_BURN: case EFF_PARALYZE: case EFF_SLEEP: case EFF_FREEZE:
       battleInflict(s, log, actor, target, battleStatusOfEffect(effect));
       break;
+    default: {
+      if (effect > int(EFF_BMC_BASE) && effect <= int(EFF_BMC_BASE) + int(BMC_QUASH)) {
+        const BmcEffect bmc = BmcEffect(effect - int(EFF_BMC_BASE));
+        BattleSide& foes = s.side[1 - actor / 3];
+        switch (bmc) {
+          case BMC_STEALTH_ROCK: case BMC_SPIKES: case BMC_TOXIC_SPIKES: case BMC_STICKY_WEB:
+            bmcApplyHazard(foes.hazards, bmc);
+            break;
+          case BMC_SAFEGUARD: case BMC_MIST:
+            bmcApplyHazard(allies.hazards, bmc);
+            break;
+          case BMC_HAZARD_CLEAR:
+            bmcClearHazards(allies.hazards);
+            break;
+          case BMC_COURT_CHANGE: {
+            BmcSideField fa{allies.hazards, allies.reflectT, allies.lightScreenT, allies.tailwindT};
+            BmcSideField fb{foes.hazards, foes.reflectT, foes.lightScreenT, foes.tailwindT};
+            bmcCourtChange(fa, fb);
+            allies.hazards = fa.hazards; allies.reflectT = fa.reflectT; allies.lightScreenT = fa.lightScreenT; allies.tailwindT = fa.tailwindT;
+            foes.hazards = fb.hazards; foes.reflectT = fb.reflectT; foes.lightScreenT = fb.lightScreenT; foes.tailwindT = fb.tailwindT;
+            break;
+          }
+          case BMC_SUBSTITUTE: case BMC_SHED_TAIL:
+            bmcCreateSubstitute(a.hp, a.maxHp, a.subHp);
+            break;
+          case BMC_LEECH_SEED:
+            if (!m.subHp) bmcApplyLeechSeed(m.leechBy, uint8_t(actor + 1), m.type1, m.type2);
+            break;
+          case BMC_WISH: {
+            uint16_t wh = 0;
+            if (bmcStartWish(allies.wishT, wh, a.maxHp)) {
+              allies.wishVal = uint8_t((wh + 3) / 4 > 255 ? 255 : (wh + 3) / 4);
+            }
+            break;
+          }
+          case BMC_REST:
+            bmcUseRest(a.hp, a.maxHp, a.status, a.statusT);
+            break;
+          case BMC_PAIN_SPLIT:
+            bmcPainSplit(a.hp, a.maxHp, m.hp, m.maxHp);
+            break;
+          case BMC_PROTECT:
+            a.protectT = 1;
+            break;
+          case BMC_KINGS_SHIELD: case BMC_SPIKY_SHIELD: case BMC_BANEFUL_BUNKER:
+          case BMC_OBSTRUCT: case BMC_SILK_TRAP: case BMC_BURNING_BULWARK:
+            a.protectT = uint8_t(2 + (bmc - BMC_KINGS_SHIELD));
+            break;
+          case BMC_ENDURE: {
+            BmcMiscFlags mf = bmcUnpackMiscFlags(a.miscFlags);
+            mf.endure = true;
+            a.miscFlags = bmcPackMiscFlags(mf);
+            break;
+          }
+          case BMC_ENCORE:
+            bmcApplyEncore(m.encore, 0, m.moves[0] != BATTLE_MOVE_STD);
+            break;
+          case BMC_DISABLE:
+            bmcApplyDisable(m.disable, 0, m.moves[0] != BATTLE_MOVE_STD);
+            break;
+          case BMC_TAUNT:
+            bmcApplyTaunt(m.tauntT);
+            break;
+          case BMC_HAZE:
+            for (int sl = 0; sl < 6; ++sl) bmcResetStages(battleSlot(s, sl).stage);
+            break;
+          case BMC_TOPSY_TURVY:
+            bmcTopsyTurvy(m.stage);
+            break;
+          case BMC_HEART_SWAP:
+            bmcHeartSwap(a.stage, m.stage);
+            break;
+          case BMC_PSYCH_UP:
+            bmcPsychUp(a.stage, m.stage);
+            break;
+          case BMC_BELLY_DRUM:
+            bmcBellyDrum(a.hp, a.maxHp, a.stage[0], 2);
+            break;
+          case BMC_SHELL_SMASH:
+            bmcShellSmash(a.stage, -2, 2);
+            break;
+          case BMC_PERISH_SONG:
+            for (int sl = 0; sl < 6; ++sl) {
+              BattleMon& pm = battleSlot(s, sl);
+              bmcStartPerishSong(pm.miscFlags, pm.hp);
+            }
+            break;
+          case BMC_DESTINY_BOND:
+            bmcSetDestinyBond(a.miscFlags, true);
+            break;
+          case BMC_CURSE:
+            bmcUseCurse(a.hp, a.maxHp, a.type1, a.type2, a.stage, m.miscFlags, -2, 2);
+            break;
+          case BMC_CONFUSE:
+            if (!m.subHp) bmcApplyConfusion(m.confuseT, s.rng);
+            break;
+          case BMC_SWAGGER:
+            if (!m.subHp) {
+              bmcApplyConfusion(m.confuseT, s.rng);
+              m.stage[0] = int8_t(battleClamp(m.stage[0] + 2, -2, 2));
+            }
+            break;
+          case BMC_FLATTER:
+            if (!m.subHp) {
+              bmcApplyConfusion(m.confuseT, s.rng);
+              m.stage[2] = int8_t(battleClamp(m.stage[2] + 1, -2, 2));
+            }
+            break;
+          case BMC_TRICK:
+            bmcTrickSwap(a.held, m.held);
+            break;
+          case BMC_LIGHT_SCREEN:
+            allies.lightScreenT = 5;
+            break;
+          case BMC_PHAZE:
+            bmcPhazeTarget(m.stage, m.chargeMove);
+            break;
+          case BMC_BATON_PASS:
+            for (int i = 0; i < 3; ++i) {
+              if (actor / 3 * 3 + i == actor || !allies.mon[i].hp) continue;
+              if (bmcBatonPass(a.stage, allies.mon[i].stage, allies.mon[i].hp, -2, 2)) break;
+            }
+            break;
+          case BMC_ALLY_SWITCH:
+            allies.followIdx = actor % 3;
+            allies.followT = 1;
+            break;
+          case BMC_TELEPORT:
+            a.trap = 0;
+            a.confuseT = 0;
+            battleHeal(s, log, actor, actor, 25);
+            break;
+          case BMC_QUASH:
+            m.flinched = true;
+            break;
+          default:
+            break;
+        }
+      }
+      break;
+    }
   }
 }
 
@@ -1333,14 +1713,58 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
   for (int side = 0; side < 2; ++side) {
     BattleSide& team = s.side[side];
     battleTick(s, log, team.reflectT, side * 3, EFF_BARRIER);
+    if (team.lightScreenT) --team.lightScreenT;
     battleTick(s, log, team.tailwindT, side * 3, EFF_TAILWIND);
     battleTick(s, log, team.followT, side * 3 + team.followIdx, EFF_REDIRECT);
+    if (team.wishT) {
+      uint16_t wh = uint16_t(team.wishVal) * 4;
+      for (int i = 0; i < 3; ++i) {
+        if (!team.mon[i].hp) continue;
+        const uint16_t healed = bmcTickWish(team.wishT, wh, team.mon[i].hp, team.mon[i].maxHp);
+        if (!team.wishT) team.wishVal = 0;
+        if (healed > 0) battleEmit(s, log, side * 3 + i, side * 3 + i, BE_HEAL, battleHpValue(team.mon[i]));
+        break;
+      }
+      if (team.wishT && !team.mon[0].hp && !team.mon[1].hp && !team.mon[2].hp) {
+        --team.wishT;
+        if (!team.wishT) team.wishVal = 0;
+      }
+    }
+    if (s.futureT[side]) {
+      BmtFutureSlot fs{s.futureT[side], s.futureSrc[side], BATTLE_MOVE_STD};
+      uint16_t fmove = BATTLE_MOVE_STD;
+      uint8_t fsrc = 0;
+      if (bmtFutureTick(fs, fmove, fsrc)) {
+        s.futureT[side] = 0;
+        s.futureSrc[side] = 0;
+        for (int i = 0; i < 3; ++i) {
+          if (!team.mon[i].hp) continue;
+          const uint16_t dmg = team.mon[i].maxHp / 3 ? team.mon[i].maxHp / 3 : 1;
+          team.mon[i].hp = dmg >= team.mon[i].hp ? 0 : team.mon[i].hp - dmg;
+          battleEmit(s, log, fsrc, side * 3 + i, (team.mon[i].hp ? BE_ATTACK : BE_FAINT) + 4, battleHpValue(team.mon[i]));
+          break;
+        }
+      } else {
+        s.futureT[side] = fs.turns;
+      }
+    }
     for (int i = 0; i < 3; ++i) {
       BattleMon& m = team.mon[i];
       if (m.cooldown) --m.cooldown;
       m.helped = m.flinched = false;
       m.protectT = 0;
+      m.lastDmg = 0;
+      if (m.miscFlags) {
+        BmcMiscFlags mf = bmcUnpackMiscFlags(m.miscFlags);
+        mf.endure = false;
+        mf.destinyBond = false;
+        m.miscFlags = bmcPackMiscFlags(mf);
+      }
       battleTick(s, log, m.tauntT, side * 3 + i, EFF_TAUNT);
+      if (m.encore || m.disable) {
+        uint8_t dummyTaunt = 0;
+        bmcTickActionControls(m.encore, m.disable, dummyTaunt);
+      }
       if (m.hp && m.passive == EFF_REGEN && m.hp < m.maxHp) battlePassiveNote(s, log, side * 3 + i, EFF_REGEN);
       if (m.hp && m.passive == EFF_REGEN) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       // Sobras: 1/16 (minimo 1) al final de cada turno si sigue vivo; el mismo evento de cura que Regenerar (sin aviso de pasiva)
@@ -1350,6 +1774,31 @@ static inline bool battleStep(BattleState& s, BattleLog& log) {
       // 8.13: Terreno Relvado cura 1/16 (minimo 1) a todo el que sigue en pie; el mismo evento de cura que Sobras/Regenerar
       if (m.hp && s.terrain == BT_GRASSY) battleHealAbs(s, log, side * 3 + i, m.maxHp / 16 ? m.maxHp / 16 : 1);
       battleStatusTick(s, log, side * 3 + i);
+      if (m.hp && bmtTrapTurns(m.trap)) {
+        const uint8_t by = bmtTrapBy(m.trap);
+        const bool alive = by >= 1 && by <= 6 && battleSlot(s, by - 1).hp > 0;
+        if (bmtTrapTick(m.trap, m.hp, m.maxHp, alive) > 0) {
+          battleEmit(s, log, side * 3 + i, BATTLE_NO_SLOT, BE_STATUS_DMG, battleHpValue(m));
+        }
+      }
+      if (m.hp && m.leechBy >= 1 && m.leechBy <= 6) {
+        BattleMon& caster = battleSlot(s, m.leechBy - 1);
+        const uint16_t drained = bmcTickLeechSeed(m.leechBy, m.hp, m.maxHp, caster.hp, caster.maxHp);
+        if (drained > 0) {
+          battleEmit(s, log, side * 3 + i, BATTLE_NO_SLOT, BE_STATUS_DMG, battleHpValue(m));
+          battleEmit(s, log, m.leechBy - 1, m.leechBy - 1, BE_HEAL, battleHpValue(caster));
+        }
+      }
+      if (m.hp && m.miscFlags) {
+        if (bmcUnpackMiscFlags(m.miscFlags).curse) {
+          const uint16_t cdmg = m.maxHp / 4 ? m.maxHp / 4 : 1;
+          m.hp = cdmg >= m.hp ? 0 : m.hp - cdmg;
+          battleEmit(s, log, side * 3 + i, BATTLE_NO_SLOT, BE_STATUS_DMG, battleHpValue(m));
+        }
+        if (m.hp && bmcTickPerishSong(m.miscFlags, m.hp)) {
+          battleEmit(s, log, side * 3 + i, BATTLE_NO_SLOT, BE_STATUS_DMG, 0);
+        }
+      }
       battlePhaseCheck(s, log, side * 3 + i);  // 8.14: el veneno o la quemadura tambien pueden bajarlo del 50 %
       bool expired = false;
       for (uint8_t& timer : m.coaching) {

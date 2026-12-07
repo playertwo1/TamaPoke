@@ -114,10 +114,10 @@ TEST(moveid, roundtrip_16_bits_en_breed_y_log_replay) {
   s.a.dex = 25; s.a.nat = 3;
   s.b.dex = 74; s.b.nat = 5;
   for (int i = 0; i < BREED_GENES; ++i) s.a.gene[i] = s.b.gene[i] = 100;
-  s.a.mv[0] = 300; s.a.mv[1] = 499;
+  s.a.mv[0] = 300; s.a.mv[1] = BMOVE_COUNT + 50;
   s.stock[0].dex = 172; s.stock[0].nat = 4; s.stock[0].mask = 0x07;
   s.stock[0].gene[0] = s.stock[0].gene[1] = s.stock[0].gene[2] = 100;
-  s.stock[0].mv = 450;
+  s.stock[0].mv = BMOVE_COUNT + 10;
 
   Preferences pr;
   CHECK(pr.begin("tamapoke", false));
@@ -134,8 +134,8 @@ TEST(moveid, roundtrip_16_bits_en_breed_y_log_replay) {
   BreedState raw;
   memcpy(&raw, buf, sizeof(raw));
   CHECK_EQ(raw.a.mv[0], (BMoveId)300);
-  CHECK_EQ(raw.a.mv[1], (BMoveId)499);
-  CHECK_EQ(raw.stock[0].mv, (BMoveId)450);
+  CHECK_EQ(raw.a.mv[1], (BMoveId)(BMOVE_COUNT + 50));
+  CHECK_EQ(raw.stock[0].mv, (BMoveId)(BMOVE_COUNT + 10));
   CHECK(!breedStateLoad(buf, n, loaded));  // rechazado por superar BMOVE_COUNT actual
 
   // BattleEvent / BattleLog / Replay preservan valores >= 256 sin truncar a 8 bits

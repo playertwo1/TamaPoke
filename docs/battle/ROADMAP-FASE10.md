@@ -20,7 +20,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 | F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Implementada no PC (G.1–G.4) | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |
 | F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | H.3 integrada; H.4 aguarda aceite no dispositivo | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
 | F10-Z | Gravação única e aceite de 3 dias | CP9 | Z.1–Z.3 concluídas (gravada em `ota_2`, `HEALTH` OK); Z.4 (3 dias) em andamento | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
-| F10-I | Todos os golpes (~900), só em português | CP10 | Em andamento (iniciando F10-I.1) | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
+| F10-I | Todos os golpes (~900), só em português | CP10 | Implementada no PC (920 golpes, 76% flash, 0 falhas) | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
 | F10-J | Remover todo o texto em inglês (somente PT-BR, ~15,3 KB livres) | CP11 | Futura, depois de F10-I | [F10-J — Somente PT-BR](fase10/F10-J-SO-PTBR.md) |
 
 ## Regras da etapa

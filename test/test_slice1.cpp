@@ -6,10 +6,11 @@
 #include "../battle_pick.h"
 
 TEST(slice1, catalogo_crece_al_fin_y_los_162_primeros_no_se_mueven) {
+  CHECK_EQ(BMOVE_COUNT, 920);
   CHECK(BMOVE_COUNT > BMOVE_LEGACY);
   CHECK_EQ(BMOVE_LEGACY, 162);
   CHECK_STREQ(BMOVE_NAME_EN[161], "Psychic Terrain");
-  for (int i = BMOVE_LEGACY; i < BMOVE_COUNT; ++i) {
+  for (int i = BMOVE_LEGACY; i < 312; ++i) {
     const BMove &m = BMOVES[i];
     CHECK(m.cat < 2);          // fatia 1: solo dano
     CHECK(m.power > 0);
@@ -18,7 +19,7 @@ TEST(slice1, catalogo_crece_al_fin_y_los_162_primeros_no_se_mueven) {
     CHECK_EQ(i >= 271 && i < 281, battleRecoilPct(i) > 0);  // 271..280 fatia 2 con recuo; el resto no
     CHECK_EQ(i >= 281 && i < 302, (m.fl & (BMF_HITS_2 | BMF_HITS_2_5)) != 0);  // 281..301 fatia 3 multigolpe
     CHECK_EQ(i >= 302 && i < 308, (m.fl & BMF_SELF) != 0);  // 302..307 fatia 4 autoajuste
-    CHECK_EQ(i >= 308, (m.fl & BMF_DRAIN) != 0);  // 308.. fatia 5 dreno
+    CHECK_EQ(i >= 308 && i < 312, (m.fl & BMF_DRAIN) != 0);  // 308..311 fatia 5 dreno
     CHECK(m.prio >= 0);
   }
 }

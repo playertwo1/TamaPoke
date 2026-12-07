@@ -125,8 +125,8 @@ TEST(phase, tabla_y_tamanos) {
   CHECK_EQ((int)BE_PHASE, (int)BE_TERRAIN + 1);  // el evento nuevo va al final del enum
   CHECK_EQ((int)BE_TERRAIN, (int)BE_RECHARGE + 1);
   CHECK_EQ((int)sizeof(BattleEvent), 4);
-  CHECK_EQ((int)sizeof(BattleState), 340);
-  CHECK_EQ((int)sizeof(BattleMon), 52);
+  CHECK_EQ((int)sizeof(BattleState), 424);
+  CHECK_EQ((int)sizeof(BattleMon), 64);
   CHECK(sizeof(BattleLog) <= 2048);
   CHECK_EQ((int)sizeof(RIVAL_PLANS), 2457);  // el formato de RivalMon no cambia: la fase vive en su tabla
   for (int r = 0; r < CH; ++r) {
