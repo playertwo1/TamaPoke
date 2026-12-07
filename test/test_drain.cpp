@@ -1,6 +1,7 @@
 // Fase 10.E fatia 5: golpes de dreno (curan la mitad del dano causado).
 #include "framework.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include "../battle_moveset.h"
 #include "../battle_pick.h"
 #include "../battle_replay.h"

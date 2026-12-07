@@ -25,7 +25,7 @@ static int mpScroll0 = 0;
 static bool mpDirty = true;
 static Lang mpLang = LANG_EN;
 
-static const char *mpMoveName(BMoveId idx) { return gLang == LANG_PT ? BMOVE_NAME_PT[idx] : BMOVE_NAME_EN[idx]; }
+static const char *mpMoveName(BMoveId idx) { return BMOVE_NAME_PT[idx]; }
 
 static const char *mpCatName(uint8_t cat) {
   return cat == 0 ? T(S_MP_CAT_PHYS) : cat == 1 ? T(S_MP_CAT_SPEC) : T(S_MP_CAT_STAT);

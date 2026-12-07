@@ -5,6 +5,7 @@
 #include "../i18n.h"
 #include "../pet.h"
 #include "../battle_replay.h"
+#include "battle_moves_en.h"
 #include <string.h>
 
 static BMoveId idxDe(const char* nombre) {

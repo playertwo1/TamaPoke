@@ -117,7 +117,8 @@ class Datos:
         self.n_species = int(re.search(r'#define BMOVE_SPECIES (\d+)', bm).group(1))
         assert len(self.moves) == self.n_moves
         blk = lambda name, txt: re.search(name + r'.*?= \{(.*?)\};', txt, re.S).group(1)
-        self.name_en = re.findall(r'"([^"]*)"', blk(r'BMOVE_NAME_EN\[BMOVE_COUNT\]', bm))
+        bm_en = open(os.path.join(root, 'test', 'battle_moves_en.h'), encoding='utf-8').read()
+        self.name_en = re.findall(r'"([^"]*)"', blk(r'BMOVE_NAME_EN\[BMOVE_COUNT\]', bm_en))
         self.name_pt = re.findall(r'"([^"]*)"', blk(r'BMOVE_NAME_PT\[BMOVE_COUNT\]', bm))
         assert len(self.name_en) == len(self.name_pt) == self.n_moves
         self.start = list(map(int, re.findall(r'\d+', blk(r'BLEARN_START\[BMOVE_SPECIES \+ 1\]', bm))))

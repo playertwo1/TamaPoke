@@ -1,6 +1,7 @@
 // Fase 10.E fatia 2: golpes con recuo (% del dano causado), BE_RECOIL, replay y que el automatico no los use.
 #include "framework.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include "../battle_moveset.h"
 #include "../battle_replay.h"
 #include <cstring>

@@ -2,6 +2,7 @@
 #include "framework.h"
 #include "shim/Arduino.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include "../pet.h"
 #include <string.h>
 

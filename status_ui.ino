@@ -44,7 +44,7 @@ static void statusRow(int y, const char *label, uint8_t eff, uint8_t nOpt, bool 
   }
 }
 
-static const char *statusMoveName(BMoveId idx) { return gLang == LANG_PT ? BMOVE_NAME_PT[idx] : BMOVE_NAME_EN[idx]; }
+static const char *statusMoveName(BMoveId idx) { return BMOVE_NAME_PT[idx]; }
 
 // una casilla de golpe: nombre, y debajo su tipo y poder (o solo el tipo si es de estado); vacia = guion
 static void statusMoveCell(int x, int y, BMoveId idx, bool editable, bool isNew = false) {

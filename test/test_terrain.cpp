@@ -3,6 +3,7 @@
 // y determinismo (las luchas sin terreno dan EXACTAMENTE lo de antes).
 #include "framework.h"
 #include "terrain_golden.h"
+#include "battle_moves_en.h"
 #include <cstdio>
 #include <cstring>
 

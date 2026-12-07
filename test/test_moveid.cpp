@@ -3,6 +3,7 @@
 #include "shim/Arduino.h"
 #include "shim/Preferences.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include "../battle_replay.h"
 #include "../battle_moveset.h"
 #include "../breed.h"

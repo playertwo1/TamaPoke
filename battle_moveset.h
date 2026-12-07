@@ -34,7 +34,7 @@ static inline BMoveId fallbackAttack(uint8_t type) {
   }
   if (weakest != BATTLE_MOVE_STD) return weakest;
   for (int i = 0; i < 162; ++i)
-    if (isDamage(i) && strcmp(BMOVE_NAME_EN[i], "Tackle") == 0) return (BMoveId)i;
+    if (isDamage(i) && strcmp(BMOVE_NAME_PT[i], "Investida") == 0) return (BMoveId)i;
   return BATTLE_MOVE_STD;
 }
 
@@ -99,12 +99,13 @@ static inline int battleNewMoves(uint16_t dex, uint16_t oldLevel, uint16_t newLe
 // Texto de la lista de golpes nuevos: regla 8.8 = los 2 primeros, y "+N" con el resto
 // ("Slash" / "Slash, Flamethrower" / "Slash, Flamethrower +2"). maxShown 1 deja solo el primero ("Slash +2").
 static inline void battleNewMovesText(char *out, size_t cap, const BMoveId moves[], int count, bool pt, int maxShown = 2) {
+  (void)pt;
   out[0] = 0;
   if (!cap) return;
   const int shown = count < maxShown ? count : maxShown;
   size_t len = 0;
   for (int i = 0; i < shown && moves[i] < BMOVE_COUNT; ++i) {
-    const int w = snprintf(out + len, cap - len, "%s%s", i ? ", " : "", pt ? BMOVE_NAME_PT[moves[i]] : BMOVE_NAME_EN[moves[i]]);
+    const int w = snprintf(out + len, cap - len, "%s%s", i ? ", " : "", BMOVE_NAME_PT[moves[i]]);
     if (w < 0 || size_t(w) >= cap - len) return;
     len += w;
   }

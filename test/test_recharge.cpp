@@ -6,6 +6,7 @@
 #include "../i18n.h"
 #include "../pet.h"
 #include "../battle_moveset.h"
+#include "battle_moves_en.h"
 #include "../battle_replay.h"
 #include <cstdio>
 #include <cstring>

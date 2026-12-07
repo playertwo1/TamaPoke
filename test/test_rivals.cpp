@@ -2,6 +2,7 @@
 // tools/gen_gyms.py desde las reglas de tools/gym_plans.py).
 #include "framework.h"
 #include "../battle_menu.h"
+#include "battle_moves_en.h"
 #include "../gyms.h"
 #include <ArduinoJson.h>
 #include <algorithm>

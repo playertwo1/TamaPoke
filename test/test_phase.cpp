@@ -4,6 +4,7 @@
 // identico hasta el BE_PHASE (la fase no gasta rng). docs/battle/CAMPEOES-8-14.md.
 #include "framework.h"
 #include "../battle_menu.h"
+#include "battle_moves_en.h"
 #include "../gyms.h"
 #include "../battle_replay.h"
 #include <cstdio>

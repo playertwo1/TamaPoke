@@ -1,6 +1,7 @@
 // Fase 10.E fatia 3: golpes multiples (2 fijos o 2..5): dano por acerto, BE_HITS, una sola tirada extra, replay.
 #include "framework.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include "../battle_moveset.h"
 #include "../battle_replay.h"
 #include <cstring>

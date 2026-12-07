@@ -587,7 +587,7 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
     const int quarters = event.type - BE_ATTACK;
     const BMoveId move = gymReplayMove();
     if (move == BATTLE_MOVE_STD) gymReplayFormat(line, sizeof(line), S_REPLAY_ATTACK, a, b);
-    else gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, gLang == LANG_PT ? BMOVE_NAME_PT[move] : BMOVE_NAME_EN[move]);
+    else gymReplayFormat(line, sizeof(line), S_REPLAY_USE, a, BMOVE_NAME_PT[move]);
     if (quarters != 4) snprintf(tail, sizeof(tail), "%s", T(!quarters ? S_REPLAY_IMMUNE : quarters < 4 ? S_REPLAY_WEAK : S_REPLAY_SUPER) + 1);
     if (gymReplayCrit()) {
       const size_t used = strlen(tail);
@@ -606,7 +606,7 @@ static void gymReplayActionText(int actor, int target, uint16_t color) {
   } else if (event.type == BE_MISS) {
     const BMoveId move = gymReplayMove();
     if (move == BATTLE_MOVE_STD) gymReplayFormat(line, sizeof(line), S_REPLAY_MISS, a, b);
-    else gymReplayFormat(line, sizeof(line), S_REPLAY_MOVE_MISS, a, gLang == LANG_PT ? BMOVE_NAME_PT[move] : BMOVE_NAME_EN[move]);
+    else gymReplayFormat(line, sizeof(line), S_REPLAY_MOVE_MISS, a, BMOVE_NAME_PT[move]);
   } else if (event.type >= BE_FAINT && event.type < BE_HEAL) {
     gymReplayFormat(line, sizeof(line), S_REPLAY_KO, a, b);
   } else if (event.type == BE_SUPPORT || event.type == BE_INTIMIDATE) {

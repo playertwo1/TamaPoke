@@ -1,5 +1,6 @@
 // Simulacion de elecciones del motor con equipos y golpes al azar. No entra en make.
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include <cstdio>
 
 struct MoveTally { int available, chosen; };

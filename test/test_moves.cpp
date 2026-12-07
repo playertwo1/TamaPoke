@@ -2,6 +2,7 @@
 #include "framework.h"
 #include "../battle_data.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include <string.h>
 
 static int idxDe(const char *nombre) {

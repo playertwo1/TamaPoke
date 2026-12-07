@@ -1,6 +1,7 @@
 // Fase 10.E fatia 1: golpes de dano puro al FIN del catalogo; lo automatico no cambia, el jugador los elige.
 #include "framework.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include "../battle_moveset.h"
 #include "../battle_pick.h"
 

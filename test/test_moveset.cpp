@@ -1,5 +1,6 @@
 #include "framework.h"
 #include "../battle_moveset.h"
+#include "battle_moves_en.h"
 
 static bool tryIdxDe(const char* nombre, BMoveId& out) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
@@ -312,13 +313,13 @@ TEST(moveset88, texto_dos_primeros_y_mas_n) {
   battleNewMovesText(t, sizeof(t), m, 0, false);
   CHECK_EQ(std::string(t), std::string(""));
   battleNewMovesText(t, sizeof(t), m, 1, false);
-  CHECK_EQ(std::string(t), std::string("Slash"));
+  CHECK_EQ(std::string(t), std::string("Talho"));
   battleNewMovesText(t, sizeof(t), m, 2, false);
-  CHECK_EQ(std::string(t), std::string("Slash, Flamethrower"));
+  CHECK_EQ(std::string(t), std::string("Talho, Lanca-chamas"));
   battleNewMovesText(t, sizeof(t), m, 4, false);
-  CHECK_EQ(std::string(t), std::string("Slash, Flamethrower +2"));
+  CHECK_EQ(std::string(t), std::string("Talho, Lanca-chamas +2"));
   battleNewMovesText(t, sizeof(t), m, 4, false, 1);
-  CHECK_EQ(std::string(t), std::string("Slash +3"));
+  CHECK_EQ(std::string(t), std::string("Talho +3"));
   battleNewMovesText(t, sizeof(t), m, 1, true);
   CHECK_EQ(std::string(t), std::string("Talho"));
   char pequeno[8];  // buffer corto: corta sin desbordar

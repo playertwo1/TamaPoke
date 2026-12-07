@@ -2,6 +2,7 @@
 // (escolhas que mudam o replay deterministicamente + uso de acc, prio e pp pelo motor).
 #include "framework.h"
 #include "../battle_pick.h"
+#include "battle_moves_en.h"
 #include "../battle_replay.h"
 #include <string.h>
 

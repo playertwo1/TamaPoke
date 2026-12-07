@@ -1,6 +1,7 @@
 // Fase 10.E fatia 4: golpes que cambian los atributos de quien los lanza tras causar dano.
 #include "framework.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 #include "../battle_moveset.h"
 #include "../battle_pick.h"
 #include <cstring>

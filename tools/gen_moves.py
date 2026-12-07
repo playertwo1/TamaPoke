@@ -160,9 +160,7 @@ def main():
     if not selfs:
         out.append('  { 0, { 0, 0, 0, 0, 0 } },')
     out += ['};', 'constexpr int BSELF_COUNT = %d;' % len(selfs)]
-    out += ['', 'static const char *const BMOVE_NAME_EN[BMOVE_COUNT] = {']
-    out += ['  "%s",' % m['name_en'] for m in curated]
-    out += ['};', '', '// sin acentos: la fuente del juego es ASCII', 'static const char *const BMOVE_NAME_PT[BMOVE_COUNT] = {']
+    out += ['', '// sin acentos: la fuente del juego es ASCII', 'static const char *const BMOVE_NAME_PT[BMOVE_COUNT] = {']
     out += ['  "%s",' % unicodedata.normalize('NFD', pt[m['identifier']]).encode('ascii', 'ignore').decode() for m in curated]
     out += ['};', '', '// Que aprende la especie dex (1..%d): BLEARN[BLEARN_START[dex-1] .. BLEARN_START[dex]), por nivel.' % COUNT,
             'static const uint16_t BLEARN_START[BMOVE_SPECIES + 1] = {']
@@ -173,6 +171,14 @@ def main():
         out.append('  ' + ' '.join('{%d,%d},' % x for x in flat[i:i + 8]))
     out += ['};', '']
     (ROOT / 'battle_moves.h').write_text('\n'.join(out), encoding='utf-8', newline='\n')
+    out_en = ['// GENERADO por tools/gen_moves.py - no editar',
+              '#pragma once',
+              '#include "../battle_moves.h"',
+              '',
+              'static const char *const BMOVE_NAME_EN[BMOVE_COUNT] = {']
+    out_en += ['  "%s",' % m['name_en'] for m in curated]
+    out_en += ['};', '']
+    (ROOT / 'test' / 'battle_moves_en.h').write_text('\n'.join(out_en), encoding='utf-8', newline='\n')
     print('golpes %d, entradas de aprendizado %d (%d B), especies con relleno %d' % (
         len(curated), len(flat), len(flat) * 4 + len(start) * 2 + len(curated) * 8, rellenadas))
 

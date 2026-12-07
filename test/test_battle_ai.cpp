@@ -1,5 +1,6 @@
 #include "framework.h"
 #include "../battle.h"
+#include "battle_moves_en.h"
 
 static BMoveId idxDe(const char* nombre) {
   for (int i = 0; i < BMOVE_COUNT; ++i)
