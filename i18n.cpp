@@ -546,6 +546,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "1 min",  // S_REST_1M
     "10 min",  // S_REST_10M
     "1 h",  // S_REST_1H
+    "Charger side",  // S_ROT_TITLE
+    "Right",  // S_ROT_RIGHT
+    "Bottom",  // S_ROT_BOTTOM
+    "Left",  // S_ROT_LEFT
+    "Top",  // S_ROT_TOP
   },
   {
     "Evoluindo!",  // S_EVOLVING
@@ -1381,6 +1386,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "1 min",  // S_REST_1M
     "10 min",  // S_REST_10M
     "1 h",  // S_REST_1H
+    "Lado carregador",  // S_ROT_TITLE
+    "Direita",  // S_ROT_RIGHT
+    "Embaixo",  // S_ROT_BOTTOM
+    "Esquerda",  // S_ROT_LEFT
+    "Em cima",  // S_ROT_TOP
   },
 };
 

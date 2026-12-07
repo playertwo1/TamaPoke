@@ -324,8 +324,9 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_MP_FX_RECOIL_Q, S_MP_FX_RECOIL_T, S_MP_FX_RECOIL_H, S_MP_FX_HITS2, S_MP_FX_HITS25,
   S_MP_FX_SELF_ATK_UP, S_MP_FX_SELF_SPA_DOWN, S_MP_FX_SELF_SPE_DOWN, S_MP_FX_SELF_SPE_UP,
   S_MP_FX_DRAIN,
-  // 10.F: repouso visual da tela
+  // 10.F: repouso visual da tela + rotacao
   S_REST_BTN, S_REST_TITLE, S_REST_3S, S_REST_1M, S_REST_10M, S_REST_1H,
+  S_ROT_TITLE, S_ROT_RIGHT, S_ROT_BOTTOM, S_ROT_LEFT, S_ROT_TOP,
   STR_COUNT
 };
 

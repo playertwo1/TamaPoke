@@ -66,6 +66,7 @@
 #include "backup.h"
 #include "walltime.h"
 #include "config.h"
+#include "rotation.h"
 #include <Preferences.h>
 
 // Version del firmware. Subir este numero en cada release (y manifest.json para
@@ -136,6 +137,23 @@ bool galleryShowAll = false;
 bool screenOff = false;       // pulsacion corta del boton PWR
 uint8_t userDim = 0;          // nivel de brillo elegido en ajustes (power.h): 0 alto, 1 medio, 2 bajo
 uint8_t restOpt = REST_DEFAULT;  // tempo para repouso visual (power.h): 0=3s, 1=1m, 2=10m, 3=1h
+uint8_t gChargerPos = CHARGER_RIGHT;  // orientacion de pantalla (rotation.h): 0..3
+
+void applyDisplayRotation() {
+  bus->writeC8D8(0x36, rotMadctl(gChargerPos));
+}
+
+void setChargerPos(uint8_t pos) {
+  gChargerPos = rotSanitize(pos);
+  Preferences p;
+  if (p.begin("ui", false)) {
+    if (p.getInt("cfg_v", 1) <= 1) {
+      p.putInt("charger_pos", (int32_t)gChargerPos);
+    }
+    p.end();
+  }
+  applyDisplayRotation();
+}
 bool tempF = false;           // temperatura en grados F (ajustes; solo lo que se enseña)
 bool clock12 = false;         // relojes en 12 h con AM/PM (ajustes, issue #15; por defecto 24 h)
 bool cardOpen = false;        // ficha del bicho (deslizar vertical)
@@ -434,7 +452,14 @@ void setup() {
   // QSPI a 80MHz (por defecto 40): el flush del framebuffer es el cuello de
   // botella del fps (~56ms a 40MHz). Si el panel mostrara basura, bajar a 40M.
   if (!gfx->begin(80000000)) Serial.println("gfx->begin() fallo");
-  bus->writeC8D8(0x36, 0xA0);  // 2.16: orientacion del panel (MADCTL), como el ejemplo oficial
+  {  // orientacion del panel (MADCTL) compartida con Bento ("ui" / "charger_pos")
+    Preferences p;
+    if (p.begin("ui", true)) {
+      gChargerPos = rotSanitize(p.getInt("charger_pos", CHARGER_RIGHT));
+      p.end();
+    }
+  }
+  applyDisplayRotation();
   {  // nivel de brillo (ya desde el primer fotograma, sin fogonazo) y unidad de temperatura
     Preferences p;
     p.begin("tamapoke", true);

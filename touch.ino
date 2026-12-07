@@ -130,6 +130,7 @@ void handleTouch() {
   if (Wire.endTransmission() != 0) return;  // no responde: se reintenta en 20 ms
   int16_t x, y;
   bool pressed = touch.getPoint(&x, &y, 1) > 0;
+  if (pressed) rotTouch(gChargerPos, x, y, LCD_WIDTH);
 
   if (pressed && !wasPressed) {  // empieza el gesto
     tX0 = tXl = x;
