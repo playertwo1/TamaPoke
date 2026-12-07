@@ -1,0 +1,23 @@
+# F10-H.3: capturas da arte de Rotas, Lazer e do piloto de Pedra.
+# sim/build/tamapoke_sim.exe --headless --script sim/scripts/arte-10h.txt --shots docs/battle/img/arte-10h
+WAIT 1500
+LANG 1
+WAKE
+DEMO
+PTS 200
+WAIT 800
+DRAG 420 240 60 240
+WAIT 700
+CLICK 240 150
+WAIT 800
+SHOT 01-rotas-regioes
+CLICK 355 108
+WAIT 800
+SHOT 02-rotas-kanto
+GYM 0 0
+WAIT 800
+SHOT 03-ginasio-entrada
+GYMBATTLE 0 0
+FRAMES replay
+WAIT 3500
+FRAMES off

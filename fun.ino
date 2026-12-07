@@ -282,10 +282,11 @@ static void timeLeftText(char *b, size_t n, uint32_t secs, bool corto = false) {
 #define FL_H 78
 #define FL_ROWS 4
 static void renderFunList() {
-  uiBg(UI_BG_DAY);
+  const bool art = f10Bg(F10_BG_LAZER);
   energySync();
   char t[40];
   snprintf(t, sizeof(t), T(S_FUN_TITLE_FMT), (long)pet.points);
+  if (art) f10Pill(CX, 10, max((int)textW(t, 3), 300), 54);
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(t, 3), 14);
@@ -330,7 +331,9 @@ static void renderFunList() {
     const bool libre = nuevo ? !lzUsed(a) : fnWho[a] > 0;
     gfx->fillRoundRect(x, y, FL_W, FL_H, 16, libre ? FUN_COL[a] : UI_TRACK);
     gfx->drawRoundRect(x, y, FL_W, FL_H, 16, UI_INK);
-    drawFunIcon(a, x + 8, y + 6);
+    if (nuevo && funEnergyCost(a) && !energyCanSpend(gEnergy.lazer, funEnergyCost(a)))
+      f10Art(F10_LAZER[4], x + 8, y + 6);  // F10-H.3: sello de falta de energia
+    else drawFunIcon(a, x + 8, y + 6);
     gfx->setTextColor(UI_INK);
     setSize(2);
     setCur(x + 62, y + 8);

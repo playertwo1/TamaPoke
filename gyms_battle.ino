@@ -861,7 +861,13 @@ static void renderGymReplay() {
   const uint16_t color = actor < 3 ? C565(0x19, 0x54, 0x9a)
                        : actor < 6 ? C565(0xa1, 0x37, 0x22) : UI_INK;
   const unsigned progress = gyReplayElapsed - (uint32_t)(gyReplay.done - 1) * gyReplayActionMs;
-  drawBattleBg();
+  const bool pilot = f10RockPilot();
+  if (!pilot || !drawBattleBgArt(F10_BG_ARENA)) drawBattleBg();
+  if (pilot) {  // F10-H.3: el lider entre su 1.o y 2.o Pokemon, antes de ellos (el HP queda encima)
+    const bool strike = ((event.type >= BE_ATTACK && event.type < BE_HEAL) || event.type == BE_MISS) && progress * 10 < gyReplayActionMs * 7u;
+    const bool hits = event.type >= BE_ATTACK && event.type < BE_HEAL;
+    f10Leader(strike && actor >= 3 && actor < 6 ? 1 : strike && hits && target >= 3 && target < 6 ? 2 : 0, 160, 178);
+  }
   gymReplayText(20, gyFoeTitle, UI_INK, 2);
   char turn[72];
   int tn = snprintf(turn, sizeof(turn), "T%u", (unsigned)event.turn);

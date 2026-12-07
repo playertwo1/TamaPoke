@@ -1,0 +1,1792 @@
+{
+  "sprites": [
+    {
+      "arquivo": "rotas/rota_trilha.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Ícone de terreno do cartão",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/rota_bosque.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Ícone de terreno do cartão",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/rota_praia.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Ícone de terreno do cartão",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/rota_montanha.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Ícone de terreno do cartão",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/rota_vulcao.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Ícone de terreno do cartão",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xEA87",
+          "rgb888": "#E8503A"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/rota_campo.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Ícone de terreno do cartão",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/cenario_trilha.png",
+      "tamanho": [
+        240,
+        32
+      ],
+      "uso": "Faixa ilustrada de cartão",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0xD6F7",
+          "rgb888": "#D6DFBA"
+        },
+        {
+          "rgb565": "0xDE55",
+          "rgb888": "#DCC9A8"
+        },
+        {
+          "rgb565": "0xE6D7",
+          "rgb888": "#E7D9BA"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/cenario_bosque.png",
+      "tamanho": [
+        240,
+        32
+      ],
+      "uso": "Faixa ilustrada de cartão",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0xBE55",
+          "rgb888": "#BBC8A8"
+        },
+        {
+          "rgb565": "0xD6F8",
+          "rgb888": "#D4DFC1"
+        },
+        {
+          "rgb565": "0xE759",
+          "rgb888": "#E4E9CF"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/cenario_praia.png",
+      "tamanho": [
+        240,
+        32
+      ],
+      "uso": "Faixa ilustrada de cartão",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0xB6DB",
+          "rgb888": "#B7D8D9"
+        },
+        {
+          "rgb565": "0xD73B",
+          "rgb888": "#D6E7DF"
+        },
+        {
+          "rgb565": "0xEED7",
+          "rgb888": "#E9D9BA"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/cenario_montanha.png",
+      "tamanho": [
+        240,
+        32
+      ],
+      "uso": "Faixa ilustrada de cartão",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0xBDF9",
+          "rgb888": "#BABDCD"
+        },
+        {
+          "rgb565": "0xD67A",
+          "rgb888": "#D1CCD3"
+        },
+        {
+          "rgb565": "0xE6FB",
+          "rgb888": "#E6DCDD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/cenario_vulcao.png",
+      "tamanho": [
+        240,
+        32
+      ],
+      "uso": "Faixa ilustrada de cartão",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0xD5B5",
+          "rgb888": "#D2B5A9"
+        },
+        {
+          "rgb565": "0xEE35",
+          "rgb888": "#EAC7AD"
+        },
+        {
+          "rgb565": "0xEF1A",
+          "rgb888": "#EDE0D7"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/cenario_campo.png",
+      "tamanho": [
+        240,
+        32
+      ],
+      "uso": "Faixa ilustrada de cartão",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0xCED4",
+          "rgb888": "#C8D8A7"
+        },
+        {
+          "rgb565": "0xDEF7",
+          "rgb888": "#D9DFB8"
+        },
+        {
+          "rgb565": "0xE759",
+          "rgb888": "#E5E9CF"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_selvagem_pendente.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_selvagem_atual.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_selvagem_feito.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_treinador_pendente.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_treinador_atual.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_treinador_feito.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_chefe_pendente.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_chefe_atual.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/marc_chefe_feito.png",
+      "tamanho": [
+        8,
+        8
+      ],
+      "uso": "Marcador de encontro na trilha",
+      "ancora": [
+        4,
+        4
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/cadeado.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador de rota bloqueada",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/energia_raio_cheio.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador da reserva de energia",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/energia_raio_vazio.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador da reserva de energia",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/time_auto.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Seletor de time",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/time_meu.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Seletor de time",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "rotas/fundo_kanto.png",
+      "tamanho": [
+        480,
+        480
+      ],
+      "uso": "Plano de fundo da lista",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x63EF",
+          "rgb888": "#607E78"
+        },
+        {
+          "rgb565": "0x6DB7",
+          "rgb888": "#6FB5BF"
+        },
+        {
+          "rgb565": "0x84EE",
+          "rgb888": "#879C77"
+        },
+        {
+          "rgb565": "0xA67A",
+          "rgb888": "#A2CDD0"
+        },
+        {
+          "rgb565": "0xA538",
+          "rgb888": "#A4A7C1"
+        },
+        {
+          "rgb565": "0xA5D8",
+          "rgb888": "#A5BAC5"
+        },
+        {
+          "rgb565": "0xACD1",
+          "rgb888": "#AB998F"
+        },
+        {
+          "rgb565": "0xADB0",
+          "rgb888": "#ACB786"
+        },
+        {
+          "rgb565": "0xC619",
+          "rgb888": "#C5C2CA"
+        },
+        {
+          "rgb565": "0xCEDD",
+          "rgb888": "#C9DBEA"
+        },
+        {
+          "rgb565": "0xD633",
+          "rgb888": "#D6C598"
+        },
+        {
+          "rgb565": "0xDC6E",
+          "rgb888": "#D88D72"
+        },
+        {
+          "rgb565": "0xE6D8",
+          "rgb888": "#E6DAC7"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F4ECE2"
+        },
+        {
+          "rgb565": "0xFF9B",
+          "rgb888": "#F9F1DF"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_pedra_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do treinador de Pedra",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0x69E6",
+          "rgb888": "#6C3D36"
+        },
+        {
+          "rgb565": "0x8A47",
+          "rgb888": "#884A3D"
+        },
+        {
+          "rgb565": "0x8C8C",
+          "rgb888": "#899266"
+        },
+        {
+          "rgb565": "0xA348",
+          "rgb888": "#A16B46"
+        },
+        {
+          "rgb565": "0xC409",
+          "rgb888": "#C0804C"
+        },
+        {
+          "rgb565": "0xCD92",
+          "rgb888": "#CAB192"
+        },
+        {
+          "rgb565": "0xCBCB",
+          "rgb888": "#CC7858"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_pedra.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_pedra.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo Pedra",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/arena_pedra.png",
+      "tamanho": [
+        480,
+        480
+      ],
+      "uso": "Cenário de entrada e replay",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x942F",
+          "rgb888": "#94867E"
+        },
+        {
+          "rgb565": "0xA4D2",
+          "rgb888": "#A69A91"
+        },
+        {
+          "rgb565": "0xB531",
+          "rgb888": "#B5A48E"
+        },
+        {
+          "rgb565": "0xB553",
+          "rgb888": "#B5A89B"
+        },
+        {
+          "rgb565": "0xC592",
+          "rgb888": "#C5B397"
+        },
+        {
+          "rgb565": "0xC5D4",
+          "rgb888": "#C5B9A6"
+        },
+        {
+          "rgb565": "0xD615",
+          "rgb888": "#D2C3A9"
+        },
+        {
+          "rgb565": "0xDE77",
+          "rgb888": "#D9CFBD"
+        },
+        {
+          "rgb565": "0xDEB9",
+          "rgb888": "#DFD7CA"
+        },
+        {
+          "rgb565": "0xE696",
+          "rgb888": "#E0D2B6"
+        },
+        {
+          "rgb565": "0xEF18",
+          "rgb888": "#ECE0C5"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_pedra_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do treinador de Pedra",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0x69E6",
+          "rgb888": "#6C3D36"
+        },
+        {
+          "rgb565": "0x8A47",
+          "rgb888": "#884A3D"
+        },
+        {
+          "rgb565": "0x8C8C",
+          "rgb888": "#899266"
+        },
+        {
+          "rgb565": "0xA348",
+          "rgb888": "#A16B46"
+        },
+        {
+          "rgb565": "0xC409",
+          "rgb888": "#C0804C"
+        },
+        {
+          "rgb565": "0xCD92",
+          "rgb888": "#CAB192"
+        },
+        {
+          "rgb565": "0xCBCB",
+          "rgb888": "#CC7858"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_pedra_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do treinador de Pedra",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0x69E6",
+          "rgb888": "#6C3D36"
+        },
+        {
+          "rgb565": "0x8A47",
+          "rgb888": "#884A3D"
+        },
+        {
+          "rgb565": "0x8C8C",
+          "rgb888": "#899266"
+        },
+        {
+          "rgb565": "0xA348",
+          "rgb888": "#A16B46"
+        },
+        {
+          "rgb565": "0xC409",
+          "rgb888": "#C0804C"
+        },
+        {
+          "rgb565": "0xCD92",
+          "rgb888": "#CAB192"
+        },
+        {
+          "rgb565": "0xCBCB",
+          "rgb888": "#CC7858"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_pedra_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do treinador de Pedra",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0x69E6",
+          "rgb888": "#6C3D36"
+        },
+        {
+          "rgb565": "0x8A47",
+          "rgb888": "#884A3D"
+        },
+        {
+          "rgb565": "0x8C8C",
+          "rgb888": "#899266"
+        },
+        {
+          "rgb565": "0xA348",
+          "rgb888": "#A16B46"
+        },
+        {
+          "rgb565": "0xC409",
+          "rgb888": "#C0804C"
+        },
+        {
+          "rgb565": "0xCD92",
+          "rgb888": "#CAB192"
+        },
+        {
+          "rgb565": "0xCBCB",
+          "rgb888": "#CC7858"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_quiz.png",
+      "tamanho": [
+        24,
+        24
+      ],
+      "uso": "Ícone de atividade ou disponibilidade",
+      "ancora": [
+        12,
+        12
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_dojo.png",
+      "tamanho": [
+        24,
+        24
+      ],
+      "uso": "Ícone de atividade ou disponibilidade",
+      "ancora": [
+        12,
+        12
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xEA87",
+          "rgb888": "#E8503A"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_cozinha.png",
+      "tamanho": [
+        24,
+        24
+      ],
+      "uso": "Ícone de atividade ou disponibilidade",
+      "ancora": [
+        12,
+        12
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_safari.png",
+      "tamanho": [
+        24,
+        24
+      ],
+      "uso": "Ícone de atividade ou disponibilidade",
+      "ancora": [
+        12,
+        12
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_indisponivel.png",
+      "tamanho": [
+        24,
+        24
+      ],
+      "uso": "Ícone de atividade ou disponibilidade",
+      "ancora": [
+        12,
+        12
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xEA87",
+          "rgb888": "#E8503A"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_resultado_f0.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Brilho e confetes de resultado",
+      "ancora": [
+        24,
+        24
+      ],
+      "quadro": 0,
+      "duracao_ms": 140,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xEC55",
+          "rgb888": "#ED8AA8"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_resultado_f1.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Brilho e confetes de resultado",
+      "ancora": [
+        24,
+        24
+      ],
+      "quadro": 1,
+      "duracao_ms": 140,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xEC55",
+          "rgb888": "#ED8AA8"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_resultado_f2.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Brilho e confetes de resultado",
+      "ancora": [
+        24,
+        24
+      ],
+      "quadro": 2,
+      "duracao_ms": 140,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xEC55",
+          "rgb888": "#ED8AA8"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/lazer_resultado_f3.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Brilho e confetes de resultado",
+      "ancora": [
+        24,
+        24
+      ],
+      "quadro": 3,
+      "duracao_ms": 140,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xEC55",
+          "rgb888": "#ED8AA8"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "lazer/fundo_lazer.png",
+      "tamanho": [
+        480,
+        480
+      ],
+      "uso": "Plano de fundo da lista",
+      "ancora": [
+        0,
+        0
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x73CA",
+          "rgb888": "#717953"
+        },
+        {
+          "rgb565": "0x7DF6",
+          "rgb888": "#78BEB3"
+        },
+        {
+          "rgb565": "0x92E9",
+          "rgb888": "#925E49"
+        },
+        {
+          "rgb565": "0x950E",
+          "rgb888": "#95A173"
+        },
+        {
+          "rgb565": "0xACF1",
+          "rgb888": "#A99E8E"
+        },
+        {
+          "rgb565": "0xAF1A",
+          "rgb888": "#AFE0D3"
+        },
+        {
+          "rgb565": "0xB5F0",
+          "rgb888": "#B6BF83"
+        },
+        {
+          "rgb565": "0xBC0B",
+          "rgb888": "#BA8158"
+        },
+        {
+          "rgb565": "0xD693",
+          "rgb888": "#D3D29C"
+        },
+        {
+          "rgb565": "0xDD50",
+          "rgb888": "#D9AA80"
+        },
+        {
+          "rgb565": "0xE450",
+          "rgb888": "#E48A82"
+        },
+        {
+          "rgb565": "0xF574",
+          "rgb888": "#F4ADA7"
+        },
+        {
+          "rgb565": "0xF75C",
+          "rgb888": "#F4EBE0"
+        },
+        {
+          "rgb565": "0xFEF7",
+          "rgb888": "#F9DCBA"
+        },
+        {
+          "rgb565": "0xFFBB",
+          "rgb888": "#FFF4D8"
+        }
+      ]
+    }
+  ],
+  "animacoes": {
+    "lazer_resultado": {
+      "quadros": [
+        "lazer/lazer_resultado_f0.png",
+        "lazer/lazer_resultado_f1.png",
+        "lazer/lazer_resultado_f2.png",
+        "lazer/lazer_resultado_f3.png"
+      ],
+      "duracao_por_quadro_ms": 140,
+      "duracao_total_ms": 560
+    },
+    "lider_pedra": {
+      "poses": [
+        "idle",
+        "ataque",
+        "dano"
+      ],
+      "duracao_por_quadro_ms": null
+    }
+  }
+}

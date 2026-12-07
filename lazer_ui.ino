@@ -123,6 +123,12 @@ static void lzThumb(int16_t dex, int x, int y, int cell, int scale, bool sil) {
   if (th) drawThumbIn(th, x, y, scale, sil, cell);
 }
 
+// F10-H.3: brillo y confeti del resultado, una vez (4 cuadros de 140 ms) desde lzAt, sobre (cx, cy)
+static void lzResultFx(int cx, int cy) {
+  const uint32_t f = (millis() - lzAt) / 140;
+  if (f < 4) f10Art(F10_RESULT[f], cx - 48, cy - 48);
+}
+
 // ---------- Dojo ----------
 
 static void renderDojo() {
@@ -268,6 +274,7 @@ static void renderQuiz() {
     snprintf(t, sizeof(t), T(S_QUIZ_GAIN_FMT), (unsigned)lzPts);
     lzText(t, 230, 3, lzPts ? UI_BAR_OK : UI_HINT);
     lzText(T(S_TAP_NEXT), 380, 2, UI_HINT);
+    if (lzPts) lzResultFx(CX, 200);
     return;
   }
   const QuizQ &q = lzQuiz[lzQi];
@@ -448,6 +455,7 @@ static void renderSafari() {
   char t[48];
   if (lzSt == 1) {
     lzThumb(lzDex, CX - 96, 96, 192, 3, !lzCaught);
+    if (lzCaught) lzResultFx(CX, 192);  // centro de la casilla del Pokemon
     if (lzCaught) snprintf(t, sizeof(t), T(S_SAFARI_WON_FMT), dexName(lzDex));
     else snprintf(t, sizeof(t), "%s", T(S_SAFARI_LOST));
     lzText(t, 330, 3, UI_INK);  // sobre la hierba el verde/rojo no se lee
@@ -540,36 +548,5 @@ void lazerNextPage() {
 
 // el icono de cada una en una caja de 48x48 (los de las cuatro de siempre estan en fun.ino)
 void drawLazerIcon(uint8_t a, int x, int y) {
-  switch (a) {
-    case FUN_DOJO:  // pesa
-      gfx->fillRect(x + 12, y + 22, 24, 5, C565(0x60, 0x60, 0x68));
-      gfx->fillRoundRect(x + 4, y + 12, 9, 25, 3, UI_INK);
-      gfx->fillRoundRect(x + 35, y + 12, 9, 25, 3, UI_INK);
-      gfx->fillRoundRect(x + 11, y + 16, 7, 17, 2, C565(0x60, 0x60, 0x68));
-      gfx->fillRoundRect(x + 30, y + 16, 7, 17, 2, C565(0x60, 0x60, 0x68));
-      break;
-    case FUN_QUIZ:  // silueta con interrogante
-      gfx->fillCircle(x + 24, y + 24, 20, UI_INK);
-      gfx->setTextColor(UI_WHITE);
-      setSize(4);
-      setCur(x + 14, y + 10);
-      printT("?");
-      break;
-    case FUN_COOK:  // olla con vapor
-      gfx->fillRoundRect(x + 6, y + 22, 36, 20, 6, C565(0x70, 0x70, 0x78));
-      gfx->fillRect(x + 4, y + 20, 40, 4, UI_INK);
-      gfx->drawFastVLine(x + 16, y + 6, 10, UI_WHITE);
-      gfx->drawFastVLine(x + 24, y + 4, 12, UI_WHITE);
-      gfx->drawFastVLine(x + 32, y + 6, 10, UI_WHITE);
-      break;
-    default:  // pokeball
-      for (int dy = -20; dy <= 20; dy++) {
-        int hw = (int)sqrtf((float)(400 - dy * dy));
-        gfx->drawFastHLine(x + 24 - hw, y + 24 + dy, 2 * hw + 1, dy < 0 ? UI_BAR_BAD : UI_WHITE);
-      }
-      gfx->drawCircle(x + 24, y + 24, 20, UI_INK);
-      gfx->drawFastHLine(x + 4, y + 24, 41, UI_INK);
-      gfx->fillCircle(x + 24, y + 24, 6, UI_WHITE);
-      gfx->drawCircle(x + 24, y + 24, 6, UI_INK);
-  }
+  f10Art(F10_LAZER[a == FUN_DOJO ? 0 : a == FUN_QUIZ ? 1 : a == FUN_COOK ? 2 : 3], x, y);  // F10-H.3
 }
