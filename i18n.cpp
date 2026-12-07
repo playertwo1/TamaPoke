@@ -482,6 +482,15 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Mountain Pass",  // S_RN_3
     "Volcano Road",  // S_RN_4
     "Open Field",  // S_RN_5
+    "Snowy Trail",  // S_RN_6
+    "Johto Trail",  // S_RN_7
+    "Hoenn Trail",  // S_RN_8
+    "Sinnoh Trail",  // S_RN_9
+    "Unova Trail",  // S_RN_10
+    "Kalos Trail",  // S_RN_11
+    "Alola Trail",  // S_RN_12
+    "Galar Trail",  // S_RN_13
+    "Paldea Trail",  // S_RN_14
     "Meadow",  // S_BIOME_0
     "Beach",  // S_BIOME_1
     "Forest",  // S_BIOME_2
@@ -1308,6 +1317,15 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Passo da Montanha",  // S_RN_3
     "Estrada do Vulcao",  // S_RN_4
     "Campo Aberto",  // S_RN_5
+    "Trilha da Neve",  // S_RN_6
+    "Trilha de Johto",  // S_RN_7
+    "Trilha de Hoenn",  // S_RN_8
+    "Trilha de Sinnoh",  // S_RN_9
+    "Trilha de Unova",  // S_RN_10
+    "Trilha de Kalos",  // S_RN_11
+    "Trilha de Alola",  // S_RN_12
+    "Trilha de Galar",  // S_RN_13
+    "Trilha de Paldea",  // S_RN_14
     "Campo",  // S_BIOME_0
     "Praia",  // S_BIOME_1
     "Bosque",  // S_BIOME_2

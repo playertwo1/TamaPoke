@@ -146,9 +146,19 @@ static void idleLoad() {
     uint8_t b[IDLE_V1_SIZE];
     if (p.getBytes("st", b, sizeof(b)) == sizeof(b) && idleMigrateV1(s, b) && idleValid(s)) gIdle = s;
   }
-  if (p.isKey("rp") && p.getBytesLength("rp") == sizeof(gRouteProg)) {  // 10.B
+  const size_t routeBytes = p.isKey("rp") ? p.getBytesLength("rp") : 0;
+  if (routeBytes == sizeof(gRouteProg)) {
     RouteProg rp = {};
     if (p.getBytes("rp", &rp, sizeof(rp)) == sizeof(rp) && routeProgValid(rp, TRAIL_LEN)) gRouteProg = rp;
+  } else if (routeBytes == 9) {  // Piloto Kanto: 8 bytes de trilha e 1 byte de itens.
+    uint8_t old[9];
+    if (p.getBytes("rp", old, sizeof(old)) == sizeof(old)) {
+      RouteProg rp = {};
+      // O piloto usava apenas os cinco primeiros slots (IDs 16 a 20).
+      memcpy(rp.trail, old, 5);
+      rp.itemDone[0] = old[8] & 0x1f;
+      if (routeProgValid(rp, TRAIL_LEN)) gRouteProg = rp;
+    }
   }
   if (p.isKey("rt") && p.getBytesLength("rt") == sizeof(routeTeamDex)) p.getBytes("rt", routeTeamDex, sizeof(routeTeamDex));  // 10.A
   if (p.isKey("wx")) battleWxLoaded(p.getULong64("wx", 0));  // ultimo clima conocido (FASE6-EFEITOS.md 2.5)

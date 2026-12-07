@@ -125,7 +125,10 @@ TEST(battle_replay, weather_events_set_and_restore_climate) {
   CHECK_EQ(r.view.wx, BW_NONE);
   int seen = 0;
   while (replayNext(r, head)) {
-    if (head == 1) CHECK_EQ(r.view.wx, BW_SNOW);
+    if (head == 1) {
+      CHECK_EQ(r.view.wx, BW_SNOW);
+      CHECK_EQ(r.view.wxT, 0);  // clima del mundo: efecto permanente
+    }
     ++seen;
   }
   CHECK(seen > 0);
@@ -165,6 +168,46 @@ TEST(battle_replay, status_events_group_with_their_cause_and_set_the_view) {
   CHECK_EQ(r.view.hp[0], 0);
   CHECK(replayNext(r, head));  // end del status
   CHECK_EQ(r.view.status[3], BS_NONE);
+}
+
+TEST(battle_replay, panel_timers_show_status_weather_terrain_and_crystal_duration) {
+  const BattleLog log = {{
+    {0, 0xff, BE_START, 0},
+    {1, 0x30, BE_STATUS, BS_SLEEP},
+    {1, 0x00, BE_WEATHER, BW_RAIN},
+    {1, 0x00, BE_TERRAIN, BT_ELECTRIC},
+    {2, 0xf3, BE_STATUS_SKIP, BS_SLEEP},
+    {3, 0x00, BE_ATTACK, 1},
+    {4, 0x00, BE_ATTACK, 1},
+    {5, 0x00, BE_ATTACK, 1},
+    {6, 0x00, BE_ATTACK, 1},
+    {6, 0xff, BE_TIMER_END, EFF_RAIN},
+    {6, 0xff, BE_TIMER_END, EFF_ELECTRIC_TERRAIN},
+  }, 11, false};
+  const bool present[] = {true, true, true, true, true, true};
+  BattleState state = {};
+  state.side[0].mon[0].held = HELD_CRYSTAL;
+  Replay r;
+  replayInit(r, log, present, nullptr, &state);
+  uint16_t head;
+  CHECK(replayNext(r, head));
+  CHECK(replayNext(r, head));
+  CHECK_EQ(r.view.statusT[3], 2);
+  CHECK_EQ(r.view.wxT, BATTLE_WX_TURNS);
+  CHECK_EQ(r.view.terrainTotal, BATTLE_TERRAIN_CRYSTAL_TURNS);
+  CHECK_EQ(r.view.terrainT, BATTLE_TERRAIN_CRYSTAL_TURNS);
+  CHECK(replayNext(r, head));
+  CHECK_EQ(r.view.statusT[3], 1);
+  CHECK(replayNext(r, head));
+  CHECK_EQ(r.view.wxT, BATTLE_WX_TURNS - 2);
+  CHECK_EQ(r.view.terrainT, BATTLE_TERRAIN_CRYSTAL_TURNS - 2);
+  while (replayNext(r, head)) {}
+  CHECK_EQ(r.view.wxT, 0);
+  CHECK_EQ(r.view.terrainT, 0);
+  CHECK_EQ(r.view.wxBase, BW_NONE);
+  replayApply(r.view, {7, 0xf3, BE_TERRAIN, BT_GRASSY});
+  CHECK_EQ(r.view.terrainTotal, BATTLE_TERRAIN_TURNS);
+  CHECK_EQ(r.view.terrainT, BATTLE_TERRAIN_TURNS);
 }
 
 TEST(battle_replay, final_hp_and_status_match_engine_with_status_fights) {
@@ -309,4 +352,70 @@ TEST(battle_replay, overflowed_log_still_replays) {
   uint16_t head;
   while (replayNext(r, head)) CHECK(head < cut.n);
   CHECK_EQ(r.pos, cut.n);
+}
+
+TEST(battle_replay, revealed_passive_and_item_stay_hidden_until_event_and_reset) {
+  BattleState state = {};
+  state.side[1].mon[0].passive = EFF_POWER;
+  state.side[1].mon[0].held = HELD_LEFTOVERS;
+  state.side[1].mon[1].passive = EFF_INTIMIDATE;
+  state.side[1].mon[1].held = HELD_SASH;
+  state.side[1].mon[2].passive = EFF_WEATHER_ABILITY;
+
+  const BattleLog log = {{
+    {0, 0xff, BE_START, 0},
+    {0, 0xf5, BE_WEATHER, BW_RAIN},        // slot 5: Invocador no turno 0
+    {0, 0xf4, BE_INTIMIDATE, EFF_INTIMIDATE}, // slot 4: Intimidar
+    {1, 0x03, BE_SUPPORT, EFF_RAIN},       // slot 3 usa suporte de clima (turno 1: NAO e Invocador)
+    {1, 0x03, BE_WEATHER, BW_RAIN},
+    {1, 0x03, BE_ATTACK + 4, 80},          // slot 3 ataca com Power + Leftovers
+    {1, 0xf3, BE_PASSIVE, EFF_POWER},
+    {1, 0xf3, BE_ITEM, BI_LEFTOVERS},
+    {2, 0x40, BE_ATTACK + 4, 1},           // slot 4 aguenta com Focus Sash
+    {2, 0xf4, BE_ITEM, BI_SASH},
+    {2, 0xff, BE_END, 0},
+  }, 11, false};
+  const bool present[] = {true, true, true, true, true, true};
+
+  Replay r;
+  replayInit(r, log, present, nullptr, &state);
+  // Mesmo com state final passado, nada e revelado antes do evento correspondente.
+  for (int s = 0; s < 6; ++s) {
+    CHECK_EQ(r.view.revealedPassive[s], 0);
+    CHECK_EQ(r.view.revealedItem[s], 0);
+  }
+
+  uint16_t head = 0;
+  CHECK(replayNext(r, head));  // action 0: BE_START + turn 0 BE_WEATHER (slot 5)
+  CHECK_EQ(r.view.revealedPassive[5], EFF_WEATHER_ABILITY);
+  CHECK_EQ(r.view.revealedPassive[3], 0);
+  CHECK_EQ(r.view.revealedPassive[4], 0);
+
+  CHECK(replayNext(r, head));  // action 1: BE_INTIMIDATE (slot 4)
+  CHECK_EQ(r.view.revealedPassive[4], EFF_INTIMIDATE);
+  CHECK_EQ(r.view.revealedItem[4], 0);
+
+  CHECK(replayNext(r, head));  // action 2: BE_SUPPORT EFF_RAIN + turn 1 BE_WEATHER (slot 3)
+  CHECK_EQ(r.view.revealedPassive[3], 0);  // clima por suporte nao revela Invocador
+
+  CHECK(replayNext(r, head));  // action 3: BE_ATTACK + BE_PASSIVE + BE_ITEM (slot 3)
+  CHECK_EQ(r.view.revealedPassive[3], EFF_POWER);
+  CHECK_EQ(r.view.revealedItem[3], BI_LEFTOVERS);
+  CHECK_EQ(r.view.revealedItem[4], 0);
+
+  CHECK(replayNext(r, head));  // action 4: BE_ATTACK + BE_ITEM BI_SASH (slot 4)
+  CHECK_EQ(r.view.revealedItem[4], BI_SASH);
+  CHECK_EQ(r.view.revealedItem[5], 0);
+  for (int s = 0; s < 3; ++s) {
+    CHECK_EQ(r.view.revealedPassive[s], 0);
+    CHECK_EQ(r.view.revealedItem[s], 0);
+  }
+
+  // Reset em nova luta limpa todas as revelacoes.
+  const BattleLog emptyLog = {{{0, 0xff, BE_START, 0}}, 1, false};
+  replayInit(r, emptyLog, present, nullptr, &state);
+  for (int s = 0; s < 6; ++s) {
+    CHECK_EQ(r.view.revealedPassive[s], 0);
+    CHECK_EQ(r.view.revealedItem[s], 0);
+  }
 }

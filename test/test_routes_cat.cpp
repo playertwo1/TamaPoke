@@ -29,11 +29,14 @@ IdleFight luta(IdleState &s, IdlePet &p, RouteProg &rp, uint8_t id, uint32_t sal
 TEST(routes_cat, ids_unicos_estables_y_dos_faixas_de_tres) {
   for (int i = 0; i < ROUTE_CAT_N; ++i)
     for (int j = i + 1; j < ROUTE_CAT_N; ++j) CHECK(ROUTE_CAT[i].id != ROUTE_CAT[j].id);
-  CHECK_EQ(routeCount(0), 6);
-  CHECK_EQ(routeCount(1), 0);  // las otras regiones llegan en fatias
-  for (uint8_t b = 0; b < ROUTE_BANDS; ++b)
-    for (int k = 0; k < ROUTE_PER_BAND; ++k) CHECK(routeAt(0, b, k) != nullptr);
-  CHECK(routeAt(0, 0, 3) == nullptr);
+  for (uint8_t r = 0; r < REGION_COUNT; ++r) {
+    CHECK_EQ(routeCount(r), 6);
+    CHECK(routeIsLegacy(r));
+    CHECK_EQ(routeById(r)->region, r);
+    for (uint8_t b = 0; b < ROUTE_BANDS; ++b)
+      for (int k = 0; k < ROUTE_PER_BAND; ++k) CHECK(routeAt(r, b, k) != nullptr);
+    CHECK(routeAt(r, 0, 3) == nullptr);
+  }
   // IDs viejos no se mueven: la trilha legada de Kanto es el 0; las nuevas empiezan en 16
   CHECK_EQ(routeById(0)->region, 0);
   CHECK(routeIsLegacy(0));
@@ -156,4 +159,45 @@ TEST(routes_cat, legada_identica_con_o_sin_id) {
   }
   CHECK_EQ(ea.cur, eb.cur);
   CHECK(memcmp(&a, &b, sizeof(a)) == 0);
+}
+
+TEST(routes_cat, otras_regiones_usan_su_slot_y_item_sin_tocar_kanto) {
+  IdleState s;
+  idleDefaults(s);
+  s.routeLv = 0;
+  RouteProg rp = {};
+  IdlePet p = equipo(60);
+  p.team[0] = athleteOf(9);
+  p.team[1] = athleteOf(3);
+  p.team[2] = athleteOf(6);
+  p.bonds[0] = p.bonds[1] = p.bonds[2] = 100;
+  static BattleState st;
+  static BattleLog lg;
+  // Johto (reg 1) ruta id 25 -> slot 9 (segundo byte de itemDone)
+  const uint8_t jId = 25, jSlot = jId - ROUTE_ID_EXTRA;
+  const uint8_t pId = 60, pSlot = pId - ROUTE_ID_EXTRA;
+  CHECK_EQ(routeById(jId)->region, 1);
+  CHECK_EQ(routeById(pId)->region, 8);
+  uint8_t lay[TRAIL_LEN];
+  trailLayout(jId, 0, lay);
+  uint8_t itemNode = 0;
+  while (itemNode < TRAIL_LEN && lay[itemNode] != NODE_ITEM) ++itemNode;
+  CHECK(itemNode < TRAIL_LEN);
+  rp.trail[jSlot] = itemNode;
+  EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  const IdleFight fj = idleFightRun(s, p, en, 1, T0, 200, st, lg, true, jId, &rp);
+  CHECK(fj.fought);
+  CHECK((rp.itemDone[jSlot >> 3] >> (jSlot & 7)) & 1);
+  CHECK(rp.trail[jSlot] != itemNode);
+  CHECK_EQ(s.trail[0], 0);
+  CHECK_EQ(s.trail[1], 0);
+  CHECK_EQ(rp.trail[0], 0);
+  CHECK_EQ(rp.itemDone[0], 0);
+  // Paldea (reg 8) ruta id 60 -> ultimo slot (44)
+  en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
+  const IdleFight fp = idleFightRun(s, p, en, 8, T0, 300, st, lg, true, pId, &rp);
+  CHECK(fp.fought);
+  CHECK_EQ(s.trail[8], 0);
+  CHECK_EQ(pSlot, ROUTE_EXTRA_N - 1);
+  CHECK(routeProgValid(rp, TRAIL_LEN));
 }

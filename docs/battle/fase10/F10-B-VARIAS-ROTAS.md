@@ -1,6 +1,6 @@
 # F10-B — Várias rotas por faixa de nível (#11)
 
-**Estado:** Piloto Kanto implementado no PC (F10-B.1–B.5); B.6 (outras regiões) pendente. Aguarda F10-Z para gravar. **Checkpoint:** CP2. **Índice:** [ROADMAP-FASE10](../ROADMAP-FASE10.md).
+**Estado:** B.1–B.6 implementadas no PC. Validação física na F10-Z. **Checkpoint:** CP2. **Índice:** [ROADMAP-FASE10](../ROADMAP-FASE10.md).
 
 **Resultado:** Região → faixas de nível → várias rotas selecionáveis na mesma faixa, com piloto em Kanto (2 faixas × 3 rotas) e depois as outras 8 regiões em fatias (D5).
 
@@ -12,7 +12,9 @@
 - [x] **F10-B.3** Piloto Kanto: 2 faixas × 3 rotas realmente distintas (encontros, terreno, recompensa); cartão com nome, faixa, terreno, tipos e recompensa; navegação com rolagem; capturas EN e PT. — 2 faixas × 3 rotas, terreno/ordem/recompensa/dificuldade distintos; capturas EN e PT em `img/rotas-varias-10b/`.
 - [x] **F10-B.4** Seed e resultados com identidade da rota; a rota automática e os chefes de trilha continuam como hoje. — `routeId` na semente e no layout; AUTO e líder como hoje; sem ovo/recruta duplicado.
 - [x] **F10-B.5** Medir flash/RAM e equilíbrio das Rotas (faixa 56–82%); `PLACA-FASE10-B.md`. — `PLACA-FASE10-B.md`, `test/sim_routes.sh`: todas as rotas em 56–82%.
-- [ ] **F10-B.6** Outras 8 regiões, uma fatia por região, com dados gerados e medição por região.
+- [x] **F10-B.6** Catálogo gerado com 54 rotas nas 9 regiões. Na simulação da implementação, as 40 rotas novas fora de Kanto ficaram entre 57,4% e 81,9% nos níveis 25 e 40. A suíte C++ no Windows registrou 956 casos e zero falhas inesperadas antes da F10-G.3.
+
+O progresso das rotas extras fica na chave `rp` do namespace `tpidle`. O formato atual tem 45 bytes de trilha (`uint8_t`, nó no nibble baixo e volta no alto) e 6 bytes com um bit de item por rota. A leitura do formato de 9 bytes preserva o progresso e os bits de item dos cinco slots do piloto de Kanto. A leitura na NVS física continua pendente.
 
 ## Aceite (CP2)
 - Três opções acessíveis por faixa; cada rota guarda o progresso após reiniciar; save antigo sem perder avanço.

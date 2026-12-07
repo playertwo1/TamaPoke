@@ -275,7 +275,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, EnergyPool& pool,
   const bool oriItem = rd ? trailItemTaken(s, region) : false;
   if (rd) {
     s.trail[region] = rp->trail[slot];
-    trailItemMark(s, region, rp->itemDone >> slot & 1);
+    trailItemMark(s, region, (rp->itemDone[slot >> 3] >> (slot & 7)) & 1);
   }
   uint8_t node = trailNode(s, region);
   uint8_t lap = trailLap(s, region);
@@ -385,8 +385,8 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, EnergyPool& pool,
   trailSet(s, region, node, lap);
   if (rd) {  // devuelve el progreso de la ruta a su sitio y deja intacta la trilha legada de la region
     rp->trail[slot] = s.trail[region];
-    if (trailItemTaken(s, region)) rp->itemDone |= (uint8_t)(1u << slot);
-    else rp->itemDone &= (uint8_t)~(1u << slot);
+    if (trailItemTaken(s, region)) rp->itemDone[slot >> 3] |= (uint8_t)(1u << (slot & 7));
+    else rp->itemDone[slot >> 3] &= (uint8_t)~(1u << (slot & 7));
     s.trail[region] = oriTrail;
     trailItemMark(s, region, oriItem);
   }

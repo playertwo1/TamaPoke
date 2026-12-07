@@ -1,6 +1,6 @@
 # Etapa: Fase 10 — Rotas, golpes, repouso/botões, painel e testes
 
-**Estado:** F10-0 (aceite da Fase 9) em andamento; nenhuma fase de código iniciada. Atualizado em 05/12/2026.
+**Estado:** F10-0 aguarda aceite físico. A–E estão no PC, o repouso e a arte estão em branches locais, e o painel está em validação.
 
 **Objetivo:** o dono escolhe o time das Rotas, tem várias rotas por faixa de nível com energia que limita as lutas (sem lutas offline), até 500 golpes aprendíveis com Escolher golpe, repouso de tela e botões laterais, painel de estado da luta e testes mais robustos, sem tirar o jogo das faixas de equilíbrio da Fase 8 (ginásios 39–50%, Copa 12–40%, Rotas 56–82%, economia 44–99 pts/dia) e com flash abaixo de 80%.
 
@@ -12,13 +12,13 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 |---|---|---|---|---|
 | F10-0 | Fase 9 aceita (3 dias) | CP0 | Em andamento | [F10-0 — Aceite da Fase 9](fase10/F10-0-ACEITE.md) |
 | F10-A | Escolher e salvar o time das Rotas (#9) | CP1 | Implementada no PC | [F10-A — Time das Rotas](fase10/F10-A-TIME-ROTAS.md) |
-| F10-B | Várias rotas por faixa de nível, piloto Kanto (#11) | CP2 | Piloto Kanto implementado no PC | [F10-B — Várias rotas](fase10/F10-B-VARIAS-ROTAS.md) |
+| F10-B | Várias rotas por faixa de nível nas nove regiões (#11) | CP2 | B.1–B.6 implementadas no PC | [F10-B — Várias rotas](fase10/F10-B-VARIAS-ROTAS.md) |
 | F10-C | Energia de Rotas e Lazer, sem lutas offline (#12) | CP3 | Implementada no PC | [F10-C — Energia](fase10/F10-C-ENERGIA.md) |
 | F10-D | Golpes: base e Escolher golpe (#6) | CP4 | Implementada no PC | [F10-D — Golpes, base](fase10/F10-D-GOLPES-BASE.md) |
 | F10-E | Golpes: efeitos novos rumo a 500 (#6) | CP5 | Implementada no PC (5 fatias, catálogo 312) | [F10-E — Golpes, efeitos](fase10/F10-E-GOLPES-EFEITOS.md) |
-| F10-F | Tela em repouso e botões laterais (#7, #10) | CP6 | Condicional a CP5 | [F10-F — Tela e botões](fase10/F10-F-TELA-BOTOES.md) |
-| F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Condicional a CP5 | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |
-| F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | Em paralelo | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
+| F10-F | Tela em repouso e botões laterais (#7, #10) | CP6 | Repouso no PC (`8fe1374`), pinos e teste físico pendentes | [F10-F — Tela e botões](fase10/F10-F-TELA-BOTOES.md) |
+| F10-G | Painel de estado e testes pelo que o jogador vê | CP7 | Implementada no PC (G.1–G.4) | [F10-G — Painel e testes](fase10/F10-G-PAINEL-TESTES.md) |
+| F10-H | Sprites de Rotas, Ginásios e Lazer (#8, só Codex) | CP8 | H.3 em branch local (`4ac060e`), H.4 aguarda aceite no dispositivo | [F10-H — Sprites](fase10/F10-H-SPRITES.md) |
 | F10-Z | Gravação única e aceite de 3 dias | CP9 | Condicional a CP0 | [F10-Z — Gravação](fase10/F10-Z-GRAVACAO.md) |
 | F10-I | Todos os golpes (~900), só em português (futura) | CP10 | Futura, depois de F10-Z | [F10-I — Todos os golpes](fase10/F10-I-TODOS-OS-GOLPES.md) |
 

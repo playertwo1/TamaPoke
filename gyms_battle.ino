@@ -65,7 +65,7 @@ static void gymBattleBegin(const uint8_t *hp0) {
     if (slot >= 3) gyFoeTeam[slot - 3] = battleSlot(gyBattleState, slot).dex;
   }
   gymSpritesLoad();
-  replayInit(gyReplay, gyBattleLog, present, hp0);
+  replayInit(gyReplay, gyBattleLog, present, hp0, &gyBattleState);
   gyReplayActionMs = replayActionMs(gyReplay.actions);
   gyReplayStart = gyReplayClockAt = millis();
   gyReplayElapsed = gyReplayFrames = 0;
@@ -517,6 +517,16 @@ static BMoveId gymReplayMove() {
   return BATTLE_MOVE_STD;
 }
 
+static StrId gymReplayItemName(uint8_t item) {
+  switch (item) {
+    case BI_SASH: return S_ITEM_HELD_SASH;
+    case BI_LEFTOVERS: return S_ITEM_HELD_LEFTOVERS;
+    case BI_BERRY_HEAL: return S_ITEM_BERRY_HEAL;
+    case BI_BERRY_CURE: return S_ITEM_BERRY_CURE;
+    default: return static_cast<StrId>(S_ITEM_BERRY_RESIST_FIRE + (item - BI_BERRY_FIRE));
+  }
+}
+
 // 8.9: texto del objeto o baya que actuo en esta accion (BE_ITEM va tras el evento de la accion). Si hubo varios
 // manda el que cambia la lucha (Faixa, bayas) sobre las Sobras, que salen casi cada turno. Falso si no hubo.
 static bool gymReplayItemText(char *out, size_t size) {
@@ -539,11 +549,11 @@ static bool gymReplayItemText(char *out, size_t size) {
     return false;
   }
   const BattleEvent &e = gyBattleLog.ev[pick];
-  StrId fmt = S_REPLAY_ITEM_RESIST, name = static_cast<StrId>(S_ITEM_BERRY_RESIST_FIRE + (e.value - BI_BERRY_FIRE));
-  if (e.value == BI_SASH) { fmt = S_REPLAY_ITEM_SASH; name = S_ITEM_HELD_SASH; }
-  else if (e.value == BI_LEFTOVERS) { fmt = S_REPLAY_ITEM_LEFTOVERS; name = S_ITEM_HELD_LEFTOVERS; }
-  else if (e.value == BI_BERRY_HEAL) { fmt = S_REPLAY_ITEM_HEAL; name = S_ITEM_BERRY_HEAL; }
-  else if (e.value == BI_BERRY_CURE) { fmt = S_REPLAY_ITEM_CURE; name = S_ITEM_BERRY_CURE; }
+  StrId fmt = S_REPLAY_ITEM_RESIST, name = gymReplayItemName(e.value);
+  if (e.value == BI_SASH) fmt = S_REPLAY_ITEM_SASH;
+  else if (e.value == BI_LEFTOVERS) fmt = S_REPLAY_ITEM_LEFTOVERS;
+  else if (e.value == BI_BERRY_HEAL) fmt = S_REPLAY_ITEM_HEAL;
+  else if (e.value == BI_BERRY_CURE) fmt = S_REPLAY_ITEM_CURE;
   gymReplayFormat(out, size, fmt, dexName(battleSlot(gyBattleState, e.actor & 15).dex), T(name));
   return true;
 }
@@ -777,6 +787,37 @@ static void gymReplayMon(int slot, int actor, int target, unsigned progress, uin
     gfx->setTextColor(UI_INK);
     setCur(tx + 3, ty + 3);
     printT(tag);
+    if (gyReplay.view.statusT[slot]) {
+      char turns[8];
+      // Sono tem duracao sorteada e gelo pode acabar antes do limite.
+      snprintf(turns, sizeof(turns), "<=%u", (unsigned)gyReplay.view.statusT[slot]);
+      const int tw = textW(turns, 1) + 6;
+      gfx->fillRoundRect(tx, ty + 15, tw, 13, 3, UI_INK);
+      gfx->setTextColor(0xFFFF);
+      setCur(tx + 3, ty + 18);
+      printT(turns);
+    }
+  }
+  if (slot >= 3) {  // F10-G.3: habilidade e item do rival so depois de revelados no replay
+    setSize(1);
+    if (gyReplay.view.revealedPassive[slot]) {
+      const char *ab = gymReplayEffect(gyReplay.view.revealedPassive[slot]);
+      const int aw = textW(ab, 1) + 6;
+      const int ax = x + GY_REPLAY_CELL / 2 - aw, ay = y + 3;
+      gfx->fillRoundRect(ax, ay, aw, 13, 3, UI_INK);
+      gfx->setTextColor(UI_BAR_WARN);
+      setCur(ax + 3, ay + 3);
+      printT(ab);
+    }
+    if (gyReplay.view.revealedItem[slot]) {
+      const char *it = T(gymReplayItemName(gyReplay.view.revealedItem[slot]));
+      const int iw = textW(it, 1) + 6;
+      const int ix = x - iw / 2, iy = y + GY_REPLAY_CELL - 14;
+      gfx->fillRoundRect(ix, iy, iw, 13, 3, UI_INK);
+      gfx->setTextColor(0xFFFF);
+      setCur(ix + 3, iy + 3);
+      printT(it);
+    }
   }
   for (int stat = 0; stat < 5; ++stat) {
     const int stage = gyReplay.view.stage[slot][stat];
@@ -829,9 +870,13 @@ static void renderGymReplay() {
     snprintf(turn + tn, sizeof(turn) - tn, T(S_CUP_FIGHT_FMT), (unsigned)lgMember + 1);
   }
   if (gyReplay.view.wx)  // el clima de la lucha, junto al turno
-    snprintf(turn + strlen(turn), sizeof(turn) - strlen(turn), "  %s", T(static_cast<StrId>(S_BW_RAIN + gyReplay.view.wx - 1)));
+    snprintf(turn + strlen(turn), sizeof(turn) - strlen(turn), "  %s %u/%u",
+             T(static_cast<StrId>(S_BW_RAIN + gyReplay.view.wx - 1)), (unsigned)gyReplay.view.wxT,
+             (unsigned)(gyReplay.view.wxT ? BATTLE_WX_TURNS : 0));
   if (gyReplay.view.terrain)  // 8.13: el terreno activo, tambien junto al turno
-    snprintf(turn + strlen(turn), sizeof(turn) - strlen(turn), "  %s", T(static_cast<StrId>(S_BT_ELECTRIC + gyReplay.view.terrain - BT_ELECTRIC)));
+    snprintf(turn + strlen(turn), sizeof(turn) - strlen(turn), "  %s %u/%u",
+             T(static_cast<StrId>(S_BT_ELECTRIC + gyReplay.view.terrain - BT_ELECTRIC)),
+             (unsigned)gyReplay.view.terrainT, (unsigned)gyReplay.view.terrainTotal);
   gymReplayText(47, turn, UI_HINT, 1);
   for (int slot = 0; slot < 6; ++slot) gymReplayMon(slot, actor, target, progress, color);
   gymReplaySide(1, 214);

@@ -243,7 +243,7 @@ void renderBreed() {
     printT(T(S_BREED_HINT));
   }
   if (farmPages() > 1) {
-    char pg[16];
+    char pg[24];
     snprintf(pg, sizeof(pg), "%d/%d", breedPick + 1, farmPages());
     gfx->setTextColor(UI_INK);
     setCur(CX + 24 - textW(pg, 2) / 2, BREED_START_Y + (BREED_START_H - 16) / 2);
