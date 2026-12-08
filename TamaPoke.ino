@@ -989,11 +989,11 @@ void updateBrightness(uint32_t now) {
   // los eventos visibles despiertan la pantalla solos
   if (!screenOff && (pet.evolving() || pet.ceremony || pet.eating() || pet.showHeart())) {
     PowerCtx cur = powerCtx(now);
-    if (dimStageFor(cur.idleMs) != DIM_AWAKE || restActive(cur)) wakeScreen(now);  // comer solo no es un toque
+    if (dimStageFor(cur) != DIM_AWAKE || restActive(cur)) wakeScreen(now);  // comer solo no es un toque
     else lastInteract = now;
   }
   PowerCtx c = powerCtx(now);
-  dimStage = dimStageFor(c.idleMs);
+  dimStage = dimStageFor(c);
   uint8_t target = brightnessFor(c);
   static uint8_t current = 255;
   if (target != current) {

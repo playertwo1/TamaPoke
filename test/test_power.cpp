@@ -8,6 +8,8 @@ static PowerCtx ctx(uint32_t idle) {
   c.idleMs = idle;
   c.usb = false;
   c.batPct = 80;
+  c.restOpt = 1;  // 1 min (<= 90s): exercita os escalones classicos de 90s / 5min
+  c.restBlocked = true;
   return c;
 }
 

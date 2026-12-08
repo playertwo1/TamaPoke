@@ -27,6 +27,33 @@ TEST(rest, quatro_limites_exatos_acordado_no_limite_e_repouso_1ms_depois) {
   CHECK(!restActive(off));  // PWR apagado sempre manda
 }
 
+TEST(rest, opcoes_10min_e_1h_seguram_atenuacao_relogio_e_auto_off) {
+  // Com 10 min (opt=2), em 5 min (300s) a tela continua totalmente acesa
+  PowerCtx c10 = restCtx(300000UL, 2);
+  CHECK_EQ((int)dimStageFor(c10), (int)DIM_AWAKE);
+  CHECK(!autoScreenOff(c10, 60000UL));
+  CHECK(!lightSleepAllowed(c10));
+  c10.usb = true;
+  CHECK(!standbyClock(c10));
+
+  // Com 1 h (opt=3), em 30 min (1800s) continua totalmente acesa; apos 1h entra em repouso
+  PowerCtx c1h = restCtx(1800000UL, 3);
+  CHECK_EQ((int)dimStageFor(c1h), (int)DIM_AWAKE);
+  CHECK(!restActive(c1h));
+  CHECK(!autoScreenOff(c1h, 60000UL));
+  c1h.usb = true;
+  CHECK(!standbyClock(c1h));
+
+  PowerCtx c1hAfter = restCtx(3600001UL, 3);
+  CHECK(restActive(c1hAfter));
+  CHECK_EQ((int)dimStageFor(c1hAfter), (int)DIM_LOW);
+  CHECK(!autoScreenOff(c1hAfter, 60000UL));
+
+  PowerCtx c1hOff = restCtx(3600000UL + 210001UL, 3);
+  CHECK_EQ((int)dimStageFor(c1hOff), (int)DIM_OFF);
+  CHECK(autoScreenOff(c1hOff, 60000UL));
+}
+
 TEST(rest, so_na_tela_inicial_e_nunca_mais_claro_que_sem_repouso) {
   PowerCtx menu = restCtx(5000, 0);
   menu.restBlocked = true;
