@@ -1,9 +1,11 @@
 // F10-H.3: arte de Rotas, Ginasios e Lazer (docs/arte/fase10). Iconos en flash (fase10_art.h) a 2x;
-// fondos en la SD (/mons/fight8..10.bin, TPFB): sin ellos queda el dibujo de siempre.
+// fondos en la SD (/mons/fight8..18.bin, TPFB): sin ellos queda el dibujo de siempre.
 
 #define F10_BG_KANTO 8
 #define F10_BG_LAZER 9
 #define F10_BG_ARENA 10
+
+static uint8_t f10RegionBg(uint8_t region) { return region == 0 ? F10_BG_KANTO : (uint8_t)(10 + region); }
 
 static void f10Art(const ArtImg &a, int x, int y, int s = 2) { artDrawP(a, F10_PAL, x, y, s); }
 
@@ -32,8 +34,8 @@ static void f10Strip(const ArtImg &a, int x, int y, int w, int h, int radius) {
   }
 }
 
-// terreno del catalogo de rutas (biome de dex.h; -1 = mixto) -> indice de F10_TERRAIN/F10_STRIP; -1 = sin arte (nieve)
+// terreno del catalogo de rutas (biome de dex.h; -1 = mixto) -> indice de F10_TERRAIN/F10_STRIP
 static int f10Terrain(int8_t biome) {
-  static const int8_t IDX[6] = { 5, 2, 1, 4, 3, -1 };  // pradera, playa, bosque, volcan, montana, nieve
+  static const int8_t IDX[6] = { 5, 2, 1, 4, 3, 6 };  // pradera, playa, bosque, volcan, montana, nieve
   return biome < 0 ? 0 : biome < 6 ? IDX[biome] : -1;
 }

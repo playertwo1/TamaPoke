@@ -2,7 +2,7 @@
 """Empaqueta la arte de docs/arte/fase10 (F10-H.3).
 
   fase10_art.h                  iconos y franjas (indices + paleta comun RGB565), como xp_art.h
-  tools/sdcard/mons/fight8..10  fondos de 480x480 en TPFB 240x240 (battle_fb.h); son 2x exactos, sin perdida
+  tools/sdcard/mons/fight8..18 fondos regionales TPFB 240x240 (battle_fb.h)
 """
 from pathlib import Path
 from PIL import Image
@@ -11,11 +11,12 @@ from make_fightbg import encode
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'docs' / 'arte' / 'fase10'
-TERRAINS = ['trilha', 'bosque', 'praia', 'montanha', 'vulcao', 'campo']
+TERRAINS = ['trilha', 'bosque', 'praia', 'montanha', 'vulcao', 'campo', 'neve']
 STATES = ['pendente', 'atual', 'feito']
 GROUPS = [
     ('F10_TERRAIN', [f'rotas/rota_{t}' for t in TERRAINS]),
     ('F10_STRIP', [f'rotas/cenario_{t}' for t in TERRAINS]),
+    ('F10_ITEM_MARK', [f'rotas/marc_item_{s}' for s in STATES]),
     ('F10_MARK', [f'rotas/marc_{k}_{s}' for k in ('selvagem', 'treinador', 'chefe') for s in STATES]),
     ('F10_LOCK', ['rotas/cadeado']),
     ('F10_ENERGY', ['rotas/energia_raio_vazio', 'rotas/energia_raio_cheio']),
@@ -26,7 +27,9 @@ GROUPS = [
     ('F10_GYM_BADGE', [f'ginasios/emblema_{t}' for t in ('pedra', 'agua', 'eletrico', 'planta', 'veneno', 'psiquico', 'fogo', 'terra')]),
     ('F10_GYM_TYPE', [f'ginasios/tipo_{t}' for t in ('pedra', 'agua', 'eletrico', 'planta', 'veneno', 'psiquico', 'fogo', 'terra')]),
 ]
-BACKGROUNDS = {8: 'rotas/fundo_kanto', 9: 'lazer/fundo_lazer', 10: 'ginasios/arena_pedra'}
+BACKGROUNDS = {11: 'rotas/fundo_johto', 12: 'rotas/fundo_hoenn', 13: 'rotas/fundo_sinnoh',
+               14: 'rotas/fundo_unova', 15: 'rotas/fundo_kalos', 16: 'rotas/fundo_alola',
+               17: 'rotas/fundo_galar', 18: 'rotas/fundo_paldea'}
 
 pal, idx, body, refs = [0], {}, [], []
 for group, names in GROUPS:
@@ -56,10 +59,14 @@ with (ROOT / 'fase10_art.h').open('w', encoding='utf-8', newline='\n') as header
 
 for n, name in BACKGROUNDS.items():
     big = Image.open(SRC / f'{name}.png')
-    small = big.resize((240, 240), Image.Resampling.NEAREST)
-    assert small.resize((480, 480), Image.Resampling.NEAREST).tobytes() == big.tobytes(), name
-    tmp = ROOT / 'tools' / 'sdcard' / f'_fight{n}.png'
-    small.save(tmp)
-    (ROOT / 'tools' / 'sdcard' / 'mons' / f'fight{n}.bin').write_bytes(encode(tmp))
-    tmp.unlink()
-print(f'fase10_art.h: {len(pal)} cores; fight8..10.bin')
+    if big.mode == 'P' and big.size == (240, 240):
+        source = SRC / f'{name}.png'
+    else:
+        small = big.resize((240, 240), Image.Resampling.NEAREST)
+        assert small.resize((480, 480), Image.Resampling.NEAREST).tobytes() == big.tobytes(), name
+        source = ROOT / 'tools' / 'sdcard' / f'_fight{n}.png'
+        small.save(source)
+    (ROOT / 'tools' / 'sdcard' / 'mons' / f'fight{n}.bin').write_bytes(encode(source))
+    if source.parent == ROOT / 'tools' / 'sdcard':
+        source.unlink()
+print(f'fase10_art.h: {len(pal)} cores; fight8..18.bin')

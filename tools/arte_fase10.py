@@ -220,8 +220,7 @@ def stone_icon(badge):
     return im
 
 
-# Líderes originais inspirados nos arquétipos de ginásio de Kanto. Cada
-# treinador conserva a silhueta 48x48 e a linha dos pés do piloto Pedra.
+# Cores dos indicadores de tipo. Os líderes e emblemas vêm dos atlas em fontes/.
 GYM_LEADERS = {
     "agua": ("#4C98B8", "#9CE8F0", "#347D4C", "#58B868", "#F8DCB3", "#FAB180", "#282638"),
     "eletrico": ("#ED07A3", "#FFF078", "#282638", "#4D543B", "#F8DCB3", "#FAB180", "#282638"),
@@ -238,8 +237,8 @@ TYPE_SHAPES = {
 }
 
 
-def gym_badge(kind, small=False):
-    size = 12 if small else 16
+def _kanto_type_icon(kind):
+    size = 12
     im, d = canvas(size)
     ink, main, light, secondary, _, _, _ = GYM_LEADERS[kind]
     scale = size / 16
@@ -272,91 +271,21 @@ def gym_badge(kind, small=False):
     return im
 
 
-def gym_leader_base(kind):
-    ink, main, secondary, light, skin, shade, _ = GYM_LEADERS[kind]
-    im, d = canvas(48)
-    clear = (0,0,0,0)
-    # Cabeça, cabelo/chapéu e gola mantêm o desenho compacto do piloto.
-    d.polygon([(13,5),(17,2),(28,2),(34,6),(35,15),(32,19),(31,24),(17,24),(15,20),(12,15)], skin, D)
-    d.polygon([(13,11),(11,7),(15,3),(19,2),(24,4),(29,2),(34,6),(35,11),(31,9),(29,7),(25,9),(20,8),(17,11),(16,15),(13,15)], main, D)
-    # Rosto com nariz, sobrancelha e expressão legíveis em escala nativa.
-    d.line((18,13,21,13), ink)
-    d.line((27,13,30,13), ink)
-    d.point((20,15), D); d.point((28,15), D)
-    d.line((24,15,23,18,25,18), shade)
-    d.line((21,21,24,22,27,21), ink)
-    # Silhueta e acessório próprios para que os líderes não sejam apenas
-    # recolorações do mesmo retrato.
-    if kind == "agua":
-        d.polygon([(11,6),(15,2),(31,2),(36,6),(34,8),(13,8)], B, D)
-        d.rectangle((17,3,28,4), C)
-        d.line((15,7,33,7), W)
-    elif kind == "eletrico":
-        d.polygon([(11,8),(14,3),(19,1),(23,5),(27,1),(33,4),(36,9),(31,7),(28,8),(24,6),(20,8),(16,6)], Y, D)
-        d.rectangle((17,11,22,15), D); d.rectangle((26,11,31,15), D)
-        d.line((22,12,26,12), D)
-    elif kind == "planta":
-        d.polygon([(13,9),(12,5),(15,3),(18,5),(20,1),(24,5),(28,1),(30,5),(34,4),(36,8),(31,7),(28,9),(24,7),(20,9),(16,7)], G, D)
-        d.polygon([(22,4),(24,1),(26,4),(24,6)], Y)
-    elif kind == "veneno":
-        d.polygon([(12,10),(11,6),(15,4),(14,1),(19,3),(23,0),(25,4),(30,1),(31,5),(35,5),(34,10),(30,7),(27,9),(23,6),(20,9),(16,7)], V, D)
-    elif kind == "psiquico":
-        d.polygon([(12,8),(14,3),(18,2),(22,5),(26,2),(31,3),(35,8),(30,7),(26,8),(22,6),(18,8)], O, D)
-        d.line((15,10,33,10), Y, 2); d.point((24,10), V)
-    elif kind == "fogo":
-        d.polygon([(11,10),(12,5),(16,3),(18,0),(21,5),(25,1),(27,5),(33,3),(36,8),(31,7),(27,9),(23,7),(18,9),(14,7)], R, D)
-        d.line((17,4,20,6), Y)
-    else:
-        d.polygon([(12,9),(12,4),(16,2),(31,2),(35,5),(34,10),(30,7),(28,9),(24,6),(20,9),(16,7)], S, D)
-        d.rectangle((16,1,32,3), S, D); d.line((17,2,30,2), W)
-    d.polygon([(17,23),(30,23),(33,29),(39,32),(42,43),(38,46),(10,46),(6,43),(9,33),(15,29)], secondary, D)
-    d.polygon([(19,23),(28,23),(31,29),(24,34),(17,29)], W, D)
-    d.line((24,34,24,44), main)
-    d.rectangle((8,42,40,46), ink)
-    d.line((13,44,19,44), light)
-    d.line((29,44,35,44), light)
-    # Insígnia temática sobre o peito.
-    emblem = gym_badge(kind, True)
-    im.alpha_composite(emblem.convert("RGBA"), (30,33))
-    return im
-
-
-def gym_pose(kind, base, pose):
-    im = base.copy(); d = ImageDraw.Draw(im)
-    ink, main, secondary, light, skin, shade, _ = GYM_LEADERS[kind]
-    clear = (0,0,0,0)
-    if pose == "ataque":
-        d.polygon([(28,29),(38,30),(41,35),(39,39),(31,37),(27,34)], clear)
-        d.polygon([(29,29),(34,29),(38,25),(41,25),(43,28),(40,32),(35,34),(30,33)], main, D)
-        d.polygon([(40,24),(44,23),(47,25),(47,28),(44,30),(41,29)], skin, D)
-        d.line((43,27,45,27), shade)
-        # Pequeno clarão/rajada próprio do tipo, com poucos pixels opacos.
-        if kind in ("agua","fogo"):
-            d.polygon([(45,20),(47,17),(46,22),(48,24),(44,23)], light)
-        elif kind == "eletrico": d.line((46,18,44,22,47,22,45,26), light)
-        elif kind == "planta": d.polygon([(45,20),(48,19),(46,23),(43,24)], light)
-        elif kind == "veneno": d.ellipse((45,18,47,20), light)
-        elif kind == "psiquico": d.ellipse((44,18,47,21), light)
-        else: d.polygon([(44,24),(47,20),(48,24)], light)
-    else:
-        d.polygon([(6,29),(17,29),(19,34),(16,39),(8,38),(5,34)], clear)
-        d.polygon([(8,30),(13,29),(17,25),(20,26),(20,30),(17,34),(12,35),(8,34)], main, D)
-        d.polygon([(17,24),(20,23),(23,25),(23,29),(20,31),(17,29)], skin, D)
-        d.point((20,27), shade)
-        d.line((9,33,13,34), light)
-    return im
+GYM_POSES = ("busto", "idle", "ataque", "dano")
 
 
 def gym_sprites():
     result = {}
     for kind in GYM_LEADERS:
-        base = gym_leader_base(kind)
-        result[f"lider_{kind}_busto"] = base.copy()
-        result[f"lider_{kind}_idle"] = base.copy()
-        result[f"lider_{kind}_ataque"] = gym_pose(kind, base, "ataque")
-        result[f"lider_{kind}_dano"] = gym_pose(kind, base, "dano")
-        result[f"emblema_{kind}"] = gym_badge(kind)
-        result[f"tipo_{kind}"] = gym_badge(kind, True)
+        name = f"atlas_{kind}"
+        atlas = artwork("ginasios", name)
+        if atlas.size != (192, 64):
+            raise ValueError(f"ginasios/fontes/{name}.png: esperado atlas de 192×64")
+        for column, pose in enumerate(GYM_POSES):
+            x = 48 * column
+            result[f"lider_{kind}_{pose}"] = atlas.crop((x, 0, x + 48, 48))
+        result[f"emblema_{kind}"] = atlas.crop((0, 48, 16, 64))
+        result[f"tipo_{kind}"] = gym_type_icon(kind)
     return result
 
 
@@ -621,84 +550,6 @@ def study(groups):
             ROOT/f"estudo_{scale}x.png")
 
 
-def generate(groups):
-    # A geração deste lote é deliberadamente limitada aos PNGs dos sete novos
-    # líderes, à folha de revisão autorizada e ao manifesto. Os demais artefatos
-    # da Fase 10 pertencem a outros lotes e não são regravados.
-    new_gym = gym_sprites()
-    entries = []
-    for name, im in new_gym.items():
-        indexed(im).save(ROOT/"ginasios"/f"{name}.png",bits=4,optimize=True)
-        entries.append(metadata("ginasios",name,im))
-    manifest_path = ROOT/"manifesto.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest["sprites"] = [item for item in manifest["sprites"]
-                           if not any(item["arquivo"] == f"ginasios/{name}.png" for name in new_gym)] + entries
-    for kind in GYM_LEADERS:
-        manifest["animacoes"][f"lider_{kind}"] = {
-            "poses":[f"ginasios/lider_{kind}_{pose}.png" for pose in ("idle","ataque","dano")],
-            "duracao_por_quadro_ms":None,
-        }
-    manifest["animacoes"]["lider_pedra"]["poses"] = [
-        f"ginasios/lider_pedra_{pose}.png" for pose in ("idle","ataque","dano")]
-    manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8",newline="\n")
-
-    # Folha de revisão dos 7 novos líderes, em nearest-neighbor 3x.
-    sheet, d = canvas(860, 4*132, W)
-    for idx, (kind, _) in enumerate(GYM_LEADERS.items()):
-        col, row = idx % 2, idx // 2
-        x, y = 12 + col*420, 12 + row*132
-        d.text((x,y),f"Ginásio {kind.capitalize()}",fill=D)
-        for j, suffix in enumerate(("busto","idle","ataque","dano")):
-            place(sheet,new_gym[f"lider_{kind}_{suffix}"],x+j*100,y+24,2)
-        place(sheet,new_gym[f"emblema_{kind}"],x+302,y+88,2)
-        place(sheet,new_gym[f"tipo_{kind}"],x+336,y+92,2)
-    sheet.convert("RGB").save(ROOT/"ginasios"/"folha_kanto.png",optimize=True)
-
-    # Atualiza a ficha do grupo sem reescrever imagens ou documentação de outros grupos.
-    readme = (ROOT/"ginasios"/"LEIAME.md").read_text(encoding="utf-8").rstrip()
-    readme += "\n\n## Novos líderes de Kanto\n\n"
-    readme += "Os sete líderes adicionais usam sprites indexados 48×48, emblemas 16×16 e indicadores 12×12. "
-    readme += "Confira a composição em `folha_kanto.png`; poses usam âncoras alinhadas ao piloto Pedra.\n\n"
-    for item in entries:
-        colors = ", ".join(f'`{c["rgb565"]}` / `{c["rgb888"]}`' for c in item["paleta"])
-        file = Path(item["arquivo"]).name
-        readme += f'| `{file}` | {item["tamanho"][0]}×{item["tamanho"][1]} | {item["uso"]} | {tuple(item["ancora"])} | {colors} |\n'
-    (ROOT/"ginasios"/"LEIAME.md").write_text(readme+"\n",encoding="utf-8",newline="\n")
-
-    # Validar inclui o conjunto inteiro por meio de sprites_by_group abaixo.
-    return
-
-    # Geração histórica completa mantida como referência de implementação.
-    for group,sprites in groups.items():
-        readme = [
-            f"# {group.capitalize()} · Fase 10", "",
-            "PNG indexado. Âncoras em pixels a partir do canto superior esquerdo.",
-            f"Fonte e licença de uso dos arquivos: {LICENSE}.",
-            "A folha mostra as peças em 3× com nearest-neighbor.", "",
-            "| Arquivo | Dimensão | Uso | Âncora | RGB565 / RGB888 |",
-            "|---|---|---|---|---|",
-        ]
-        for name,im in sprites.items():
-            indexed(im).save(ROOT/group/f"{name}.png",bits=4,optimize=True)
-            item = metadata(group,name,im)
-            entries.append(item)
-            palette = ", ".join(f'`{c["rgb565"]}` / `{c["rgb888"]}`'
-                                for c in item["paleta"])
-            readme.append(f'| `{name}.png` | {im.width}×{im.height} | {item["uso"]} | '
-                          f'{tuple(item["ancora"])} | {palette} |')
-        (ROOT/group/"LEIAME.md").write_text("\n".join(readme)+"\n",encoding="utf-8",newline="\n")
-        group_sheet(group,sprites)
-    manifest = {"sprites": entries, "animacoes": {
-        "lazer_resultado": {"quadros": [f"lazer/lazer_resultado_f{i}.png" for i in range(4)],
-                            "duracao_por_quadro_ms":140, "duracao_total_ms":560},
-        "lider_pedra": {"poses":["idle","ataque","dano"], "duracao_por_quadro_ms":None},
-    }}
-    (ROOT/"manifesto.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",
-                                       encoding="utf-8",newline="\n")
-    study(groups)
-
-
 def validate(groups):
     errors = []
     count = 0
@@ -725,11 +576,160 @@ def validate(groups):
     print(f"OK: {count} PNGs indexados, até 16 entradas, dimensões corretas e alfa binário.")
 
 
+# Os dez tipos restantes mantêm o contorno e a paleta dos sprites menores.
+EXTRA_LEADERS = {
+    "voador": ("#4C98B8", "#9CE8F0", "#347D4C", "#58B868", "#F8DCB3", "#FAB180", "#282638"),
+    "inseto": ("#58B868", "#B7D878", "#347D4C", "#8F633C", "#F8DCB3", "#FAB180", "#282638"),
+    "normal": ("#D8D2BD", "#F2EFE1", "#A69A91", "#6A7050", "#F8DCB3", "#FAB180", "#282638"),
+    "fantasma": ("#8F63C4", "#C7A5E8", "#423D56", "#6A4C8A", "#F8DCB3", "#FAB180", "#282638"),
+    "lutador": ("#E8503A", "#E8A23C", "#A34846", "#D76D32", "#F8DCB3", "#FAB180", "#282638"),
+    "aco": ("#879C99", "#D8E0DF", "#4D5960", "#A6B8B4", "#F8DCB3", "#FAB180", "#282638"),
+    "gelo": ("#4C98B8", "#9CE8F0", "#347D8C", "#D6F4F0", "#F8DCB3", "#FAB180", "#282638"),
+    "dragao": ("#347D4C", "#58B868", "#423D56", "#8F63C4", "#F8DCB3", "#FAB180", "#282638"),
+    "sombrio": ("#423D56", "#6A5878", "#282638", "#8F63C4", "#F8DCB3", "#FAB180", "#282638"),
+    "fada": ("#D76D92", "#F2A8C4", "#8F63C4", "#F8DCB3", "#F8DCB3", "#FAB180", "#282638"),
+}
+GYM_LEADERS.update(EXTRA_LEADERS)
+TYPE_SHAPES.update({kind:kind for kind in EXTRA_LEADERS})
+REGIONS = ("johto", "hoenn", "sinnoh", "unova", "kalos", "alola", "galar", "paldea")
+
+def gym_type_icon(kind):
+    if kind not in EXTRA_LEADERS:
+        return _kanto_type_icon(kind)
+    im,d=canvas(12); s=im.width/16
+    ink,main,light,secondary,*_=GYM_LEADERS[kind]
+    def poly(points,fill,outline=None): d.polygon([(round(x*s),round(y*s)) for x,y in points],fill,outline)
+    if kind=="voador":
+        poly([(1,8),(5,6),(8,1),(9,6),(15,3),(11,9),(15,12),(9,11),(6,15),(5,10)],main,ink); d.line((3*s,8*s,8*s,8*s),light)
+    elif kind=="inseto":
+        d.ellipse((5*s,4*s,11*s,12*s),main,ink); poly([(6,6),(1,3),(4,8),(1,11),(6,9)],light,ink); poly([(10,6),(15,3),(12,8),(15,11),(10,9)],light,ink); d.line((7*s,2*s,6*s,0),ink); d.line((9*s,2*s,10*s,0),ink)
+    elif kind=="normal":
+        d.ellipse((2*s,2*s,14*s,14*s),main,ink); d.ellipse((5*s,5*s,11*s,11*s),secondary); d.ellipse((7*s,7*s,9*s,9*s),light)
+    elif kind=="fantasma":
+        poly([(3,13),(3,6),(5,2),(11,2),(13,6),(13,13),(10,11),(8,14),(6,11)],main,ink); d.point((6*s,7*s),light); d.point((10*s,7*s),light)
+    elif kind=="lutador":
+        poly([(2,5),(5,2),(8,5),(11,2),(14,5),(12,8),(14,11),(11,14),(8,11),(5,14),(2,11),(4,8)],main,ink); d.line((5*s,8*s,11*s,8*s),light)
+    elif kind=="aco":
+        poly([(5,0),(11,0),(16,8),(11,16),(5,16),(0,8)],main,ink); poly([(6,3),(10,3),(13,8),(10,13),(6,13),(3,8)],light); d.line((7*s,4*s,9*s,12*s),secondary)
+    elif kind=="gelo":
+        for a,b in [((8,1),(8,15)),((2,4),(14,12)),((2,12),(14,4))]: d.line(tuple(round(q*s) for q in (*a,*b)),main,max(1,round(2*s)))
+        for x,y in [(8,1),(8,15),(2,4),(14,12),(2,12),(14,4)]: d.point((round(x*s),round(y*s)),ink)
+    elif kind=="dragao":
+        poly([(2,12),(4,6),(8,7),(11,2),(14,4),(12,9),(15,12),(10,11),(8,15),(6,11)],main,ink); d.point((11*s,6*s),light)
+    elif kind=="sombrio":
+        poly([(1,3),(7,4),(10,1),(15,3),(12,7),(14,13),(9,11),(6,15),(5,10),(1,8)],main,ink); d.line((4*s,6*s,9*s,8*s),light)
+    else:
+        poly([(8,1),(10,5),(14,4),(12,8),(15,11),(10,11),(8,15),(6,11),(1,11),(4,8),(2,4),(6,5)],main,ink); d.ellipse((7*s,7*s,9*s,9*s),light)
+    return im
+
+def _item_marker(state):
+    im,d=canvas(8); fill={"pendente":W,"atual":Y,"feito":F}[state]
+    d.rectangle((1,1,6,6),fill,D); d.rectangle((2,2,5,5),"#E8A23C" if state=="atual" else "#F2EFE1" if state=="pendente" else "#347D4C")
+    d.line((3,3,3,5),D); d.line((4,3,4,5),D)
+    if state=="atual": d.point((4,4),Y)
+    elif state=="feito": d.line((2,4,3,5,6,2),W)
+    return im
+
+def _snow_route():
+    im,d=canvas(16); d.polygon([(0,12),(3,7),(7,8),(10,2),(15,10),(14,14),(3,15)],"#9CE8F0",D); d.polygon([(7,8),(10,2),(13,8),(11,7),(10,8),(9,7)],W); d.line((3,13,8,11,12,12),"#4C98B8"); return im
+
+def _snow_strip():
+    im,d=canvas(240,32,"#F2EFE1"); d.rectangle((0,22,239,31),"#D6F4F0"); d.polygon([(0,22),(24,6),(42,23),(66,3),(93,23),(148,18),(183,22),(212,10),(239,22)],"#9CE8F0"); d.polygon([(24,6),(42,23),(34,18),(30,19)],W); d.polygon([(66,3),(93,23),(78,15),(72,17)],W); d.polygon([(212,10),(239,22),(225,18),(218,19)],W)
+    for x,y in [(8,14),(52,10),(114,8),(163,13),(199,5),(229,15)]: d.point((x,y),"#4C98B8")
+    d.polygon([(0,28),(45,25),(90,29),(140,25),(190,28),(239,25),(239,32),(0,32)],"#D6F4F0"); return im
+
+_old_sprites_by_group=sprites_by_group
+def sprites_by_group():
+    groups=_old_sprites_by_group()
+    for state in STATES: groups["rotas"][f"marc_item_{state}"]=_item_marker(state)
+    groups["rotas"]["rota_neve"]=_snow_route(); groups["rotas"]["cenario_neve"]=_snow_strip()
+    for region in REGIONS:
+        name = f"fundo_{region}"
+        background = artwork("rotas", name)
+        if background.size != (240, 240) or background.getchannel("A").getextrema() != (255, 255):
+            raise ValueError(f"rotas/fontes/{name}.png: esperado fundo opaco de 240×240")
+        groups["rotas"][name] = background
+    return groups
+
+def _write_gym_sheets(sprites):
+    labels = ("Busto", "Espera", "Ataque", "Dano")
+    display_names = {"aco": "Aço", "agua": "Água", "dragao": "Dragão",
+                     "eletrico": "Elétrico", "psiquico": "Psíquico"}
+    try:
+        heading_font = ImageFont.truetype("arial.ttf", 14)
+    except OSError:
+        heading_font = ImageFont.load_default()
+        display_names = {}
+    batches = {
+        "folha_kanto": [kind for kind in GYM_LEADERS if kind not in EXTRA_LEADERS],
+        "folha_tipos_restantes": list(EXTRA_LEADERS),
+    }
+    for filename, kinds in batches.items():
+        sheet, draw = canvas(1040, 156 * ((len(kinds) + 1) // 2), W)
+        for i, kind in enumerate(kinds):
+            x, y = 14 + (i % 2) * 520, 12 + (i // 2) * 156
+            name = display_names.get(kind, kind.capitalize())
+            draw.text((x, y), name, font=heading_font, fill=D)
+            for j, (pose, label) in enumerate(zip(GYM_POSES, labels)):
+                column = x + j * 100
+                place(sheet, sprites[f"lider_{kind}_{pose}"], column, y + 21, 2)
+                draw.text((column + 30, y + 124), label, fill=D)
+            place(sheet, sprites[f"emblema_{kind}"], x + 422, y + 49, 3)
+            draw.text((x + 424, y + 124), "Emblema", fill=D)
+        sheet.convert("RGB").save(ROOT / "ginasios" / f"{filename}.png", optimize=True)
+
+
+def _write_region_sheet(routes):
+    sheet, d = canvas(3 * 252, 3 * 268, W)
+    for i, region in enumerate(("kanto", *REGIONS)):
+        col, row = i % 3, i // 3
+        x, y = 6 + col * 252, 6 + row * 268
+        label = "Kanto (referência)" if region == "kanto" else region.capitalize()
+        d.text((x, y), label, fill=D)
+        background = routes[f"fundo_{region}"]
+        sheet.paste(background.resize((240, 240), N), (x, y + 17))
+    sheet.convert("RGB").save(ROOT/"rotas"/"folha_regioes.png",optimize=True)
+
+def generate(groups, gym_only=False):
+    manifest_path = ROOT / "manifesto.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    gym = groups["ginasios"]
+    targets = {"ginasios": [name for kind in GYM_LEADERS for name in (
+        *(f"lider_{kind}_{pose}" for pose in GYM_POSES),
+        f"emblema_{kind}",
+    )]}
+    if not gym_only:
+        targets["ginasios"] += [f"tipo_{kind}" for kind in EXTRA_LEADERS]
+        targets["rotas"] = ["rota_neve", "cenario_neve",
+                            *(f"marc_item_{state}" for state in STATES),
+                            *(f"fundo_{region}" for region in REGIONS)]
+    entries = {entry["arquivo"]: entry for entry in manifest["sprites"]}
+    for group, names in targets.items():
+        for name in names:
+            image = groups[group][name]
+            rel = f"{group}/{name}.png"
+            indexed(image).save(ROOT / rel, bits=4, optimize=True)
+            entries[rel] = metadata(group, name, image)
+    manifest["sprites"] = list(entries.values())
+    for kind in GYM_LEADERS:
+        manifest["animacoes"][f"lider_{kind}"] = {
+            "poses": [f"ginasios/lider_{kind}_{pose}.png" for pose in GYM_POSES[1:]],
+            "duracao_por_quadro_ms": None,
+        }
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                             encoding="utf-8", newline="\n")
+    _write_gym_sheets(gym)
+    if not gym_only:
+        _write_region_sheet(groups["rotas"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--validar",action="store_true",help="Valida a arte gravada")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--validar", action="store_true", help="Valida a arte gravada")
+    mode.add_argument("--gerar-ginasios", action="store_true", help="Gera os líderes, emblemas e folhas")
     args = parser.parse_args()
     groups = sprites_by_group()
     if not args.validar:
-        generate(groups)
+        generate(groups, gym_only=args.gerar_ginasios)
     validate(groups)

@@ -109,12 +109,7 @@ static void routesDrawTrail(int x0, int cy, uint8_t r, bool locked) {
     const int st = locked || i > cur ? 0 : i == cur ? 1 : 2;  // pendiente, actual, hecho
     const int kind = lay[i] == NODE_WILD ? 0 : lay[i] == NODE_LEADER ? 2 : lay[i] == NODE_ITEM ? -1 : 1;
     if (kind >= 0) f10Art(F10_MARK[kind * 3 + st], cx - 8, cy - 8);
-    else switch (lay[i]) {  // el nodo de item no tiene arte: sigue el rombo
-      case NODE_ITEM:
-        gfx->fillTriangle(cx - 5, cy, cx, cy - 6, cx + 5, cy, col);
-        gfx->fillTriangle(cx - 5, cy, cx, cy + 6, cx + 5, cy, col);
-        break;
-    }
+    else if (lay[i] == NODE_ITEM) f10Art(F10_ITEM_MARK[st], cx - 8, cy - 8);
     if (i == cur && !locked) gfx->drawCircle(cx, cy, 10, UI_INK);
   }
 }
@@ -154,8 +149,7 @@ static void routesDrawTeamButton(int y) {  // 10.A: boton del equipo (automatico
 static void renderRouteList() {
   const uint8_t r = (uint8_t)routeSub;
   bool art = false;
-  if (r == 0) art = f10Bg(F10_BG_KANTO);
-  else uiBg(UI_BG_DAY);
+  art = f10Bg(f10RegionBg(r));  // si falta el fondo en la SD, f10Bg dibuja el fondo diurno
   if (art) f10Pill(CX, 28, textW(T((StrId)(S_REGION_1 + r)), 3), 36);
   gfx->setTextColor(UI_INK);
   setSize(3);
