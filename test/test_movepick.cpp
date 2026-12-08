@@ -148,12 +148,8 @@ TEST(movepick, texto_de_efeito_so_existe_para_efeitos_executados_pelo_motor) {
   for (const char* name : withFx) {
     const StrId id = battlePickEffectStr(mpIdx(name));
     CHECK_MSG(id < STR_COUNT, name);
-    for (Lang l : {LANG_EN, LANG_PT}) {
-      gLang = l;
-      CHECK(T(id) && T(id)[0] != 0);
-    }
+    CHECK(T(id) && T(id)[0] != 0);
   }
-  gLang = LANG_DEFAULT;
 }
 
 // ---------- F10-D.4: escolhas que mudam o replay com mesma seed ----------

@@ -398,7 +398,7 @@ void drawLevelUp(int cx, int topY, uint32_t now) {
     char list[40], line[96];
     int sz = 2;
     for (int shown = 2; shown >= 1; --shown) {
-      battleNewMovesText(list, sizeof(list), levelUpNew, levelUpNewN, gLang == LANG_PT, shown);
+      battleNewMovesText(list, sizeof(list), levelUpNew, levelUpNewN, true, shown);
       snprintf(line, sizeof(line), T(S_MOVE_LEARNED_FMT), dexName(pet.speciesId), list);
       setSize(2);
       if (textW(line, 2) <= UI_TEXT_W) break;

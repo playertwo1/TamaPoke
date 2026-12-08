@@ -728,25 +728,16 @@ TEST(terrain, replay_el_evento_se_pega_a_su_accion_y_el_fin_lo_apaga) {
   CHECK_EQ((int)rr.view.wx, (int)s.wx);
 }
 
-TEST(terrain, textos_en_en_y_pt_ascii_con_la_linea_del_replay) {
-  static const char* const EN[4] = {"Electric Terrain", "Grassy Terrain", "Misty Terrain", "Psychic Terrain"};
+TEST(terrain, textos_en_pt_ascii_con_la_linea_del_replay) {
   static const char* const PT[4] = {"Terreno eletrico", "Terreno relvado", "Terreno de nevoa", "Terreno psiquico"};
   for (int k = 0; k < 4; ++k) {
-    gLang = LANG_EN;
-    CHECK_EQ(std::string(T((StrId)(S_BT_ELECTRIC + k))), std::string(EN[k]));
-    gLang = LANG_PT;
     CHECK_EQ(std::string(T((StrId)(S_BT_ELECTRIC + k))), std::string(PT[k]));
     for (const char* p = T((StrId)(S_BT_ELECTRIC + k)); *p; ++p) CHECK((unsigned char)*p < 128);
   }
   char line[96];
-  gLang = LANG_EN;
-  formatReplay(line, sizeof(line), S_REPLAY_TERRAIN, T(S_BT_ELECTRIC));
-  CHECK_EQ(std::string(line), std::string("Electric Terrain!"));
-  gLang = LANG_PT;
   formatReplay(line, sizeof(line), S_REPLAY_TERRAIN, T(S_BT_ELECTRIC));
   CHECK_EQ(std::string(line), std::string("Terreno eletrico ativo!"));
   for (const char* p = T(S_REPLAY_TERRAIN); *p; ++p) CHECK((unsigned char)*p < 128);
-  gLang = LANG_DEFAULT;
 }
 
 TEST(terrain, el_log_cabe_con_holgura_aun_con_terreno_y_cura_en_mil_luchas) {

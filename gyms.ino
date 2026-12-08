@@ -46,12 +46,14 @@ static uint8_t foeDifficulty() {
 }
 
 // Orden de los ocho lideres de Kanto, igual al de GYMS[0] en gyms.h.
-static bool f10KantoGym() { return gyMode == GM_GYMS && !gyLeague && gyRegion == 0 && gySel < 8; }
+static bool f10Gym() { return gyMode == GM_GYMS && !gyLeague && gyRegion < REGION_COUNT && gySel < GYMS_PER_REGION; }
+static uint8_t f10GymType() { return GYMS[gyRegion][gySel].leader.type; }
 
-// Pose del lider detras de su equipo; cuatro imagenes consecutivas por gimnasio Kanto.
+// Pose del lider detras de su equipo; sin el archivo SD se conserva el piloto de Kanto.
 static void f10KantoLeader(uint8_t pose, int x, int footY) {
   const uint8_t p = pose < 4 ? pose : 0;
-  f10Art(F10_LEADER[gySel * 4 + p], x - 48, footY - 92);
+  if (f10Gym() && gymSdLoad(f10GymType())) gymSdDraw(f10GymType(), p, x - 48, footY - 92, 2);
+  else if (f10Gym() && gyRegion == 0) f10Art(F10_LEADER[gySel * 4 + p], x - 48, footY - 92);
 }
 
 void openGyms() {
@@ -172,7 +174,8 @@ static void renderGymList() {
     bool won = pet.hasBadge(gyRegion, k), open = pet.gymOpen(gyRegion, k);
     gfx->fillRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, won ? 0xFFDF : UI_WHITE);
     gfx->drawRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, UI_TRACK);
-    if (won && gyRegion == 0 && k < 8) f10Art(F10_GYM_BADGE[k], x + 10, y + 8);
+    if (won && gymSdLoad(g.leader.type)) gymSdDraw(g.leader.type, 4, x + 10, y + 8, 2);
+    else if (won && gyRegion == 0 && k < 8) f10Art(F10_GYM_BADGE[k], x + 10, y + 8);
     else drawBadge(x + 26, y + 24, 16, g.leader.type, won);
     if (!open && !won) drawGymLock(x + 26, y + 26);
     gfx->setTextColor(open || won ? UI_INK : UI_HINT);
@@ -236,8 +239,8 @@ static void drawTeamThumbs(const int16_t dex[3], int y) {
 }
 
 static void renderGymDetail() {
-  const bool pilot = f10KantoGym();
-  if (pilot) { f10Bg(F10_BG_ARENA); f10Art(F10_LEADER[gySel * 4 + 3], 52, 76); }
+  const bool pilot = f10Gym();
+  if (pilot) f10Bg(F10_BG_ARENA);
   else uiBg(UI_BG_DAY);
   const GymPerson &p = foe();
   uint8_t type = p.type < TY_COUNT ? p.type : TY_NORMAL;
@@ -254,13 +257,20 @@ static void renderGymDetail() {
   if (p.type < TY_COUNT) {
     gfx->setTextColor(TYPE_COL[type]);
     setSize(2);
-    if (pilot) f10Art(F10_GYM_TYPE[gySel], centerX(T((StrId)(S_TY_NORMAL + type)), 2) - 28, 93);
+    if (pilot && gyRegion == 0) f10Art(F10_GYM_TYPE[gySel], centerX(T((StrId)(S_TY_NORMAL + type)), 2) - 28, 93);
     setCur(centerX(T((StrId)(S_TY_NORMAL + type)), 2), 98);
     printT(T((StrId)(S_TY_NORMAL + type)));
   }
   bool won = pet.hasBadge(gyRegion, gySel);  // su medalla
-  if (pilot) f10Art(F10_GYM_BADGE[gySel], CX - 106, 124);
-  else drawBadge(CX - 90, 140, 14, type, true);
+  const bool hasGymArt = pilot && gymSdLoad(type);
+  if (hasGymArt) {
+    gymSdDraw(type, 3, 52, 76, 2);
+    gymSdDraw(type, 4, CX - 106, 124, 2);
+  } else {
+    if (pilot && gyRegion == 0) f10Art(F10_LEADER[gySel * 4 + 3], 52, 76);
+    if (gyRegion == 0) f10Art(F10_GYM_BADGE[gySel], CX - 106, 124);
+    else drawBadge(CX - 90, 140, 14, type, true);
+  }
   gfx->setTextColor(won ? UI_BAR_OK : UI_INK);
   setSize(2);
   setCur(CX - 68, 132);
@@ -596,7 +606,8 @@ static void renderGymEnd() {
     }
   } else {
     const GymInfo &g = GYMS[gyRegion][gySel];
-    if (f10KantoGym()) f10Art(F10_GYM_BADGE[gySel], CX - 32, 118, 4);
+    if (f10Gym() && gymSdLoad(g.leader.type)) gymSdDraw(g.leader.type, 4, CX - 32, 118, 4);
+    else if (gyRegion == 0 && gySel < 8) f10Art(F10_GYM_BADGE[gySel], CX - 32, 118, 4);
     else drawBadge(CX, 150, 40, g.leader.type, true);
     snprintf(t, sizeof(t), T(S_GOT_BADGE_FMT), gymBadgeName(gyRegion, gySel));
     gfx->setTextColor(UI_INK);

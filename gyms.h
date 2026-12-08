@@ -183,11 +183,7 @@ struct GymNames {
 };
 
 // los del idioma de la placa (nullptr: todos en ingles)
-static inline const GymNames *gymNames() {
-  switch (gLang) {
-    default: return nullptr;
-  }
-}
+static inline const GymNames *gymNames() { return nullptr; }
 
 // nombres en el idioma de la placa; el que no tiene, en ingles
 static inline const char *gymLeaderName(uint8_t r, uint8_t g) {

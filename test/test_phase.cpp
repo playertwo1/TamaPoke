@@ -508,27 +508,20 @@ TEST(phase, las_luchas_sin_campeon_no_cambian_aunque_el_motor_vigile) {
   }
 }
 
-TEST(phase, textos_en_ingles_y_portugues_en_ascii) {
-  for (Lang lang : {LANG_EN, LANG_PT}) {
-    gLang = lang;
-    const char* title = T(S_REPLAY_PHASE);
-    CHECK(strstr(title, "{1}") != nullptr);
-    CHECK(strstr(title, "2") != nullptr);
-    for (const char* p = title; *p; ++p) CHECK((unsigned char)*p < 128);
-    std::string vistas;
-    for (int r = 0; r < CH; ++r) {
-      const char* frase = T(static_cast<StrId>(S_PHASE_KANTO + r));
-      CHECK_MSG(frase && *frase, NOMBRE[r]);
-      for (const char* p = frase; *p; ++p) CHECK_MSG((unsigned char)*p < 128, NOMBRE[r]);
-      CHECK_MSG(strlen(frase) <= 40, NOMBRE[r]);  // cabe en una pastilla de 240 px a tamano 1
-      CHECK_MSG(vistas.find(std::string("|") + frase + "|") == std::string::npos, NOMBRE[r]);  // una frase por campeon
-      vistas += std::string("|") + frase + "|";
-    }
+TEST(phase, textos_en_portugues_en_ascii) {
+  const char* title = T(S_REPLAY_PHASE);
+  CHECK(strstr(title, "{1}") != nullptr);
+  CHECK(strstr(title, "2") != nullptr);
+  for (const char* p = title; *p; ++p) CHECK((unsigned char)*p < 128);
+  std::string vistas;
+  for (int r = 0; r < CH; ++r) {
+    const char* frase = T(static_cast<StrId>(S_PHASE_KANTO + r));
+    CHECK_MSG(frase && *frase, NOMBRE[r]);
+    for (const char* p = frase; *p; ++p) CHECK_MSG((unsigned char)*p < 128, NOMBRE[r]);
+    CHECK_MSG(strlen(frase) <= 40, NOMBRE[r]);  // cabe en una pastilla de 240 px a tamano 1
+    CHECK_MSG(vistas.find(std::string("|") + frase + "|") == std::string::npos, NOMBRE[r]);  // una frase por campeon
+    vistas += std::string("|") + frase + "|";
   }
-  gLang = LANG_EN;
-  CHECK_EQ(std::string(T(S_REPLAY_PHASE)), std::string("{1} enters phase 2!"));
-  gLang = LANG_PT;
   CHECK_EQ(std::string(T(S_REPLAY_PHASE)), std::string("{1} entrou na fase 2!"));
-  gLang = LANG_DEFAULT;
   CHECK_EQ((int)S_PHASE_PALDEA - (int)S_PHASE_KANTO, CH - 1);
 }

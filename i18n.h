@@ -1,20 +1,15 @@
 #pragma once
 #include <Arduino.h>
 
-// Idiomas soportados: ingles y portugues. Los dos usan la fuente 5x7 de Arduino_GFX, una tabla
-// CP437 completa (256 glifos), asi que SI hay acentos, dieresis y enes: van como
-// byte suelto en octal (barra invertida + 240 para a con tilde, etc.), nunca en UTF-8,
-// porque la UI centra con strlen(t)*6 y un caracter de dos bytes descuadraria.
-// No estan en CP437: las mayusculas acentuadas salvo E, ni a~/o~ del portugues.
-// (Los otros siete idiomas se quitaron en 2026-12: estan en el historial de git.)
-enum Lang : uint8_t { LANG_EN = 0, LANG_PT = 1, LANG_COUNT };
-// idioma por defecto (placa nueva o NVS borrada): ingles. El idioma se guarda en la NVS ("lang3";
-// "lang2" era la numeracion de los 9 idiomas: loadLang() la migra).
-#define LANG_DEFAULT LANG_EN
+// Idioma unico: portugues do Brasil. Usa a fonte 5x7 de Arduino_GFX, uma tabela
+// CP437 completa (256 glifos), assim os acentos vao como byte solto em octal
+// (\240 para a com agudo, etc.), nunca em UTF-8, porque a UI centraliza com
+// strlen(t)*6 e um caractere de dois bytes desalinharia.
+// Nao estao no CP437: maiusculas acentuadas salvo E, nem a~/o~ do portugues.
+// (Os outros idiomas foram removidos na F10-J: estao no historico do git.)
 
-extern Lang gLang;  // idioma activo (definido en i18n.cpp)
-// fechas cortas: el portugues pone el dia delante (3/12 = 3 de diciembre); el ingles, el mes
-static inline bool langDayFirst() { return gLang == LANG_PT; }
+// datas curtas: o portugues poe o dia na frente (3/12 = 3 de dezembro)
+static inline bool langDayFirst() { return true; }
 
 // IDs de cadena. El orden debe coincidir con la tabla STRINGS de i18n.cpp.
 enum StrId : uint16_t {  // mas de 256 textos
@@ -31,7 +26,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   // dialogo soltar
   S_RELEASE_FMT, S_YES, S_NO,
   // reloj / ajustes
-  S_SET_TIME, S_CLOCK_CANCEL, S_LANG_LABEL,  // el primero es el titulo de los ajustes
+  S_SET_TIME, S_CLOCK_CANCEL,  // el primero es el titulo de los ajustes
   // celebracion
   S_MEDAL_BANNER, S_GREAT, S_STREAK_DAYS_FMT,
   // ficha: perfil
@@ -330,10 +325,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   STR_COUNT
 };
 
-const char *T(StrId id);       // texto en el idioma activo (o el ingles si no esta traducido)
+const char *T(StrId id);       // texto em PT-BR
 const char *medalName(int i);  // banner de medalla (MED_COUNT)
 const char *medalLabel(int i); // etiqueta corta de medalla
 const char *medalDesc(int i);  // descripcion larga de medalla
-
-void loadLang();             // lee el idioma de NVS (llamar en setup)
-void setLang(Lang l);        // cambia y persiste el idioma

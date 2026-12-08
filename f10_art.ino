@@ -1,5 +1,52 @@
 // F10-H.3: arte de Rotas, Ginasios e Lazer (docs/arte/fase10). Iconos en flash (fase10_art.h) a 2x;
 // fondos en la SD (/mons/fight8..18.bin, TPFB): sin ellos queda el dibujo de siempre.
+#include <SD_MMC.h>
+
+// GYM1: paleta RGB565 + idle/ataque/dano/busto + emblema, cacheado por tipo.
+static constexpr size_t GYM_SD_SIZE = 4580;
+static uint8_t gymSdCache[GYM_SD_SIZE];
+static int8_t gymSdCachedType = -1;
+static bool gymSdCachedOk = false;
+
+static bool gymSdLoad(uint8_t type) {
+  if (type >= TY_COUNT) return false;
+  if (gymSdCachedType == (int8_t)type) return gymSdCachedOk;
+  gymSdCachedType = (int8_t)type;
+  gymSdCachedOk = false;
+  char path[24];
+  snprintf(path, sizeof(path), "/mons/gym%02u.bin", (unsigned)type);
+  File f = SD_MMC.open(path, FILE_READ);
+  if (!f || f.size() != GYM_SD_SIZE || f.read(gymSdCache, GYM_SD_SIZE) != GYM_SD_SIZE) {
+    if (f) f.close();
+    return false;
+  }
+  f.close();
+  gymSdCachedOk = memcmp(gymSdCache, "GYM1", 4) == 0;
+  return gymSdCachedOk;
+}
+
+static uint8_t gymSdPixel(const uint8_t *data, size_t index) {
+  const uint8_t packed = data[index >> 1];
+  return (index & 1) ? (packed & 15) : (packed >> 4);
+}
+
+static void gymSdDraw(uint8_t type, uint8_t image, int x, int y, int scale) {
+  if (image > 4 || scale < 1 || !gymSdLoad(type)) return;
+  const int w = image == 4 ? 16 : 48, h = image == 4 ? 16 : image == 3 ? 46 : 46;
+  const uint8_t *pixels = gymSdCache + 36 + (image == 4 ? 4 * 1104 : (size_t)image * 1104);
+  for (int row = 0; row < h; ++row) {
+    int col = 0;
+    while (col < w) {
+      uint8_t key = gymSdPixel(pixels, (size_t)row * w + col);
+      if (!key) { ++col; continue; }
+      const int start = col++;
+      while (col < w && gymSdPixel(pixels, (size_t)row * w + col) == key) ++col;
+      const size_t po = 4 + (size_t)key * 2;
+      const uint16_t rgb = (uint16_t)gymSdCache[po] | ((uint16_t)gymSdCache[po + 1] << 8);
+      gfx->fillRect(x + start * scale, y + row * scale, (col - start) * scale, scale, rgb);
+    }
+  }
+}
 
 #define F10_BG_KANTO 8
 #define F10_BG_LAZER 9

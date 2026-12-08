@@ -299,29 +299,21 @@ TEST(reward, un_save_sin_medallas_empieza_con_todo_por_entregar_y_una_clave_rota
   CHECK(c.rewardGiven(rewardGymIndex(4, 0)));
 }
 
-TEST(reward, las_cadenas_existen_en_ingles_y_portugues_y_el_objeto_tiene_nombre) {
+TEST(reward, las_cadenas_existen_en_portugues_y_el_objeto_tiene_nombre) {
   const StrId ids[] = { S_LEADER_PRIZE_FMT, S_LEADER_PRIZE_GOT_FMT, S_LEADER_PRIZE_WON_FMT, S_LEADER_PRIZES_WON_FMT };
-  for (int lang = 0; lang < LANG_COUNT; lang++) {
-    gLang = (Lang)lang;
-    for (StrId id : ids) {
-      const char *s = T(id);
-      CHECK(s != NULL && s[0] != 0);
-      for (const char *c = s; c && *c; c++) CHECK_MSG(((unsigned char)*c) < 128, "ASCII sin acento");
-    }
-    CHECK(strstr(T(S_LEADER_PRIZE_FMT), "%s") != NULL);
-    CHECK(strstr(T(S_LEADER_PRIZE_GOT_FMT), "%s") != NULL);
-    CHECK(strstr(T(S_LEADER_PRIZE_WON_FMT), "%s") != NULL);
-    CHECK(strstr(T(S_LEADER_PRIZES_WON_FMT), "%u") != NULL);
-    for (int i = 0; i < REWARD_COUNT; i++) {
-      const StrId n = nameOf(itemOfIndex(i));
-      CHECK(n != STR_COUNT);
-      CHECK(T(n)[0] != 0);
-    }
+  for (StrId id : ids) {
+    const char *s = T(id);
+    CHECK(s != NULL && s[0] != 0);
+    for (const char *c = s; c && *c; c++) CHECK_MSG(((unsigned char)*c) < 128, "ASCII sin acento");
   }
-  gLang = LANG_DEFAULT;
-  gLang = LANG_EN;
-  CHECK_STREQ(T(S_LEADER_PRIZE_FMT), "Prize: %s");
-  gLang = LANG_PT;
+  CHECK(strstr(T(S_LEADER_PRIZE_FMT), "%s") != NULL);
+  CHECK(strstr(T(S_LEADER_PRIZE_GOT_FMT), "%s") != NULL);
+  CHECK(strstr(T(S_LEADER_PRIZE_WON_FMT), "%s") != NULL);
+  CHECK(strstr(T(S_LEADER_PRIZES_WON_FMT), "%u") != NULL);
+  for (int i = 0; i < REWARD_COUNT; i++) {
+    const StrId n = nameOf(itemOfIndex(i));
+    CHECK(n != STR_COUNT);
+    CHECK(T(n)[0] != 0);
+  }
   CHECK_STREQ(T(S_LEADER_PRIZE_FMT), "Premio: %s");
-  gLang = LANG_DEFAULT;
 }

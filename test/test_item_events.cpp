@@ -342,21 +342,14 @@ TEST(item_events, log_with_every_item_still_fits) {
   CHECK(maxLog - maxPlain < 100);  // los avisos son una fraccion del log
 }
 
-TEST(item_events, replay_strings_exist_in_both_languages) {
+TEST(item_events, replay_strings_exist_in_pt_br) {
   const StrId ids[] = {S_REPLAY_ITEM_SASH, S_REPLAY_ITEM_LEFTOVERS, S_REPLAY_ITEM_RESIST, S_REPLAY_ITEM_HEAL, S_REPLAY_ITEM_CURE};
-  for (Lang l : {LANG_EN, LANG_PT}) {
-    setLang(l);
-    for (StrId id : ids) {
-      const char* t = T(id);
-      CHECK(*t != 0);
-      CHECK(strstr(t, "{1}") && strstr(t, "{2}"));
-      for (const char* c = t; *c; ++c) CHECK((uint8_t)*c < 0x80);  // ASCII sin acento
-    }
+  for (StrId id : ids) {
+    const char* t = T(id);
+    CHECK(*t != 0);
+    CHECK(strstr(t, "{1}") && strstr(t, "{2}"));
+    for (const char* c = t; *c; ++c) CHECK((uint8_t)*c < 0x80);  // ASCII sin acento
   }
-  setLang(LANG_EN);
-  CHECK_STREQ(T(S_REPLAY_ITEM_SASH), "{1} hung on with its {2}!");
-  setLang(LANG_PT);
   CHECK_STREQ(T(S_REPLAY_ITEM_SASH), "{1} se segurou com a {2}!");
   CHECK_STREQ(T(S_REPLAY_ITEM_LEFTOVERS), "{1} recuperou HP com as {2}");
-  setLang(LANG_EN);
 }

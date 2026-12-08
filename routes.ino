@@ -104,8 +104,6 @@ static void routesDrawTrail(int x0, int cy, uint8_t r, bool locked) {
   const uint8_t cur = trailNode(gIdle, r);
   for (int i = 0; i < TRAIL_LEN; i++) {
     const int cx = x0 + i * RT_MARK_STEP;
-    const uint16_t col = locked ? UI_HINT : i < cur ? UI_BAR_OK : i == cur ? UI_INK
-                       : lay[i] == NODE_LEADER ? UI_BAR_WARN : UI_HINT;
     const int st = locked || i > cur ? 0 : i == cur ? 1 : 2;  // pendiente, actual, hecho
     const int kind = lay[i] == NODE_WILD ? 0 : lay[i] == NODE_LEADER ? 2 : lay[i] == NODE_ITEM ? -1 : 1;
     if (kind >= 0) f10Art(F10_MARK[kind * 3 + st], cx - 8, cy - 8);

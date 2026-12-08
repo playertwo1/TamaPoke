@@ -1,6 +1,6 @@
 # F10-J — Só português do Brasil (futura)
 
-**Estado:** Futura, planejada em 07/12/2026. **Checkpoint:** CP11. **Índice:** [ROADMAP-FASE10](../ROADMAP-FASE10.md).
+**Estado:** Implementada no PC em 08/12/2026 (`PLACA-FASE10-J.md`). **Checkpoint:** CP11. **Índice:** [ROADMAP-FASE10](../ROADMAP-FASE10.md).
 
 **Resultado:** todo o firmware do TamaPoke passa a operar exclusivamente em português do Brasil (sem `LANG_EN`, sem chave de idioma na NVS e sem botão de idioma em Configurações), simplificando `i18n` e recuperando ~15 KB de flash (ou ~19,5 KB caso `F10-I.1` ainda não tenha removido `BMOVE_NAME_EN`).
 
@@ -22,10 +22,10 @@ Partição de app de 3 MB = **3.145.728 B** (ponteiros `const char*` de **4 B** 
 > **Observação:** `stackchan.cpp` (`ITEM_EN`, `NAT_EN`, `REGION_EN` e respostas MCP), `wifisync.cpp` (`PAGINA_EN`, `MSG_BAD`, `MSG_SAVED`) e `gyms.h` (nomes próprios em `.en`) existem apenas em inglês (sem par PT-BR), portanto não geram economia ao remover duplicatas.
 
 ## Subfases
-- [ ] **F10-J.1** Remover `STRINGS[LANG_EN]` e as 3 tabelas de medalhas EN (`MED_NAME`, `MED_LBL`, `MED_DSC`) de `i18n.cpp` / `i18n.h`; transformar `STRINGS` e `MED_*` em arrays 1D em PT-BR; remover `gLang`, `Lang`, `oIngles()`, `loadLang()`, `setLang()` (e migração `lang2`/`lang3` da NVS), fixando `langDayFirst()` como `true`.
-- [ ] **F10-J.2** Limpar seleções de idioma e botão de troca nas telas e lógica (`screens.ino`, `move_pick_ui.ino`, `status_ui.ino`, `farm_ui_breed.ino`, `gyms_battle.ino`, `scene.ino`, `battle_moveset.h`, `gyms.h`, `text.ino`, `console.ino`, `TamaPoke.ino`); se `BMOVE_NAME_EN` ainda existir, removê-lo como na F10-I.1.
-- [ ] **F10-J.3** Avaliar se `wifisync.cpp` (portal Wi-Fi) e `stackchan.cpp` (MCP) permanecem em inglês ou são traduzidos (impacto neutro em flash), e atualizar a suíte de testes (`test/test_i18n.cpp` e testes que iteram `LANG_EN`/`LANG_PT` ou `BMOVE_NAME_EN`).
-- [ ] **F10-J.4** Compilar no PC e para ESP32-S3, medir flash e RAM finais, rodar todos os testes e registrar em `PLACA-FASE10-J.md`.
+- [x] **F10-J.1** Remover `STRINGS[LANG_EN]` e as 3 tabelas de medalhas EN (`MED_NAME`, `MED_LBL`, `MED_DSC`) de `i18n.cpp` / `i18n.h`; transformar `STRINGS` e `MED_*` em arrays 1D em PT-BR; remover `gLang`, `Lang`, `oIngles()`, `loadLang()`, `setLang()` (e migração `lang2`/`lang3` da NVS), fixando `langDayFirst()` como `true`.
+- [x] **F10-J.2** Limpar seleções de idioma e botão de troca nas telas e lógica (`screens.ino`, `move_pick_ui.ino`, `status_ui.ino`, `farm_ui_breed.ino`, `gyms_battle.ino`, `scene.ino`, `battle_moveset.h`, `gyms.h`, `text.ino`, `console.ino`, `TamaPoke.ino`); se `BMOVE_NAME_EN` ainda existir, removê-lo como na F10-I.1.
+- [x] **F10-J.3** Avaliar se `wifisync.cpp` (portal Wi-Fi) e `stackchan.cpp` (MCP) permanecem em inglês ou são traduzidos (impacto neutro em flash), e atualizar a suíte de testes (`test/test_i18n.cpp` e testes que iteram `LANG_EN`/`LANG_PT` ou `BMOVE_NAME_EN`).
+- [x] **F10-J.4** Compilar no PC e para ESP32-S3, medir flash e RAM finais, rodar todos os testes e registrar em `PLACA-FASE10-J.md`.
 
 ## Aceite (CP11)
 - Nenhuma string ou tabela duplicada em inglês (`STRINGS[LANG_EN]`, `MED_*[LANG_EN]`, `BMOVE_NAME_EN`) no binário.

@@ -331,7 +331,7 @@ static void renderXpBars() {
       char list[40], line[96];
       int sz = 2;
       for (int shown = 2; shown >= 1; --shown) {
-        battleNewMovesText(list, sizeof(list), gyXpNew[i], gyXpNewN[i], gLang == LANG_PT, shown);
+        battleNewMovesText(list, sizeof(list), gyXpNew[i], gyXpNewN[i], true, shown);
         snprintf(line, sizeof(line), T(S_MOVE_LEARNED_FMT), dexName(gyXpDexOf[i]), list);
         setSize(2);
         if (textW(line, 2) <= UI_TEXT_W) break;
@@ -861,7 +861,7 @@ static void renderGymReplay() {
   const uint16_t color = actor < 3 ? C565(0x19, 0x54, 0x9a)
                        : actor < 6 ? C565(0xa1, 0x37, 0x22) : UI_INK;
   const unsigned progress = gyReplayElapsed - (uint32_t)(gyReplay.done - 1) * gyReplayActionMs;
-  const bool pilot = f10KantoGym();
+  const bool pilot = f10Gym() && (gymSdLoad(f10GymType()) || gyRegion == 0);
   if (!pilot || !drawBattleBgArt(F10_BG_ARENA)) drawBattleBg();
   if (pilot) {  // F10-H.3: el lider entre su 1.o y 2.o Pokemon, antes de ellos (el HP queda encima)
     const bool strike = ((event.type >= BE_ATTACK && event.type < BE_HEAL) || event.type == BE_MISS) && progress * 10 < gyReplayActionMs * 7u;

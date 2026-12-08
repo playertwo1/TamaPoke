@@ -334,14 +334,9 @@ TEST(recharge, evento_al_final_del_enum_replay_sin_distorsionar_acciones_y_texto
   CHECK_EQ((int)r.view.hp[3], 120);
 
   char line[96];
-  gLang = LANG_EN;
-  formatReplay(line, sizeof(line), S_REPLAY_RECHARGE, "Snorlax");
-  CHECK_EQ(std::string(line), std::string("Snorlax must recharge"));
-  gLang = LANG_PT;
   formatReplay(line, sizeof(line), S_REPLAY_RECHARGE, "Snorlax");
   CHECK_EQ(std::string(line), std::string("Snorlax precisa recarregar"));
   for (const char* p = T(S_REPLAY_RECHARGE); *p; ++p) CHECK((unsigned char)*p < 128);
-  gLang = LANG_DEFAULT;
 }
 
 TEST(recharge, luchas_sin_golpe_de_recarga_no_cambian_y_el_log_cabe_con_holgura) {

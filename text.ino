@@ -52,7 +52,6 @@ static uint32_t screenKey() {
     h = mixKey(h, restOpen ? 1 + restOpt : 0);
     h = mixKey(h, tempF);
     h = mixKey(h, clock12);  // 24 h / 12 h: sin esto no cambiaba hasta el minuto siguiente
-    h = mixKey(h, gLang);
     // el menu de la copia y su aviso: sin esto salian (y se iban) solo al cambiar el minuto
     h = mixKey(h, backupAsk);
     h = mixKey(h, bootAsk);
@@ -63,7 +62,7 @@ static uint32_t screenKey() {
                         (uint32_t)pet.trAtk, (uint32_t)pet.trDef, (uint32_t)pet.trSpe, (uint32_t)pet.geneAtk,
                         (uint32_t)pet.geneDef, (uint32_t)pet.geneSpe, (uint32_t)pet.careMistakes,
                         (uint32_t)pet.fullness, (uint32_t)pet.joy, (uint32_t)pet.energy, (uint32_t)pet.hygiene,
-                        (uint32_t)pet.stepsToday, (uint32_t)gLang, (uint32_t)pet.supportSel,
+                        (uint32_t)pet.stepsToday, (uint32_t)pet.supportSel,
                         (uint32_t)pet.passiveSel, (uint32_t)pet.skillDisc, (uint32_t)pet.bag[ITEM_ABILITY_DISC],
                         (uint32_t)pet.moves[0], (uint32_t)pet.moves[1], (uint32_t)pet.moves[2], (uint32_t)pet.moves[3] })
       h = mixKey(h, v);

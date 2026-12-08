@@ -461,21 +461,13 @@ TEST(status, luta_sin_status_no_gasta_rng_extra) {
 }
 
 TEST(status, textos_de_los_efectos_en_ids_contiguos_y_solo_en_pt_br) {
-  for (Lang lang : {LANG_EN, LANG_PT}) {
-    gLang = lang;
-    for (int id = 0; id <= EFF_CONTACT; ++id) {
-      CHECK_MSG(*T((StrId)(S_REPLAY_HELPING_HAND + id)) != 0, "nombre del efecto " + std::to_string(id));
-      CHECK_MSG(*T((StrId)(S_SK_FX0 + id)) != 0, "linea del efecto " + std::to_string(id));
-    }
-    for (int st = 0; st < 5; ++st) {
-      CHECK(*T((StrId)(S_BS_TAG_POISON + st)) != 0);
-    }
+  for (int id = 0; id <= EFF_CONTACT; ++id) {
+    CHECK_MSG(*T((StrId)(S_REPLAY_HELPING_HAND + id)) != 0, "nombre del efecto " + std::to_string(id));
+    CHECK_MSG(*T((StrId)(S_SK_FX0 + id)) != 0, "linea del efecto " + std::to_string(id));
   }
-  gLang = LANG_EN;
-  CHECK_STREQ(T(S_REPLAY_POISON), "Poison");
-  CHECK_STREQ(T((StrId)(S_REPLAY_HELPING_HAND + EFF_FREEZE)), "Freeze");
-  gLang = LANG_PT;
+  for (int st = 0; st < 5; ++st) {
+    CHECK(*T((StrId)(S_BS_TAG_POISON + st)) != 0);
+  }
   CHECK_STREQ(T((StrId)(S_REPLAY_HELPING_HAND + EFF_SLEEP)), "Dormir");
   CHECK_STREQ(T(S_BS_TAG_FREEZE), "GEL");
-  gLang = LANG_DEFAULT;
 }

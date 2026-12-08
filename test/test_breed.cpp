@@ -1049,20 +1049,12 @@ TEST(breed, limites_de_la_validacion_de_lo_heredado) {
 
 // ---------------------------------------------------------------- textos
 
-TEST(breed, las_cadenas_existen_en_ingles_y_portugues_sin_acentos) {
+TEST(breed, las_cadenas_existen_en_portugues_sin_acentos) {
   for (StrId id : BREED_STRS) {
-    gLang = LANG_EN;
-    const std::string en = T(id);
-    gLang = LANG_PT;
     const std::string pt = T(id);
-    CHECK_MSG(!en.empty() && !pt.empty(), "cadena " + std::to_string((int)id));
+    CHECK_MSG(!pt.empty(), "cadena " + std::to_string((int)id));
     for (unsigned char c : pt) CHECK_MSG(c < 0x80, "acento en PT: " + pt);
-    for (unsigned char c : en) CHECK_MSG(c < 0x80, "no ASCII en EN: " + en);
   }
-  gLang = LANG_EN;
-  CHECK_STREQ(T(S_BREED_BTN), "BREED");
-  gLang = LANG_PT;
   CHECK_STREQ(T(S_BREED_BTN), "CRIAR");
   CHECK_STREQ(T(S_ITEM_EGG_BRED), "OVO CRIADO");
-  gLang = LANG_DEFAULT;
 }

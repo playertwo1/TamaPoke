@@ -17,19 +17,15 @@ TEST(dex, la_tabla_tiene_una_entrada_por_especie_mas_el_cero) {
 
 // los nombres: ASCII en mayusculas como DEX_TBL (fuente GFX, un byte por letra)
 TEST(dex, los_nombres_de_cada_idioma_van_en_la_codificacion_de_su_fuente) {
-  for (int lang = 0; lang < LANG_COUNT; lang++) {
-    gLang = (Lang)lang;
-    for (int d = 1; d <= N; d++) {
-      const char *n = dexName(d);
-      std::string where = std::string(" [lang ") + std::to_string(lang) + "] " + n;
-      CHECK_MSG(n[0] != 0, "nombre vacio" + where);
-      for (const char *c = n; *c; c++) {
-        CHECK_MSG((unsigned char)*c < 128, "caracter no ASCII" + where);
-        CHECK_MSG(!islower((unsigned char)*c), "minuscula" + where);
-      }
+  for (int d = 1; d <= N; d++) {
+    const char *n = dexName(d);
+    std::string where = std::string(" [PT] ") + n;
+    CHECK_MSG(n[0] != 0, "nombre vacio" + where);
+    for (const char *c = n; *c; c++) {
+      CHECK_MSG((unsigned char)*c < 128, "caracter no ASCII" + where);
+      CHECK_MSG(!islower((unsigned char)*c), "minuscula" + where);
     }
   }
-  gLang = LANG_DEFAULT;
 }
 
 TEST(dex, todos_los_nombres_son_ascii_en_mayusculas) {
@@ -49,15 +45,11 @@ TEST(dex, todos_los_nombres_son_ascii_en_mayusculas) {
 // la principal): ningun nombre en ningun idioma puede desbordarla (se cortaria)
 TEST(dex, ningun_nombre_desborda_la_cabecera) {
   char head[48];
-  for (int lang = 0; lang < LANG_COUNT; lang++) {
-    gLang = (Lang)lang;
-    for (int d = 1; d <= N; d++) {
-      int need = snprintf(head, sizeof(head), T(S_NAME_FMT), "*", dexName(d), 255);
-      CHECK_MSG(need >= 0 && need < (int)sizeof(head),
-                std::string("cabecera cortada: ") + dexName(d));
-    }
+  for (int d = 1; d <= N; d++) {
+    int need = snprintf(head, sizeof(head), T(S_NAME_FMT), "*", dexName(d), 255);
+    CHECK_MSG(need >= 0 && need < (int)sizeof(head),
+              std::string("cabecera cortada: ") + dexName(d));
   }
-  gLang = LANG_DEFAULT;
 }
 
 TEST(dex, las_evoluciones_apuntan_a_entradas_validas) {
@@ -227,21 +219,13 @@ TEST(dex, el_sorteo_ve_todas_las_especies_de_cada_tier) {
   }
 }
 
-TEST(dex, dexName_es_el_de_DEX_TBL_en_ingles_y_portugues) {
-  for (int lang = 0; lang < LANG_COUNT; lang++) {
-    gLang = (Lang)lang;
-    for (int d = 1; d <= N; d++) CHECK_STREQ(dexName(d), DEX_TBL[d].name);
-  }
-  gLang = LANG_DEFAULT;
+TEST(dex, dexName_es_el_de_DEX_TBL_en_portugues) {
+  for (int d = 1; d <= N; d++) CHECK_STREQ(dexName(d), DEX_TBL[d].name);
 }
 
 TEST(dex, dexName_fuera_de_rango_no_revienta) {
-  for (int lang = 0; lang < LANG_COUNT; lang++) {
-    gLang = (Lang)lang;
-    CHECK_STREQ(dexName(0), DEX_TBL[0].name);
-    CHECK_STREQ(dexName(-1), DEX_TBL[0].name);
-    CHECK_STREQ(dexName(DEX_COUNT + 1), DEX_TBL[0].name);
-    CHECK_STREQ(dexName(30000), DEX_TBL[0].name);
-  }
-  gLang = LANG_DEFAULT;
+  CHECK_STREQ(dexName(0), DEX_TBL[0].name);
+  CHECK_STREQ(dexName(-1), DEX_TBL[0].name);
+  CHECK_STREQ(dexName(DEX_COUNT + 1), DEX_TBL[0].name);
+  CHECK_STREQ(dexName(30000), DEX_TBL[0].name);
 }

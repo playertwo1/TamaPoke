@@ -23,7 +23,6 @@ static char mpOwnerName[40] = "";
 static int mpScroll = 0;
 static int mpScroll0 = 0;
 static bool mpDirty = true;
-static Lang mpLang = LANG_EN;
 
 static const char *mpMoveName(BMoveId idx) { return BMOVE_NAME_PT[idx]; }
 
@@ -49,7 +48,6 @@ static void mpOpenCommon(const StatusView &v, int slot, bool fromFarm, BMoveId e
   mpList = battlePickBuild(mpDex, mpLevel, mpCur, mpSlot, mpSupportSel, mpExtra);
   mpScroll = 0;
   mpScroll0 = 0;
-  mpLang = gLang;
   movePickOpen = true;
   mpDirty = true;
 }
@@ -143,10 +141,6 @@ void movePickTap(int16_t x, int16_t y) {
 
 void renderMovePick() {
   const bool avisando = toastMsg && timeLeft(toastUntil);
-  if (mpLang != gLang) {
-    mpLang = gLang;
-    mpDirty = true;
-  }
   if (!mpDirty && !avisando) return;
   mpDirty = avisando;
 
