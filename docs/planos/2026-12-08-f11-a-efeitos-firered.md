@@ -60,16 +60,16 @@
 
 **Verificação:** TDD
 
-- [ ] **Passo 1: Escrever os testes que falham** — criar `test/test_battle_vfx.cpp` e adicionar `test_battle_vfx.cpp` em `SOURCES` de `test/Makefile` (~L12–L14) com 6 testes:
+- [x] **Passo 1: Escrever os testes que falham** — criar `test/test_battle_vfx.cpp` e adicionar `test_battle_vfx.cpp` em `SOURCES` de `test/Makefile` (~L12–L14) com 6 testes:
   - `battle_vfx.all_920_moves_map_to_valid_id`: laço `0..BMOVE_COUNT-1` verificando `spec.id < VFX_COUNT`, físicos → `VFX_STYLE_IMPACT` (exceto famosos), especiais → `VFX_STYLE_PROJECTILE` (exceto famosos de impacto) e estado → `36..47` (`VFX_STYLE_AURA`).
   - `battle_vfx.signature_moves_use_dedicated_ids`: verifica os 12 famosos exatos (`13→48`, `186→48`, `28→49`, `180→49`, `15→50`, `175→50`, `16→51`, `176→51`, `335→52`, `179→53`, `31→54`, `34→55`, `150→56`, `63→57`, `94→57`, `193→58`, `530→59`, `80→59`).
   - `battle_vfx.standard_attack_and_non_move_events`: verifica `BATTLE_MOVE_STD` com `actorType1` válido/inválido, `BE_HEAL→36`, `BE_BLOCK→39`, `BE_WEATHER` (com ator vs `0xFF` do mundo→`VFX_NONE`), `BE_TERRAIN→47`, `BE_STATUS` (`BS_POISON..BS_FREEZE→41..45`), `BE_START`/`BE_END`/`BE_TIMER_END`/`BE_RECHARGE`/`BE_STATUS_SKIP`→`VFX_NONE`.
   - `battle_vfx.pack_header_validation`: aceita buffer com magic `"VFX1"`, `count=60`, `32,32,4,4`, `len=124816`; rejeita `nullptr`, `len` menor/maior, magic errado, `count!=60`, `bpp!=4`.
   - `battle_vfx.eval_pos_interpolates_and_guards_bounds`: projétil parte perto de `(ax,ay)` em `progress=0`, chega a `(tx,ty)` no quadro `3` (`progress >= dur*7/10`), retorna `false` se `dur==0` ou `progress>=dur`; `actor==target` mantém `(tx,ty)`; impacto e aura centralizam no alvo/ator em quadros `0..3`.
   - `battle_vfx.action_ms_applies_500ms_floor_only_when_loaded`: `vfxReplayActionMs(1000, false) == 120`, `vfxReplayActionMs(1000, true) == 500`, `vfxReplayActionMs(40, true) == 600`, `vfxReplayActionMs(10, true) == 1200`.
-- [ ] **Passo 2: Rodar o teste e confirmar a falha** — comando: `bash test/win_tests.sh` · esperado: `BUILD FAILED` com erro de `#include "../battle_vfx.h": No such file or directory`.
-- [ ] **Passo 3: Implementar o código mínimo** — criar `battle_vfx.h` com todas as constantes e funções `static inline` do contrato acima, sem dependências de Arduino/SD/tela.
-- [ ] **Passo 4: Rodar o teste e a suíte afetada** — comando: `bash test/win_tests.sh` · esperado: `0 failed` (todos os testes antigos + os 6 novos de `battle_vfx` passando, inclusive `battle_replay.action_duration_is_bounded`).
+- [x] **Passo 2: Rodar o teste e confirmar a falha** — comando: `bash test/win_tests.sh` · esperado: `BUILD FAILED` com erro de `#include "../battle_vfx.h": No such file or directory`.
+- [x] **Passo 3: Implementar o código mínimo** — criar `battle_vfx.h` com todas as constantes e funções `static inline` do contrato acima, sem dependências de Arduino/SD/tela.
+- [x] **Passo 4: Rodar o teste e a suíte afetada** — comando: `bash test/win_tests.sh` · esperado: `0 failed` (todos os testes antigos + os 6 novos de `battle_vfx` passando, inclusive `battle_replay.action_duration_is_bounded`).
 
 ---
 
@@ -85,9 +85,9 @@
 
 **Verificação:** Checagem prática
 
-- [ ] **Passo 1: Critério observável** — existir briefing inequívoco em `docs/arte/PROMPT-CODEX-FASE11-VFX.md` listando os 60 IDs (`00..59`), nomes em PT-BR, estilo (projétil/impacto/aura), silhuetas distintas por tipo/golpe e regra de paleta compartilhada nos 4 quadros de cada efeito; após execução do Codex, os 240 PNGs existem e passam no validador com 0 erros.
-- [ ] **Passo 2: Aplicar a mudança** — escrever `docs/arte/PROMPT-CODEX-FASE11-VFX.md` (seguindo `docs/arte/PROMPT-CODEX-FASE10.md`) e delegar a geração da pasta `docs/arte/fase11/vfx/` + `tools/arte_fase11_vfx.py` ao Codex (consultando OpenUsage/cota antes de `delegate_task`, sem tocar em `.h`/`.ino`/`.cpp`).
-- [ ] **Passo 3: Verificar na prática** — comando: `python tools/arte_fase11_vfx.py --validar` · esperado: saída confirmando `240 PNGs válidos`, `60 efeitos`, modo `P`, `32x32`, índice `0` transparente, `<= 16` cores por efeito, `0 erros`; conferir visualmente `docs/arte/fase11/vfx/folha.png`.
+- [x] **Passo 1: Critério observável** — existir briefing inequívoco em `docs/arte/PROMPT-CODEX-FASE11-VFX.md` listando os 60 IDs (`00..59`), nomes em PT-BR, estilo (projétil/impacto/aura), silhuetas distintas por tipo/golpe e regra de paleta compartilhada nos 4 quadros de cada efeito; após execução do Codex, os 240 PNGs existem e passam no validador com 0 erros.
+- [x] **Passo 2: Aplicar a mudança** — escrever `docs/arte/PROMPT-CODEX-FASE11-VFX.md` (seguindo `docs/arte/PROMPT-CODEX-FASE10.md`) e delegar a geração da pasta `docs/arte/fase11/vfx/` + `tools/arte_fase11_vfx.py` ao Codex (consultando OpenUsage/cota antes de `delegate_task`, sem tocar em `.h`/`.ino`/`.cpp`).
+- [x] **Passo 3: Verificar na prática** — comando: `python tools/arte_fase11_vfx.py --validar` · esperado: saída confirmando `240 PNGs válidos`, `60 efeitos`, modo `P`, `32x32`, índice `0` transparente, `<= 16` cores por efeito, `0 erros`; conferir visualmente `docs/arte/fase11/vfx/folha.png`.
 
 ---
 
@@ -104,13 +104,13 @@
 
 **Verificação:** TDD
 
-- [ ] **Passo 1: Escrever o teste que falha** — criar `test/test_export_vfx.py` (`unittest`) testando:
+- [x] **Passo 1: Escrever o teste que falha** — criar `test/test_export_vfx.py` (`unittest`) testando:
   - empacotamento sintético de 60 × 4 PNGs 32×32 em diretório temporário gera exatos `124.816 B`, magic `b"VFX1"`, `struct.unpack("<HBBBB", blob[4:10]) == (60, 32, 32, 4, 4)` e `blob[10:16] == b"\x00" * 6`;
   - pixel transparente vai para índice `0` (`pal[0] == 0`), e pixels opacos fazem round-trip RGB565 exato nos nibbles alto/baixo;
   - rejeita PNG com dimensão diferente de `32×32`, mais de 15 cores opacas, ou arquivo faltando.
-- [ ] **Passo 2: Rodar o teste e confirmar a falha** — comando: `python -m unittest test/test_export_vfx.py` · esperado: falha com `ModuleNotFoundError: No module named 'export_vfx_sd'`.
-- [ ] **Passo 3: Implementar o código mínimo** — criar `tools/export_vfx_sd.py` (seguindo `tools/export_gym_sd.py`: paleta RGB565 little-endian compartilhada entre os 4 quadros de cada efeito com índice `0` transparente, empacotamento 4bpp nibble-alto-primeiro, determinismo bit-a-bit) e executá-lo para gerar `tools/sdcard/mons/vfx.bin`.
-- [ ] **Passo 4: Rodar os testes e validar o binário gerado** — comandos: `python -m unittest test/test_export_vfx.py` e `python tools/export_vfx_sd.py` · esperado: `OK` (0 falhas) e `tools/sdcard/mons/vfx.bin: 124816 bytes (60 efeitos, VFX1 OK)`.
+- [x] **Passo 2: Rodar o teste e confirmar a falha** — comando: `python -m unittest test/test_export_vfx.py` · esperado: falha com `ModuleNotFoundError: No module named 'export_vfx_sd'`.
+- [x] **Passo 3: Implementar o código mínimo** — criar `tools/export_vfx_sd.py` (seguindo `tools/export_gym_sd.py`: paleta RGB565 little-endian compartilhada entre os 4 quadros de cada efeito com índice `0` transparente, empacotamento 4bpp nibble-alto-primeiro, determinismo bit-a-bit) e executá-lo para gerar `tools/sdcard/mons/vfx.bin`.
+- [x] **Passo 4: Rodar os testes e validar o binário gerado** — comandos: `python -m unittest test/test_export_vfx.py` e `python tools/export_vfx_sd.py` · esperado: `OK` (0 falhas) e `tools/sdcard/mons/vfx.bin: 124816 bytes (60 efeitos, VFX1 OK)`.
 
 ---
 
@@ -131,9 +131,9 @@
 
 **Verificação:** Checagem prática
 
-- [ ] **Passo 1: Critério observável** — ao iniciar replay, `gymSpritesLoad()` carrega `/mons/vfx.bin` em PSRAM (`ps_malloc(124816)`) e `gymBattleBegin()` define `gyReplayActionMs = vfxReplayActionMs(gyReplay.actions, gymVfxLoaded())`; durante cada ação visual (primeiros 75% de `gyReplayActionMs`), `renderGymReplay()` desenha o sprite 32×32 a 2× (64×64) após os 6 Pokémon e antes de `gymReplayActionText`/`drawToast`; ao sair/terminar (`gymSpritesFree()`), o buffer PSRAM é liberado; sem `/mons/vfx.bin`, nada muda no replay atual.
-- [ ] **Passo 2: Aplicar a mudança** — criar `gyms_vfx.ino` (incluindo `#include "battle_vfx.h"`, buffer estático `uint8_t *gyVfxBuf = nullptr`, carregamento `SD_MMC.open("/mons/vfx.bin", FILE_READ)` + validação `vfxPackValid`, desenho por runs horizontais com clipping `0..SCR_W-1` / `0..SCR_H-1` e coordenadas dos 6 slots iguais a `gyms_battle.ino:689-690`: `cx = (2*(slot%3)+1)*SCR_W/6`, `cy = (slot<3 ? 270 : 60) + GY_REPLAY_CELL/2`); chamar `gymVfxLoad()`/`gymVfxFree()` em `gyms_sprites.ino`; ligar `vfxReplayActionMs` e `gymVfxDrawAction` em `gyms_battle.ino`.
-- [ ] **Passo 3: Verificar na prática** — rodar:
+- [x] **Passo 1: Critério observável** — ao iniciar replay, `gymSpritesLoad()` carrega `/mons/vfx.bin` em PSRAM (`ps_malloc(124816)`) e `gymBattleBegin()` define `gyReplayActionMs = vfxReplayActionMs(gyReplay.actions, gymVfxLoaded())`; durante cada ação visual (primeiros 75% de `gyReplayActionMs`), `renderGymReplay()` desenha o sprite 32×32 a 2× (64×64) após os 6 Pokémon e antes de `gymReplayActionText`/`drawToast`; ao sair/terminar (`gymSpritesFree()`), o buffer PSRAM é liberado; sem `/mons/vfx.bin`, nada muda no replay atual.
+- [x] **Passo 2: Aplicar a mudança** — criar `gyms_vfx.ino` (incluindo `#include "battle_vfx.h"`, buffer estático `uint8_t *gyVfxBuf = nullptr`, carregamento `SD_MMC.open("/mons/vfx.bin", FILE_READ)` + validação `vfxPackValid`, desenho por runs horizontais com clipping `0..SCR_W-1` / `0..SCR_H-1` e coordenadas dos 6 slots iguais a `gyms_battle.ino:689-690`: `cx = (2*(slot%3)+1)*SCR_W/6`, `cy = (slot<3 ? 270 : 60) + GY_REPLAY_CELL/2`); chamar `gymVfxLoad()`/`gymVfxFree()` em `gyms_sprites.ino`; ligar `vfxReplayActionMs` e `gymVfxDrawAction` em `gyms_battle.ino`.
+- [x] **Passo 3: Verificar na prática** — rodar:
   1. `bash test/win_tests.sh` → esperado: `0 failed`.
   2. Build do simulador: `$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"; cmake --build sim/build` → esperado: `tamapoke_sim.exe` compilado sem erros.
   3. Build ESP32-S3 no WSL: `wsl -d Ubuntu -- bash -lc "arduino-cli compile --warnings=all --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB --build-path build ."` → esperado: compilação com código `0`, flash **< 80%** (aumento de flash só do código de `battle_vfx.h`/`gyms_vfx.ino`, < 6 KB; 0 B de arte), RAM estável, **0 avisos** em `battle_vfx.h`, `gyms_vfx.ino`, `gyms_sprites.ino` e `gyms_battle.ino`.
@@ -153,6 +153,6 @@
 
 **Verificação:** Checagem prática
 
-- [ ] **Passo 1: Critério observável** — capturas legíveis em 480×480 mostrando: (a) projétil em voo (ex.: Lança-Chamas / Raio de Gelo), (b) impacto físico sobre alvo, (c) aura de status/cura, (d) golpe famoso em destaque e (e) fallback sem `vfx.bin` renderizando replay limpo sem artefatos.
-- [ ] **Passo 2: Executar capturas e medir** — rodar `sim/build/tamapoke_sim.exe` com `GYMBATTLE` / `BATMOVES` salvando capturas em `docs/battle/img/vfx-11a/`, testar também com `vfx.bin` temporariamente ausente/renomeado para provar o fallback, e registrar todas as métricas (testes PC, teste Python, tamanho de `vfx.bin`, flash/RAM ESP32-S3, 0 avisos) em `docs/battle/PLACA-FASE11-A.md`.
-- [ ] **Passo 3: Revisão visual pelo dono (`Decidir vendo`)** — apresentar as capturas ao dono no chat; somente após aprovação dele, marcar `F11-A.5` `[x]` e atualizar `CP1` em `docs/battle/fase11/F11-A-EFEITOS-FIRERED.md` e `docs/battle/ROADMAP-FASE11.md`.
+- [x] **Passo 1: Critério observável** — capturas legíveis em 480×480 mostrando: (a) projétil em voo (ex.: Lança-Chamas / Raio de Gelo), (b) impacto físico sobre alvo, (c) aura de status/cura, (d) golpe famoso em destaque e (e) fallback sem `vfx.bin` renderizando replay limpo sem artefatos.
+- [x] **Passo 2: Executar capturas e medir** — rodar `sim/build/tamapoke_sim.exe` com `GYMBATTLE` / `BATMOVES` salvando capturas em `docs/battle/img/vfx-11a/`, testar também com `vfx.bin` temporariamente ausente/renomeado para provar o fallback, e registrar todas as métricas (testes PC, teste Python, tamanho de `vfx.bin`, flash/RAM ESP32-S3, 0 avisos) em `docs/battle/PLACA-FASE11-A.md`.
+- [x] **Passo 3: Revisão visual pelo dono (`Decidir vendo`)** — folha e 5 capturas SDL apresentadas e aprovadas pelo dono em 08/12/2026; `F11-A.5` e `CP1` fechados em `docs/battle/fase11/F11-A-EFEITOS-FIRERED.md` e `docs/battle/ROADMAP-FASE11.md`.

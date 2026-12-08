@@ -6,6 +6,7 @@ static PmdMon gySpr[6];
 
 static void gymSpritesFree() {
   for (int slot = 0; slot < 6; ++slot) gySpr[slot].unload();
+  gymVfxFree();
 }
 
 static void gymSpritesLoad() {
@@ -14,6 +15,7 @@ static void gymSpritesLoad() {
     const BattleMon &m = battleSlot(gyBattleState, slot);
     if (m.maxHp > 0 && m.dex >= 1 && m.dex <= BATTLE_COUNT) gySpr[slot].load((uint16_t)m.dex);
   }
+  gymVfxLoad();
 }
 
 // dibuja el puesto animado; false = sin sprite (el llamador usa la miniatura).

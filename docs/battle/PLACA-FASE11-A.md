@@ -1,0 +1,29 @@
+# Checkpoint F11-A — Sprites de ataque estilo FireRed (Onda 11A)
+
+- **Data:** 2026-12-08
+- **Branch:** `fase11-a-efeitos-firered` (a partir de `562c3a0`)
+- **Escopo concluído no PC:**
+  - `battle_vfx.h`: catálogo fechado de 60 efeitos (`0..17` Físico/impacto, `18..35` Especial/projétil, `36..47` Estado/suporte/clima/terreno/aura, `48..59` golpes famosos dedicados), mapeamento determinístico dos 920 golpes e ações sem `BE_MOVE`, validação `VFX1`, interpolação `vfxEvalPos` e piso `vfxReplayActionMs` (500 ms só com `/mons/vfx.bin` carregado).
+  - `docs/arte/PROMPT-CODEX-FASE11-VFX.md`, `tools/arte_fase11_vfx.py` e `docs/arte/fase11/vfx/`: 240 PNGs 32×32 (60 × 4 quadros), `folha.png` e `LEIAME.md` gerados pelo Codex (aprovados após escalada para `gpt-6-luna` `high`).
+  - `tools/export_vfx_sd.py` e `tools/sdcard/mons/vfx.bin`: empacotador binário determinístico `VFX1` gerando `124.816 B` (0 B de pixel art na flash).
+  - `gyms_vfx.ino`, `gyms_sprites.ino` e `gyms_battle.ino`: loader sob demanda em PSRAM (`ps_malloc(124816)`), renderização 2× (64×64) por runs horizontais com clipping 480×480 e fallback limpo sem `vfx.bin`.
+- **Verificações:**
+  - **Suíte C++ PC (`test/win_tests.sh` -> `test/build/win_run.log`):** `998 tests, 1507074 asserts, 994 passed, 1 failed, 1 pulados, 1 falhas conhecidas, 1 bugs ya arreglados`.
+    - `battle_vfx`: **6/6** (`2.816` asserts) passando, `0` avisos (`-Wall -Wextra`).
+    - `battle_replay.action_duration_is_bounded`: `ok`.
+    - Única falha: `battle_replay.every_hit_names_a_move_the_actor_knows` (`test_battle_replay.cpp:322`, falha pré-existente na branch antes da F11-A).
+  - **Validador de arte (`python tools/arte_fase11_vfx.py --validar`):** `OK: 240 valid PNGs; mode P, 32x32, transparency=0, binary alpha, <=15 opaque colors, identical 4-frame palettes; 0 errors`.
+  - **Empacotador Python (`python -m unittest discover -s test -p test_export_vfx.py -v` + `python tools/export_vfx_sd.py`):** **6/6** `OK` (0 avisos) e `tools/sdcard/mons/vfx.bin: 124816 bytes (60 efeitos, VFX1 OK)`.
+  - **Simulador SDL (`cmake --build sim/build`):** compilado sem erros nem avisos (`33 pestañas, 576 prototipos`).
+  - **Capturas SDL (`docs/battle/img/vfx-11a/`):**
+    - `01-projetil-lanca-chamas.png` (projétil famoso em voo)
+    - `02-projetil-raio-de-gelo.png` (projétil famoso em voo)
+    - `03-impacto-terremoto.png` (impacto famoso sobre alvo)
+    - `04-aura-buff.png` (aura de estado sobre ator)
+    - `05-fallback-sem-vfx.png` (replay limpo sem `/mons/vfx.bin`)
+  - **Build ESP32-S3 (`arduino-cli.exe compile --warnings=all`, FQBN `esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB`):**
+    - **Flash:** `2.472.267 B` (**78%** de `3.145.728 B`, **+1.652 B** líquidos sobre `2.470.615 B` de `5c687f3`; 0 B de arte na flash).
+    - **RAM estática:** `96.764 B` (**29%** de `327.680 B`, +8 B sobre `96.756 B`).
+    - **Avisos nos arquivos tocados (`battle_vfx.h`, `gyms_vfx.ino`, `gyms_sprites.ino`, `gyms_battle.ino`):** **0**.
+- **Checkpoint CP1:** Aprovado visualmente pelo dono em 2026-12-08 (`folha.png` e 5 capturas SDL em `docs/battle/img/vfx-11a/`).
+- **Pendente para a placa (`F11-ZA`):** envio de `/mons/vfx.bin` para o SD da placa e gravação em `ota_2` (`0x610000`) somente na fase `F11-ZA`, após fechar `CP0` (3 dias da Fase 10).

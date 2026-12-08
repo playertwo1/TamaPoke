@@ -5,6 +5,7 @@
 #include "battle_bg.h"
 #include "battle_fb.h"
 #include "battle_replay.h"
+#include "battle_vfx.h"
 
 static BattleState gyBattleState;
 static BattleLog gyBattleLog;
@@ -66,7 +67,7 @@ static void gymBattleBegin(const uint8_t *hp0) {
   }
   gymSpritesLoad();
   replayInit(gyReplay, gyBattleLog, present, hp0, &gyBattleState);
-  gyReplayActionMs = replayActionMs(gyReplay.actions);
+  gyReplayActionMs = vfxReplayActionMs(gyReplay.actions, gymVfxLoaded());
   gyReplayStart = gyReplayClockAt = millis();
   gyReplayElapsed = gyReplayFrames = 0;
   gyReplaySpeed = 1;
@@ -888,6 +889,7 @@ static void renderGymReplay() {
   gymReplaySide(1, 214);
   gymReplaySide(0, 428);
   if (gyReplay.view.trickRoom) gymReplayText(258, gymReplayEffect(EFF_TRICK_ROOM), UI_HINT, 1);
+  gymVfxDrawAction(gyReplayHead, actor, target, progress);
   gymReplayActionText(actor, target, color);
   gymReplayText(SCR_H - 32, T(S_REPLAY_HINT), UI_HINT, 1);
   drawToast();  // 7.14: "Premio: ..." al vencer a un miembro de la liga (la proxima lucha ya empezo)
