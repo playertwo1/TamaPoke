@@ -61,6 +61,8 @@ void openClock() { clockOpen = true; }
 #define BRI_BTN_X (SCR_W - UI_M - BRI_BTN_W)
 #define BRI_BTN_W 70
 
+static bool s_bootSlotOk[2];
+
 static bool bootSlotValido(uint8_t slot) {
 #ifdef ARDUINO_ARCH_ESP32
   esp_partition_subtype_t sub = (esp_partition_subtype_t)(ESP_PARTITION_SUBTYPE_APP_OTA_0 + slot);
@@ -90,6 +92,7 @@ static void trocarParaBento(uint8_t slot) {
   printT("Reiniciando...");
   gfx->flush();
   pet.flushSave();
+  audioSetIdle(true);
   netRadioTake();
   if (esp_ota_set_boot_partition(p) == ESP_OK) {
     delay(200);
@@ -108,7 +111,6 @@ static void trocarParaBento(uint8_t slot) {
 #define TEMP_PILL_W 80
 #define TEMP_PILL_Y 154
 #define TEMP_PILL_H 48
-static const char *const LANG_CODES[LANG_COUNT] = { "EN", "PT" };
 
 // Boton de brillo: un sol y tres barras, encendidas las del nivel de ahora.
 // Sin texto a proposito: cabe en poco sitio y se entiende en los dos idiomas.
@@ -201,9 +203,7 @@ void renderClock() {
   setCur(REST_PILL_X + (TEMP_PILL_W - textW(T(S_REST_BTN), 2)) / 2, TEMP_PILL_Y + (TEMP_PILL_H - 14) / 2);
   printT(T(S_REST_BTN));
 
-  // sonido, wi-fi (verde si ya hay red), idioma, la copia de seguridad (su fecha debajo)
-  char lp[10];
-  snprintf(lp, sizeof(lp), "%s >", LANG_CODES[gLang]);
+  // sonido, wi-fi (verde si ya hay red) e a copia de segurança (sua data abaixo)
   uint32_t bk = 0;
   bool hayCopia = backupInfo(bk);
   char fecha[12] = "";
@@ -218,7 +218,7 @@ void renderClock() {
   const char *snd = audioEnabled() ? T(S_SND_ON) : T(S_SND_OFF);
   const StrId bl[1] = { S_STATS };
   // un solo tamaño para todos los botones: el 3 si caben todos, si no el 2
-  const char *grandes[4] = { snd, T(S_WIFI_SETUP), lp, T(S_BACKUP) };
+  const char *grandes[3] = { snd, T(S_WIFI_SETUP), T(S_BACKUP) };
   int ts = 3;
   for (const char *l : grandes)
     if (textW(l, 3) > SET_BTN_W - 16) ts = 2;
@@ -228,7 +228,6 @@ void renderClock() {
   setButton(SET_BTN_X0, SET_BTN_Y0, snd, audioEnabled(), false, ts,
             audioEnabled() ? T(VOL_TXT[audioVolume() % VOL_LEVELS]) : nullptr);
   setButton(SET_BTN_X1, SET_BTN_Y0, T(S_WIFI_SETUP), wifiHasCreds(), false, ts);
-  setButton(SET_BTN_X0, SET_BTN_Y1, lp, false, false, ts);
   setButton(SET_BTN_X1, SET_BTN_Y1, T(S_BACKUP), false, !sdReady, ts, hayCopia ? fecha : nullptr);
 
   // debajo: estadisticas, troca para Bento e brillo
@@ -302,7 +301,7 @@ void renderClock() {
     const char *lbl[2] = { "Trabalho", "Programacao" };
     const int16_t by[2] = { CHOICE_Y1, CHOICE_Y2 };
     for (int i = 0; i < 2; i++) {
-      bool ok = bootSlotValido((uint8_t)i);
+      bool ok = s_bootSlotOk[i];
       gfx->fillRoundRect(CHOICE_X, by[i], CHOICE_W, CHOICE_H, 12, ok ? UI_WHITE : UI_TRACK);
       gfx->drawRoundRect(CHOICE_X, by[i], CHOICE_W, CHOICE_H, 12, UI_INK);
       gfx->setTextColor(ok ? UI_INK : UI_HINT);
@@ -370,10 +369,18 @@ void renderStats() {
 }
 
 void clockTap(int16_t x, int16_t y) {
-  if (bootAsk) {  // toque fora dos botoes fecha o dialogo
-    bootAsk = BOOT_NONE;
-    if (CHOICE_IN(x, y, CHOICE_Y1)) trocarParaBento(0);
-    else if (CHOICE_IN(x, y, CHOICE_Y2)) trocarParaBento(1);
+  if (bootAsk) {  // toque fora fecha; slot cinza ignora
+    if (CHOICE_IN(x, y, CHOICE_Y1)) {
+      if (!s_bootSlotOk[0]) return;
+      bootAsk = BOOT_NONE;
+      trocarParaBento(0);
+    } else if (CHOICE_IN(x, y, CHOICE_Y2)) {
+      if (!s_bootSlotOk[1]) return;
+      bootAsk = BOOT_NONE;
+      trocarParaBento(1);
+    } else {
+      bootAsk = BOOT_NONE;
+    }
     return;
   }
   if (backupAsk) {  // cualquier toque fuera de los botones lo cierra
@@ -448,6 +455,8 @@ void clockTap(int16_t x, int16_t y) {
     if (x >= STATS_BTN_X0 && x < STATS_BTN_X0 + STATS_BTN_W) {
       statsOpen = true;
     } else if (x >= BOOT_BTN_X && x < BOOT_BTN_X + BOOT_BTN_W) {
+      s_bootSlotOk[0] = bootSlotValido(0);
+      s_bootSlotOk[1] = bootSlotValido(1);
       bootAsk = BOOT_MENU;
       sfxPlay(SFX_TAP);
     } else if (x >= BRI_BTN_X && x < BRI_BTN_X + BRI_BTN_W) {  // cicla el brillo: alto, medio, bajo
@@ -469,10 +478,6 @@ void clockTap(int16_t x, int16_t y) {
   } else if (row0 && col1) {  // configurar wi-fi
     clockOpen = false;
     wifiPortalStart(pet.easyRegions);
-  } else if (row1 && col0) {  // cicla idioma
-    setLang((Lang)((gLang + 1) % LANG_COUNT));
-    applyLangFont();  // la fuente cambia con el idioma
-    sfxPlay(SFX_TAP);
   } else if (row1 && col1) {  // la copia de seguridad: guardar una ya o restaurarla
     if (sdReady) backupAsk = BK_MENU;
   }
@@ -688,6 +693,12 @@ void renderCardProgress() {
     evo = T(S_EVO_BLOCKED); evoCol = UI_BAR_BAD;
   } else if (eb == EVO_FARM) {
     evo = T(S_EVO_FARM); evoCol = UI_BAR_BAD;
+  } else if (eb == EVO_STONE) {  // D7/D8: solo con piedra
+    evo = T(S_EVO_STONE_ONLY); evoCol = UI_HINT;
+  } else if (eb == EVO_COND) {   // le falta la hora del dia o el vinculo
+    const uint8_t w = pet.evoWhy();
+    evo = T(w == EW_DAY ? S_EVO_NEED_DAY : w == EW_NIGHT ? S_EVO_NEED_NIGHT : w == EW_BOND ? S_EVO_NEED_BOND : S_EVO_NEED_CLOCK);
+    evoCol = UI_BAR_BAD;
   } else if (eb == EVO_ASLEEP) {
     evo = T(S_EVO_ASLEEP); evoCol = UI_HINT;
   } else if (eb == EVO_OK) {
