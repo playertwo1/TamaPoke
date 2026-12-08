@@ -13,11 +13,11 @@ TEST(rotation, sanitize_limita_faixa_0_a_3) {
 }
 
 TEST(rotation, madctl_valores_co5300) {
-  CHECK_EQ((int)rotMadctl(CHARGER_RIGHT), 0x60);
-  CHECK_EQ((int)rotMadctl(CHARGER_BOTTOM), 0x00);
-  CHECK_EQ((int)rotMadctl(CHARGER_LEFT), 0xA0);
-  CHECK_EQ((int)rotMadctl(CHARGER_TOP), 0xC0);
-  CHECK_EQ((int)rotMadctl(42), 0x60);
+  CHECK_EQ((int)rotMadctl(CHARGER_RIGHT), 0x00);
+  CHECK_EQ((int)rotMadctl(CHARGER_BOTTOM), 0xA0);
+  CHECK_EQ((int)rotMadctl(CHARGER_LEFT), 0xC0);
+  CHECK_EQ((int)rotMadctl(CHARGER_TOP), 0x60);
+  CHECK_EQ((int)rotMadctl(42), 0x00);
 }
 
 TEST(rotation, touch_quatro_cantos_e_ponto_assimetrico) {

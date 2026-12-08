@@ -18,10 +18,10 @@ static inline uint8_t rotSanitize(int32_t v) {
 
 static inline uint8_t rotMadctl(uint8_t pos) {
   switch (rotSanitize(pos)) {
-    case CHARGER_RIGHT:  return 0x60;  // MV | MX (cabo a direita)
-    case CHARGER_BOTTOM: return 0x00;  // nativo CO5300 (cabo embaixo)
-    case CHARGER_LEFT:   return 0xA0;  // MY | MV (cabo a esquerda)
-    case CHARGER_TOP:    return 0xC0;  // MY | MX (cabo em cima)
+    case CHARGER_RIGHT:  return 0x00;  // tela a direita
+    case CHARGER_TOP:    return 0x60;  // tela para cima (+90)
+    case CHARGER_LEFT:   return 0xC0;  // tela a esquerda (+180)
+    case CHARGER_BOTTOM: return 0xA0;  // tela para baixo (+270)
     default:             return 0x00;
   }
 }
@@ -35,16 +35,15 @@ static inline void rotTouch(uint8_t pos, int16_t &x, int16_t &y, int16_t n = 480
       nx = (int16_t)(n - 1 - y);
       ny = x;
       break;
-    case CHARGER_BOTTOM:
+    case CHARGER_TOP:
+      nx = (int16_t)(n - 1 - x);
+      ny = (int16_t)(n - 1 - y);
       break;
     case CHARGER_LEFT:
       nx = y;
       ny = (int16_t)(n - 1 - x);
       break;
-    case CHARGER_TOP:
-      nx = (int16_t)(n - 1 - x);
-      ny = (int16_t)(n - 1 - y);
-      break;
+    case CHARGER_BOTTOM:
     default:
       break;
   }
