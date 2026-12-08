@@ -457,7 +457,12 @@ void setup() {
   // QSPI a 80MHz (por defecto 40): el flush del framebuffer es el cuello de
   // botella del fps (~56ms a 40MHz). Si el panel mostrara basura, bajar a 40M.
   if (!gfx->begin(80000000)) Serial.println("gfx->begin() fallo");
-  {  // orientacion del panel (MADCTL) compartida con Bento ("ui" / "charger_pos")
+  // 2.16: orientacion base del panel (MADCTL 0xA0, como el original), que empareja 1:1
+  // con touch.setSwapXY(true) + setMirrorXY(true, false). Los 4 lados giran en Arduino_Canvas.
+  bus->beginWrite();
+  bus->writeC8D8(0x36, 0xA0);
+  bus->endWrite();
+  {  // orientacion de pantalla compartida con Bento ("ui" / "charger_pos")
     Preferences p;
     if (p.begin("ui", true)) {
       gChargerPos = rotSanitize(p.getInt("charger_pos", CHARGER_RIGHT));
