@@ -145,9 +145,7 @@ uint8_t restOpt = REST_DEFAULT;  // tempo para repouso visual (power.h): 0=3s, 1
 uint8_t gChargerPos = CHARGER_RIGHT;  // orientacion de pantalla (rotation.h): 0..3
 
 void applyDisplayRotation() {
-  bus->beginWrite();
-  bus->writeC8D8(0x36, rotMadctl(gChargerPos));
-  bus->endWrite();
+  gfx->setRotation(rotGfx(gChargerPos));
 }
 
 void setChargerPos(uint8_t pos) {
