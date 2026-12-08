@@ -1,4 +1,4 @@
-// F10-H.3: arte de Rotas, Ginasio de Piedra y Lazer (docs/arte/fase10). Iconos en flash (fase10_art.h) a 2x;
+// F10-H.3: arte de Rotas, Ginasios e Lazer (docs/arte/fase10). Iconos en flash (fase10_art.h) a 2x;
 // fondos en la SD (/mons/fight8..10.bin, TPFB): sin ellos queda el dibujo de siempre.
 
 #define F10_BG_KANTO 8
@@ -13,7 +13,6 @@ static bool f10Bg(uint8_t id) {
   uiBg(UI_BG_DAY);
   return false;
 }
-
 // pastilla clara detras de un texto centrado en cx, para leerlo sobre el arte
 static void f10Pill(int cx, int y, int w, int h) { gfx->fillRoundRect(cx - w / 2 - 8, y, w + 16, h, 10, UI_WHITE); }
 

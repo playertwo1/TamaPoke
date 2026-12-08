@@ -91,7 +91,7 @@ void openRoutes() {
   gyMode = GM_ROUTES;
   gyStage = GY_ROUTES;
   gyPage = 0;
-  routeSub = -1;
+  routeSub = (pet.unlockedRegions() <= 1) ? 0 : -1;
   energySync();
   routesRefresh();
 }
@@ -138,6 +138,19 @@ static uint8_t routeLapOf(const RouteDef *d) {
   return routeIsLegacy(d->id) ? trailLap(gIdle, d->region) : (uint8_t)(gRouteProg.trail[d->id - ROUTE_ID_EXTRA] >> 4);
 }
 
+static void routesDrawTeamButton(int y) {  // 10.A: boton del equipo (automatico o elegido)
+  const bool man = rtIsManual(routeTeamDex);
+  const char *tl = T(man ? S_RT_TEAM_SET : S_RT_TEAM_AUTO);
+  gfx->fillRoundRect(UI_M, y, RT_TEAM_W, RT_TEAM_H, 10, routeTeamMiss ? UI_BAR_WARN : man ? UI_BAR_OK : UI_WHITE);
+  if (!man && !routeTeamMiss) gfx->drawRoundRect(UI_M, y, RT_TEAM_W, RT_TEAM_H, 10, UI_TRACK);
+  gfx->setTextColor(man || routeTeamMiss ? UI_WHITE : UI_HINT);
+  f10Art(F10_TEAM[man ? 1 : 0], UI_M + 4, y + 3);
+  const int ts = textW(tl, 2) <= RT_TEAM_W - 36 ? 2 : 1;
+  setSize(ts);
+  setCur(UI_M + 30 + (RT_TEAM_W - 32 - textW(tl, ts)) / 2, y + (ts == 2 ? 7 : 11));
+  printT(tl);
+}
+
 static void renderRouteList() {
   const uint8_t r = (uint8_t)routeSub;
   bool art = false;
@@ -148,6 +161,7 @@ static void renderRouteList() {
   setSize(3);
   setCur(centerX(T((StrId)(S_REGION_1 + r)), 3), 34);
   printT(T((StrId)(S_REGION_1 + r)));
+  routesDrawTeamButton(RT_TEAM_Y);
   routesDrawEnergyBadge(22);
   const bool bloqueado = routesBlocked() != nullptr;
   for (uint8_t b = 0; b < ROUTE_BANDS; b++) {
@@ -216,18 +230,7 @@ static void renderRoutes() {
   printT(T(S_ROUTES_TITLE));
   const bool bloqueado = routesBlocked() != nullptr;
   const int n = pet.unlockedRegions();
-  {  // 10.A: boton del equipo (automatico o elegido)
-    const bool man = rtIsManual(routeTeamDex);
-    const char *tl = T(man ? S_RT_TEAM_SET : S_RT_TEAM_AUTO);
-    gfx->fillRoundRect(UI_M, RT_TEAM_Y, RT_TEAM_W, RT_TEAM_H, 10, routeTeamMiss ? UI_BAR_WARN : man ? UI_BAR_OK : UI_WHITE);
-    if (!man && !routeTeamMiss) gfx->drawRoundRect(UI_M, RT_TEAM_Y, RT_TEAM_W, RT_TEAM_H, 10, UI_TRACK);
-    gfx->setTextColor(man || routeTeamMiss ? UI_WHITE : UI_HINT);
-    f10Art(F10_TEAM[man ? 1 : 0], UI_M + 4, RT_TEAM_Y + 3);
-    const int ts = textW(tl, 2) <= RT_TEAM_W - 36 ? 2 : 1;
-    setSize(ts);
-    setCur(UI_M + 30 + (RT_TEAM_W - 32 - textW(tl, ts)) / 2, RT_TEAM_Y + (ts == 2 ? 7 : 11));
-    printT(tl);
-  }
+  routesDrawTeamButton(RT_TEAM_Y);
   routesDrawEnergyBadge(28);
   if (routesPages() > 1) {
     char pg[12];
@@ -392,6 +395,11 @@ static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
 }
 
 static void routesTap(int16_t x, int16_t y) {
+  if (x >= UI_M && x < UI_M + RT_TEAM_W && y >= RT_TEAM_Y && y < RT_TEAM_Y + RT_TEAM_H) {  // 10.A: elegir el equipo
+    sfxPlay(SFX_TAP);
+    openRouteTeamPicker();
+    return;
+  }
   if (routeSub >= 0) {  // 10.B: la lista de rutas de la region
     for (uint8_t b = 0; b < ROUTE_BANDS; b++)
       for (int k = 0; k < ROUTE_PER_BAND; k++) {
@@ -405,11 +413,6 @@ static void routesTap(int16_t x, int16_t y) {
       }
     return;
   }
-  if (x >= UI_M && x < UI_M + RT_TEAM_W && y >= RT_TEAM_Y && y < RT_TEAM_Y + RT_TEAM_H) {  // 10.A: elegir el equipo
-    sfxPlay(SFX_TAP);
-    openRouteTeamPicker();
-    return;
-  }
   if (y < RT_Y0 || x < UI_M || x >= SCR_W - UI_M) return;
   const int i = (y - RT_Y0) / RT_STEP;
   if (i >= RT_PER_PAGE || (y - RT_Y0) % RT_STEP >= RT_H) return;
@@ -417,22 +420,28 @@ static void routesTap(int16_t x, int16_t y) {
   if (r >= pet.unlockedRegions()) return;
   const bool multi = routeCount((uint8_t)r) > 1;
   const int autoW = multi ? RT_AUTO_W - 16 : RT_AUTO_W;
-  if (multi && x >= SCR_W - UI_M - autoW - 6 - RT_MORE_W && x < SCR_W - UI_M - autoW) {  // 10.B: abrir la lista de rutas
-    sfxPlay(SFX_TAP);
-    routeSub = (int8_t)r;
-    return;
-  }
   if (x >= SCR_W - UI_M - autoW) {  // AUTO: enciende o apaga la ruta automatica de esa region
     if (idleToggleRoute(r)) sfxPlay(SFX_TAP);
     routesRefresh();
     return;
   }
   sfxPlay(SFX_TAP);
+  if (multi) {  // 10.B: qualquer ponto da faixa abre a lista de rutas da regiao
+    routeSub = (int8_t)r;
+    return;
+  }
   routeFight(r);
 }
 
 static void routesSwipe(int dir) {
-  if (routeSub >= 0) { routeSub = -1; return; }  // 10.B: de la lista de rutas a la de regiones
+  if (routeSub >= 0) {  // 10.B: de la lista de rutas a la de regiones (ou sai direto se so ha 1 regiao)
+    if (pet.unlockedRegions() <= 1) {
+      if (dir > 0) closeGyms();
+    } else {
+      routeSub = -1;
+    }
+    return;
+  }
   if (dir > 0) {
     if (gyPage > 0) gyPage--;
     else closeGyms();

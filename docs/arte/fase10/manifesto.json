@@ -1767,6 +1767,1804 @@
           "rgb888": "#FFF4D8"
         }
       ]
+    },
+    {
+      "arquivo": "ginasios/lider_agua_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio agua",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_agua_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio agua",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_agua_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio agua",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_agua_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio agua",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x4CD7",
+          "rgb888": "#4C98B8"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_agua.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio agua",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_agua.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo agua",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x9F5E",
+          "rgb888": "#9CE8F0"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_eletrico_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio eletrico",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0xE834",
+          "rgb888": "#ED07A3"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_eletrico_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio eletrico",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0xE834",
+          "rgb888": "#ED07A3"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_eletrico_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio eletrico",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0xE834",
+          "rgb888": "#ED07A3"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_eletrico_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio eletrico",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0xE834",
+          "rgb888": "#ED07A3"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_eletrico.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio eletrico",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_eletrico.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo eletrico",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2927",
+          "rgb888": "#282638"
+        },
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_planta_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio planta",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_planta_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio planta",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_planta_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio planta",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_planta_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio planta",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_planta.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio planta",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_planta.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo planta",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x33E9",
+          "rgb888": "#347D4C"
+        },
+        {
+          "rgb565": "0x5DCD",
+          "rgb888": "#58B868"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_veneno_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio veneno",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xC53D",
+          "rgb888": "#C7A5E8"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_veneno_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio veneno",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xC53D",
+          "rgb888": "#C7A5E8"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_veneno_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio veneno",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xC53D",
+          "rgb888": "#C7A5E8"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_veneno_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio veneno",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xC53D",
+          "rgb888": "#C7A5E8"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_veneno.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio veneno",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xC53D",
+          "rgb888": "#C7A5E8"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_veneno.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo veneno",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xC53D",
+          "rgb888": "#C7A5E8"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_psiquico_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio psiquico",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_psiquico_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio psiquico",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_psiquico_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio psiquico",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_psiquico_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio psiquico",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_psiquico.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio psiquico",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_psiquico.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo psiquico",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x8B18",
+          "rgb888": "#8F63C4"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_fogo_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio fogo",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xEA87",
+          "rgb888": "#E8503A"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_fogo_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio fogo",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xEA87",
+          "rgb888": "#E8503A"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_fogo_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio fogo",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xEA87",
+          "rgb888": "#E8503A"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_fogo_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio fogo",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0xD366",
+          "rgb888": "#D76D32"
+        },
+        {
+          "rgb565": "0xEA87",
+          "rgb888": "#E8503A"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        },
+        {
+          "rgb565": "0xFF8F",
+          "rgb888": "#FFF078"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_fogo.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio fogo",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_fogo.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo fogo",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x41EA",
+          "rgb888": "#423D56"
+        },
+        {
+          "rgb565": "0xED07",
+          "rgb888": "#E8A23C"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_terra_busto.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio terra",
+      "ancora": [
+        24,
+        47
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0xA4D2",
+          "rgb888": "#A69A91"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_terra_idle.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio terra",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0xA4D2",
+          "rgb888": "#A69A91"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_terra_ataque.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio terra",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0xA4D2",
+          "rgb888": "#A69A91"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/lider_terra_dano.png",
+      "tamanho": [
+        48,
+        48
+      ],
+      "uso": "Arte do líder de ginásio terra",
+      "ancora": [
+        24,
+        46
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0xA4D2",
+          "rgb888": "#A69A91"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        },
+        {
+          "rgb565": "0xF77C",
+          "rgb888": "#F2EFE1"
+        },
+        {
+          "rgb565": "0xFEF6",
+          "rgb888": "#F8DCB3"
+        },
+        {
+          "rgb565": "0xFD90",
+          "rgb888": "#FAB180"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/emblema_terra.png",
+      "tamanho": [
+        16,
+        16
+      ],
+      "uso": "Recompensa do ginásio terra",
+      "ancora": [
+        8,
+        8
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        }
+      ]
+    },
+    {
+      "arquivo": "ginasios/tipo_terra.png",
+      "tamanho": [
+        12,
+        12
+      ],
+      "uso": "Indicador do tipo terra",
+      "ancora": [
+        6,
+        6
+      ],
+      "quadro": null,
+      "duracao_ms": null,
+      "licenca": "Criação própria para o TamaPoke",
+      "paleta": [
+        {
+          "rgb565": "0x2A2B",
+          "rgb888": "#29465C"
+        },
+        {
+          "rgb565": "0x4AA7",
+          "rgb888": "#4D543B"
+        },
+        {
+          "rgb565": "0x6B8A",
+          "rgb888": "#6A7050"
+        },
+        {
+          "rgb565": "0xDE97",
+          "rgb888": "#D8D2BD"
+        }
+      ]
     }
   ],
   "animacoes": {
@@ -1782,9 +3580,65 @@
     },
     "lider_pedra": {
       "poses": [
-        "idle",
-        "ataque",
-        "dano"
+        "ginasios/lider_pedra_idle.png",
+        "ginasios/lider_pedra_ataque.png",
+        "ginasios/lider_pedra_dano.png"
+      ],
+      "duracao_por_quadro_ms": null
+    },
+    "lider_agua": {
+      "poses": [
+        "ginasios/lider_agua_idle.png",
+        "ginasios/lider_agua_ataque.png",
+        "ginasios/lider_agua_dano.png"
+      ],
+      "duracao_por_quadro_ms": null
+    },
+    "lider_eletrico": {
+      "poses": [
+        "ginasios/lider_eletrico_idle.png",
+        "ginasios/lider_eletrico_ataque.png",
+        "ginasios/lider_eletrico_dano.png"
+      ],
+      "duracao_por_quadro_ms": null
+    },
+    "lider_planta": {
+      "poses": [
+        "ginasios/lider_planta_idle.png",
+        "ginasios/lider_planta_ataque.png",
+        "ginasios/lider_planta_dano.png"
+      ],
+      "duracao_por_quadro_ms": null
+    },
+    "lider_veneno": {
+      "poses": [
+        "ginasios/lider_veneno_idle.png",
+        "ginasios/lider_veneno_ataque.png",
+        "ginasios/lider_veneno_dano.png"
+      ],
+      "duracao_por_quadro_ms": null
+    },
+    "lider_psiquico": {
+      "poses": [
+        "ginasios/lider_psiquico_idle.png",
+        "ginasios/lider_psiquico_ataque.png",
+        "ginasios/lider_psiquico_dano.png"
+      ],
+      "duracao_por_quadro_ms": null
+    },
+    "lider_fogo": {
+      "poses": [
+        "ginasios/lider_fogo_idle.png",
+        "ginasios/lider_fogo_ataque.png",
+        "ginasios/lider_fogo_dano.png"
+      ],
+      "duracao_por_quadro_ms": null
+    },
+    "lider_terra": {
+      "poses": [
+        "ginasios/lider_terra_idle.png",
+        "ginasios/lider_terra_ataque.png",
+        "ginasios/lider_terra_dano.png"
       ],
       "duracao_por_quadro_ms": null
     }

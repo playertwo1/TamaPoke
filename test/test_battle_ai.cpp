@@ -64,7 +64,7 @@ TEST(battle, el_dano_real_respeta_la_posicion_en_ambos_lados) {
       BattleMon& a = battleSlot(s, actor);
       a.move = move;
       const auto hit = [&](int target) {
-        s.rng = 17;  // Tirada del 85 %, sin critico ni fallo.
+        s.rng = 34;  // Tirada del 85 %, sin critico ni fallo (acc_roll=45 < 60 para backline).
         BattleLog log = {};
         BattleMon& d = battleSlot(s, target);
         const int hp = d.hp;
@@ -92,7 +92,7 @@ TEST(battle, la_posicion_conserva_el_dano_minimo_y_la_inmunidad) {
   a.st[0] = a.st[2] = 1;
   for (uint8_t type : {uint8_t(TY_ROCK), uint8_t(TY_GHOST)}) {
     d = mon(type);
-    s.rng = 17;
+    s.rng = 34;
     BattleLog log = {};
     const int expected = type == TY_ROCK ? 1 : 0;
     CHECK_EQ(battleEstimateDamage(s, a, 5), expected);
@@ -117,7 +117,7 @@ TEST(battle_ai, estima_el_dano_real_y_no_elige_un_ko_falso_atras) {
     CHECK_EQ(action.target, 3);
     CHECK_EQ(action.move, move);
     BattleState actual = s;
-    actual.rng = 17;
+    actual.rng = 34;
     BattleLog log = {};
     battleAttackAt(actual, log, 0, 5);
     CHECK_EQ(25 - battleSlot(actual, 5).hp, estimate);

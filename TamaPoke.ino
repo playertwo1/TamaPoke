@@ -67,6 +67,11 @@
 #include "walltime.h"
 #include "config.h"
 #include "rotation.h"
+#include "side_btn.h"
+#ifdef ARDUINO_ARCH_ESP32
+static SideBtn sBtnUp = {};
+static SideBtn sBtnDown = {};
+#endif
 #include <Preferences.h>
 
 // Version del firmware. Subir este numero en cada release (y manifest.json para
@@ -523,6 +528,12 @@ void setup() {
   rtcBegin();
   batBegin();
   pwrSetup();
+#ifdef ARDUINO_ARCH_ESP32
+  pinMode(SIDE_BTN_UP_PIN, INPUT_PULLUP);
+  pinMode(SIDE_BTN_DOWN_PIN, INPUT_PULLUP);
+  sideBtnInit(sBtnUp, digitalRead(SIDE_BTN_UP_PIN) == LOW);
+  sideBtnInit(sBtnDown, digitalRead(SIDE_BTN_DOWN_PIN) == LOW);
+#endif
   uint32_t e = rtcEpoch();
   const bool rtcValid = (e != 0);
   if (e == 0) {
@@ -633,6 +644,24 @@ void loop() {
       if (!screenOff) wakeUI();
     }
   }
+#ifdef ARDUINO_ARCH_ESP32
+  {
+    bool upClick = sideBtnStep(sBtnUp, digitalRead(SIDE_BTN_UP_PIN) == LOW, now);
+    bool downClick = sideBtnStep(sBtnDown, digitalRead(SIDE_BTN_DOWN_PIN) == LOW, now);
+    if (upClick || downClick) {
+      bool wasSleepingScreen = screenOff || dimStage > 0 || restActive(powerCtx(now));
+      if (screenOff) {
+        screenOff = false;
+        pet.screenNap(false);
+      }
+      wakeUI();
+      if (!wasSleepingScreen) {
+        if (upClick) onSwipe(-1);
+        else if (downClick) onSwipe(+1);
+      }
+    }
+  }
+#endif
   // con bateria y 5 min sin tocarla se apaga sola, como con el boton (autoScreenOff, power.h)
   static uint32_t noUsbSince = 0;
   PowerCtx pw = powerCtx(now);

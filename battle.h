@@ -54,6 +54,15 @@ static inline bool battleIsBack(const BattleSide& side, int slot) {
   return slot == 2 && side.mon[2].hp && (side.mon[0].hp || side.mon[1].hp);
 }
 
+// Penalizacion de precision contra el puesto 2 (backline) mientras algun aliado del frente (0 o 1) sigue en pie:
+// multiplica la precision (> 0) por 60/100 (-40%). Golpes que nunca fallan (acc <= 0) o en otros puestos no cambian.
+static inline int battleBacklineAcc(int acc, const BattleSide& defSide, int defSlot) {
+  if (acc <= 0 || defSlot != 2) return acc;
+  if (!defSide.mon[0].hp && !defSide.mon[1].hp) return acc;
+  const int scaled = acc * 60 / 100;
+  return scaled ? scaled : 1;
+}
+
 struct BattleState {
   BattleSide side[2];
   // Clima (Fase 6): el actual, el del mundo, turnos que quedan del temporal (0 = dura la lucha), el efecto que lo
@@ -688,12 +697,13 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
     if (move >= BMOVE_COUNT || BMOVES[move].cat == 2 || battleIsRechargeMove(move)) continue;  // 8.12: los de recarga, abajo
     if (battleTerrainStopsPriority(s.terrain, move)) continue;  // 8.13: en el Psiquico no entran los golpes con prioridad
     a.move = move;
-    const int accuracy = BMOVES[move].acc ? BMOVES[move].acc : 100;
+    const int baseAcc = BMOVES[move].acc;
     for (int slot = enemySide * 3; slot < enemySide * 3 + 3; ++slot) {
       const BattleMon& d = battleSlot(s, slot);
       if (!d.hp || (follow >= 0 && follow != slot)) continue;
       const int damage = battleEstimateDamage(s, a, slot);
       const bool ko = damage >= d.hp;
+      const int accuracy = baseAcc ? battleBacklineAcc(baseAcc, s.side[enemySide], slot % 3) : 100;
       const int64_t expected = int64_t(damage) * accuracy;
       if (ko == bestKo) {
         if (expected < bestDamage) continue;
@@ -719,12 +729,13 @@ static inline void battleChooseAttack(BattleState& s, BattleAction& action) {
     for (BMoveId move : a.moves) {
       if (!battleIsRechargeMove(move)) continue;
       a.move = move;
-      const int accuracy = BMOVES[move].acc ? BMOVES[move].acc : 100;
+      const int baseAcc = BMOVES[move].acc;
       for (int slot = enemySide * 3; slot < enemySide * 3 + 3; ++slot) {
         const BattleMon& d = battleSlot(s, slot);
         if (!d.hp || (follow >= 0 && follow != slot)) continue;
         const int damage = battleEstimateDamage(s, a, slot);
         const bool ko = damage >= d.hp;
+        const int accuracy = baseAcc ? battleBacklineAcc(baseAcc, s.side[enemySide], slot % 3) : 100;
         const int64_t expected = int64_t(damage) * accuracy;
         if (!ko) {
           if (expected <= bestDamage) continue;
@@ -1220,6 +1231,8 @@ static inline void battleAttackAt(BattleState& s, BattleLog& log, int actor, int
   // fallo: el golpe estandar por BATTLE_MISS_PCT; un golpe elegido por su precision (acc 0 = no falla)
   int acc = atk.acc;
   if (bmv == BMV_OHKO) acc = bmvOhkoAcc(a.lv, d.lv, d.passive, eff);
+  if (actor / 3 != target / 3 && !(bmv == BMV_OHKO && acc == 0))
+    acc = battleBacklineAcc(acc, s.side[target / 3], target % 3);
   const bool miss = (bmv == BMV_OHKO && acc == 0) ||
                     (acc ? draw / 1600 % 100 >= (uint32_t)acc
                          : luck >= BATTLE_CRIT_PCT && luck < BATTLE_CRIT_PCT + BATTLE_MISS_PCT);

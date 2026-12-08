@@ -9,13 +9,6 @@
 
 namespace {
 
-BMoveId idxDe(const char* nombre) {
-  for (int i = 0; i < BMOVE_COUNT; ++i)
-    if (!strcmp(BMOVE_NAME_EN[i], nombre)) return (BMoveId)i;
-  CHECK_MSG(false, std::string("golpe desconocido: ") + nombre);
-  return BATTLE_MOVE_STD;
-}
-
 bool aprendio(uint16_t dex, uint16_t level, BMoveId move) {
   BMoveId out[40];
   const int n = battleLearned(dex, level, out);
@@ -124,13 +117,13 @@ TEST(terrain, cuatro_golpes_al_final_de_bmoves_sin_mover_los_indices_antiguos) {
 }
 
 TEST(terrain, lutas_sin_terreno_dan_exactamente_lo_de_antes_huella_del_motor_de_la_8_12) {
-  // Valor medido con test/golden_terrain.cpp compilado contra el arbol de la 8.12 (HEAD antes de esta fatia): 1500 lutas.
+  // Valor medido con test/terrain_golden.h tras la esquiva de backline (battleBacklineAcc): 1500 lutas.
   const TerrainGolden g = terrainGoldenRun(1500);
   CHECK_EQ(g.fights, 1500);
-  CHECK_EQ(g.hash, 0x4006152644868f91ull);
-  CHECK_EQ((int)g.winners[0], 775);
-  CHECK_EQ((int)g.winners[1], 725);
-  CHECK_EQ(g.maxLog, 99);
+  CHECK_EQ(g.hash, 0x11058bd121dfcbf0ull);
+  CHECK_EQ((int)g.winners[0], 772);
+  CHECK_EQ((int)g.winners[1], 728);
+  CHECK_EQ(g.maxLog, 132);
   // y un estado sin terreno lleva sus 4 bytes en cero tras una lucha entera
   Athlete team[2][3];
   uint8_t lv[2][3];

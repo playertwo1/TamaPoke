@@ -22,8 +22,9 @@ GROUPS = [
     ('F10_TEAM', ['rotas/time_auto', 'rotas/time_meu']),
     ('F10_LAZER', [f'lazer/lazer_{a}' for a in ('dojo', 'quiz', 'cozinha', 'safari', 'indisponivel')]),
     ('F10_RESULT', [f'lazer/lazer_resultado_f{i}' for i in range(4)]),
-    ('F10_LEADER', [f'ginasios/lider_pedra_{p}' for p in ('idle', 'ataque', 'dano', 'busto')]),
-    ('F10_ROCK', ['ginasios/emblema_pedra', 'ginasios/tipo_pedra']),
+    ('F10_LEADER', [f"ginasios/lider_{t}_{p}" for t in ('pedra', 'agua', 'eletrico', 'planta', 'veneno', 'psiquico', 'fogo', 'terra') for p in ('idle', 'ataque', 'dano', 'busto')]),
+    ('F10_GYM_BADGE', [f'ginasios/emblema_{t}' for t in ('pedra', 'agua', 'eletrico', 'planta', 'veneno', 'psiquico', 'fogo', 'terra')]),
+    ('F10_GYM_TYPE', [f'ginasios/tipo_{t}' for t in ('pedra', 'agua', 'eletrico', 'planta', 'veneno', 'psiquico', 'fogo', 'terra')]),
 ]
 BACKGROUNDS = {8: 'rotas/fundo_kanto', 9: 'lazer/fundo_lazer', 10: 'ginasios/arena_pedra'}
 
@@ -50,7 +51,8 @@ assert len(pal) < 256
 lines = ['// Generado por tools/gen_fase10_art.py desde docs/arte/fase10. No editar a mano.',
          '#pragma once', '#include "xp_art.h"  // ArtImg', '',
          f'static const uint16_t F10_PAL[{len(pal)}] = {{' + ', '.join(f'0x{c:04X}' for c in pal) + '};', '']
-(ROOT / 'fase10_art.h').write_text('\n'.join(lines + body + [''] + refs) + '\n', encoding='utf-8')
+with (ROOT / 'fase10_art.h').open('w', encoding='utf-8', newline='\n') as header:
+    header.write('\n'.join(lines + body + [''] + refs) + '\n')
 
 for n, name in BACKGROUNDS.items():
     big = Image.open(SRC / f'{name}.png')

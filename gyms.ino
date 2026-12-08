@@ -45,6 +45,15 @@ static uint8_t foeDifficulty() {
   return gyLeague ? leagueDifficulty(gyRegion, lgMember) : gymDifficulty(gyRegion, gySel);
 }
 
+// Orden de los ocho lideres de Kanto, igual al de GYMS[0] en gyms.h.
+static bool f10KantoGym() { return gyMode == GM_GYMS && !gyLeague && gyRegion == 0 && gySel < 8; }
+
+// Pose del lider detras de su equipo; cuatro imagenes consecutivas por gimnasio Kanto.
+static void f10KantoLeader(uint8_t pose, int x, int footY) {
+  const uint8_t p = pose < 4 ? pose : 0;
+  f10Art(F10_LEADER[gySel * 4 + p], x - 48, footY - 92);
+}
+
 void openGyms() {
   if (pet.ceremony) return;
   gymsOpen = true;
@@ -163,7 +172,7 @@ static void renderGymList() {
     bool won = pet.hasBadge(gyRegion, k), open = pet.gymOpen(gyRegion, k);
     gfx->fillRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, won ? 0xFFDF : UI_WHITE);
     gfx->drawRoundRect(x, y, GL_CARD_W, GL_CARD_H, 12, UI_TRACK);
-    if (won && gyRegion == 0 && k == 0) f10Art(F10_ROCK[0], x + 10, y + 8);  // F10-H.3: emblema piloto
+    if (won && gyRegion == 0 && k < 8) f10Art(F10_GYM_BADGE[k], x + 10, y + 8);
     else drawBadge(x + 26, y + 24, 16, g.leader.type, won);
     if (!open && !won) drawGymLock(x + 26, y + 26);
     gfx->setTextColor(open || won ? UI_INK : UI_HINT);
@@ -227,8 +236,8 @@ static void drawTeamThumbs(const int16_t dex[3], int y) {
 }
 
 static void renderGymDetail() {
-  const bool pilot = f10RockPilot();
-  if (pilot) { f10Bg(F10_BG_ARENA); f10Art(F10_LEADER[3], 52, 76); }
+  const bool pilot = f10KantoGym();
+  if (pilot) { f10Bg(F10_BG_ARENA); f10Art(F10_LEADER[gySel * 4 + 3], 52, 76); }
   else uiBg(UI_BG_DAY);
   const GymPerson &p = foe();
   uint8_t type = p.type < TY_COUNT ? p.type : TY_NORMAL;
@@ -245,12 +254,12 @@ static void renderGymDetail() {
   if (p.type < TY_COUNT) {
     gfx->setTextColor(TYPE_COL[type]);
     setSize(2);
-    if (pilot) f10Art(F10_ROCK[1], centerX(T((StrId)(S_TY_NORMAL + type)), 2) - 28, 93);
+    if (pilot) f10Art(F10_GYM_TYPE[gySel], centerX(T((StrId)(S_TY_NORMAL + type)), 2) - 28, 93);
     setCur(centerX(T((StrId)(S_TY_NORMAL + type)), 2), 98);
     printT(T((StrId)(S_TY_NORMAL + type)));
   }
   bool won = pet.hasBadge(gyRegion, gySel);  // su medalla
-  if (pilot) f10Art(F10_ROCK[0], CX - 106, 124);
+  if (pilot) f10Art(F10_GYM_BADGE[gySel], CX - 106, 124);
   else drawBadge(CX - 90, 140, 14, type, true);
   gfx->setTextColor(won ? UI_BAR_OK : UI_INK);
   setSize(2);
@@ -587,7 +596,7 @@ static void renderGymEnd() {
     }
   } else {
     const GymInfo &g = GYMS[gyRegion][gySel];
-    if (f10RockPilot()) f10Art(F10_ROCK[0], CX - 32, 118, 4);
+    if (f10KantoGym()) f10Art(F10_GYM_BADGE[gySel], CX - 32, 118, 4);
     else drawBadge(CX, 150, 40, g.leader.type, true);
     snprintf(t, sizeof(t), T(S_GOT_BADGE_FMT), gymBadgeName(gyRegion, gySel));
     gfx->setTextColor(UI_INK);

@@ -11,7 +11,7 @@ constexpr uint8_t MENU_GYM_BONUS_FIRST = 0;   // gimnasio 1: media del equipo + 
 constexpr uint8_t CUP_FIGHTS = 5;             // alto mando (4) + campeon
 // Copa (Q-D21): diferencia base de nivel para cada combate.
 static const uint8_t MENU_CUP_BONUS[CUP_FIGHTS] = {6, 7, 7, 8, 9};
-constexpr uint8_t MENU_GYM_TRAIN_PCT = 55;    // el lider entrena al menos: entrenamiento del equipo + nivel * 55 %
+constexpr uint8_t MENU_GYM_TRAIN_PCT = 15;    // el lider entrena al menos: entrenamiento del equipo + nivel * 15 %
 
 // 8.4: ajuste de nivel por region (docs/battle/EQUILIBRIO-8-4.md). Cada region tiene ajustes en niveles medios del equipo
 // de Nv30/Nv60 (gimnasios) y de Nv30/Nv50/Nv70 (Copa), con interpolacion lineal entre ellos; por debajo de Nv30 vale el
@@ -24,15 +24,15 @@ struct MenuRegionTune {
   int8_t member[CUP_FIGHTS];  // delta por combate de la Copa (alto mando 0..3, campeon 4)
 };
 static const MenuRegionTune MENU_REGION_TUNE[MENU_REGIONS] = {
-  {{-1, -2}, {-6, 0, 3}, {0, 0, -1, 0, 1}},   // 0 Kanto
-  {{1, 1}, {-4, 0, 4}, {0, 0, 0, 0, 0}},      // 1 Johto
-  {{-2, -5}, {-4, -2, 2}, {0, 0, 0, 0, 0}},   // 2 Hoenn
-  {{1, 2}, {-4, 0, 4}, {0, 0, 0, 0, 0}},      // 3 Sinnoh
-  {{-2, -4}, {-2, 0, 4}, {0, 0, 0, 0, 0}},    // 4 Unova
-  {{-3, -3}, {-3, 3, 6}, {0, 1, 1, 0, -1}},   // 5 Kalos
-  {{-5, -5}, {-3, -2, -2}, {0, 0, 0, 0, 0}},  // 6 Alola
-  {{-6, -5}, {-4, -3, -1}, {0, 0, 0, 0, 0}},  // 7 Galar
-  {{-6, -11}, {-4, 0, 4}, {0, 0, 0, 0, 0}},   // 8 Paldea
+  {{-3, -7}, {-6, 0, 3}, {0, 0, -1, 0, 1}},    // 0 Kanto
+  {{-2, -4}, {-4, 0, 4}, {0, 0, 0, 0, 0}},     // 1 Johto
+  {{-4, -8}, {-4, -1, 2}, {0, 0, 0, 0, 0}},    // 2 Hoenn
+  {{-3, -7}, {-4, 0, 4}, {0, 0, 0, 0, 0}},     // 3 Sinnoh
+  {{-5, -12}, {-2, 0, 4}, {0, 0, 0, 0, 0}},    // 4 Unova
+  {{-6, -13}, {-3, 3, 6}, {0, 1, 1, 0, -1}},   // 5 Kalos
+  {{-7, -13}, {-3, -1, 0}, {0, 0, 0, 0, 0}},   // 6 Alola
+  {{-9, -15}, {-4, 0, -1}, {0, -1, 0, 0, 0}},  // 7 Galar
+  {{-11, -18}, {-2, -1, 1}, {0, 0, 0, 0, 0}},  // 8 Paldea
 };
 
 static inline const MenuRegionTune& menuRegionTune(uint8_t region) {
@@ -87,7 +87,7 @@ static inline uint8_t menuGymFoeLevel(uint8_t teamAvg, uint8_t gym, uint8_t regi
                         menuAnchorAdj(menuRegionTune(region).gym, 2, 30, teamAvg));
 }
 
-// Pokemon del lider: los de siempre, y con al menos el entrenamiento del equipo + nivel * 55 %.
+// Pokemon del lider: los de siempre, y con al menos el entrenamiento del equipo + nivel * 15 %.
 static inline Athlete menuGymLeader(int16_t dex, uint8_t difficulty, uint8_t teamAvgTr, uint8_t teamAvgLv) {
   Athlete a = leaderAthlete(dex, difficulty);
   int tr = (int)teamAvgTr + (int)teamAvgLv * MENU_GYM_TRAIN_PCT / 100;
