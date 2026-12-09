@@ -27,6 +27,10 @@ static uint32_t gyEndAt = 0;
 static bool gyPractice = false;         // consola GYM: sin gastar el intento ni ganar nada
 static int16_t gyFoeTeam[3];            // los rivales de la lucha de ahora (gimnasio, Copa o Rota)
 static char gyFoeTitle[40];             // y como se llaman (el lider, el miembro o la region)
+static bool gyRematch = false;
+static uint8_t gyRematchTier = 1;
+static bool gyRematchPtsCap = false;
+static uint8_t gyRematchFoeLv = 0;
 
 static void beginGymBattle();
 static void renderGymBattleResult();
@@ -60,6 +64,7 @@ void openGyms() {
   if (pet.ceremony) return;
   gymsOpen = true;
   gyPractice = false;
+  gyRematch = false;
   gyMode = GM_GYMS;
   gyStage = GY_LIST;
   // la primera region abierta en la que aun falte algo
@@ -73,6 +78,7 @@ void openCup() {
   if (pet.ceremony) return;
   gymsOpen = true;
   gyPractice = false;
+  gyRematch = false;
   gyMode = GM_CUP;
   gyStage = GY_CUP;
   gyLeague = true;
@@ -81,7 +87,7 @@ void openCup() {
     if (pet.leagueOpen(r)) { gyRegion = r; break; }
 }
 
-static void closeGyms() { gymsOpen = false; routePicking = false; }
+static void closeGyms() { gymsOpen = false; routePicking = false; gyRematch = false; }
 
 // 7.14: aviso al ganar un premio de lider
 static void rewardNote(uint8_t item) {
@@ -150,6 +156,8 @@ static void drawGymLock(int cx, int cy) {
 #define GY_ACTION_W UI_TEXT_W
 #define GY_ACTION_H 48
 #define GY_DETAIL_Y 300
+#define GY_VS_Y 384
+#define GY_VS_H 46
 #define GY_THUMB_STEP (UI_TEXT_W / 3)
 #define GY_THUMB_X(i) (CX - 32 + ((i) - 1) * GY_THUMB_STEP)
 #define FT_NEXT_Y 340
@@ -192,7 +200,25 @@ static void renderGymList() {
       setCur(x + 50, y + 30);
       printT(rn);
     }
+    const uint8_t vsW = won ? vsGymWins(gVs, gyRegion, k) : 0;
+    if (vsW > 0) {
+      char tag[8];
+      snprintf(tag, sizeof(tag), T(S_VS_TAG_FMT), (unsigned)vsW);
+      gfx->setTextColor(0xBC23);
+      setSize(1);
+      setCur(x + GL_CARD_W - 8 - textW(tag, 1), y + 30);
+      printT(tag);
+    }
   }
+  const bool vsRdy = vsReady(gVs);
+  if (vsRdy) snprintf(t, sizeof(t), "%s", T(S_VS_LIST_READY));
+  else snprintf(t, sizeof(t), T(S_VS_LIST_CHARGE_FMT), (unsigned)gVs.steps);
+  gfx->fillRoundRect(UI_M, 336, UI_TEXT_W, 40, 12, vsRdy ? UI_BAR_OK : UI_TRACK);
+  gfx->setTextColor(vsRdy ? UI_WHITE : UI_HINT);
+  const int vts = textW(t, 2) <= UI_TEXT_W - 16 ? 2 : 1;
+  setSize(vts);
+  setCur(centerX(t, vts), 336 + (40 - vts * 8) / 2);
+  printT(t);
   gfx->setTextColor(UI_HINT);
   setSize(2);
   setCur(centerX(T(S_GYMS_HINT), 2), 444);
@@ -227,6 +253,20 @@ static const char *gymBlocked() {
     if (pet.gymTriedToday(gyRegion, gySel)) return T(S_GYM_TRIED);
   }
   if (farmCount() < 2) return T(S_NEED_FARM2);
+  return nullptr;
+}
+
+static const char *vsGymBlocked() {
+  const char *s = sportsBlocked();
+  if (s) return s;
+  if (gyRegion >= pet.unlockedRegions()) return T(S_REGION_LOCKED);
+  if (!pet.hasBadge(gyRegion, gySel)) return T(S_GYM_NEED_BADGE);
+  if (farmCount() < 2) return T(S_NEED_FARM2);
+  if (!vsReady(gVs)) {
+    static char vsBlkMsg[48];
+    snprintf(vsBlkMsg, sizeof(vsBlkMsg), T(S_VS_NEED_STEPS_FMT), (unsigned)vsStepsLeft(gVs));
+    return vsBlkMsg;
+  }
   return nullptr;
 }
 
@@ -290,6 +330,34 @@ static void renderGymDetail() {
     setCur(centerX(no, 2), 360);
     printT(no);
   }
+  if (won && !gyPractice) {
+    const char *vsNo = vsGymBlocked();
+    const uint8_t nextTier = vsNextTier(vsGymWins(gVs, gyRegion, gySel));
+    snprintf(t, sizeof(t), T(S_VS_GYM_BTN_FMT), (unsigned)nextTier);
+    gfx->fillRoundRect(UI_M, GY_VS_Y, GY_ACTION_W, GY_VS_H, 14, vsNo ? UI_TRACK : UI_BAR_OK);
+    gfx->setTextColor(vsNo ? UI_HINT : UI_WHITE);
+    const int bts = textW(t, 2) <= GY_ACTION_W - 16 ? 2 : 1;
+    setSize(bts);
+    setCur(centerX(t, bts), GY_VS_Y + (GY_VS_H - bts * 8) / 2);
+    printT(t);
+    if (!vsNo) {
+      snprintf(t, sizeof(t), "%s", T(S_VS_GYM_SUB_READY));
+      gfx->setTextColor(UI_BAR_OK);
+    } else if (!vsReady(gVs)) {
+      snprintf(t, sizeof(t), T(S_VS_LIST_CHARGE_FMT), (unsigned)gVs.steps);
+      gfx->setTextColor(UI_HINT);
+    } else {
+      snprintf(t, sizeof(t), "%s", vsNo);
+      gfx->setTextColor(UI_BAR_BAD);
+    }
+    const int sts = textW(t, 2) <= UI_TEXT_W - 12 ? 2 : 1;
+    const int stw = textW(t, sts);
+    gfx->fillRoundRect(centerX(t, sts) - 6, 434, stw + 12, sts * 8 + 8, 8, UI_TRACK);  // pilula: legivel sobre a arena
+    gfx->setTextColor(!vsNo ? UI_INK : (vsReady(gVs) ? UI_BAR_BAD : UI_HINT));
+    setSize(sts);
+    setCur(centerX(t, sts), 438);
+    printT(t);
+  }
   drawToast();
 }
 
@@ -313,14 +381,25 @@ static void openRouteTeamPicker() {
 }
 
 static void gymDetailTap(int16_t x, int16_t y) {
-  if (y < GY_DETAIL_Y || y >= GY_DETAIL_Y + GY_ACTION_H || abs(x - CX) >= GY_ACTION_W / 2) {  // fuera del boton: a la lista
-    gyStage = GY_LIST;
+  if (abs(x - CX) < GY_ACTION_W / 2 && y >= GY_DETAIL_Y && y < GY_DETAIL_Y + GY_ACTION_H) {
+    const char *no = gymBlocked();
+    if (no) { toast(no); return; }
+    gyRematch = false;
+    sfxPlay(SFX_TAP);
+    openTeam();
     return;
   }
-  const char *no = gymBlocked();
-  if (no) { toast(no); return; }
-  sfxPlay(SFX_TAP);
-  openTeam();
+  if (pet.hasBadge(gyRegion, gySel) && !gyPractice &&
+      abs(x - CX) < GY_ACTION_W / 2 && y >= GY_VS_Y && y < GY_VS_Y + GY_VS_H) {
+    const char *no = vsGymBlocked();
+    if (no) { toast(no); return; }
+    gyRematch = true;
+    sfxPlay(SFX_TAP);
+    openTeam();
+    return;
+  }
+  gyRematch = false;
+  gyStage = GY_LIST;
 }
 
 // ---------- el Torneo: la liga de una region, cinco luchas seguidas ----------
@@ -541,6 +620,15 @@ static void gymTeamTap(int16_t x, int16_t y) {
 // ---------- el intento, el final y la liga ----------
 
 static bool gymStartAttempt() {
+  if (gyRematch) {
+    const VsState snap = gVs;
+    if (!vsConsumeCharge(gVs) || !vsSave()) {
+      gVs = snap;
+      toast(T(S_VS_SAVE_ERR));
+      return false;
+    }
+    return true;
+  }
   const bool ok = gyPractice || (gyLeague ? (lgMember > 0 || pet.startLeague(gyRegion)) : pet.startGym(gyRegion, gySel));
   if (!ok) toast(T(S_GYM_TRIED));
   return ok;
@@ -557,6 +645,14 @@ static void finishGym(bool won) {
   gyItem = 0xFF;
   gyNewBadge = false;
   gyRewardItem = 0xFF;
+  if (gyRematch) {
+    sfxPlay(gyWon ? SFX_MEDAL : SFX_TAP);
+    gyEndAt = millis();
+    gyStage = GY_END;
+    Serial.printf("revanche_ginasio r=%u g=%u tier=%u %s\n",
+                  gyRegion, gySel, gyRematchTier, gyWon ? "gana" : "pierde");
+    return;
+  }
   if (!gyPractice && gyWon) {
     if (gyLeague) pet.winLeague(gyRegion, esp_random(), gyItem);  // cada Copa ganada da un premio (los de lider se dieron en cada lucha)
     else {
@@ -576,7 +672,36 @@ static void finishGym(bool won) {
 static void renderGymEnd() {
   uiBg(UI_BG_DAY);
   char t[64];
-  if (!gyWon) {  // con quien se perdio
+  if (gyRematch) {
+    if (!gyWon) {
+      snprintf(t, sizeof(t), T(S_VS_END_LOST_FMT), (unsigned)gyRematchTier);
+      gfx->setTextColor(UI_BAR_BAD);
+      const int ts = textW(t, 2) <= UI_TEXT_W ? 2 : 1;
+      setSize(ts);
+      setCur(centerX(t, ts), 84);
+      printT(t);
+      drawTeamThumbs(gyFoeTeam, 120);
+    } else {
+      const GymInfo &g = GYMS[gyRegion][gySel];
+      if (f10Gym() && gymSdLoad(g.leader.type)) gymSdDraw(g.leader.type, 4, CX - 32, 118, 4);
+      else if (gyRegion == 0 && gySel < 8) f10Art(F10_GYM_BADGE[gySel], CX - 32, 118, 4);
+      else drawBadge(CX, 150, 40, g.leader.type, true);
+      snprintf(t, sizeof(t), T(S_VS_END_WON_FMT), (unsigned)gyRematchTier);
+      gfx->setTextColor(UI_BAR_OK);
+      const int ts = textW(t, 3) <= UI_TEXT_W ? 3 : 2;
+      setSize(ts);
+      setCur(centerX(t, ts), 220);
+      printT(t);
+      if (gyRematchPtsCap) {
+        const char *cap = T(S_VS_DAILY_CAP);
+        const int cts = textW(cap, 2) <= UI_TEXT_W ? 2 : 1;
+        gfx->setTextColor(UI_HINT);
+        setSize(cts);
+        setCur(centerX(cap, cts), 260);
+        printT(cap);
+      }
+    }
+  } else if (!gyWon) {  // con quien se perdio
     gfx->setTextColor(UI_INK);
     setSize(2);
     const char *m = T(gyLeague ? S_LEAGUE_LOST : S_GYM_LOST);
@@ -643,6 +768,7 @@ void gymsPractice(uint8_t r, uint8_t k) {
   if (r >= REGION_COUNT || k > 8) return;
   hubOpen = gymsOpen = true;
   gyPractice = true;
+  gyRematch = false;
   gyMode = k == 8 ? GM_CUP : GM_GYMS;
   gyRegion = r;
   gySel = k;
@@ -678,6 +804,7 @@ void gymsTap(int16_t x, int16_t y) {
     case GY_CUP: cupTap(x, y); break;
     default:
       if (millis() - gyEndAt < 1500) break;  // no con un toque que aun llega
+      gyRematch = false;
       if (gymOfferEvolve()) break;
       gyStage = gyHome();
   }
@@ -704,8 +831,8 @@ void gymsSwipe(int dir) {
     if (gyStage == GY_TEAM && farmPages9() > 1) gyPage = (gyPage + 1) % farmPages9();
     return;
   }
-  if (gyStage == GY_DETAIL) gyStage = GY_LIST;
-  else if (gyStage == GY_END) gyStage = gyHome();
+  if (gyStage == GY_DETAIL) { gyRematch = false; gyStage = GY_LIST; }
+  else if (gyStage == GY_END) { gyRematch = false; gyStage = gyHome(); }
   else if (gyStage == GY_TEAM && routePicking) { routePicking = false; gyStage = GY_ROUTES; }  // 10.A: sin guardar
-  else if (gyStage == GY_TEAM) gyStage = gyMode == GM_CUP ? GY_CUP : GY_DETAIL;
+  else if (gyStage == GY_TEAM) { gyRematch = false; gyStage = gyMode == GM_CUP ? GY_CUP : GY_DETAIL; }
 }

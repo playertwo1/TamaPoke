@@ -96,16 +96,29 @@ static void startGymBattle() {
   int16_t dex[3] = { teamA[0].dex, teamA[1].dex, teamA[2].dex };
   const uint8_t avg = menuTeamLevel(gyBattleLevels, dex);
   const uint8_t avgTr = menuTeamTraining(teamA);
-  const uint8_t foeLv = gyLeague ? menuCupFoeLevel(avg, lgMember, gyRegion) : menuGymFoeLevel(avg, gySel, gyRegion);
+  const uint8_t baseLv = gyLeague ? menuCupFoeLevel(avg, lgMember, gyRegion) : menuGymFoeLevel(avg, gySel, gyRegion);
+  uint8_t foeLv = baseLv;
+  if (gyRematch) {
+    gyRematchTier = vsNextTier(vsGymWins(gVs, gyRegion, gySel));
+    foeLv = vsGymFoeLevel(baseLv, gyRematchTier);
+    gyRematchFoeLv = foeLv;
+  }
   Athlete rivals[3];  // Copa: sin entrenar; gimnasio: el lider, con el entrenamiento del equipo como minimo
-  for (int i = 0; i < 3; ++i)  // 7.12a: los 4 golpes, pasiva, objeto y baya de gyms_plans.h (sin datos: el conjunto automatico)
+  for (int i = 0; i < 3; ++i) {  // 7.12a: los 4 golpes, pasiva, objeto y baya de gyms_plans.h (sin datos: el conjunto automatico)
     rivals[i] = gyLeague ? menuCupRivalAt(gyRegion, lgMember, i, foe().team[i], foeLv)
                          : menuGymRival(gyRegion, gySel, i, foe().team[i], difficulty, avgTr, avg, foeLv);
+    if (gyRematch) {
+      const uint8_t tr = vsGymFoeTrain(rivals[i].trAtk, gyRematchTier);
+      rivals[i].trAtk = tr;
+      rivals[i].trDef = tr;
+      rivals[i].trSpe = tr;
+    }
+  }
   // la Copa cura al equipo entero antes de cada lucha (Q-D21): sin startHp
   battleGymInit(gyBattleState, teamA, gyBattleLevels, gyBattleBonds, foe().team, difficulty,
                 gyForceSeed ? gyForceSeed : esp_random(), foeLv, rivals, nullptr, battleWxLive(), true, true,  // status y golpes automaticos
                 gyLeague && lgMember == LEAGUE_SIZE - 1 ? (int)gyRegion : -1);  // 8.14: la fase 2 del campeon
-  if (!gyPractice) {  // (la practica de la consola ni toma ni gasta la comida)
+  if (!gyPractice && !gyRematch) {  // (la practica de la consola y la revanche ni toman ni gastan la comida)
     const Meal m = mealTake(gyMeal, gyRun, pet.mealKind, pet.mealPct, gyLeague && lgMember > 0);
     pet.markDirty();
     battleApplyMeal(gyBattleState, m.kind, m.pct);  // antes de calcular hp0 y de luchar
@@ -126,7 +139,7 @@ static void beginGymBattle() {
   if (!gymStartAttempt()) return;
   ++gyRun;  // intento nuevo: la comida que sobro de otro no vale
   teamA[0] = petAthlete();
-  teamA[0].kit = pet.takeBattleKit();  // bayas y ataque X: solo en el gimnasio / "Luchar ya" (D11); sirven a todo el intento
+  teamA[0].kit = gyRematch ? 0 : pet.takeBattleKit();  // bayas y ataque X: solo en el gimnasio / "Luchar ya" (D11); sirven a todo el intento
   gyBattleLevels[0] = pet.level();
   gyBattleBonds[0] = pet.bond;
   for (int i = 0; i < 2; ++i) {
@@ -135,6 +148,7 @@ static void beginGymBattle() {
   }
   gyRewardPts = 0;
   gyRewardEgg = false;
+  gyRematchPtsCap = false;
   gyRewardsN = 0;
   gyRewardLast = 0xFF;
   gyXpEach = 0;
@@ -242,6 +256,26 @@ static void gymBattleResultTap() {
     return;
   }
   const bool won = gyBattleState.winner == 0;
+  if (gyRematch) {
+    uint8_t pts = 0, tier = gyRematchTier;
+    bool xpOk = false;
+    vsApplyResult(gVs, true, gyRegion, gySel, won, energyClockNow(), &pts, &xpOk, &tier);
+    gyRematchTier = tier;
+    vsSave();
+    gyRematchPtsCap = won && pts == 0;
+    if (pts > 0) {
+      pet.earn(pts, PT_REWARD);
+      gyRewardPts += pts;
+    }
+    if (xpOk) {
+      const uint32_t each = xpShare(xpFightPool(gyRematchFoeLv, won, XPK_GYM));
+      gyXpEach += each;
+      for (int i = 0; i < 2; ++i) idleFarmXp(gyFarmDex[i], each);
+      pet.addXp(each);
+    }
+    finishGym(won);
+    return;
+  }
   if (!gyPractice) gymGiveXp(won);
   if (won && !gyPractice) {  // cada lucha ganada paga puntos; el huevo raro, solo en los gimnasios
     const BattleReward r = battleReward(foeDifficulty(), esp_random());

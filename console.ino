@@ -391,6 +391,8 @@ void handleSerial() {
     idleConsole(line);
   } else if (line.startsWith("TEAM")) {  // trio y reclutas (team.ino, team_ui.ino)
     teamConsole(line);
+  } else if (line == "VS" || line.startsWith("VS ")) {  // buscador de revanches (vs_seeker.ino)
+    vsConsole(line);
   } else if (line.startsWith("BATFORCE ")) {  // BATFORCE held kit seed: el equipo propio lleva ese objeto/baya y la proxima GYMBATTLE usa esa semilla (capturas)
     unsigned held = 0, kit = 0, seed = 0;
     sscanf(line.c_str() + 9, "%u %u %u", &held, &kit, &seed);

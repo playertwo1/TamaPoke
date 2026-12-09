@@ -12,7 +12,7 @@ Este arquivo é só um índice. Para trabalhar numa fase, leia apenas o document
 |---|---|---|---|---|
 | F11-0 | Fase 10 aceita na placa (3 dias), PR #10 fechada | CP0 | Em andamento | [F11-0 — Aceite da Fase 10](fase11/F11-0-ACEITE.md) |
 | F11-A | ~55 sprites de ataque estilo FireRed no SD ligados ao replay (11A) | CP1 | Concluída 08/12 | [F11-A — Efeitos FireRed](fase11/F11-A-EFEITOS-FIRERED.md) |
-| F11-B | Revanche por passos contra treinadores e líderes (11A) | CP2 | Não iniciada | [F11-B — Revanche por passos](fase11/F11-B-REVANCHE-PASSOS.md) |
+| F11-B | Revanche por passos contra treinadores e líderes (11A) | CP2 | Implementada no PC; aguarda aprovação | [F11-B — Revanche por passos](fase11/F11-B-REVANCHE-PASSOS.md) |
 | F11-C | Surto raro com aviso + clima e encontros por horário (11A) | CP3 | Não iniciada | [F11-C — Surto e horários](fase11/F11-C-SURTO-HORARIOS.md) |
 | F11-ZA | Onda 11A gravada em `ota_2` e validada na placa | CP4 | Condicional a CP0–CP3 | [F11-ZA — Gravação 11A](fase11/F11-ZA-GRAVACAO-11A.md) |
 | F11-D | Zona Safari jogável com passos, bolas e saída segura (11B) | CP5 | Não iniciada | [F11-D — Safari jogável](fase11/F11-D-SAFARI-JOGAVEL.md) |

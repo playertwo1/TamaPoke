@@ -24,6 +24,8 @@ static uint8_t routeFoeLv = 1;  // nivel de los rivales de ahora (leer el equipo
 #define RT_TEAM_Y 40
 #define RT_TEAM_W 168
 #define RT_TEAM_H 30
+#define RT_VS_Y 408
+#define RT_VS_H 36
 
 // 10.C: por que nao pode lutar nas Rotas agora (usa a reserva de Rotas, nao pet.energy < 15)
 const char *routesBlocked() {
@@ -196,17 +198,29 @@ static void renderRouteList() {
       printT(l2);
     }
   }
+  const uint8_t nextTier = vsNextTier(vsRouteWins(gVs, r));
+  const bool vsRdy = vsReady(gVs);
+  const bool vsGreen = vsRdy && vsRegionUnlocked(r) && !bloqueado;
+  char vst[40];
+  if (vsRdy) snprintf(vst, sizeof(vst), T(S_VS_READY_FMT), (unsigned)nextTier);
+  else snprintf(vst, sizeof(vst), T(S_VS_CHARGE_FMT), (unsigned)gVs.steps, (unsigned)nextTier);
+  gfx->fillRoundRect(UI_M, RT_VS_Y, UI_TEXT_W, RT_VS_H, 10, vsGreen ? UI_BAR_OK : UI_TRACK);
+  if (!vsGreen) gfx->drawRoundRect(UI_M, RT_VS_Y, UI_TEXT_W, RT_VS_H, 10, UI_HINT);
+  gfx->setTextColor(vsGreen ? UI_WHITE : UI_HINT);
+  const int vts = textW(vst, 2) <= UI_TEXT_W - 16 ? 2 : 1;
+  setSize(vts);
+  setCur(centerX(vst, vts), RT_VS_Y + (RT_VS_H - vts * 8) / 2);
+  printT(vst);
   char rc[32];
   snprintf(rc, sizeof(rc), T(S_EN_ROUTE_COST_FMT), (unsigned)ENERGY_ROUTE_FIGHT_COST);
   const char *h = T(S_RT_SUB_HINT);
-  if (art) f10Pill(CX, 410, max(textW(rc, 2), textW(h, 2)), 54);
+  if (art) f10Pill(CX, 447, UI_TEXT_W - 16, 14);
   gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(rc, 2), 416);
+  setSize(1);
+  setCur(UI_M, 450);
   printT(rc);
   gfx->setTextColor(UI_HINT);
-  setSize(2);
-  setCur(centerX(h, 2), 444);
+  setCur(SCR_W - UI_M - textW(h, 1), 450);
   printT(h);
   drawToast();
 }
@@ -224,14 +238,27 @@ static void renderRoutes() {
   const int n = pet.unlockedRegions();
   routesDrawTeamButton(RT_TEAM_Y);
   routesDrawEnergyBadge(28);
+  int vsW = UI_TEXT_W;
   if (routesPages() > 1) {
     char pg[12];
     snprintf(pg, sizeof(pg), "%u/%u", (unsigned)gyPage + 1, (unsigned)routesPages());
+    const int pw = textW(pg, 2);
+    vsW = UI_TEXT_W - pw - 8;
     gfx->setTextColor(UI_HINT);
     setSize(2);
-    setCur(centerX(pg, 2), 420);
+    setCur(SCR_W - UI_M - pw, 421);
     printT(pg);
   }
+  const bool vsRdy = vsReady(gVs);
+  char vst[48];
+  if (vsRdy) snprintf(vst, sizeof(vst), "%s", T(S_VS_RT_LIST_READY));
+  else snprintf(vst, sizeof(vst), T(S_VS_LIST_CHARGE_FMT), (unsigned)gVs.steps);
+  gfx->fillRoundRect(UI_M, 418, vsW, 22, 8, vsRdy ? UI_BAR_OK : UI_TRACK);
+  gfx->setTextColor(vsRdy ? UI_WHITE : UI_HINT);
+  const int vts = textW(vst, 2) <= vsW - 12 ? 2 : 1;
+  setSize(vts);
+  setCur(UI_M + (vsW - textW(vst, vts)) / 2, 418 + (22 - vts * 8) / 2);
+  printT(vst);
   for (int i = 0; i < RT_PER_PAGE; i++) {
     const int r = gyPage * RT_PER_PAGE + i;
     if (r >= n) break;
@@ -275,6 +302,120 @@ static void renderRoutes() {
   setCur(centerX(h, hs), 444);
   printT(h);
   drawToast();
+}
+
+static void routesFillXpUi(const IdlePet &p, uint8_t lvBefore[3], uint8_t mask, uint32_t xpEach) {
+  gyXpEach = xpEach;  // lo que mostrara el resultado (idleApply pone los contadores a cero)
+  for (int i = 0; i < 3; ++i) {
+    uint32_t into = 0, span = 0;
+    xpProgress(p.curve[i], p.xp[i], into, span);
+    gyXpLvBefore[i] = lvBefore[i];
+    const bool in = (mask >> i) & 1;  // solo los que lucharon (1v1 / 2v2)
+    if (!in) lvBefore[i] = 0;
+    gyXpLvAfter[i] = lvBefore[i] ? (uint8_t)p.levels[i] : 0;
+    gyXpPct[i] = span ? (uint8_t)(100 * into / span) : 100;
+    gyXpDexOf[i] = p.team[i].dex;
+    memset(gyXpDelta[i], 0, sizeof(gyXpDelta[i]));
+    gyXpNewN[i] = 0;
+    if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // 8.8: golpes nuevos de la subida (tambien los anota para la ficha)
+      BMoveId nm[40];
+      gyXpNewN[i] = battleNoteNewMoves(p.team[i].dex, lvBefore[i], p.levels[i], nm);
+      memcpy(gyXpNew[i], nm, sizeof(gyXpNew[i]));
+    }
+    if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // lo que cambia con los niveles que subio (la misma cuenta de las luchas)
+      uint16_t a[5], b[5];
+      const int hpA = battleStatsOf(p.team[i], lvBefore[i], a), hpB = battleStatsOf(p.team[i], p.levels[i], b);
+      gyXpDelta[i][0] = hpB - hpA;
+      for (int k = 0; k < 5; ++k) gyXpDelta[i][1 + k] = (int)b[k] - (int)a[k];
+    }
+  }
+}
+
+// 11.B: revanche por passos (Buscador / Vs. Seeker) contra treinador regional em 5 niveis crescentes.
+// Nunca debita gEnergy.routes, pet.energy, mealKind, battleKit, gIdle.trail ou gRouteProg, nem recruta.
+static void routeRematch(uint8_t region) {
+  const char *why = routesBlocked();
+  if (why) { toast(why); return; }
+  if (region >= pet.unlockedRegions()) return;
+  if (!vsRegionUnlocked(region)) { toast(T(S_VS_ROUTE_LOCKED)); return; }
+  if (!vsReady(gVs)) {
+    static char msg[32];
+    snprintf(msg, sizeof(msg), T(S_VS_NEED_STEPS_FMT), (unsigned)vsStepsLeft(gVs));
+    toast(msg);
+    return;
+  }
+  energySync();
+  const uint32_t now = energyClockNow();
+  IdlePet p;
+  idleBuildPet(p);
+  if (p.team[0].dex < 1) { toast(T(S_NO_PARTNER)); return; }
+  const VsState vsSnap = gVs;
+  if (!vsConsumeCharge(gVs) || !vsSave()) {
+    gVs = vsSnap;
+    toast(T(S_VS_SAVE_ERR));
+    return;
+  }
+  const uint8_t tier = vsNextTier(vsRouteWins(gVs, region));
+  const uint8_t teamAvg = idleTeamLevel(p);
+  const uint8_t avgTr = idleFoeTraining(p);
+  const uint8_t foeLv = vsRouteFoeLevel(teamAvg, tier);
+  const uint8_t foeGenes = vsRouteFoeGenes(tier);
+  const uint8_t foeTr = vsRouteFoeTrain(avgTr, tier);
+  const uint32_t seed = esp_random();
+  int16_t foes[3] = {};
+  idleTrainer(region, seed, foes);
+  Athlete rivals[3];
+  for (int i = 0; i < 3; ++i) {
+    rivals[i] = athleteOf(foes[i]);
+    rivals[i].geneAtk = rivals[i].geneDef = rivals[i].geneSpe = foeGenes;
+    rivals[i].trAtk = rivals[i].trDef = rivals[i].trSpe = foeTr;
+  }
+  Athlete side[3] = {};
+  uint16_t sideLv[3] = {1, 1, 1};
+  uint8_t sideBond[3] = {};
+  uint8_t lvBefore[3] = {};
+  for (int i = 0; i < 3; ++i) {
+    if (p.team[i].dex < 1) continue;
+    side[i] = p.team[i];
+    side[i].kit = 0;
+    sideLv[i] = p.levels[i];
+    sideBond[i] = p.bonds[i];
+    lvBefore[i] = (uint8_t)p.levels[i];
+  }
+  const uint8_t diff = idleDifficultyFor(region, gIdle.routeLv);
+  battleGymInit(gyBattleState, side, sideLv, sideBond, foes, diff, idleHash(seed + 1), foeLv, rivals, nullptr,
+                battleWxLive(), true, true);
+  gyBattleLog.n = 0;
+  gyBattleLog.overflow = false;
+  battleRun(gyBattleState, gyBattleLog);
+  const bool won = gyBattleState.winner == 0;
+  uint8_t pts = 0;
+  bool xpOk = false;
+  uint8_t tierFought = tier;
+  vsApplyResult(gVs, false, region, 0, won, now, &pts, &xpOk, &tierFought);
+  vsSave();
+  IdleFight f = {};
+  f.fought = true;
+  f.won = won;
+  f.mask = idleFightMask(p, 3);
+  if (xpOk) idleGiveXp(p, f, (uint32_t)foeLv, XPK_ROUTE);
+  routesFillXpUi(p, lvBefore, f.mask, f.xp);
+  gyEvoFrom = gyEvoTo = 0;
+  idleApply(p, pts);
+  pet.flushSave();
+  gyMode = GM_ROUTES;
+  gyLeague = false;
+  gyRewardPts = pts;
+  memset(gyRouteTrain, 0, sizeof(gyRouteTrain));
+  gyRouteRecruit = 0;
+  gyRouteItem = -1;
+  gyRouteItem2 = -1;
+  gyRouteNote = 0;
+  snprintf(gyFoeTitle, sizeof(gyFoeTitle), "%s - R%u", T((StrId)(S_REGION_1 + region)), (unsigned)tierFought);
+  gymBattleBegin(nullptr);
+  Serial.printf("revanche_rota: region=%u tier=%u nv=%u %s pts=%u xp=%lu\n", region, (unsigned)tierFought,
+                (unsigned)foeLv, won ? "gana" : "pierde", (unsigned)pts, (unsigned long)f.xp);
+  routesRefresh();
 }
 
 // una lucha facil ya, en la region r: lo mismo que una de la ruta automatica (idleFightRun), pero con el
@@ -338,30 +479,8 @@ static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
   teamCommitRecruits(p, now);  // un recluta, a la granja (SD) antes de grabar nada
   idleSave();                  // tpidle...
   teamSave();                  // ...luego tpteam...
-  gyXpEach = f.xp;  // lo que mostrara el resultado (idleApply pone los contadores a cero)
-  for (int i = 0; i < 3; ++i) {
-    uint32_t into = 0, span = 0;
-    xpProgress(p.curve[i], p.xp[i], into, span);
-    gyXpLvBefore[i] = lvBefore[i];
-    const bool in = f.mask >> i & 1;  // solo los que lucharon (1v1 / 2v2)
-    if (!in) lvBefore[i] = 0;
-    gyXpLvAfter[i] = lvBefore[i] ? (uint8_t)p.levels[i] : 0;
-    gyXpPct[i] = span ? (uint8_t)(100 * into / span) : 100;
-    gyXpDexOf[i] = p.team[i].dex;
-    memset(gyXpDelta[i], 0, sizeof(gyXpDelta[i]));
-    gyXpNewN[i] = 0;
-    if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // 8.8: golpes nuevos de la subida (tambien los anota para la ficha)
-      BMoveId nm[40];
-      gyXpNewN[i] = battleNoteNewMoves(p.team[i].dex, lvBefore[i], p.levels[i], nm);
-      memcpy(gyXpNew[i], nm, sizeof(gyXpNew[i]));
-    }
-    if (lvBefore[i] && p.levels[i] > lvBefore[i]) {  // lo que cambia con los niveles que subio (la misma cuenta de las luchas)
-      uint16_t a[5], b[5];
-      const int hpA = battleStatsOf(p.team[i], lvBefore[i], a), hpB = battleStatsOf(p.team[i], p.levels[i], b);
-      gyXpDelta[i][0] = hpB - hpA;
-      for (int k = 0; k < 5; ++k) gyXpDelta[i][1 + k] = (int)b[k] - (int)a[k];
-    }
-  }
+  routesFillXpUi(p, lvBefore, f.mask, f.xp);
+  if (f.won && vsMarkRouteBeat(gVs, region)) vsSave();
   gyEvoFrom = gyEvoTo = 0;
   idleApply(p, f.points);      // energia, entrenamiento, puntos y XP al pet y a la granja
   pet.flushSave();             // ...y por ultimo el pet
@@ -403,6 +522,11 @@ static void routesTap(int16_t x, int16_t y) {
           return;
         }
       }
+    if (x >= UI_M && x < SCR_W - UI_M && y >= RT_VS_Y && y < RT_VS_Y + RT_VS_H) {
+      sfxPlay(SFX_TAP);
+      routeRematch((uint8_t)routeSub);
+      return;
+    }
     return;
   }
   if (y < RT_Y0 || x < UI_M || x >= SCR_W - UI_M) return;

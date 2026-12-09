@@ -1,0 +1,73 @@
+# Fase 11-B: Revanche por passos (Vs. Seeker) - 5 capturas 480x480
+WAIT 1200
+WAKE
+DEMO
+WAIT 500
+SPEC 445
+WAIT 200
+LVL 100
+WAIT 200
+BADGES 0
+WAIT 300
+
+# Abre Hub -> Rotas (com 1 regiao desbloqueada, ja abre a lista de rotas de Kanto)
+DRAG 420 240 60 240
+WAIT 700
+CLICK 240 175
+WAIT 700
+
+# 1) Barra do Buscador carregando (240/500)
+VS STEPS 240
+WAIT 400
+SHOT 01-rotas-carregando
+
+# 2) Barra do Buscador pronta (500/500 apos salto de 5000 passos)
+VS STEPS 5000
+WAIT 400
+SHOT 02-rotas-pronto
+
+# 3) Toca na barra do Buscador (y=408..444) -> replay da revanche de rota
+CLICK 240 426
+WAIT 700
+SHOT 03-revanche-rota-replay
+
+# Termina replay e sai do resultado de volta para Rotas -> Hub (1 drag volta ao Hub)
+HOLD 240 420 880
+WAIT 2600
+CLICK 240 240
+WAIT 800
+DRAG 60 240 420 240
+WAIT 600
+
+# Recarrega Buscador para a revanche de lider
+VS STEPS 5000
+WAIT 300
+
+# Hub -> Ginasios -> 1o lider (Brock)
+CLICK 240 245
+WAIT 700
+CLICK 100 120
+WAIT 700
+
+# 4) Ficha de lider ja vencido com 2o botao de revanche ativo
+SHOT 04-ginasio-revanche-btn
+
+# Toca no 2o botao (GY_VS_Y=384..430) -> escolhe 2 da fazenda -> comeca revanche
+CLICK 240 407
+WAIT 800
+CLICK 150 190
+WAIT 300
+CLICK 240 190
+WAIT 300
+CLICK 240 364
+WAIT 800
+
+# Pula replay -> tela de resultado da batalha -> tela final da revanche
+HOLD 240 420 880
+WAIT 2600
+CLICK 240 240
+WAIT 1000
+
+# 5) Resultado de revanche de lider
+SHOT 05-revanche-lider-fim
+QUIT

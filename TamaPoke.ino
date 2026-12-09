@@ -53,6 +53,7 @@
 #include "routes_cat.h"  // 10.B: catalogo de rutas (IDs estables)
 #include "routeteam.h"  // 10.A: equipo de las Rotas: logica pura
 #include "energy.h"     // 10.C: reservas de energia de Rotas e Lazer: logica pura
+#include "vs_seeker.h"  // 11.B: Buscador (Vs. Seeker): revanche por passos: logica pura
 #include "collection.h"  // 9.B: bonus de coleccion por tipo: logica pura
 #include "bag.h"   // 8.17: la Bolsa (pestañas, blancos, huevos): logica pura
 #include "regions.h"
@@ -345,6 +346,7 @@ bool farmCare = false;  // en detalle: false = pantalla de estado y habilidades 
 RouteProg gRouteProg = {};  // 10.B: progreso de las rutas nuevas (NVS tpidle "rp")
 EnergyState gEnergy = {};   // 10.C: reservas de energia de Rotas e Lazer (NVS tpidle "en")
 bool gEnergyClockOk = false;  // 10.C: hora de parede validada (false = recarga monotonica ligado)
+VsState gVs = {};           // 11.B: estado do Buscador / Vs. Seeker (NVS tpidle "vs")
 int16_t routeTeamDex[2] = {0, 0};  // 10.A: equipo elegido para las Rotas (especies de la granja; 0,0 = automatico)
 bool routePicking = false;       // 10.A: la pantalla de equipo (gyms.ino) elige para las Rotas, no para un gimnasio
 bool colOpen = false;    // 9.B: pagina de la coleccion por tipo (dentro de la granja)
@@ -848,7 +850,9 @@ void loop() {
     Serial.printf("premio de casa: pide %u, da %u, hoy %u\n", premioCasa, pts, pet.rewardPts);
   }
   if (phoneStepsTake(movil)) {
+    const uint32_t prevTotal = pet.stepsTotal;
     pet.phoneSteps(movil);
+    vsOnSteps(pet.stepsTotal - prevTotal, true);
     Serial.printf("pasos del movil: %lu, hoy %lu\n", (unsigned long)movil, (unsigned long)pet.stepsToday);
   }
   // diez mil pasos hoy: premio (se ve al encender la pantalla si estaba apagada)
@@ -908,7 +912,9 @@ void loop() {
   static uint32_t lastStepRead = 0;
   if (imuOk && now - lastStepRead > 5000) {
     lastStepRead = now;
-    pet.addSteps(stepper.take());
+    const uint32_t acc = stepper.take();
+    pet.addSteps(acc);
+    vsOnSteps(acc, false);
   }
 
   // album: cada final se apunta en la SD

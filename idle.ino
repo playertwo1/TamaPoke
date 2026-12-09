@@ -262,6 +262,7 @@ static void idleApply(IdlePet &p, uint32_t points) {
 void idleBoot(uint32_t e, bool rtcValid) {
   idleLoad();
   const bool enMigrated = energyLoad();
+  vsBoot();
   teamLoad();  // migracion de routeLv incluida: antes de cualquier lucha (team.ino)
   gEnergyClockOk = rtcValid && e != 0;
   energyMonoLastMs = millis();
@@ -333,9 +334,10 @@ void idleLoop(uint32_t nowMs) {
   }
   // como el autoguardado del pet: solo con la pantalla atenuada/apagada o durmiendo (la
   // escritura congela ~1 s); el estado idle antes que el pet (I8)
-  if ((idleDirty || energyDirty) && (screenOff || dimStage >= 1 || pet.sleeping)) {
+  if (screenOff || dimStage >= 1 || pet.sleeping) {
     if (idleDirty) idleSave();
     if (energyDirty) energySave();
+    vsLoopFlush();
   }
 }
 

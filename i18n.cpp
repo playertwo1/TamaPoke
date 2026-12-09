@@ -841,6 +841,20 @@ static const char *const STRINGS[STR_COUNT] = {
   "Embaixo",  // S_ROT_BOTTOM
   "Esquerda",  // S_ROT_LEFT
   "Em cima",  // S_ROT_TOP
+  "REVANCHE! Nv.%u/5 (0 en)",  // S_VS_READY_FMT
+  "Buscador %u/500 (Nv.%u/5)",  // S_VS_CHARGE_FMT
+  "Faltam %u passos",  // S_VS_NEED_STEPS_FMT
+  "Buscador pronto! Toque um l\241der vencido",  // S_VS_LIST_READY
+  "Buscador: %u/500 passos",  // S_VS_LIST_CHARGE_FMT
+  "Buscador pronto! Abra uma regiao",  // S_VS_RT_LIST_READY
+  "Ven\207a uma luta nesta regiao antes",  // S_VS_ROUTE_LOCKED
+  "REVANCHE PASSOS Nv.%u/5",  // S_VS_GYM_BTN_FMT
+  "0 en  Nao gasta intento di\240rio",  // S_VS_GYM_SUB_READY
+  "Revanche Nv.%u vencida!",  // S_VS_END_WON_FMT
+  "Revanche Nv.%u perdida",  // S_VS_END_LOST_FMT
+  "Limite di\240rio de pontos",  // S_VS_DAILY_CAP
+  "Erro ao salvar buscador",  // S_VS_SAVE_ERR
+  "R%u",  // S_VS_TAG_FMT
 };
 
 // Nomes de medalha em suas tres longitudes [medalha].
