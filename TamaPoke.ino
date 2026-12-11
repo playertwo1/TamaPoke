@@ -25,6 +25,7 @@
 #include "pin_config.h"
 #include "layout.h"  // tamaño de la pantalla cuadrada y dialogos compartidos
 #include "idle_battle.h"  // IdleState en los prototipos que genera Arduino (idle.ino)
+#include "progress.h"  // nivel fixo dos lideres e XP de ginasio: logica pura
 #include "team_hint.h"  // 7.6: dica de ventaja al elegir el equipo
 #include "battle_moveset.h"  // 7.5: el conjunto de 4 golpes (padrao, validacion, ciclo de la pantalla de estado)
 #include "skills.h"  // habilidades elegibles (STATUS.md): las usan petAthlete/farmAthlete y la pantalla de estado
@@ -49,6 +50,7 @@
 #include "farm_art.h"  // arte de la fazenda y de la Bolsa (tools/gen_farm_art.py)
 #include "power.h"
 #include "farm.h"
+#include "farm_list.h"   // ordem da lista da fazenda: logica pura
 #include "farm_scene.h"  // 8.19: la fazenda viva (paseo, paginas, toque): logica pura
 #include "routes_cat.h"  // 10.B: catalogo de rutas (IDs estables)
 #include "routeteam.h"  // 10.A: equipo de las Rotas: logica pura
@@ -353,6 +355,7 @@ ObState gOb = {};           // 11.C: estado do Surto raro (NVS tpidle "ob")
 int8_t gDpForce = -1;       // 11.C: faixa do dia forcada pela consola (-1 = real, 0..3 = DP_*)
 int16_t routeTeamDex[2] = {0, 0};  // 10.A: equipo elegido para las Rotas (especies de la granja; 0,0 = automatico)
 bool routePicking = false;       // 10.A: la pantalla de equipo (gyms.ino) elige para las Rotas, no para un gimnasio
+bool farmListOpen = false;  // a lista da fazenda (farm_ui_list.ino)
 bool colOpen = false;    // 9.B: pagina de la coleccion por tipo (dentro de la granja)
 bool albumOpen = false;  // album de recuerdos (dentro de la granja)
 int albumPage = 0;

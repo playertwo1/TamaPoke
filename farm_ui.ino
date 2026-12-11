@@ -235,6 +235,7 @@ void openFarm() {
     farmRelIdx = -1;
   }
   farmOpen = true;
+  farmListOpen = false;
   farmPage = 0;
   farmDetail = -1;
   farmDirty = true;
@@ -250,6 +251,7 @@ void closeFarm() {
   breedOpen = false;
   albumOpen = false;
   colOpen = false;
+  farmListOpen = false;
   farmDetail = -1;
   galleryPmd.unload();
 }
@@ -323,6 +325,7 @@ void farmSwipe(int dir) {
     farmDirty = true;
     return;
   }
+  if (farmListOpen) { farmListSwipe(dir); return; }
   int np = farmPage - dir;  // deslizar a la izquierda avanza pagina
   if (np < 0) { closeFarm(); return; }  // retroceder desde la primera = salir
   if (np > fsPages(farmCount()) - 1) np = fsPages(farmCount()) - 1;  // 8.19: la escena lleva FS_PER_PAGE por pagina
@@ -337,13 +340,18 @@ void farmSwipe(int dir) {
 #define FARM_BTN_W 180
 #define FARM_BTN_H 48
 
-#define ALBUM_BTN_X (CX - ALBUM_BTN_W / 2)
+#define ALBUM_BTN_X (LIST_BTN_X + LIST_BTN_W + 8)
 #define ALBUM_BTN_Y (SCR_H - UI_M - ALBUM_BTN_H)
 #define ALBUM_BTN_W 120
+// a fila de baixo: TIPOS, LISTA, ALBUM, CRIAR
+#define COL_BTN_X UI_M
+#define COL_BTN_W 86
+#define LIST_BTN_X (COL_BTN_X + COL_BTN_W + 8)
+#define LIST_BTN_W 96
 #define ALBUM_BTN_H 48
 // 7.15: el boton de criar, a la derecha del album
-#define BREED_BTN_X (ALBUM_BTN_X + ALBUM_BTN_W + 12)
-#define BREED_BTN_W 96
+#define BREED_BTN_X (ALBUM_BTN_X + ALBUM_BTN_W + 8)
+#define BREED_BTN_W (SCR_W - UI_M - BREED_BTN_X)
 
 // frutas para los de la granja: la misma regla que el compañero (FRUITS_PER_DAY al dia,
 // en su ficha); alli no pasan hambre, asi que pasado el tope no se gasta
@@ -431,8 +439,6 @@ static void farmRelTap(int16_t x, int16_t y) {
   if (hit >= 0 && fsPageFirst(farmPage) + hit < farmCount()) farmRelIdx = fsPageFirst(farmPage) + hit;
 }
 
-#define COL_BTN_X UI_M
-#define COL_BTN_W 78
 void farmTap(int16_t x, int16_t y) {
   if (colOpen) { if (y < 72) { colOpen = false; farmDirty = true; } return; }  // 9.B: la cabecera vuelve a la granja
   if (breedOpen) {
@@ -444,6 +450,12 @@ void farmTap(int16_t x, int16_t y) {
     return;
   }
   if (farmRel && farmDetail < 0) { farmRelTap(x, y); return; }  // 9.A: modo soltar
+  if (farmDetail < 0 && farmListOpen) { farmListTap(x, y); return; }
+  if (farmDetail < 0 && x >= LIST_BTN_X && x < LIST_BTN_X + LIST_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
+    sfxPlay(SFX_TAP);
+    openFarmList();
+    return;
+  }
   if (farmDetail < 0 && x >= COL_BTN_X && x < COL_BTN_X + COL_BTN_W && y >= ALBUM_BTN_Y && y < ALBUM_BTN_Y + ALBUM_BTN_H) {
     sfxPlay(SFX_TAP);
     colOpen = true;  // 9.B: boton TIPOS (coleccion)
@@ -503,6 +515,11 @@ void farmTap(int16_t x, int16_t y) {
   if (hit < 0) return;
   int idx = fsPageFirst(farmPage) + hit;
   if (idx >= farmCount()) return;
+  farmShowDetail(idx);
+}
+
+// abre a ficha de um da fazenda (tocado na cena ou na lista)
+void farmShowDetail(int idx) {
   farmDetail = idx;
   farmCare = false;
   const FarmEntry &e = farmAt(idx);
@@ -726,6 +743,11 @@ void renderFarm() {
     return;
   }
 
+  if (farmListOpen && !farmRel) {
+    renderFarmList();
+    return;
+  }
+
   // 8.19: la escena se repinta en cada cuadro (los bichos andan); el fondo y los pasos, en farm_scene.h / abajo
   char head[48];
   snprintf(head, sizeof(head), T(S_FARM_FMT), (unsigned)farmCount());
@@ -751,12 +773,12 @@ void renderFarm() {
     printT(m);
   }
   farmDrawScene();
-  if (fsPages(farmCount()) > 1) {  // pagina, a la izquierda del boton del album
+  if (fsPages(farmCount()) > 1) {  // pagina, bajo el titulo
     char pg[24];
     snprintf(pg, sizeof(pg), "%d/%d", farmPage + 1, fsPages(farmCount()));
-    gfx->setTextColor(UI_WHITE);
+    gfx->setTextColor(noche ? UI_WHITE : UI_INK);
     setSize(2);
-    setCur(ALBUM_BTN_X - 12 - textW(pg, 2), ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
+    setCur(centerX(pg, 2), 66);
     printT(pg);
   }
   // 9.B: boton TIPOS (coleccion), abajo a la izquierda
@@ -765,6 +787,12 @@ void renderFarm() {
   setSize(2);
   setCur(COL_BTN_X + (COL_BTN_W - textW(T(S_COL_BTN), 2)) / 2, ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
   printT(T(S_COL_BTN));
+  // boton da lista
+  gfx->fillRoundRect(LIST_BTN_X, ALBUM_BTN_Y, LIST_BTN_W, ALBUM_BTN_H, 10, UI_INK);
+  gfx->setTextColor(UI_WHITE);
+  setSize(2);
+  setCur(LIST_BTN_X + (LIST_BTN_W - textW(T(S_FL_BTN), 2)) / 2, ALBUM_BTN_Y + (ALBUM_BTN_H - 16) / 2);
+  printT(T(S_FL_BTN));
   // boton del album de recuerdos
   gfx->fillRoundRect(ALBUM_BTN_X, ALBUM_BTN_Y, ALBUM_BTN_W, ALBUM_BTN_H, 10, 0x4C98);
   gfx->setTextColor(UI_WHITE);

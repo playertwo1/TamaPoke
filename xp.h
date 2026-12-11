@@ -38,11 +38,13 @@ static inline void xpProgress(uint8_t curve, uint32_t xp, uint32_t& into, uint32
   span = xpForLevel(curve, (uint32_t)lv + 1) - a;
 }
 
-// reserva de XP de una luta (se divide entre los 3 del equipo): 9*nivelRival^2/2 ganando (3*n^2/2 por cabeza),
-// 20 % perdiendo; lider, gimnasio y copa pagan el doble
+// reserva de XP de uma luta (se divide entre os 3 do time): 27 * nivelRival ganhando (9 por nivel por cabeca),
+// 20 % perdendo; lider, ginasio e copa pagam o dobro. Subir um nivel custa ~3n^2, entao sao ~n/3 vitorias por nivel
+// (docs/battle/PROGRESSAO.md). Antes crescia com n^2: sempre meio nivel por vitoria, em qualquer nivel.
+constexpr uint32_t XP_POOL_PER_LEVEL = 27;
 static inline uint32_t xpFightPool(uint32_t foeLevel, bool won, uint8_t kind) {
   const uint32_t n = foeLevel > XP_LEVEL_MAX ? XP_LEVEL_MAX : foeLevel;
-  uint32_t pool = 9 * n * n / 2;
+  uint32_t pool = XP_POOL_PER_LEVEL * n;
   if (!won) pool = pool / 5;
   return kind == XPK_ROUTE ? pool : pool * 2;
 }

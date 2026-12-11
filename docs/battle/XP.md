@@ -53,3 +53,5 @@ Subir de nível avisa os golpes que a espécie aprende na subida: "Charmander ap
 - **Onde aparece:** (1) resultado de uma Rota: linha verde sob a fila de atributos de cada um que subiu e aprendeu algo (o bloco sobe se precisar de mais linhas); (2) comemoração de nível do companheiro na tela principal: linha dourada sob "Lv.N!", que cobre também as subidas por ginásio / Copa, que não têm tela de nível própria. Os da fazenda que sobem fora da tela não avisam.
 - **Ficha (página 1):** as casas de golpe aprendidos numa subida desta sessão levam a marca "NEW" / "NOVO". A lista vive na RAM (`BNewMoveLog`, 16 pares, o mais velho sai primeiro); some ao reiniciar e não muda o save.
 - **Capturas:** `docs/battle/img/golpe-novo-8-8/` (`golpe-novo-8-8.txt` e `-pt.txt`).
+
+> Os números de XP deste plano foram trocados em 2026-12-11: ver [PROGRESSAO.md](PROGRESSAO.md).

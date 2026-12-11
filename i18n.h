@@ -331,6 +331,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_DP_0, S_DP_1, S_DP_2, S_DP_3,
   S_RWX_SUN, S_RWX_RAIN, S_RWX_SNOW, S_RWX_STORM,
   S_OB_WARN_FMT, S_OB_ACTIVE_FMT, S_OB_JOINED_FMT,
+  // lista da fazenda (S_FL_LEVEL.. na ordem de FL_*)
+  S_FL_BTN, S_FL_HEAD_FMT, S_FL_LEVEL, S_FL_NAME, S_FL_TYPE, S_FL_FAV, S_FL_MINE, S_FL_BACK,
   STR_COUNT
 };
 

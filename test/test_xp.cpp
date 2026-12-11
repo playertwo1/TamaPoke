@@ -51,10 +51,10 @@ TEST(xp, progreso_hacia_el_siguiente_nivel) {
 }
 
 TEST(xp, xp_de_la_lucha_por_el_nivel_del_rival) {
-  CHECK_EQ(xpFightPool(30, true, XPK_ROUTE), 4050u);  // 9*900/2
-  CHECK_EQ(xpShare(xpFightPool(30, true, XPK_ROUTE)), 1350u);  // 3*n^2/2 por cabeza
+  CHECK_EQ(xpFightPool(30, true, XPK_ROUTE), 810u);  // 27*30
+  CHECK_EQ(xpShare(xpFightPool(30, true, XPK_ROUTE)), 270u);  // 9*n por cabeza
   CHECK(xpFightPool(40, true, XPK_ROUTE) > xpFightPool(30, true, XPK_ROUTE));  // rival mas fuerte, mas XP
-  CHECK_EQ(xpFightPool(30, false, XPK_ROUTE), 810u);  // perder: 20 %
+  CHECK_EQ(xpFightPool(30, false, XPK_ROUTE), 162u);  // perder: 20 %
   for (uint8_t k = XPK_LEADER; k < XPK_COUNT; ++k) {
     CHECK_EQ(xpFightPool(30, true, k), 2 * xpFightPool(30, true, XPK_ROUTE));
     CHECK_EQ(xpFightPool(30, false, k), 2 * xpFightPool(30, false, XPK_ROUTE));
@@ -86,13 +86,15 @@ TEST(xp, xp_no_pasa_del_maximo) {
   CHECK_EQ(xpAdd(XPC_MEDIUM, 0, 0xFFFFFFFFu), top);
 }
 
-TEST(xp, ritmo_de_nivel_por_dia_cercano_al_de_hoy) {
-  // 12 lutas por dia contra rivales del nivel propio: ~6 niveles/dia en la curva media (docs/battle/XP.md seccion 2)
-  for (uint32_t lv : {10u, 20u, 30u, 50u, 70u}) {
-    uint32_t xp = xpForLevel(XPC_MEDIUM, lv);
-    for (int f = 0; f < 12; ++f) xp = xpAdd(XPC_MEDIUM, xp, xpShare(xpFightPool(xpLevelOf(XPC_MEDIUM, xp), true, XPK_ROUTE)));
-    const uint32_t ganados = xpLevelOf(XPC_MEDIUM, xp) - lv;
-    CHECK(ganados >= 4 && ganados <= 9);
+TEST(xp, cada_nivel_custa_mais_vitorias_que_o_anterior) {
+  // docs/battle/PROGRESSAO.md: ~n/3 vitorias de rota por nivel na curva media (rival do mesmo nivel)
+  uint32_t antes = 0;
+  for (uint32_t lv : {10u, 20u, 30u, 50u, 70u, 90u}) {
+    uint32_t xp = xpForLevel(XPC_MEDIUM, lv), n = 0;
+    while (xpLevelOf(XPC_MEDIUM, xp) == lv) { xp = xpAdd(XPC_MEDIUM, xp, xpShare(xpFightPool(lv, true, XPK_ROUTE))); ++n; }
+    CHECK(n > antes);
+    CHECK_RANGE((double)n, lv / 3.0, lv / 3.0 + 2);
+    antes = n;
   }
 }
 
@@ -180,7 +182,7 @@ TEST(xp, no_nivel_maximo_nao_passa_de_100) {
 }
 
 TEST(xp, uma_semana_de_rota_sobe_o_equipo_a_um_ritmo_razoavel) {
-  // 7 dias de rota ligada (12 lutas/dia): do nv 10 a +25..+60 niveis (nada de 0 nem de 100 em dois dias)
+  // 7 dias de rota ligada (12 lutas/dia): do nv 10 a uns 20 (antes passava de 40)
   IdleState s;
   idleDefaults(s);
   const uint32_t base = 40000u * 86400;
@@ -189,7 +191,8 @@ TEST(xp, uma_semana_de_rota_sobe_o_equipo_a_um_ritmo_razoavel) {
   IdlePet p = xpEquipo(10);
   EnergyPool en = energyPoolInit(ENERGY_ROUTES_CAP, ENERGY_ROUTES_CAP, ENERGY_ROUTES_REGEN, 0);
   while (s.nextAt <= base + 7 * 86400 - 1) idleAdvance(s, p, en, s.nextAt, nullptr);
-  CHECK(p.levels[0] >= 30 && p.levels[0] <= 70);
+  std::printf("  semana de rota: Nv10 -> Nv%u\n", p.levels[0]);
+  CHECK(p.levels[0] >= 16 && p.levels[0] <= 24);
 }
 
 // ---------------------------------------------------------------- naturaleza real (D6, D9)
