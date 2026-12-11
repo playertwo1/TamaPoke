@@ -54,6 +54,8 @@
 #include "routeteam.h"  // 10.A: equipo de las Rotas: logica pura
 #include "energy.h"     // 10.C: reservas de energia de Rotas e Lazer: logica pura
 #include "vs_seeker.h"  // 11.B: Buscador (Vs. Seeker): revanche por passos: logica pura
+#include "daypart.h"    // 11.C: faixa do dia e clima regional: logica pura
+#include "outbreak.h"   // 11.C: surto raro regional: logica pura
 #include "collection.h"  // 9.B: bonus de coleccion por tipo: logica pura
 #include "bag.h"   // 8.17: la Bolsa (pestañas, blancos, huevos): logica pura
 #include "regions.h"
@@ -347,6 +349,8 @@ RouteProg gRouteProg = {};  // 10.B: progreso de las rutas nuevas (NVS tpidle "r
 EnergyState gEnergy = {};   // 10.C: reservas de energia de Rotas e Lazer (NVS tpidle "en")
 bool gEnergyClockOk = false;  // 10.C: hora de parede validada (false = recarga monotonica ligado)
 VsState gVs = {};           // 11.B: estado do Buscador / Vs. Seeker (NVS tpidle "vs")
+ObState gOb = {};           // 11.C: estado do Surto raro (NVS tpidle "ob")
+int8_t gDpForce = -1;       // 11.C: faixa do dia forcada pela consola (-1 = real, 0..3 = DP_*)
 int16_t routeTeamDex[2] = {0, 0};  // 10.A: equipo elegido para las Rotas (especies de la granja; 0,0 = automatico)
 bool routePicking = false;       // 10.A: la pantalla de equipo (gyms.ino) elige para las Rotas, no para un gimnasio
 bool colOpen = false;    // 9.B: pagina de la coleccion por tipo (dentro de la granja)

@@ -44,16 +44,18 @@ void teamLoad() {
 }
 
 // el Pokemon entra en la granja con la ficha de teamMakeRec; false si no se pudo guardar
-static bool teamAdmit(int16_t dex, uint8_t level, uint8_t kind, uint32_t now) {
+static bool teamAdmit(int16_t dex, uint8_t level, uint8_t kind, uint32_t now, uint8_t special) {
   if (pet.inFarm(dex)) return false;  // farmPut pisaria al que ya esta
   if (farmFull()) return false;       // 9.A: sin sitio, no entran reclutas (el dueño no pierde a nadie)
   PetRec r;
-  teamMakeRec(r, dex, level, idleHash(now ^ ((uint32_t)dex << 12)), now);
+  const uint32_t seed = idleHash(now ^ ((uint32_t)dex << 12));
+  teamMakeRec(r, dex, level, seed, now);
+  if (special & TEAM_SP_OUTBREAK) teamMakeSpecial(r, seed ^ 0x9E3779B9u);
   if (!farmPut(pet, r)) {
     Serial.printf("team: no se pudo guardar %d en la granja\n", dex);
     return false;
   }
-  pet.registerSpecies(dex, false);  // lo mismo que haria farmLoaded en el proximo arranque
+  pet.registerSpecies(dex, r.shiny);  // lo mismo que haria farmLoaded en el proximo arranque
   pet.markDirty();
   teamPush(gTeam, dex, level, kind);
   Serial.printf("team: %s %d nv=%u entra en la granja\n", kind == TEAM_KIND_STARTER ? "trio" : "recluta",
@@ -64,7 +66,7 @@ static bool teamAdmit(int16_t dex, uint8_t level, uint8_t kind, uint32_t now) {
 // Zona Safari (docs/battle/LAZER.md): como un recluta, pero sin tocar el tope de la semana de la ruta (recAt)
 // y con su propio tope en el pet. La ficha a la SD y la celebracion en tpteam; el pet lo graba quien llama.
 bool teamSafariAdmit(int16_t dex, uint8_t level, uint32_t now) {
-  if (!farmLoadOk() || !teamAdmit(dex, level, TEAM_KIND_RECRUIT, now)) return false;
+  if (!farmLoadOk() || !teamAdmit(dex, level, TEAM_KIND_RECRUIT, now, 0)) return false;
   teamSave();
   return true;
 }
@@ -84,7 +86,7 @@ void teamStarterTick(uint32_t now) {
     const uint8_t lv = (uint8_t)pet.level();
     bool failed = false;
     for (int i = 0; i < n && i < need; ++i)
-      if (!teamAdmit(pick[i], lv, TEAM_KIND_STARTER, now)) failed = true;
+      if (!teamAdmit(pick[i], lv, TEAM_KIND_STARTER, now, 0)) failed = true;
     if (failed) {
       failedAt = now;
       teamSave();  // lo que si entro (y su celebracion); el trio sigue pendiente
@@ -99,7 +101,12 @@ void teamStarterTick(uint32_t now) {
 // Tras idleAdvance: los reclutas de p.rec[] entran en la granja (SD primero). El que llame graba
 // despues idleSave, teamSave y el pet, en ese orden (docs/battle/TEAM.md, "Gravacion y orden").
 void teamCommitRecruits(IdlePet &p, uint32_t now) {
-  for (int i = 0; i < p.nRec; ++i) teamAdmit(p.rec[i].dex, p.rec[i].level, p.rec[i].kind, now);
+  for (int i = 0; i < p.nRec; ++i) {
+    if (teamAdmit(p.rec[i].dex, p.rec[i].level, p.rec[i].kind, now, p.rec[i].special) &&
+        (p.rec[i].special & TEAM_SP_BONUS)) {
+      obBonusTaken();
+    }
+  }
   p.nRec = 0;
 }
 

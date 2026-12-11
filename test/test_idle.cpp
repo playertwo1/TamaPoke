@@ -456,3 +456,125 @@ TEST(idle, trilha_de_kanto_comeca_1v1_depois_2v2_e_da_um_ovo_por_volta) {
   CHECK_EQ(ovos, 2);  // volta 1 e 2; a 3 ja nao
   CHECK_EQ(forte.eggGain, 2);
 }
+
+// Helper: encontra um salt onde o no atual e NODE_WILD e o surto aparece (idleHash(seed ^ 0x0B0B) % 100 < 60)
+static uint32_t findOutbreakWildSalt(const IdleState& s, int16_t pet0Dex, uint8_t region, uint32_t t) {
+  const uint8_t node = trailNode(s, region);
+  const uint8_t lap = trailLap(s, region);
+  uint8_t lay[TRAIL_LEN];
+  trailLayout(region, lap, lay);
+  if (lay[node] != NODE_WILD) return 0;
+  for (uint32_t salt = 1; salt < 500; ++salt) {
+    const uint32_t base = t ^ (uint32_t(uint16_t(pet0Dex)) << 16) ^ region ^ salt;
+    const uint32_t seed = idleHash(base ^ (uint32_t(node + 1) << 24));
+    if ((idleHash(seed ^ 0x0B0Bu) % 100u) < OB_ENC_PCT) return salt;
+  }
+  return 0;
+}
+
+TEST(idle, surto_bonus_recruta_com_teto_semanal_cheio_e_sem_segunda_luta) {
+  IdleState s = rotaLigada(T0);
+  // Avanca ate um NODE_WILD na regiao 0
+  uint8_t lay[TRAIL_LEN];
+  trailLayout(0, 0, lay);
+  uint8_t wildNode = 0;
+  while (wildNode < TRAIL_LEN && lay[wildNode] != NODE_WILD) ++wildNode;
+  CHECK(wildNode < TRAIL_LEN);
+  trailSet(s, 0, wildNode, 0);
+
+  TeamState ts;
+  teamDefaults(ts);
+  ts.recAt[0] = T0 - 100;
+  ts.recAt[1] = T0 - 200;
+  ts.recAt[2] = T0 - 300;
+  CHECK_EQ(teamRecentCount(ts, T0), TEAM_CAP);
+  const TeamState tsBefore = ts;
+
+  IdlePet p = {};
+  p.eligible = true;
+  p.energy = 100;
+  p.team[0] = athleteOf(150);  // Mewtwo nv 100 garante vitoria
+  p.team[0].geneAtk = p.team[0].geneDef = p.team[0].geneSpe = 110;
+  p.team[0].trAtk = p.team[0].trDef = p.team[0].trSpe = 100;
+  p.levels[0] = 100;
+  const BMoveId saved[4] = {};
+  athleteApplyMoves(p.team[0], p.levels[0], saved);
+  p.tstate = &ts;
+  p.farmOk = true;
+  p.petDex = 150;
+  p.obRegion = 0;
+  p.obDex = 131;  // Lapras (R_RARO basico de Kanto)
+  p.obBonus = true;
+
+  const uint32_t salt = findOutbreakWildSalt(s, 150, 0, T0);
+  CHECK(salt != 0);
+
+  EnergyPool en = reservaCheia();
+  BattleState st;
+  BattleLog lg;
+  const IdleFight f1 = idleFightRun(s, p, en, 0, T0, salt, st, lg);
+  CHECK(f1.fought);
+  CHECK(f1.won);
+  CHECK(f1.obBonus);
+  CHECK_EQ(f1.recruit, (int16_t)131);
+  CHECK_EQ(f1.points, (uint8_t)0);
+  CHECK(!p.obBonus);
+  CHECK_EQ(p.nRec, (uint8_t)1);
+  CHECK_EQ(p.rec[0].dex, (int16_t)131);
+  CHECK_EQ(p.rec[0].special, (uint8_t)(TEAM_SP_OUTBREAK | TEAM_SP_BONUS));
+  CHECK(teamFarmHas(p.farmReg, 131));
+  CHECK_EQ(memcmp(&ts, &tsBefore, sizeof(TeamState)), 0);  // teto semanal nao e tocado
+
+  // 2a luta no mesmo no selvagem com obBonus=false nao da bonus
+  trailSet(s, 0, wildNode, 0);
+  const IdleFight f2 = idleFightRun(s, p, en, 0, T0, salt, st, lg);
+  CHECK(f2.fought);
+  CHECK(f2.won);
+  CHECK(!f2.obBonus);
+}
+
+TEST(idle, surto_sem_bonus_quando_bloqueado) {
+  uint8_t lay[TRAIL_LEN];
+  trailLayout(0, 0, lay);
+  uint8_t wildNode = 0;
+  while (wildNode < TRAIL_LEN && lay[wildNode] != NODE_WILD) ++wildNode;
+
+  for (int caso = 0; caso < 3; ++caso) {
+    IdleState s = rotaLigada(T0);
+    trailSet(s, 0, wildNode, 0);
+    TeamState ts;
+    teamDefaults(ts);
+    ts.recAt[0] = T0 - 100;
+    ts.recAt[1] = T0 - 200;
+    ts.recAt[2] = T0 - 300;  // teto cheio para nao acionar recruta normal
+
+    IdlePet p = {};
+    p.eligible = true;
+    p.energy = 100;
+    p.team[0] = athleteOf(150);
+    p.team[0].geneAtk = p.team[0].geneDef = p.team[0].geneSpe = 110;
+    p.team[0].trAtk = p.team[0].trDef = p.team[0].trSpe = 100;
+    p.levels[0] = 100;
+    const BMoveId saved[4] = {};
+    athleteApplyMoves(p.team[0], p.levels[0], saved);
+    p.tstate = &ts;
+    p.petDex = 150;
+    p.obRegion = 0;
+    p.obDex = 131;
+    p.farmOk = (caso != 0);
+    if (caso == 1) teamFarmMark(p.farmReg, 131);
+    p.obBonus = (caso != 2);
+
+    const uint32_t salt = findOutbreakWildSalt(s, 150, 0, T0);
+    CHECK(salt != 0);
+
+    EnergyPool en = reservaCheia();
+    BattleState st;
+    BattleLog lg;
+    const IdleFight f = idleFightRun(s, p, en, 0, T0, salt, st, lg);
+    CHECK(f.fought);
+    CHECK(f.won);
+    CHECK(!f.obBonus);
+    CHECK_EQ(p.nRec, (uint8_t)0);
+  }
+}

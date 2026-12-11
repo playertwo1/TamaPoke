@@ -14,6 +14,7 @@ static uint8_t gyBattleBonds[3];
 static uint16_t gyRewardPts;             // puntos de lo que se acaba de ganar (la Copa los suma)
 static bool gyRewardEgg;                 // ... y si salio un huevo raro
 static int16_t gyRouteRecruit = 0;       // dex do recruta do nodo selvaje (0 = nenhum)
+static bool gyRouteBonus = false;        // 11.C: vaga bonus do surto raro
 static int16_t gyRouteItem2 = -1;         // ... y el segundo, si el nodo de item y el lider dieron uno cada uno
 static int16_t gyRouteItem = -1;          // Rotas: objeto ganado en la lucha de ahora (ITEM_*), -1 = ninguno
 static uint8_t gyRouteNote;               // Rotas: 1 = lider vencido, 2 = perdio y vuelve al nodo 1
@@ -426,7 +427,7 @@ static void renderRouteRewards() {
   }
   gfx->setTextColor(UI_BAR_OK);
   if (gyRouteRecruit) {
-    snprintf(t, sizeof(t), T(S_TEAM_JOINED_FMT), dexName(gyRouteRecruit));
+    snprintf(t, sizeof(t), T(gyRouteBonus ? S_OB_JOINED_FMT : S_TEAM_JOINED_FMT), dexName(gyRouteRecruit));
     gymBattleLabel(y, t);
     y += 18;
   }

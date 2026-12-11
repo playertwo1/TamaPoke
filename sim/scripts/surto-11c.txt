@@ -1,0 +1,35 @@
+# Fase 11-C: surto raro, clima regional e faixa do dia - capturas 480x480
+WAIT 1200
+WAKE
+DEMO
+WAIT 500
+SPEC 445
+WAIT 200
+LVL 100
+WAIT 200
+OB WARN
+OB
+DP 0
+
+# Hub -> Rotas (1 regiao: abre a lista de rotas de Kanto)
+DRAG 420 240 60 240
+WAIT 700
+CLICK 240 175
+WAIT 700
+SHOT 01-aviso-manha
+OB NOW
+OB
+DP 3
+WAIT 400
+SHOT 02-ativo-noite
+IDLETRAIL 0 3 0
+WAIT 200
+CLICK 240 118
+WAIT 800
+SHOT 03-luta
+HOLD 240 420 880
+WAIT 2600
+SHOT 04-resultado
+OB
+TEAM
+QUIT

@@ -174,6 +174,9 @@ static const ExpectedFmt EXPECTED[] = {
   { S_VS_END_WON_FMT,     "%u" },
   { S_VS_END_LOST_FMT,    "%u" },
   { S_VS_TAG_FMT,         "%u" },
+  { S_OB_WARN_FMT,        "%s,%s,%u" },
+  { S_OB_ACTIVE_FMT,      "%s,%s" },
+  { S_OB_JOINED_FMT,      "%s" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 

@@ -32,6 +32,8 @@ static const char *biomeLabel(int8_t b) {
 int main(int argc, char **argv) {
   const int TRILHAS = argc > 1 ? atoi(argv[1]) : 300;
   const int ONLY_REG = argc > 2 ? atoi(argv[2]) : -1;
+  const int DP = argc > 3 ? atoi(argv[3]) : DP_DAY;    // 11.C: faixa do dia (0 manha, 1 dia, 2 tarde, 3 noite)
+  const int WX = argc > 4 ? atoi(argv[4]) : 0;         // 11.C: 1 = clima regional ligado
   static BattleState st;
   static BattleLog lg;
   std::printf("reg ruta nombre           adj  nv  vit_geral  lutas_hasta_lider(media)\n");
@@ -43,6 +45,8 @@ int main(int argc, char **argv) {
       uint32_t tot = 0, vit = 0, lutas = 0;
       for (int k = 0; k < TRILHAS; ++k) {
         IdlePet p = equipe(lv);
+        p.daypart = (uint8_t)DP;
+        if (WX) p.wxDay = 20000u + (uint32_t)k;
         IdleState s;
         idleDefaults(s);
         RouteProg rp = {};

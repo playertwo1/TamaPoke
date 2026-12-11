@@ -208,6 +208,7 @@ static void idleBuildPet(IdlePet &p) {
     p.tstate = &gTeam;
     memcpy(p.farmReg, pet.farmReg, sizeof(p.farmReg));
   }
+  obFillPet(p);
   if (!farmReady()) return;
   RtCand cand[FARM_MAX + 8];
   int nc = farmCount() < FARM_MAX + 8 ? farmCount() : FARM_MAX + 8;
@@ -264,6 +265,7 @@ void idleBoot(uint32_t e, bool rtcValid) {
   const bool enMigrated = energyLoad();
   vsBoot();
   teamLoad();  // migracion de routeLv incluida: antes de cualquier lucha (team.ino)
+  obBoot();
   gEnergyClockOk = rtcValid && e != 0;
   energyMonoLastMs = millis();
   energyMonoRoutes = energyMonoLazer = 0;
@@ -293,7 +295,10 @@ void idleBoot(uint32_t e, bool rtcValid) {
 void idleLoop(uint32_t nowMs) {
   const bool asleep = screenOff || dimStage > 0;
   static bool wasAsleep = false;
-  if (wasAsleep && !asleep && idleReportPending(gIdle)) idleShowReport = true;
+  if (wasAsleep && !asleep) {
+    if (idleReportPending(gIdle)) idleShowReport = true;
+    obNotice();
+  }
   wasAsleep = asleep;
 
   static uint32_t last = 0;
@@ -302,6 +307,8 @@ void idleLoop(uint32_t nowMs) {
     energySync();
     const uint32_t now = pet.lastSeenEpoch;
     teamLoop(now);  // el trio de un save nuevo (team.ino)
+    obLoop();
+    obNotice();
     battleWxNote(now);  // recordar el tiempo en vivo para la ruta sin red
     if (gWxLastDirty && gIdle.region != IDLE_OFF) idleDirty = true;
     if (idleSkipJump(gIdle, now)) {

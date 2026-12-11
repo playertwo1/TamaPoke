@@ -855,6 +855,17 @@ static const char *const STRINGS[STR_COUNT] = {
   "Limite di\240rio de pontos",  // S_VS_DAILY_CAP
   "Erro ao salvar buscador",  // S_VS_SAVE_ERR
   "R%u",  // S_VS_TAG_FMT
+  "Manha",  // S_DP_0
+  "Dia",    // S_DP_1
+  "Tarde",  // S_DP_2
+  "Noite",  // S_DP_3
+  "Sol",         // S_RWX_SUN
+  "Chuva",       // S_RWX_RAIN
+  "Neve",        // S_RWX_SNOW
+  "Tempestade",  // S_RWX_STORM
+  "Surto de %s em %s em %ud",  // S_OB_WARN_FMT
+  "Surto! %s em %s",         // S_OB_ACTIVE_FMT
+  "Surto: %s chegou!",       // S_OB_JOINED_FMT
 };
 
 // Nomes de medalha em suas tres longitudes [medalha].

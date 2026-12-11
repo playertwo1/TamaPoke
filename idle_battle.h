@@ -10,6 +10,8 @@
 #include "routes_cat.h"  // 10.B: catalogo de rutas
 #include "energy.h"      // 10.C: reservas de energia (Rotas e Lazer)
 #include "team.h"  // recrutas (docs/battle/TEAM.md); inclui idle_trail.h (FASE6-MAPA.md)
+#include "daypart.h"
+#include "outbreak.h"
 
 constexpr uint8_t IDLE_OFF = 0xFF, IDLE_VER = 2,  // v2: trilha de nos (FASE6-MAPA.md); v1 = 24 B
                   IDLE_MAX_PER_DAY = 12,
@@ -72,6 +74,11 @@ struct IdlePet {              // o que a logica precisa do pet
   uint8_t itemGain[IDLE_ITEM_KINDS];  // itens ganhos desde o ultimo idleApply (idle.ino os poe na mochila)
   WxSnap wx;                  // lo que se sabe del tiempo (FASE6-EFEITOS.md 3.5): idleFightRun saca el clima de la lucha en t
   uint8_t wxFixed = 0xFF;     // != 0xFF: clima BW_* ya decidido ("Luchar ya", en vivo); manda sobre wx
+  uint8_t daypart = DP_DAY;   // F11-C: faixa do dia (DP_DAY = comportamento legado)
+  uint32_t wxDay = 0;         // F11-C: dia local para clima regional quando wx da luta == BW_NONE (0 = desligado)
+  uint8_t obRegion = 0xFF;    // F11-C: regiao do surto ativo (0xFF = nenhum)
+  int16_t obDex = 0;          // F11-C: especie do surto ativo (0 = nenhum)
+  bool obBonus = false;       // F11-C: vaga bonus disponivel nesta luta
 };
 
 // bag do pet de cada tipo de item do premio (trailItemRoll)
@@ -90,6 +97,7 @@ struct IdleFight {
   uint32_t xp;       // XP que cada um dos 3 ganhou na luta (1/3 da reserva), 0 = nao lutou
   uint8_t mask;      // bit i = team[i] lutou (a trilha de Kanto comeca 1v1 e depois 2v2)
   bool egg;          // o lider das duas primeiras voltas de Kanto da um ovo comum garantido
+  bool obBonus;      // F11-C: recrutou pela vaga bonus do surto
 };
 
 static inline void idleSat8(uint8_t& v) { if (v < 255) ++v; }
@@ -259,7 +267,7 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, EnergyPool& pool,
                                      uint32_t t, uint32_t salt, BattleState& state,
                                      BattleLog& log, bool rivalMoves = true, uint8_t routeId = 0xFF,
                                      RouteProg* rp = nullptr) {
-  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0, 0, 0, false};
+  IdleFight f = {false, false, 0, -1, NODE_TRAINER, 0, -1, -1, 0, 0, 0, false, false};
   if (region >= REGION_COUNT || p.team[0].dex < 1) return f;
   // 10.B: una ruta nueva (routeId >= ROUTE_ID_EXTRA) lleva su propio progreso (rp) y su terreno/recompensa;
   // la trilha legada (routeId == 0xFF o la region) es identica a antes
@@ -294,6 +302,13 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, EnergyPool& pool,
   const uint32_t seed = idleHash(base ^ (uint32_t(node + 1) << 24));
   int16_t foes[3];
   idleTrainer(region, kind == NODE_WILD ? seed ^ 0x57174Du : seed, foes, rd ? rd->biome : (int8_t)-1);
+  if (kind == NODE_WILD) {
+    dpApply(p.daypart, region, rd ? rd->biome : (int8_t)-1, idleHash(seed ^ 0xDA11u), foes);
+    if (p.obDex && p.obRegion == region && (idleHash(seed ^ 0x0B0Bu) % 100u) < OB_ENC_PCT &&
+        foes[0] != p.obDex && foes[1] != p.obDex && foes[2] != p.obDex) {
+      foes[0] = p.obDex;
+    }
+  }
   int have = 0;
   for (int i = 0; i < 3; ++i) have += p.team[i].dex >= 1;
   const uint8_t size = rd ? (uint8_t)(have < 3 ? have : 3) : idleTrailSize(region, lap, have);  // las rutas nuevas: siempre 3v3
@@ -318,8 +333,10 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, EnergyPool& pool,
       sideLv[i] = p.levels[i];
       sideBond[i] = p.bonds[i];
     }
+  uint8_t wx = p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t);
+  if (wx == BW_NONE && p.wxDay) wx = dpRegionWx(region, p.wxDay);
   battleGymInit(state, side, sideLv, sideBond, foes, diff, idleHash(seed + 1), (uint8_t)foeLv, rivals, nullptr,
-                p.wxFixed != 0xFF ? p.wxFixed : battleWxAt(p.wx, t), true, rivalMoves);
+                wx, true, rivalMoves);
   battleApplyMeal(state, p.mealKind, p.mealPct);
   log.n = 0;
   log.overflow = false;
@@ -332,12 +349,28 @@ static inline IdleFight idleFightRun(IdleState& s, IdlePet& p, EnergyPool& pool,
   if (f.won) {
     idleSat8(s.repWins);
     f.points = kind == NODE_LEADER ? battleReward(diff, 0).points : IDLE_WIN_BASE + diff / IDLE_WIN_DIFF_DIV;
-    if (!rd && kind == NODE_WILD && p.tstate && p.nRec < TEAM_PEND_MAX) {  // 10.B: sin reclutas dobles en las rutas nuevas  // D9: solo el nodo selvaje recluta
-      const int16_t dex = teamRecruitWild(*p.tstate, t, foes, p.farmOk, p.petDex, p.farmReg);
-      if (dex) {
-        p.rec[p.nRec++] = {dex, (uint8_t)foeLv, TEAM_KIND_RECRUIT};
-        f.recruit = dex;
-        f.points = 0;  // el recluta en vez de los puntos
+    if (kind == NODE_WILD && p.tstate && p.nRec < TEAM_PEND_MAX) {  // D9: solo el nodo selvaje recluta
+      bool hitOb = false;
+      if (p.obBonus && p.farmOk && p.obDex && p.obDex != p.petDex && !teamFarmHas(p.farmReg, p.obDex)) {
+        for (int i = 0; i < 3; ++i)
+          if (foes[i] == p.obDex) { hitOb = true; break; }
+      }
+      if (hitOb) {
+        teamFarmMark(p.farmReg, p.obDex);
+        p.rec[p.nRec++] = {p.obDex, (uint8_t)foeLv, TEAM_KIND_RECRUIT,
+                           (uint8_t)(TEAM_SP_OUTBREAK | TEAM_SP_BONUS)};
+        p.obBonus = false;
+        f.obBonus = true;
+        f.recruit = p.obDex;
+        f.points = 0;
+      } else if (!rd) {  // 10.B: sin reclutas dobles en las rutas nuevas
+        const int16_t dex = teamRecruitWild(*p.tstate, t, foes, p.farmOk, p.petDex, p.farmReg);
+        if (dex) {
+          const uint8_t sp = (p.obDex && dex == p.obDex) ? TEAM_SP_OUTBREAK : 0;
+          p.rec[p.nRec++] = {dex, (uint8_t)foeLv, TEAM_KIND_RECRUIT, sp};
+          f.recruit = dex;
+          f.points = 0;  // el recluta en vez de los puntos
+        }
       }
     }
     s.repPoints = s.repPoints > 65535 - f.points ? 65535 : s.repPoints + f.points;

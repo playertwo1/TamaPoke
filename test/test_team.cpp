@@ -542,3 +542,22 @@ TEST(team, rivais_da_rota_sao_comuns_e_o_treino_segue_o_equipo) {
   s.routeLv = 0;
   CHECK_EQ(idleFoeLevel(equipo(60, 60, 60), s), 60 - 3 * 7);
 }
+
+TEST(team, surto_teamMakeSpecial_genes_100_a_110_e_shiny) {
+  int shinies = 0;
+  const int N = 1600;
+  for (int i = 0; i < N; ++i) {
+    PetRec r;
+    teamMakeRec(r, 131, 10, (uint32_t)(1000 + i), T0);
+    teamMakeSpecial(r, (uint32_t)(50000 + i * 7));
+    CHECK_RANGE(r.geneAtk, 100, 110);
+    CHECK_RANGE(r.geneDef, 100, 110);
+    CHECK_RANGE(r.geneSpe, 100, 110);
+    CHECK_RANGE(r.geneHp, 100, 110);
+    CHECK_RANGE(r.geneSpA, 100, 110);
+    CHECK_RANGE(r.geneSpD, 100, 110);
+    if (r.shiny) ++shinies;
+  }
+  // 1/16 de 1600 = 100
+  CHECK_RANGE(shinies, 65, 140);
+}

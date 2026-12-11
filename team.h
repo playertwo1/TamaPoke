@@ -7,9 +7,11 @@
 #include "pet.h"
 #include "idle_trainer.h"
 #include "idle_trail.h"
+#include "outbreak.h"
 
 constexpr uint8_t TEAM_VER = 1, TEAM_PEND_MAX = 6, TEAM_KIND_STARTER = 0, TEAM_KIND_RECRUIT = 1,
                   TEAM_CAP = 3;               // recrutas en cualquier ventana de 7 dias
+constexpr uint8_t TEAM_SP_OUTBREAK = 1u << 0, TEAM_SP_BONUS = 1u << 1;
 constexpr uint32_t TEAM_WINDOW_S = 7u * 86400u;
 constexpr int TEAM_REG_BYTES = PET_DEX_BYTES;  // el bitmap de Pet::farmReg
 constexpr uint32_t TEAM_MAX_AGE_MIN = 60u * 24u * 60u;  // el tope de ageForLevel (60 dias)
@@ -27,7 +29,7 @@ struct TeamState {            // blob entero en la NVS; poner a cero con {} ante
 };
 static_assert(sizeof(TeamState) == 44, "TeamState es el blob de la NVS tpteam: suba TEAM_VER");
 
-struct TeamRec { int16_t dex; uint8_t level; uint8_t kind; };  // alguien que entra en la granja
+struct TeamRec { int16_t dex; uint8_t level; uint8_t kind; uint8_t special = 0; };  // alguien que entra en la granja
 
 static inline void teamDefaults(TeamState& t) {
   t = {};
@@ -213,4 +215,23 @@ static inline void teamMakeRec(PetRec& r, int16_t dex, uint16_t level, uint32_t 
   r.bornEpoch = now;
   r.farmEpoch = now;  // desde ahora crece alli (a 1/FARM_GROWTH_DIV)
   r.evoCount = 0;
+}
+
+// Genes de surto (OB_GENE_MIN..110) e chance de shiny (1/OB_SHINY_DEN) sobre ficha de teamMakeRec.
+static inline void teamMakeSpecial(PetRec& r, uint32_t seed) {
+  uint32_t h = idleHash(seed ^ ((uint32_t)r.speciesId << 8) ^ 0x0B50EC1Au);
+  const uint8_t span = (uint8_t)(110 - OB_GENE_MIN + 1);
+  r.geneAtk = (uint8_t)(OB_GENE_MIN + h % span);
+  h = idleHash(h);
+  r.geneDef = (uint8_t)(OB_GENE_MIN + h % span);
+  h = idleHash(h);
+  r.geneSpe = (uint8_t)(OB_GENE_MIN + h % span);
+  h = idleHash(h);
+  r.geneHp = (uint8_t)(OB_GENE_MIN + h % span);
+  h = idleHash(h);
+  r.geneSpA = (uint8_t)(OB_GENE_MIN + h % span);
+  h = idleHash(h);
+  r.geneSpD = (uint8_t)(OB_GENE_MIN + h % span);
+  h = idleHash(h);
+  r.shiny = (uint8_t)((h % OB_SHINY_DEN) == 0);
 }

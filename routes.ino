@@ -146,6 +146,20 @@ static void routesDrawTeamButton(int y) {  // 10.A: boton del equipo (automatico
   printT(tl);
 }
 
+// 11.C: a faixa do surto (aviso ou ativo) no pe da tela; false = sem surto, quem chama desenha a dica de sempre
+static bool routesDrawOutbreak(int y) {
+  char t[64];
+  if (!obBanner(t, sizeof(t))) return false;
+  const bool on = obPhase(gOb, obNow()) == OB_ACTIVE;
+  gfx->fillRoundRect(UI_M, y, UI_TEXT_W, 24, 8, on ? UI_BAR_OK : UI_BAR_WARN);
+  const int ts = textW(t, 2) <= UI_TEXT_W - 12 ? 2 : 1;
+  gfx->setTextColor(on ? UI_WHITE : UI_INK);
+  setSize(ts);
+  setCur(centerX(t, ts), y + (24 - ts * 8) / 2);
+  printT(t);
+  return true;
+}
+
 static void renderRouteList() {
   const uint8_t r = (uint8_t)routeSub;
   bool art = false;
@@ -157,6 +171,19 @@ static void renderRouteList() {
   printT(T((StrId)(S_REGION_1 + r)));
   routesDrawTeamButton(RT_TEAM_Y);
   routesDrawEnergyBadge(22);
+  const uint8_t liveWx = battleWxLive();
+  const uint8_t wx = liveWx != BW_NONE ? liveWx : dpRegionWx(r, obNow() / 86400u);
+  const StrId wxStr = wx == BW_SUN ? S_RWX_SUN : wx == BW_RAIN ? S_RWX_RAIN : wx == BW_SNOW ? S_RWX_SNOW
+                    : wx == BW_STORM ? S_RWX_STORM : STR_COUNT;
+  char dpw[40];
+  if (wxStr != STR_COUNT) snprintf(dpw, sizeof(dpw), "%s - %s", T((StrId)(S_DP_0 + obDaypart())), T(wxStr));
+  else snprintf(dpw, sizeof(dpw), "%s", T((StrId)(S_DP_0 + obDaypart())));
+  const int dpX = SCR_W - UI_M - 4 - textW(dpw, 2);  // na linha da "Faixa 1", a direita
+  if (art) f10Pill(dpX + textW(dpw, 2) / 2, RL_HDR0 - 3, textW(dpw, 2), 22);
+  gfx->setTextColor(art ? UI_INK : UI_HINT);
+  setSize(2);
+  setCur(dpX, RL_HDR0);
+  printT(dpw);
   const bool bloqueado = routesBlocked() != nullptr;
   for (uint8_t b = 0; b < ROUTE_BANDS; b++) {
     char hd[32];
@@ -213,6 +240,7 @@ static void renderRouteList() {
   printT(vst);
   char rc[32];
   snprintf(rc, sizeof(rc), T(S_EN_ROUTE_COST_FMT), (unsigned)ENERGY_ROUTE_FIGHT_COST);
+  if (gOb.region == r && routesDrawOutbreak(448)) { drawToast(); return; }
   const char *h = T(S_RT_SUB_HINT);
   if (art) f10Pill(CX, 447, UI_TEXT_W - 16, 14);
   gfx->setTextColor(UI_INK);
@@ -238,6 +266,14 @@ static void renderRoutes() {
   const int n = pet.unlockedRegions();
   routesDrawTeamButton(RT_TEAM_Y);
   routesDrawEnergyBadge(28);
+  const char *dp = T((StrId)(S_DP_0 + obDaypart()));
+  const int dpGap = (SCR_W - UI_M - RT_EN_W) - (UI_M + RT_TEAM_W) - 8;
+  const int dps = textW(dp, 2) <= dpGap ? 2 : 1;
+  gfx->setTextColor(UI_HINT);
+  setSize(dps);
+  setCur(centerX(dp, dps), 64);
+  printT(dp);
+  const uint8_t obPh = obPhase(gOb, obNow());
   int vsW = UI_TEXT_W;
   if (routesPages() > 1) {
     char pg[12];
@@ -267,7 +303,7 @@ static void renderRoutes() {
     const int autoW = multi ? RT_AUTO_W - 16 : RT_AUTO_W;
     const int wFight = UI_TEXT_W - autoW - 6 - (multi ? RT_MORE_W + 6 : 0);
     gfx->fillRoundRect(UI_M, y, wFight, RT_H, 12, bloqueado ? UI_TRACK : UI_WHITE);
-    gfx->drawRoundRect(UI_M, y, wFight, RT_H, 12, UI_TRACK);
+    gfx->drawRoundRect(UI_M, y, wFight, RT_H, 12, (obPh == OB_ACTIVE && gOb.region == (uint8_t)r) ? UI_BAR_OK : UI_TRACK);
     char t[48];
     snprintf(t, sizeof(t), T(S_ROUTE_ROW_FMT), T((StrId)(S_REGION_1 + r)), (unsigned)routeFoeLv);
     const unsigned sz = idleTrailSize((uint8_t)r, trailLap(gIdle, (uint8_t)r), routeHave);
@@ -295,6 +331,7 @@ static void renderRoutes() {
       printT(">");
     }
   }
+  if (routesDrawOutbreak(444)) { drawToast(); return; }
   gfx->setTextColor(UI_HINT);
   const char *h = T(S_ROUTES_HINT);
   const int hs = textW(h, 2) <= UI_TEXT_W ? 2 : 1;
@@ -408,6 +445,7 @@ static void routeRematch(uint8_t region) {
   gyRewardPts = pts;
   memset(gyRouteTrain, 0, sizeof(gyRouteTrain));
   gyRouteRecruit = 0;
+  gyRouteBonus = false;
   gyRouteItem = -1;
   gyRouteItem2 = -1;
   gyRouteNote = 0;
@@ -490,6 +528,7 @@ static void routeFight(uint8_t region, uint8_t routeId = 0xFF) {
   memset(gyRouteTrain, 0, sizeof(gyRouteTrain));
   if (f.trainStat >= 0) gyRouteTrain[f.trainStat] = 1;
   gyRouteRecruit = f.recruit;
+  gyRouteBonus = f.obBonus;
   gyRouteItem = f.itemKind >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind] : -1;
   gyRouteItem2 = f.itemKind2 >= 0 ? (int16_t)IDLE_ITEM_ID[f.itemKind2] : -1;
   if (f.egg) {  // el ovo garantido de la trilla de inicio se anota como un objeto mas
