@@ -654,7 +654,10 @@ void handleSerial() {
     pet.dbgRunawayReady();  // fuerza el estado "lista para escaparse" (test del boton)
     Serial.println("DONE");
   } else if (line == "WIPE") {
-    pet.factoryReset();     // borra NVS y reinicia -> partida nueva (eleccion de inicial)
+    if (!newGameWipe()) {   // newgame.ino: guarda el juego en la SD, lo borra y reinicia
+      Serial.println("ERR");
+      return;
+    }
     Serial.println("DONE");
     delay(100);
     ESP.restart();

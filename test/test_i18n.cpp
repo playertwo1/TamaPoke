@@ -177,6 +177,7 @@ static const ExpectedFmt EXPECTED[] = {
   { S_OB_WARN_FMT,        "%s,%s,%u" },
   { S_OB_ACTIVE_FMT,      "%s,%s" },
   { S_OB_JOINED_FMT,      "%s" },
+  { S_FL_HEAD_FMT,        "%u" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 

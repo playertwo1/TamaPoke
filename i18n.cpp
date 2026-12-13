@@ -866,6 +866,14 @@ static const char *const STRINGS[STR_COUNT] = {
   "Surto de %s em %s em %ud",  // S_OB_WARN_FMT
   "Surto! %s em %s",         // S_OB_ACTIVE_FMT
   "Surto: %s chegou!",       // S_OB_JOINED_FMT
+  "LISTA",                   // S_FL_BTN
+  "Meus Pok\202mon: %u",      // S_FL_HEAD_FMT
+  "N\241vel",                 // S_FL_LEVEL
+  "Nome",                    // S_FL_NAME
+  "Tipo",                    // S_FL_TYPE
+  "Favor.",                  // S_FL_FAV
+  "Com voc\210",              // S_FL_MINE
+  "VOLTAR",                  // S_FL_BACK
 };
 
 // Nomes de medalha em suas tres longitudes [medalha].

@@ -188,7 +188,7 @@ static void renderGymList() {
     if (!open && !won) drawGymLock(x + 26, y + 26);
     gfx->setTextColor(open || won ? UI_INK : UI_HINT);
     const char *n = gymLeaderName(gyRegion, k);
-    int ts = textW(n, 2) <= GL_CARD_W - 58 ? 2 : 1;  // "Professor Kukui", "Crasher Wake"...
+    int ts = textW(n, 2) <= GL_CARD_W - 100 ? 2 : 1;  // "Professor Kukui", "Crasher Wake"...
     setSize(ts);
     setCur(x + 50, y + (ts == 2 ? 8 : 12));
     printT(n);
@@ -200,6 +200,12 @@ static void renderGymList() {
       setCur(x + 50, y + 30);
       printT(rn);
     }
+    char lv[12];  // o nivel fixo do lider, a direita do nome
+    snprintf(lv, sizeof(lv), T(S_LVL_FMT), (unsigned)progGymLevel(gyRegion, k));
+    gfx->setTextColor(open || won ? UI_INK : UI_HINT);
+    setSize(1);
+    setCur(x + GL_CARD_W - 8 - textW(lv, 1), y + 12);
+    printT(lv);
     const uint8_t vsW = won ? vsGymWins(gVs, gyRegion, k) : 0;
     if (vsW > 0) {
       char tag[8];
@@ -297,9 +303,12 @@ static void renderGymDetail() {
   if (p.type < TY_COUNT) {
     gfx->setTextColor(TYPE_COL[type]);
     setSize(2);
-    if (pilot && gyRegion == 0) f10Art(F10_GYM_TYPE[gySel], centerX(T((StrId)(S_TY_NORMAL + type)), 2) - 28, 93);
-    setCur(centerX(T((StrId)(S_TY_NORMAL + type)), 2), 98);
-    printT(T((StrId)(S_TY_NORMAL + type)));
+    char lv[12];  // o nivel do lider e fixo (progress.h)
+    snprintf(lv, sizeof(lv), T(S_LVL_FMT), (unsigned)progGymLevel(gyRegion, gySel));
+    snprintf(t, sizeof(t), "%s  %s", T((StrId)(S_TY_NORMAL + type)), lv);
+    if (pilot && gyRegion == 0) f10Art(F10_GYM_TYPE[gySel], centerX(t, 2) - 28, 93);
+    setCur(centerX(t, 2), 98);
+    printT(t);
   }
   bool won = pet.hasBadge(gyRegion, gySel);  // su medalla
   const bool hasGymArt = pilot && gymSdLoad(type);
@@ -436,7 +445,9 @@ static void renderCup() {
     setSize(2);
     setCur(UI_M + 46, y + 10);
     printT(n);
-    const char *role = T(m < 4 ? S_ELITE : S_CHAMP_ROLE);
+    char role[40], lv[12];
+    snprintf(lv, sizeof(lv), T(S_LVL_FMT), (unsigned)progCupLevel(gyRegion, m));
+    snprintf(role, sizeof(role), "%s  %s", T(m < 4 ? S_ELITE : S_CHAMP_ROLE), lv);
     setSize(1);
     setCur(SCR_W - UI_M - 8 - textW(role, 1), y + 7);
     printT(role);

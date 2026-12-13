@@ -27,7 +27,8 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
                                  uint8_t wx = BW_NONE,                 // clima de la lucha (battle_wx.h)
                                  bool rivalStatus = false,            // los rivales usan suportes de status (FASE6-STATUS.md 4)
                                  bool rivalMoves = false,
-                                 int champion = -1) {                // 8.14: campeon (0..8 = region) de la Copa: su as entra en la fase 2 al bajar del 50 %; -1 = ninguno
+                                 int champion = -1,                  // 8.14: campeon (0..8 = region) de la Copa: su as entra en la fase 2 al bajar del 50 %; -1 = ninguno
+                                 const uint8_t* foeLevels = nullptr) {  // nivel de cada rival (progress.h); nullptr = foeLevel para los 3
   Athlete team[2][3];
   uint8_t levels[2][3];
   for (int i = 0; i < 3; ++i) {
@@ -35,7 +36,7 @@ static inline void battleGymInit(BattleState& state, const Athlete player[3],
     team[1][i] = foeTeam ? foeTeam[i] : leaderAthlete(foes[i], difficulty);
     // Conserva el nivel al pasarlo a un byte; el motor aplica su propio limite.
     levels[0][i] = playerLevels[i] > UINT8_MAX ? UINT8_MAX : playerLevels[i];
-    levels[1][i] = foeLevel ? foeLevel : battleFoeLevel(difficulty);
+    levels[1][i] = foeLevels ? foeLevels[i] : foeLevel ? foeLevel : battleFoeLevel(difficulty);
     // 7.12a: un rival que ya trae sus golpes (rivalApplyPlan, lideres) los conserva; sin ellos, el conjunto automatico
     const Athlete& rival = team[1][i];
     const bool ownMoves = rival.moves[0] || rival.moves[1] || rival.moves[2] || rival.moves[3];

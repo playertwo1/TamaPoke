@@ -1,0 +1,23 @@
+# Niveis fixos dos lideres: ficha, lista e liga
+WAIT 1200
+WAKE
+DEMO
+WAIT 500
+SPEC 5
+LVL 14
+BADGES 0
+WAIT 300
+GYM 0 1
+WAIT 800
+SHOT 01-ficha
+GYMBATTLE 0 1
+WAIT 900
+SHOT 02-luta
+GYM 0 8
+WAIT 800
+SHOT 03-liga
+GYM 0 1
+WAIT 400
+DRAG 80 240 400 240
+WAIT 800
+SHOT 04-lista
